@@ -1,0 +1,2462 @@
+{
+ "note": "GD.MONSTERS。stats は GD.monStats() の計算結果。image は Resources/TK からのパス(拡張子なし)。procedural=true は手続き描画(SPR.monster)",
+ "monsters": [
+  {
+   "index": 0,
+   "file": "m00_jelly",
+   "name": "プルゼリー",
+   "fam": "jelly",
+   "pal": 0,
+   "reg": 0,
+   "ml": 1,
+   "acts": [
+    "atk"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 7,
+    "mp": 12,
+    "atk": 6,
+    "def": 3,
+    "spd": 4,
+    "exp": 5,
+    "gold": 1,
+    "ml": 1
+   },
+   "image": "enemies/m00_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "02_Slime",
+    0
+   ]
+  },
+  {
+   "index": 1,
+   "file": "m01_bat",
+   "name": "ナイトバット",
+   "fam": "bat",
+   "pal": 0,
+   "reg": 0,
+   "ml": 2,
+   "acts": [
+    "atk",
+    "atk",
+    "atk"
+   ],
+   "family": {
+    "hp": 0.7,
+    "atk": 0.9,
+    "def": 0.7,
+    "spd": 1.4
+   },
+   "stats": {
+    "hp": 9,
+    "mp": 14,
+    "atk": 10,
+    "def": 4,
+    "spd": 9,
+    "exp": 7,
+    "gold": 1,
+    "ml": 2
+   },
+   "image": "enemies/m01_bat",
+   "imageW": 250,
+   "imageH": 168,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_bat",
+    0
+   ]
+  },
+  {
+   "index": 2,
+   "file": "m02_beast",
+   "name": "ゴブリン",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 0,
+   "ml": 3,
+   "acts": [
+    "atk",
+    "atk",
+    "bite"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.15,
+    "def": 0.85,
+    "spd": 1.2
+   },
+   "stats": {
+    "hp": 17,
+    "mp": 16,
+    "atk": 17,
+    "def": 6,
+    "spd": 10,
+    "exp": 9,
+    "gold": 1,
+    "ml": 3
+   },
+   "image": "enemies/m02_beast",
+   "imageW": 193,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "01_Goblin",
+    0
+   ]
+  },
+  {
+   "index": 3,
+   "file": "m03_shroom",
+   "name": "キノコロ",
+   "fam": "shroom",
+   "pal": 0,
+   "reg": 0,
+   "ml": 3,
+   "acts": [
+    "atk",
+    "atk",
+    "sleepSpore"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.7
+   },
+   "stats": {
+    "hp": 17,
+    "mp": 16,
+    "atk": 12,
+    "def": 6,
+    "spd": 6,
+    "exp": 9,
+    "gold": 1,
+    "ml": 3
+   },
+   "image": "enemies/m03_shroom",
+   "imageW": 203,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_mush",
+    330
+   ]
+  },
+  {
+   "index": 4,
+   "file": "m04_bird",
+   "name": "ツツキドリ",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 0,
+   "ml": 4,
+   "acts": [
+    "atk",
+    "atk",
+    "double"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 1,
+    "def": 0.8,
+    "spd": 1.35
+   },
+   "stats": {
+    "hp": 17,
+    "mp": 18,
+    "atk": 18,
+    "def": 7,
+    "spd": 14,
+    "exp": 12,
+    "gold": 2,
+    "ml": 4
+   },
+   "image": "enemies/m04_bird",
+   "imageW": 247,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_hawk",
+    0
+   ]
+  },
+  {
+   "index": 5,
+   "file": "m05_jelly",
+   "name": "ドクゼリー",
+   "fam": "jelly",
+   "pal": 1,
+   "reg": 0,
+   "ml": 5,
+   "acts": [
+    "atk",
+    "poisonAtk"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 20,
+    "mp": 20,
+    "atk": 18,
+    "def": 9,
+    "spd": 9,
+    "exp": 14,
+    "gold": 2,
+    "ml": 5
+   },
+   "image": "enemies/m05_jelly",
+   "imageW": 250,
+   "imageH": 185,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_slime2",
+    0
+   ]
+  },
+  {
+   "index": 6,
+   "file": "m06_snake",
+   "name": "グリーンスネーク",
+   "fam": "snake",
+   "pal": 0,
+   "reg": 1,
+   "ml": 7,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "atk"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 30,
+    "mp": 24,
+    "atk": 29,
+    "def": 12,
+    "spd": 15,
+    "exp": 18,
+    "gold": 3,
+    "ml": 7
+   },
+   "image": "enemies/m06_snake",
+   "imageW": 209,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_gsnake",
+    0
+   ]
+  },
+  {
+   "index": 7,
+   "file": "m07_plant",
+   "name": "マンイーター",
+   "fam": "plant",
+   "pal": 0,
+   "reg": 1,
+   "ml": 8,
+   "acts": [
+    "atk",
+    "bite",
+    "sleepSpore"
+   ],
+   "family": {
+    "hp": 1.1,
+    "atk": 0.95,
+    "def": 0.9,
+    "spd": 0.6
+   },
+   "stats": {
+    "hp": 41,
+    "mp": 26,
+    "atk": 30,
+    "def": 13,
+    "spd": 10,
+    "exp": 19,
+    "gold": 4,
+    "ml": 8
+   },
+   "image": "enemies/m07_plant",
+   "imageW": 171,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_treant",
+    0
+   ]
+  },
+  {
+   "index": 8,
+   "file": "m08_beast",
+   "name": "フォレストウルフ",
+   "fam": "beast",
+   "pal": 1,
+   "reg": 1,
+   "ml": 9,
+   "acts": [
+    "atk",
+    "atk",
+    "bite",
+    "howl"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.15,
+    "def": 0.85,
+    "spd": 1.2
+   },
+   "stats": {
+    "hp": 42,
+    "mp": 28,
+    "atk": 41,
+    "def": 14,
+    "spd": 23,
+    "exp": 21,
+    "gold": 4,
+    "ml": 9
+   },
+   "image": "enemies/m08_beast",
+   "imageW": 173,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "04_Werewolf",
+    0
+   ]
+  },
+  {
+   "index": 9,
+   "file": "m09_spider",
+   "name": "モリグモ",
+   "fam": "spider",
+   "pal": 0,
+   "reg": 1,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "web",
+    "poisonAtk"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1.15
+   },
+   "stats": {
+    "hp": 42,
+    "mp": 30,
+    "atk": 39,
+    "def": 16,
+    "spd": 24,
+    "exp": 23,
+    "gold": 5,
+    "ml": 10
+   },
+   "image": "enemies/m09_spider",
+   "imageW": 250,
+   "imageH": 182,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_spider",
+    0
+   ]
+  },
+  {
+   "index": 10,
+   "file": "m10_shroom",
+   "name": "ネムリダケ",
+   "fam": "shroom",
+   "pal": 1,
+   "reg": 1,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "sleepSpore"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.7
+   },
+   "stats": {
+    "hp": 46,
+    "mp": 30,
+    "atk": 33,
+    "def": 16,
+    "spd": 14,
+    "exp": 23,
+    "gold": 5,
+    "ml": 10
+   },
+   "image": "enemies/m10_shroom",
+   "imageW": 203,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_mush",
+    120
+   ]
+  },
+  {
+   "index": 11,
+   "file": "m11_eye",
+   "name": "ヨルノメダマ",
+   "fam": "eye",
+   "pal": 0,
+   "reg": 1,
+   "ml": 11,
+   "acts": [
+    "atk",
+    "yag",
+    "glare"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1.05
+   },
+   "stats": {
+    "hp": 41,
+    "mp": 32,
+    "atk": 34,
+    "def": 16,
+    "spd": 23,
+    "exp": 25,
+    "gold": 6,
+    "ml": 11
+   },
+   "image": "enemies/m11_eye",
+   "imageW": 185,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_neye",
+    0
+   ]
+  },
+  {
+   "index": 12,
+   "file": "m12_jelly",
+   "name": "サンドゼリー",
+   "fam": "jelly",
+   "pal": 2,
+   "reg": 2,
+   "ml": 13,
+   "acts": [
+    "atk",
+    "atk",
+    "defup"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 48,
+    "mp": 36,
+    "atk": 42,
+    "def": 20,
+    "spd": 21,
+    "exp": 28,
+    "gold": 8,
+    "ml": 13
+   },
+   "image": "enemies/m12_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "02_Slime",
+    135
+   ]
+  },
+  {
+   "index": 13,
+   "file": "m13_snake",
+   "name": "デザートスネーク",
+   "fam": "snake",
+   "pal": 1,
+   "reg": 2,
+   "ml": 14,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "bite"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 59,
+    "mp": 38,
+    "atk": 53,
+    "def": 21,
+    "spd": 28,
+    "exp": 30,
+    "gold": 9,
+    "ml": 14
+   },
+   "image": "enemies/m13_snake",
+   "imageW": 245,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_dsnake",
+    0
+   ]
+  },
+  {
+   "index": 14,
+   "file": "m14_bone",
+   "name": "ホネツワモノ",
+   "fam": "bone",
+   "pal": 0,
+   "reg": 2,
+   "ml": 15,
+   "acts": [
+    "atk",
+    "atk",
+    "power"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.1,
+    "def": 1.05,
+    "spd": 0.9
+   },
+   "stats": {
+    "hp": 70,
+    "mp": 40,
+    "atk": 62,
+    "def": 27,
+    "spd": 26,
+    "exp": 32,
+    "gold": 10,
+    "ml": 15
+   },
+   "image": "enemies/m14_bone",
+   "imageW": 135,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "03_Skeleton",
+    0
+   ]
+  },
+  {
+   "index": 15,
+   "file": "m15_spider",
+   "name": "サソリグモ",
+   "fam": "spider",
+   "pal": 1,
+   "reg": 2,
+   "ml": 15,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "poisonAtk"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1.15
+   },
+   "stats": {
+    "hp": 63,
+    "mp": 40,
+    "atk": 57,
+    "def": 23,
+    "spd": 34,
+    "exp": 32,
+    "gold": 10,
+    "ml": 15
+   },
+   "image": "enemies/m15_spider",
+   "imageW": 219,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_scorp",
+    0
+   ]
+  },
+  {
+   "index": 16,
+   "file": "m16_bird",
+   "name": "ハーピー",
+   "fam": "bird",
+   "pal": 1,
+   "reg": 2,
+   "ml": 16,
+   "acts": [
+    "atk",
+    "double",
+    "atk"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 1,
+    "def": 0.8,
+    "spd": 1.35
+   },
+   "stats": {
+    "hp": 64,
+    "mp": 42,
+    "atk": 60,
+    "def": 21,
+    "spd": 42,
+    "exp": 33,
+    "gold": 11,
+    "ml": 16
+   },
+   "image": "enemies/m16_bird",
+   "imageW": 215,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "14_Harpy",
+    0
+   ]
+  },
+  {
+   "index": 17,
+   "file": "m17_mage",
+   "name": "スナノマドウシ",
+   "fam": "mage",
+   "pal": 0,
+   "reg": 2,
+   "ml": 17,
+   "acts": [
+    "atk",
+    "yag",
+    "yagra",
+    "fusso"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 68,
+    "mp": 44,
+    "atk": 51,
+    "def": 24,
+    "spd": 33,
+    "exp": 35,
+    "gold": 13,
+    "ml": 17
+   },
+   "image": "enemies/m17_mage",
+   "imageW": 220,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 18,
+   "file": "m18_ghost",
+   "name": "ブレイズゴースト",
+   "fam": "ghost",
+   "pal": 0,
+   "reg": 3,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "yag",
+    "yagra"
+   ],
+   "weak": "ice",
+   "resist": "fire",
+   "family": {
+    "hp": 0.85,
+    "atk": 0.9,
+    "def": 0.8,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 77,
+    "mp": 48,
+    "atk": 63,
+    "def": 25,
+    "spd": 40,
+    "exp": 38,
+    "gold": 15,
+    "ml": 19
+   },
+   "image": "enemies/m18_ghost",
+   "imageW": 165,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_blaze",
+    0
+   ]
+  },
+  {
+   "index": 19,
+   "file": "m19_jelly",
+   "name": "マグマゼリー",
+   "fam": "jelly",
+   "pal": 3,
+   "reg": 3,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "breathFire1"
+   ],
+   "weak": "ice",
+   "resist": "fire",
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 73,
+    "mp": 48,
+    "atk": 60,
+    "def": 28,
+    "spd": 29,
+    "exp": 38,
+    "gold": 15,
+    "ml": 19
+   },
+   "image": "enemies/m19_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "02_Slime",
+    180
+   ]
+  },
+  {
+   "index": 20,
+   "file": "m20_bat",
+   "name": "ヒートバット",
+   "fam": "bat",
+   "pal": 1,
+   "reg": 3,
+   "ml": 20,
+   "acts": [
+    "atk",
+    "atk",
+    "yag"
+   ],
+   "weak": "ice",
+   "family": {
+    "hp": 0.7,
+    "atk": 0.9,
+    "def": 0.7,
+    "spd": 1.4
+   },
+   "stats": {
+    "hp": 67,
+    "mp": 50,
+    "atk": 67,
+    "def": 23,
+    "spd": 53,
+    "exp": 39,
+    "gold": 17,
+    "ml": 20
+   },
+   "image": "enemies/m20_bat",
+   "imageW": 250,
+   "imageH": 168,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_batf",
+    0
+   ]
+  },
+  {
+   "index": 21,
+   "file": "m21_golem",
+   "name": "ロックゴーレム",
+   "fam": "golem",
+   "pal": 0,
+   "reg": 3,
+   "ml": 21,
+   "acts": [
+    "atk",
+    "power",
+    "atk"
+   ],
+   "family": {
+    "hp": 1.5,
+    "atk": 1.15,
+    "def": 1.5,
+    "spd": 0.5
+   },
+   "stats": {
+    "hp": 152,
+    "mp": 52,
+    "atk": 89,
+    "def": 52,
+    "spd": 20,
+    "exp": 41,
+    "gold": 19,
+    "ml": 21
+   },
+   "image": "enemies/m21_golem",
+   "imageW": 224,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_rgolem",
+    0
+   ]
+  },
+  {
+   "index": 22,
+   "file": "m22_bird",
+   "name": "ヒクイドリ",
+   "fam": "bird",
+   "pal": 2,
+   "reg": 3,
+   "ml": 22,
+   "acts": [
+    "atk",
+    "double",
+    "breathFire1"
+   ],
+   "resist": "fire",
+   "family": {
+    "hp": 0.85,
+    "atk": 1,
+    "def": 0.8,
+    "spd": 1.35
+   },
+   "stats": {
+    "hp": 91,
+    "mp": 54,
+    "atk": 81,
+    "def": 29,
+    "spd": 56,
+    "exp": 42,
+    "gold": 20,
+    "ml": 22
+   },
+   "image": "enemies/m22_bird",
+   "imageW": 247,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_hawkf",
+    0
+   ]
+  },
+  {
+   "index": 23,
+   "file": "m23_dragon",
+   "name": "サラマンダー",
+   "fam": "dragon",
+   "pal": 0,
+   "reg": 3,
+   "ml": 23,
+   "acts": [
+    "atk",
+    "breathFire1",
+    "bite"
+   ],
+   "weak": "ice",
+   "resist": "fire",
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 157,
+    "mp": 56,
+    "atk": 106,
+    "def": 45,
+    "spd": 41,
+    "exp": 44,
+    "gold": 22,
+    "ml": 23
+   },
+   "image": "enemies/m23_dragon",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_lava",
+    0
+   ]
+  },
+  {
+   "index": 24,
+   "file": "m24_golem",
+   "name": "ドロニンギョウ",
+   "fam": "golem",
+   "pal": 1,
+   "reg": 4,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "power",
+    "poisonAtk"
+   ],
+   "family": {
+    "hp": 1.5,
+    "atk": 1.15,
+    "def": 1.5,
+    "spd": 0.5
+   },
+   "stats": {
+    "hp": 185,
+    "mp": 60,
+    "atk": 105,
+    "def": 61,
+    "spd": 23,
+    "exp": 47,
+    "gold": 26,
+    "ml": 25
+   },
+   "image": "enemies/m24_golem",
+   "imageW": 190,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_mud",
+    0
+   ]
+  },
+  {
+   "index": 25,
+   "file": "m25_snake",
+   "name": "メデューサ",
+   "fam": "snake",
+   "pal": 2,
+   "reg": 4,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "bite"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 111,
+    "mp": 60,
+    "atk": 92,
+    "def": 37,
+    "spd": 47,
+    "exp": 47,
+    "gold": 26,
+    "ml": 25
+   },
+   "image": "enemies/m25_snake",
+   "imageW": 195,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "09_Medusa",
+    0
+   ]
+  },
+  {
+   "index": 26,
+   "file": "m26_shroom",
+   "name": "フハイダケ",
+   "fam": "shroom",
+   "pal": 2,
+   "reg": 4,
+   "ml": 26,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "poisonCloud"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.7
+   },
+   "stats": {
+    "hp": 129,
+    "mp": 62,
+    "atk": 81,
+    "def": 38,
+    "spd": 34,
+    "exp": 48,
+    "gold": 28,
+    "ml": 26
+   },
+   "image": "enemies/m26_shroom",
+   "imageW": 203,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_mush",
+    0
+   ]
+  },
+  {
+   "index": 27,
+   "file": "m27_eye",
+   "name": "スワンプアイ",
+   "fam": "eye",
+   "pal": 1,
+   "reg": 4,
+   "ml": 27,
+   "acts": [
+    "atk",
+    "silence",
+    "cryo"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1.05
+   },
+   "stats": {
+    "hp": 108,
+    "mp": 64,
+    "atk": 79,
+    "def": 37,
+    "spd": 53,
+    "exp": 50,
+    "gold": 30,
+    "ml": 27
+   },
+   "image": "enemies/m27_eye",
+   "imageW": 158,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_swamp",
+    0
+   ]
+  },
+  {
+   "index": 28,
+   "file": "m28_knight",
+   "name": "ゾンビナイト",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 4,
+   "ml": 28,
+   "acts": [
+    "atk",
+    "power",
+    "atk"
+   ],
+   "weak": "fire",
+   "family": {
+    "hp": 1.2,
+    "atk": 1.2,
+    "def": 1.3,
+    "spd": 0.85
+   },
+   "stats": {
+    "hp": 169,
+    "mp": 66,
+    "atk": 122,
+    "def": 59,
+    "spd": 44,
+    "exp": 51,
+    "gold": 32,
+    "ml": 28
+   },
+   "image": "enemies/m28_knight",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 29,
+   "file": "m29_spider",
+   "name": "ドクグモクイーン",
+   "fam": "spider",
+   "pal": 2,
+   "reg": 4,
+   "ml": 29,
+   "acts": [
+    "atk",
+    "web",
+    "poisonCloud"
+   ],
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1.15
+   },
+   "stats": {
+    "hp": 132,
+    "mp": 68,
+    "atk": 106,
+    "def": 42,
+    "spd": 62,
+    "exp": 53,
+    "gold": 35,
+    "ml": 29
+   },
+   "image": "enemies/m29_spider",
+   "imageW": 228,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "15_Arachne",
+    0
+   ]
+  },
+  {
+   "index": 30,
+   "file": "m30_jelly",
+   "name": "アイスゼリー",
+   "fam": "jelly",
+   "pal": 4,
+   "reg": 5,
+   "ml": 31,
+   "acts": [
+    "atk",
+    "cryo",
+    "defup"
+   ],
+   "weak": "fire",
+   "resist": "ice",
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 126,
+    "mp": 72,
+    "atk": 96,
+    "def": 45,
+    "spd": 46,
+    "exp": 56,
+    "gold": 39,
+    "ml": 31
+   },
+   "image": "enemies/m30_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "02_Slime",
+    315
+   ]
+  },
+  {
+   "index": 31,
+   "file": "m31_beast",
+   "name": "スノーウルフ",
+   "fam": "beast",
+   "pal": 2,
+   "reg": 5,
+   "ml": 32,
+   "acts": [
+    "atk",
+    "bite",
+    "howl",
+    "atk"
+   ],
+   "weak": "fire",
+   "family": {
+    "hp": 1,
+    "atk": 1.15,
+    "def": 0.85,
+    "spd": 1.2
+   },
+   "stats": {
+    "hp": 164,
+    "mp": 74,
+    "atk": 133,
+    "def": 44,
+    "spd": 71,
+    "exp": 57,
+    "gold": 42,
+    "ml": 32
+   },
+   "image": "enemies/m31_beast",
+   "imageW": 173,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 32,
+   "file": "m32_mage",
+   "name": "コオリノマドウシ",
+   "fam": "mage",
+   "pal": 1,
+   "reg": 5,
+   "ml": 33,
+   "acts": [
+    "atk",
+    "cryo",
+    "cryora",
+    "silence"
+   ],
+   "weak": "fire",
+   "resist": "ice",
+   "family": {
+    "hp": 0.85,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 144,
+    "mp": 76,
+    "atk": 96,
+    "def": 45,
+    "spd": 61,
+    "exp": 58,
+    "gold": 45,
+    "ml": 33
+   },
+   "image": "enemies/m32_mage",
+   "imageW": 220,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 33,
+   "file": "m33_ghost",
+   "name": "フロストゴースト",
+   "fam": "ghost",
+   "pal": 1,
+   "reg": 5,
+   "ml": 34,
+   "acts": [
+    "atk",
+    "cryo",
+    "breathIce1"
+   ],
+   "weak": "fire",
+   "resist": "ice",
+   "family": {
+    "hp": 0.85,
+    "atk": 0.9,
+    "def": 0.8,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 150,
+    "mp": 78,
+    "atk": 111,
+    "def": 44,
+    "spd": 69,
+    "exp": 60,
+    "gold": 47,
+    "ml": 34
+   },
+   "image": "enemies/m33_ghost",
+   "imageW": 192,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_frost",
+    0
+   ]
+  },
+  {
+   "index": 34,
+   "file": "m34_golem",
+   "name": "アイスゴーレム",
+   "fam": "golem",
+   "pal": 2,
+   "reg": 5,
+   "ml": 34,
+   "acts": [
+    "atk",
+    "power",
+    "breathIce1"
+   ],
+   "weak": "fire",
+   "resist": "ice",
+   "family": {
+    "hp": 1.5,
+    "atk": 1.15,
+    "def": 1.5,
+    "spd": 0.5
+   },
+   "stats": {
+    "hp": 264,
+    "mp": 78,
+    "atk": 141,
+    "def": 82,
+    "spd": 31,
+    "exp": 60,
+    "gold": 47,
+    "ml": 34
+   },
+   "image": "enemies/m34_golem",
+   "imageW": 197,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_iceogre",
+    0
+   ]
+  },
+  {
+   "index": 35,
+   "file": "m35_bird",
+   "name": "スノーグリフォン",
+   "fam": "bird",
+   "pal": 3,
+   "reg": 5,
+   "ml": 35,
+   "acts": [
+    "atk",
+    "double",
+    "breathIce1"
+   ],
+   "weak": "fire",
+   "family": {
+    "hp": 0.85,
+    "atk": 1,
+    "def": 0.8,
+    "spd": 1.35
+   },
+   "stats": {
+    "hp": 155,
+    "mp": 80,
+    "atk": 127,
+    "def": 45,
+    "spd": 87,
+    "exp": 61,
+    "gold": 50,
+    "ml": 35
+   },
+   "image": "enemies/m35_bird",
+   "imageW": 247,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_hawk",
+    180
+   ]
+  },
+  {
+   "index": 36,
+   "file": "m36_bone",
+   "name": "ガイコツケンシ",
+   "fam": "bone",
+   "pal": 1,
+   "reg": 6,
+   "ml": 37,
+   "acts": [
+    "atk",
+    "power",
+    "double"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.1,
+    "def": 1.05,
+    "spd": 0.9
+   },
+   "stats": {
+    "hp": 194,
+    "mp": 84,
+    "atk": 147,
+    "def": 62,
+    "spd": 61,
+    "exp": 64,
+    "gold": 56,
+    "ml": 37
+   },
+   "image": "enemies/m36_bone",
+   "imageW": 168,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_pirate",
+    0
+   ]
+  },
+  {
+   "index": 37,
+   "file": "m37_knight",
+   "name": "シャドウナイト",
+   "fam": "knight",
+   "pal": 1,
+   "reg": 6,
+   "ml": 38,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ],
+   "family": {
+    "hp": 1.2,
+    "atk": 1.2,
+    "def": 1.3,
+    "spd": 0.85
+   },
+   "stats": {
+    "hp": 241,
+    "mp": 86,
+    "atk": 164,
+    "def": 79,
+    "spd": 59,
+    "exp": 65,
+    "gold": 59,
+    "ml": 38
+   },
+   "image": "enemies/m37_knight",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "13_Dullahan",
+    60
+   ]
+  },
+  {
+   "index": 38,
+   "file": "m38_beast",
+   "name": "キマイラ",
+   "fam": "beast",
+   "pal": 3,
+   "reg": 6,
+   "ml": 39,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "bite"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.15,
+    "def": 0.85,
+    "spd": 1.2
+   },
+   "stats": {
+    "hp": 207,
+    "mp": 88,
+    "atk": 162,
+    "def": 53,
+    "spd": 86,
+    "exp": 67,
+    "gold": 62,
+    "ml": 39
+   },
+   "image": "enemies/m38_beast",
+   "imageW": 209,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "16_Chimera",
+    0
+   ]
+  },
+  {
+   "index": 39,
+   "file": "m39_eye",
+   "name": "ストーンアイ",
+   "fam": "eye",
+   "pal": 2,
+   "reg": 6,
+   "ml": 40,
+   "acts": [
+    "atk",
+    "glare",
+    "denmes"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1.05
+   },
+   "stats": {
+    "hp": 170,
+    "mp": 90,
+    "atk": 115,
+    "def": 54,
+    "spd": 77,
+    "exp": 68,
+    "gold": 65,
+    "ml": 40
+   },
+   "image": "enemies/m39_eye",
+   "imageW": 250,
+   "imageH": 195,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_seye",
+    0
+   ]
+  },
+  {
+   "index": 40,
+   "file": "m40_dragon",
+   "name": "ワイバーン",
+   "fam": "dragon",
+   "pal": 1,
+   "reg": 6,
+   "ml": 41,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "double"
+   ],
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 307,
+    "mp": 92,
+    "atk": 184,
+    "def": 79,
+    "spd": 71,
+    "exp": 69,
+    "gold": 68,
+    "ml": 41
+   },
+   "image": "enemies/m40_dragon",
+   "imageW": 250,
+   "imageH": 208,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_wyv",
+    0
+   ]
+  },
+  {
+   "index": 41,
+   "file": "m41_demon",
+   "name": "インプ",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 6,
+   "ml": 41,
+   "acts": [
+    "atk",
+    "yagra",
+    "silence",
+    "fusso"
+   ],
+   "family": {
+    "hp": 1.2,
+    "atk": 1.25,
+    "def": 1.1,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 263,
+    "mp": 92,
+    "atk": 184,
+    "def": 72,
+    "spd": 82,
+    "exp": 69,
+    "gold": 68,
+    "ml": 41
+   },
+   "image": "enemies/m41_demon",
+   "imageW": 249,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "05_Demon",
+    0
+   ]
+  },
+  {
+   "index": 42,
+   "file": "m42_mage",
+   "name": "ダークメイジ",
+   "fam": "mage",
+   "pal": 2,
+   "reg": 7,
+   "ml": 43,
+   "acts": [
+    "atk",
+    "denmes",
+    "cryora",
+    "fussora"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 197,
+    "mp": 96,
+    "atk": 124,
+    "def": 58,
+    "spd": 78,
+    "exp": 72,
+    "gold": 75,
+    "ml": 43
+   },
+   "image": "enemies/m42_mage",
+   "imageW": 220,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "10_DarkElf",
+    0
+   ]
+  },
+  {
+   "index": 43,
+   "file": "m43_bat",
+   "name": "デーモンバット",
+   "fam": "bat",
+   "pal": 2,
+   "reg": 7,
+   "ml": 44,
+   "acts": [
+    "atk",
+    "double",
+    "drainBite"
+   ],
+   "family": {
+    "hp": 0.7,
+    "atk": 0.9,
+    "def": 0.7,
+    "spd": 1.4
+   },
+   "stats": {
+    "hp": 167,
+    "mp": 98,
+    "atk": 142,
+    "def": 49,
+    "spd": 112,
+    "exp": 73,
+    "gold": 78,
+    "ml": 44
+   },
+   "image": "enemies/m43_bat",
+   "imageW": 228,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_garg",
+    0
+   ]
+  },
+  {
+   "index": 44,
+   "file": "m44_ghost",
+   "name": "ヴァンパイア",
+   "fam": "ghost",
+   "pal": 2,
+   "reg": 7,
+   "ml": 45,
+   "acts": [
+    "atk",
+    "sleepSong",
+    "denmes"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 0.9,
+    "def": 0.8,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 208,
+    "mp": 100,
+    "atk": 145,
+    "def": 57,
+    "spd": 90,
+    "exp": 75,
+    "gold": 82,
+    "ml": 45
+   },
+   "image": "enemies/m44_ghost",
+   "imageW": 204,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "08_Vampire",
+    0
+   ]
+  },
+  {
+   "index": 45,
+   "file": "m45_beast",
+   "name": "ミノタウロス",
+   "fam": "beast",
+   "pal": 4,
+   "reg": 7,
+   "ml": 46,
+   "acts": [
+    "atk",
+    "power",
+    "bite",
+    "howl"
+   ],
+   "family": {
+    "hp": 1,
+    "atk": 1.15,
+    "def": 0.85,
+    "spd": 1.2
+   },
+   "stats": {
+    "hp": 252,
+    "mp": 102,
+    "atk": 190,
+    "def": 62,
+    "spd": 100,
+    "exp": 76,
+    "gold": 86,
+    "ml": 46
+   },
+   "image": "enemies/m45_beast",
+   "imageW": 201,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "11_Minotaur",
+    0
+   ]
+  },
+  {
+   "index": 46,
+   "file": "m46_dragon",
+   "name": "ブラックドラゴン",
+   "fam": "dragon",
+   "pal": 2,
+   "reg": 7,
+   "ml": 47,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "power"
+   ],
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 362,
+    "mp": 104,
+    "atk": 211,
+    "def": 90,
+    "spd": 81,
+    "exp": 77,
+    "gold": 89,
+    "ml": 47
+   },
+   "image": "enemies/m46_dragon",
+   "imageW": 248,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_bdrag",
+    0
+   ]
+  },
+  {
+   "index": 47,
+   "file": "m47_knight",
+   "name": "デスナイト",
+   "fam": "knight",
+   "pal": 2,
+   "reg": 7,
+   "ml": 47,
+   "acts": [
+    "atk",
+    "power",
+    "double"
+   ],
+   "family": {
+    "hp": 1.2,
+    "atk": 1.2,
+    "def": 1.3,
+    "spd": 0.85
+   },
+   "stats": {
+    "hp": 310,
+    "mp": 104,
+    "atk": 202,
+    "def": 97,
+    "spd": 72,
+    "exp": 77,
+    "gold": 89,
+    "ml": 47
+   },
+   "image": "enemies/m47_knight",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "13_Dullahan",
+    0
+   ]
+  },
+  {
+   "index": 48,
+   "file": "m48_demon",
+   "name": "アークデーモン",
+   "fam": "demon",
+   "pal": 1,
+   "reg": 8,
+   "ml": 50,
+   "acts": [
+    "atk",
+    "power",
+    "yagzoma",
+    "denmesra"
+   ],
+   "family": {
+    "hp": 1.2,
+    "atk": 1.25,
+    "def": 1.1,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 334,
+    "mp": 110,
+    "atk": 224,
+    "def": 87,
+    "spd": 100,
+    "exp": 81,
+    "gold": 101,
+    "ml": 50
+   },
+   "image": "enemies/m48_demon",
+   "imageW": 188,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_fire",
+    0
+   ]
+  },
+  {
+   "index": 49,
+   "file": "m49_jelly",
+   "name": "カオスゼリー",
+   "fam": "jelly",
+   "pal": 5,
+   "reg": 8,
+   "ml": 49,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "defup"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 217,
+    "mp": 108,
+    "atk": 149,
+    "def": 70,
+    "spd": 71,
+    "exp": 80,
+    "gold": 97,
+    "ml": 49
+   },
+   "image": "enemies/m49_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "02_Slime",
+    225
+   ]
+  },
+  {
+   "index": 50,
+   "file": "m50_mage",
+   "name": "メイジロード",
+   "fam": "mage",
+   "pal": 3,
+   "reg": 8,
+   "ml": 51,
+   "acts": [
+    "denmesra",
+    "cryora",
+    "fussoraE",
+    "silence"
+   ],
+   "family": {
+    "hp": 0.85,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 242,
+    "mp": 112,
+    "atk": 146,
+    "def": 69,
+    "spd": 92,
+    "exp": 82,
+    "gold": 105,
+    "ml": 51
+   },
+   "image": "enemies/m50_mage",
+   "imageW": 167,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_mlord",
+    0
+   ]
+  },
+  {
+   "index": 51,
+   "file": "m51_dragon",
+   "name": "ドラゴンロード",
+   "fam": "dragon",
+   "pal": 3,
+   "reg": 8,
+   "ml": 53,
+   "acts": [
+    "atk",
+    "breathFire3",
+    "power"
+   ],
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 418,
+    "mp": 116,
+    "atk": 237,
+    "def": 101,
+    "spd": 91,
+    "exp": 85,
+    "gold": 113,
+    "ml": 53
+   },
+   "image": "enemies/m51_dragon",
+   "imageW": 210,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_drake",
+    0
+   ]
+  },
+  {
+   "index": 52,
+   "file": "m52_golem",
+   "name": "ガーディアン",
+   "fam": "golem",
+   "pal": 3,
+   "reg": 8,
+   "ml": 52,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ],
+   "family": {
+    "hp": 1.5,
+    "atk": 1.15,
+    "def": 1.5,
+    "spd": 0.5
+   },
+   "stats": {
+    "hp": 438,
+    "mp": 114,
+    "atk": 214,
+    "def": 124,
+    "spd": 47,
+    "exp": 84,
+    "gold": 109,
+    "ml": 52
+   },
+   "image": "enemies/m52_golem",
+   "imageW": 192,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_robot",
+    0
+   ]
+  },
+  {
+   "index": 53,
+   "file": "m53_eye",
+   "name": "デスアイ",
+   "fam": "eye",
+   "pal": 3,
+   "reg": 8,
+   "ml": 51,
+   "acts": [
+    "glare",
+    "denmes",
+    "silence",
+    "atk"
+   ],
+   "family": {
+    "hp": 0.8,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1.05
+   },
+   "stats": {
+    "hp": 228,
+    "mp": 112,
+    "atk": 146,
+    "def": 69,
+    "spd": 97,
+    "exp": 82,
+    "gold": 105,
+    "ml": 51
+   },
+   "image": "enemies/m53_eye",
+   "imageW": 148,
+   "imageH": 210,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "n_deye",
+    0
+   ]
+  }
+ ],
+ "rare": {
+  "file": "rare_jelly",
+  "name": "ミスリルゼリー",
+  "fam": "jelly",
+  "pal": 6,
+  "reg": -1,
+  "ml": 0,
+  "acts": [
+   "atk",
+   "yag",
+   "flee"
+  ],
+  "metal": true,
+  "family": {
+   "hp": 0.8,
+   "atk": 0.85,
+   "def": 0.9,
+   "spd": 0.8
+  },
+  "stats": {
+   "hp": 5,
+   "mp": 20,
+   "atk": 32,
+   "def": 1200,
+   "spd": 70,
+   "exp": 470,
+   "gold": 30,
+   "ml": 10
+  },
+  "image": "enemies/rare_jelly",
+  "imageW": 250,
+  "imageH": 171,
+  "procedural": false,
+  "inArtMap": false,
+  "art": null
+ },
+ "eacts": {
+  "atk": {
+   "name": "こうげき"
+  },
+  "power": {
+   "name": "痛恨",
+   "mul": 1.9,
+   "msg": "痛恨の一撃をはなった!"
+  },
+  "double": {
+   "name": "2回攻撃",
+   "msg": "すばやく2回攻撃した!"
+  },
+  "bite": {
+   "name": "かみつき",
+   "mul": 1.3,
+   "msg": "するどい牙でかみついた!"
+  },
+  "drainBite": {
+   "name": "吸血",
+   "mul": 1.1,
+   "drain": true,
+   "msg": "血を吸った!"
+  },
+  "poisonAtk": {
+   "name": "毒攻撃",
+   "mul": 1,
+   "st": "poison",
+   "rate": 0.4,
+   "msg": "毒のある攻撃をしてきた!"
+  },
+  "sleepSpore": {
+   "name": "眠り胞子",
+   "st": "sleep",
+   "rate": 0.35,
+   "all": true,
+   "msg": "眠りの胞子をまきちらした!"
+  },
+  "sleepSong": {
+   "name": "悪夢の歌",
+   "st": "sleep",
+   "rate": 0.4,
+   "all": true,
+   "msg": "悪夢の歌をうたった!"
+  },
+  "poisonCloud": {
+   "name": "毒の霧",
+   "st": "poison",
+   "rate": 0.5,
+   "all": true,
+   "msg": "毒の霧をはいた!"
+  },
+  "web": {
+   "name": "糸",
+   "st": "paralyze",
+   "rate": 0.3,
+   "msg": "ねばつく糸をはいた!"
+  },
+  "glare": {
+   "name": "にらみ",
+   "st": "paralyze",
+   "rate": 0.3,
+   "msg": "あやしくにらみつけた!"
+  },
+  "silence": {
+   "name": "ちんもくの霧",
+   "st": "silence",
+   "rate": 0.45,
+   "all": true,
+   "msg": "ちんもくの霧をはいた!"
+  },
+  "howl": {
+   "name": "遠吠え",
+   "selfbuff": "atk",
+   "msg": "遠吠えで力をためた!"
+  },
+  "defup": {
+   "name": "硬化",
+   "selfbuff": "def",
+   "msg": "体を硬くした!"
+  },
+  "breathFire1": {
+   "name": "火の息",
+   "breath": [
+    14,
+    22
+   ],
+   "elem": "fire",
+   "msg": "火の息をはいた!"
+  },
+  "breathFire2": {
+   "name": "はげしい炎",
+   "breath": [
+    38,
+    52
+   ],
+   "elem": "fire",
+   "msg": "はげしい炎をはいた!"
+  },
+  "breathFire3": {
+   "name": "灼熱の業火",
+   "breath": [
+    85,
+    110
+   ],
+   "elem": "fire",
+   "msg": "灼熱の業火をはいた!"
+  },
+  "breathIce1": {
+   "name": "冷たい息",
+   "breath": [
+    16,
+    24
+   ],
+   "elem": "ice",
+   "msg": "冷たい息をはいた!"
+  },
+  "breathIce2": {
+   "name": "こごえる吹雪",
+   "breath": [
+    42,
+    58
+   ],
+   "elem": "ice",
+   "msg": "こごえる吹雪をはいた!"
+  },
+  "breathIce3": {
+   "name": "絶対零度",
+   "breath": [
+    90,
+    120
+   ],
+   "elem": "ice",
+   "msg": "絶対零度の吹雪をはいた!"
+  },
+  "yag": {
+   "spell": "yag"
+  },
+  "yagra": {
+   "spell": "yagra"
+  },
+  "yagzoma": {
+   "spell": "yagzoma"
+  },
+  "cryo": {
+   "spell": "cryo"
+  },
+  "cryora": {
+   "spell": "cryora"
+  },
+  "denmes": {
+   "spell": "denmes"
+  },
+  "denmesra": {
+   "spell": "denmesra"
+  },
+  "gamma": {
+   "spell": "gamma"
+  },
+  "fusso": {
+   "heal": [
+    28,
+    36
+   ],
+   "msg": "ケアルをとなえた!"
+  },
+  "fussoraE": {
+   "heal": [
+    90,
+    120
+   ],
+   "msg": "ケアルラをとなえた!"
+  },
+  "flee": {
+   "flee": true
+  },
+  "vxThrust": {
+   "name": "黒槍・穿",
+   "mul": 1.7,
+   "msg": "黒い 槍で まっすぐに 穿った!"
+  },
+  "vxFlame": {
+   "name": "黒炎薙ぎ",
+   "breath": [
+    78,
+    100
+   ],
+   "elem": "dark",
+   "msg": "黒い 炎の 槍を 横薙ぎに はらった!"
+  },
+  "vxMist": {
+   "name": "蝕の帳",
+   "st": "silence",
+   "rate": 0.4,
+   "all": true,
+   "msg": "兜の すき間から、黒い 霧を 吐いた!"
+  },
+  "vxStare": {
+   "name": "門番の目",
+   "st": "paralyze",
+   "rate": 0.32,
+   "msg": "兜の 奥から、じっと 見すえた……"
+  }
+ },
+ "family": {
+  "jelly": {
+   "hp": 0.8,
+   "atk": 0.85,
+   "def": 0.9,
+   "spd": 0.8
+  },
+  "bat": {
+   "hp": 0.7,
+   "atk": 0.9,
+   "def": 0.7,
+   "spd": 1.4
+  },
+  "beast": {
+   "hp": 1,
+   "atk": 1.15,
+   "def": 0.85,
+   "spd": 1.2
+  },
+  "snake": {
+   "hp": 0.9,
+   "atk": 1,
+   "def": 0.9,
+   "spd": 1
+  },
+  "shroom": {
+   "hp": 1,
+   "atk": 0.85,
+   "def": 0.9,
+   "spd": 0.7
+  },
+  "bone": {
+   "hp": 1,
+   "atk": 1.1,
+   "def": 1.05,
+   "spd": 0.9
+  },
+  "ghost": {
+   "hp": 0.85,
+   "atk": 0.9,
+   "def": 0.8,
+   "spd": 1.1
+  },
+  "golem": {
+   "hp": 1.5,
+   "atk": 1.15,
+   "def": 1.5,
+   "spd": 0.5
+  },
+  "dragon": {
+   "hp": 1.4,
+   "atk": 1.25,
+   "def": 1.2,
+   "spd": 0.95
+  },
+  "mage": {
+   "hp": 0.85,
+   "atk": 0.8,
+   "def": 0.85,
+   "spd": 1
+  },
+  "knight": {
+   "hp": 1.2,
+   "atk": 1.2,
+   "def": 1.3,
+   "spd": 0.85
+  },
+  "plant": {
+   "hp": 1.1,
+   "atk": 0.95,
+   "def": 0.9,
+   "spd": 0.6
+  },
+  "spider": {
+   "hp": 0.9,
+   "atk": 1,
+   "def": 0.9,
+   "spd": 1.15
+  },
+  "eye": {
+   "hp": 0.8,
+   "atk": 0.8,
+   "def": 0.85,
+   "spd": 1.05
+  },
+  "demon": {
+   "hp": 1.2,
+   "atk": 1.25,
+   "def": 1.1,
+   "spd": 1.1
+  },
+  "bird": {
+   "hp": 0.85,
+   "atk": 1,
+   "def": 0.8,
+   "spd": 1.35
+  }
+ }
+}

@@ -1,0 +1,2221 @@
+{
+ "spells": {
+  "fusso": {
+   "name": "ケアル",
+   "mp": 3,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    28,
+    36
+   ],
+   "field": true,
+   "desc": "味方1人のHPを約30回復"
+  },
+  "fussora": {
+   "name": "ケアルラ",
+   "mp": 6,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    85,
+    100
+   ],
+   "field": true,
+   "desc": "味方1人のHPを約90回復"
+  },
+  "fussoma": {
+   "name": "ケアルガ",
+   "mp": 10,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    999,
+    999
+   ],
+   "field": true,
+   "desc": "味方1人のHPを全回復"
+  },
+  "fussoraM": {
+   "name": "ケアルジャ",
+   "mp": 18,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    140,
+    170
+   ],
+   "field": true,
+   "desc": "味方全員のHPを約150回復"
+  },
+  "oral": {
+   "name": "ホーリーブレス",
+   "mp": 24,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    90,
+    110
+   ],
+   "cureAll": true,
+   "desc": "聖なる息吹で全員を回復し、状態異常もなおす"
+  },
+  "rinse": {
+   "name": "ポイゾナ",
+   "mp": 2,
+   "kind": "cure",
+   "tgt": "ally",
+   "cure": [
+    "poison"
+   ],
+   "field": true,
+   "desc": "味方1人の毒をなおす"
+  },
+  "saliva": {
+   "name": "エスナ",
+   "mp": 3,
+   "kind": "cure",
+   "tgt": "ally",
+   "cure": [
+    "sleep",
+    "paralyze",
+    "silence",
+    "poison"
+   ],
+   "desc": "眠り・麻痺・沈黙・毒をなおす"
+  },
+  "revasc": {
+   "name": "レイズ",
+   "mp": 15,
+   "kind": "revive",
+   "tgt": "ally",
+   "ratio": 0.5,
+   "field": true,
+   "desc": "戦闘不能の味方をHP半分で蘇生(確率)",
+   "rate": 0.6
+  },
+  "revascM": {
+   "name": "アレイズ",
+   "mp": 30,
+   "kind": "revive",
+   "tgt": "ally",
+   "ratio": 1,
+   "field": true,
+   "desc": "戦闘不能の味方を確実に全回復で蘇生",
+   "rate": 1
+  },
+  "yag": {
+   "name": "ファイア",
+   "mp": 2,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    12,
+    18
+   ],
+   "elem": "fire",
+   "desc": "炎で敵1体を焼く"
+  },
+  "yagra": {
+   "name": "ファイラ",
+   "mp": 6,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    30,
+    42
+   ],
+   "elem": "fire",
+   "desc": "炎の渦で敵1グループを焼く"
+  },
+  "yagzoma": {
+   "name": "ファイガ",
+   "mp": 16,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    210,
+    260
+   ],
+   "elem": "fire",
+   "desc": "灼熱の大火球で敵1体に大ダメージ"
+  },
+  "cryo": {
+   "name": "ブリザド",
+   "mp": 3,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    22,
+    30
+   ],
+   "elem": "ice",
+   "desc": "冷気で敵1体を凍てつかせる"
+  },
+  "cryora": {
+   "name": "ブリザラ",
+   "mp": 8,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    62,
+    80
+   ],
+   "elem": "ice",
+   "desc": "氷の嵐で敵1グループを凍てつかせる"
+  },
+  "denmes": {
+   "name": "サンダー",
+   "mp": 8,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    72,
+    92
+   ],
+   "elem": "thunder",
+   "desc": "雷を落として敵1体にダメージ"
+  },
+  "denmesra": {
+   "name": "サンダガ",
+   "mp": 15,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    115,
+    150
+   ],
+   "elem": "thunder",
+   "desc": "激しい雷で敵全体にダメージ"
+  },
+  "xray": {
+   "name": "ホーリー",
+   "mp": 12,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    85,
+    110
+   ],
+   "elem": "light",
+   "desc": "聖なる光で敵全体にダメージ(耐性無視)"
+  },
+  "gamma": {
+   "name": "アルテマ",
+   "mp": 40,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    230,
+    290
+   ],
+   "elem": "light",
+   "desc": "究極の光で敵全体に大ダメージ"
+  },
+  "xylo": {
+   "name": "スリプル",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "group",
+   "st": "sleep",
+   "rate": 0.6,
+   "desc": "敵1グループを眠らせる"
+  },
+  "shoki": {
+   "name": "スリプルガ",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "sleep",
+   "rate": 0.5,
+   "desc": "敵全体を眠らせる"
+  },
+  "mouthlock": {
+   "name": "サイレス",
+   "mp": 4,
+   "kind": "status",
+   "tgt": "group",
+   "st": "silence",
+   "rate": 0.6,
+   "desc": "敵1グループを沈黙させ、魔法を封じる"
+  },
+  "sealant": {
+   "name": "プロテス",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "味方全員のまもりを上げる"
+  },
+  "adrena": {
+   "name": "ブレイブ",
+   "mp": 5,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "desc": "味方全員のちからを上げる"
+  },
+  "suction": {
+   "name": "アスピル",
+   "mp": 0,
+   "kind": "drain",
+   "tgt": "enemy",
+   "pw": [
+    6,
+    12
+   ],
+   "desc": "敵1体のMPを吸い取る"
+  },
+  "recall": {
+   "name": "ルーラ",
+   "mp": 0,
+   "kind": "warp",
+   "tgt": "field",
+   "fieldOnly": true,
+   "desc": "一度訪れた町や ダンジョンの入口へ 一瞬で移動する(MP 0)"
+  },
+  "dejon": {
+   "name": "デジョン",
+   "mp": 4,
+   "kind": "escape",
+   "tgt": "field",
+   "fieldOnly": true,
+   "desc": "ダンジョンや塔から一瞬で外へ脱出する"
+  },
+  "scan": {
+   "name": "ライブラ",
+   "mp": 2,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "nk_leaf": {
+   "name": "リーフカッター",
+   "mp": 3,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    16,
+    22
+   ],
+   "desc": "鋭い 木の葉で 敵1体を 切り裂く"
+  },
+  "nk_leafstorm": {
+   "name": "このはの あらし",
+   "mp": 7,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    46,
+    60
+   ],
+   "desc": "木の葉の 渦で 敵1グループを 切り裂く"
+  },
+  "nk_gaia": {
+   "name": "もりの いかり",
+   "mp": 18,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    150,
+    190
+   ],
+   "desc": "森じゅうの 力を 借りて 敵全体を 打つ"
+  },
+  "nk_breath": {
+   "name": "ほのおの いき",
+   "mp": 4,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    14,
+    20
+   ],
+   "elem": "fire",
+   "desc": "小さな 炎を 吐いて 敵全体を 焼く"
+  },
+  "nk_breath2": {
+   "name": "しゃくねつの いき",
+   "mp": 12,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    92,
+    120
+   ],
+   "elem": "fire",
+   "desc": "灼熱の 炎を 吐いて 敵全体を 焼く"
+  },
+  "nk_breath3": {
+   "name": "りゅうおうの いき",
+   "mp": 26,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    220,
+    270
+   ],
+   "elem": "fire",
+   "desc": "竜の 王の 炎で 敵全体を 焼きつくす"
+  },
+  "nk_waltz": {
+   "name": "たまゆらの ワルツ",
+   "mp": 20,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    125,
+    155
+   ],
+   "elem": "ice",
+   "desc": "鬼火と 踊る 凍える 輪舞。敵全体に ダメージ"
+  },
+  "nk_lily": {
+   "name": "白百合の うた",
+   "mp": 16,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    110,
+    130
+   ],
+   "cureAll": true,
+   "desc": "子守歌で 全員の HPを 回復し、状態異常も なおす"
+  },
+  "nkh_ciel": {
+   "name": "しらゆりの いのり",
+   "mp": 14,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    80,
+    100
+   ],
+   "cureAll": true,
+   "desc": "白百合の 祈りで 全員の HPを 回復し、状態異常も なおす(シエルとの 絆)"
+  },
+  "nkx_ciel": {
+   "name": "にばんの うた",
+   "mp": 22,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    160,
+    200
+   ],
+   "cureAll": true,
+   "desc": "子守唄の 二番で 全員を 大きく 回復し、状態異常も なおす(絆10)"
+  }
+ },
+ "skills": {
+  "scaling": {
+   "name": "ブレイバー",
+   "mp": 2,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.5,
+   "desc": "跳び上がって斬り下ろす 1.5倍攻撃"
+  },
+  "rootplane": {
+   "name": "アーマーブレイク",
+   "mp": 3,
+   "kind": "debuff",
+   "tgt": "enemy",
+   "stat": "def",
+   "desc": "敵1体のまもりを下げる"
+  },
+  "extract": {
+   "name": "ざんてつけん",
+   "mp": 5,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1,
+   "ko": 0.18,
+   "desc": "一定確率で敵を一刀両断(ボスには効かない)"
+  },
+  "turbine": {
+   "name": "みだれうち",
+   "mp": 8,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.65,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "ランダムな敵に3〜4回斬りかかる"
+  },
+  "occlus": {
+   "name": "パワーブレイク",
+   "mp": 4,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "atk",
+   "desc": "敵1グループのちからを下げる"
+  },
+  "implant": {
+   "name": "聖剣技レガリア",
+   "mp": 15,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 3,
+   "desc": "聖剣の光を解き放つ 3倍攻撃"
+  },
+  "floss": {
+   "name": "あしばらい",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.55,
+   "desc": "敵1体を転ばせ、しばらく動けなくする"
+  },
+  "brushing": {
+   "name": "かまいたち",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.7,
+   "desc": "真空の刃で敵全体を切り裂く"
+  },
+  "pmtc": {
+   "name": "いのり",
+   "mp": 5,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    28,
+    36
+   ],
+   "desc": "祈りを捧げ、全員のHPを少し回復"
+  },
+  "casting": {
+   "name": "ヘビースマッシュ",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.8,
+   "desc": "渾身の力で叩きつける 1.8倍攻撃"
+  },
+  "polish": {
+   "name": "ためる",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "atk",
+   "desc": "力をためて、自分のちからを大きく上げる"
+  },
+  "solder": {
+   "name": "てっぺき",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "身構えて、自分のまもりを大きく上げる"
+  },
+  "impress": {
+   "name": "みやぶる",
+   "mp": 0,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "denture": {
+   "name": "アースブレイク",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1,
+   "desc": "大地を割り、敵全体を薙ぎ払う"
+  },
+  "metalbond": {
+   "name": "まもりのじん",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "味方全員のまもりを大きく上げる"
+  },
+  "cadcam": {
+   "name": "メテオレイン",
+   "mp": 14,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    5,
+    5
+   ],
+   "desc": "星の雨のような連撃 ランダムに5回攻撃"
+  },
+  "shield": {
+   "name": "マジックウォール",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "魔力の壁で全員のまもりを上げる"
+  },
+  "contrast": {
+   "name": "みとおす",
+   "mp": 0,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "steal": {
+   "name": "ぬすむ",
+   "mp": 0,
+   "kind": "steal",
+   "tgt": "enemy",
+   "desc": "敵1体から道具やお金を盗む"
+  },
+  "dual": {
+   "name": "にとうりゅう",
+   "mp": 3,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.85,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "双剣で同じ敵を2回斬る"
+  },
+  "venom": {
+   "name": "どくのやいば",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.1,
+   "st": "poison",
+   "rate": 0.7,
+   "desc": "毒を塗った刃で斬る。毒にすることがある"
+  },
+  "shuriken": {
+   "name": "しゅりけん",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.75,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "手裏剣を投げ、ランダムに3〜4回攻撃"
+  },
+  "mirage": {
+   "name": "かげぶんしん",
+   "mp": 5,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "分身を生み出し、自分のまもりを大きく上げる"
+  },
+  "smoke": {
+   "name": "えんまく",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "煙幕で全員の姿をくらまし、まもりを上げる"
+  },
+  "assassin": {
+   "name": "あんさつけん",
+   "mp": 9,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.4,
+   "ko": 0.25,
+   "desc": "急所を突く。一定確率で一撃必殺(ボスには効かない)"
+  },
+  "oboro": {
+   "name": "おぼろづき",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.95,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "月影の連撃 ランダムに4〜5回攻撃"
+  },
+  "nk_puru": {
+   "name": "ぷるぷるボディ",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "体を ぷるんと ふるわせ、自分の まもりを 大きく 上げる"
+  },
+  "nk_bubble": {
+   "name": "あわぶく シャワー",
+   "mp": 5,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    26,
+    34
+   ],
+   "desc": "いやしの 泡で 全員の HPを 少し 回復"
+  },
+  "nk_tackle": {
+   "name": "ぷるるん タックル",
+   "mp": 2,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.5,
+   "desc": "体ごと はずんで ぶつかる 1.5倍攻撃"
+  },
+  "nk_peck": {
+   "name": "つつきまわす",
+   "mp": 2,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "同じ 敵を すばやく 2回 つつく"
+  },
+  "nk_feather": {
+   "name": "はねの あらし",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.75,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "鋭い 羽を 飛ばし、ランダムに 3〜4回 攻撃"
+  },
+  "nk_wingtrip": {
+   "name": "めくらまし",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.55,
+   "desc": "目の 前で 羽ばたき、敵1体を ひるませる"
+  },
+  "nk_gobrush": {
+   "name": "ゴブリンラッシュ",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "同じ 敵に 2〜3回 斬りかかる"
+  },
+  "nk_shieldbash": {
+   "name": "シールドバッシュ",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.5,
+   "desc": "盾で 殴りつけ、敵1体を しびれさせる"
+  },
+  "nk_claw": {
+   "name": "ドラゴンクロー",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.6,
+   "desc": "小さな 爪で 引っかく 1.6倍攻撃"
+  },
+  "nk_rock": {
+   "name": "いわおとし",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.9,
+   "desc": "岩の 拳を 振りおろす 1.9倍攻撃"
+  },
+  "nk_rockslide": {
+   "name": "いわなだれ",
+   "mp": 12,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.25,
+   "desc": "岩を 崩して 敵全体を 押しつぶす"
+  },
+  "nk_wisp": {
+   "name": "おにびの まい",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "鬼火を 飛ばし、ランダムに 3〜4回 攻撃"
+  },
+  "nk_blueflame": {
+   "name": "蒼炎剣",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.4,
+   "desc": "魂の 青い 炎を 剣に 宿す 2.4倍攻撃"
+  },
+  "nk_oath": {
+   "name": "騎士の ちかい",
+   "mp": 6,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "盾を かかげて 誓い、全員の まもりを 上げる"
+  },
+  "nkb_puru": {
+   "name": "ねばねば ボディ",
+   "mp": 4,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "ねばる 体で 敵1グループに からみつき、まもりを 下げる"
+  },
+  "nkb_pokkle": {
+   "name": "せいれいの しずく",
+   "mp": 9,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    55,
+    70
+   ],
+   "desc": "精霊樹の しずくで 全員の HPを 回復する"
+  },
+  "nkb_ciel": {
+   "name": "ゆりかごの うた",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "sleep",
+   "rate": 0.45,
+   "desc": "やさしい 子守歌で 敵全体を 眠りに さそう"
+  },
+  "nkb_kohaku": {
+   "name": "きばと つめ",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.9,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "牙と 爪で 同じ 敵に 2〜3回 かみつく"
+  },
+  "nkb_grin": {
+   "name": "むれの ほうこう",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "twice": true,
+   "desc": "群れを 呼ぶ 雄たけびで 全員の 攻撃力を 大きく 上げる"
+  },
+  "nkb_yata": {
+   "name": "くろはねの まい",
+   "mp": 7,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "paralyze",
+   "rate": 0.4,
+   "desc": "黒い 羽を 舞わせ、敵全体を ひるませる"
+  },
+  "nkb_iwao": {
+   "name": "だいちの かべ",
+   "mp": 7,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "岩の 壁を 立て、全員の まもりを 大きく 上げる"
+  },
+  "nkb_lux": {
+   "name": "月光の 一閃",
+   "mp": 14,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.35,
+   "desc": "月の 光を まとった 剣で 敵全体を なぎはらう"
+  },
+  "nkh_puru": {
+   "name": "ぷるるん スラッシュ",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.8,
+   "desc": "仲間と はずんで 斬りこむ 1.8倍攻撃(プルルとの 絆)"
+  },
+  "nkh_pokkle": {
+   "name": "このはの いやし",
+   "mp": 8,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    48,
+    62
+   ],
+   "desc": "木の葉の 光で 全員の HPを 回復(ポックルとの 絆)"
+  },
+  "nkh_kohaku": {
+   "name": "りゅうの つるぎ",
+   "mp": 7,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.2,
+   "desc": "竜の 炎を 宿した 2.2倍攻撃(コハクとの 絆)"
+  },
+  "nkh_grin": {
+   "name": "きずなの れんげき",
+   "mp": 8,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.85,
+   "hits": [
+    3,
+    3
+   ],
+   "desc": "同じ 敵に 3回 斬りかかる(グリンとの 絆)"
+  },
+  "nkh_yata": {
+   "name": "かぜきりの つるぎ",
+   "mp": 9,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "風を 切って ランダムに 4〜5回 攻撃(ヤタとの 絆)"
+  },
+  "nkh_iwao": {
+   "name": "まもりの ちかい",
+   "mp": 5,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "全員の まもりを 上げる(イワオとの 絆)"
+  },
+  "nkh_lux": {
+   "name": "蒼月の 剣",
+   "mp": 12,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.6,
+   "desc": "青い 月の 光を 宿す 2.6倍攻撃(ルクスとの 絆)"
+  },
+  "vx_pierce": {
+   "name": "黒槍・穿",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.75,
+   "desc": "槍を まっすぐに 突き通す 1.75倍攻撃"
+  },
+  "vx_guard": {
+   "name": "門番の 構え",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "槍を 立てて 構え、自分の まもりを 大きく 上げる"
+  },
+  "vx_sweep": {
+   "name": "黒炎薙ぎ",
+   "mp": 9,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.85,
+   "desc": "槍の 炎で 敵全体を 薙ぎはらう"
+  },
+  "vx_rain": {
+   "name": "月下連槍",
+   "mp": 13,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "月の 下の 連続突き ランダムに 4〜5回 攻撃"
+  },
+  "vx_oath": {
+   "name": "盾の 誓い",
+   "mp": 10,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "「今度は 守る」――味方全員の まもりを 大きく 上げる"
+  },
+  "vx_lily": {
+   "name": "白百合の 一閃",
+   "mp": 18,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 3.1,
+   "desc": "運ぶためでなく 届けるための 槍 3.1倍攻撃(交流で 覚える)"
+  },
+  "nkb2_puru": {
+   "name": "ぷるるん ダイブ",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "はずむ 体で 同じ 敵に 2〜3回 体当たり"
+  },
+  "nkx_puru": {
+   "name": "せかいの はての ちず",
+   "mp": 16,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.25,
+   "desc": "旅の すべてを ぶつける 全体攻撃(絆10)"
+  },
+  "nkb2_pokkle": {
+   "name": "ねっこの まもり",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "大地の 根で 全員の まもりを 上げる"
+  },
+  "nkx_pokkle": {
+   "name": "はなざかりの いのり",
+   "mp": 20,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    120,
+    150
+   ],
+   "desc": "咲いた 精霊樹の 力で 全員を 大きく 回復(絆10)"
+  },
+  "nkb2_ciel": {
+   "name": "つきかげの うた",
+   "mp": 9,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "paralyze",
+   "rate": 0.42,
+   "desc": "月影の 歌で 敵全体の 動きを 止める"
+  },
+  "nkb2_kohaku": {
+   "name": "こおりの いぶき",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.95,
+   "desc": "母竜から 受けついだ 氷の 息で 敵全体を 攻撃"
+  },
+  "nkx_kohaku": {
+   "name": "りゅうの つばさ",
+   "mp": 18,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.85,
+   "hits": [
+    5,
+    6
+   ],
+   "desc": "大きく なった 翼で 5〜6回 襲いかかる(絆10)"
+  },
+  "nkb2_grin": {
+   "name": "たての かまえ",
+   "mp": 3,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "群れの 盾を 構え、自分の まもりを 大きく 上げる"
+  },
+  "nkx_grin": {
+   "name": "はぐれの いっとう",
+   "mp": 15,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.7,
+   "desc": "はぐれ者の 意地を こめた 2.7倍攻撃(絆10)"
+  },
+  "nkb2_yata": {
+   "name": "かざきり",
+   "mp": 6,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "風を 切る 羽で 敵1グループの まもりを 下げる"
+  },
+  "nkx_yata": {
+   "name": "わたりの かぜ",
+   "mp": 17,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    5,
+    6
+   ],
+   "desc": "渡りの 群れの 風で 5〜6回 攻撃(絆10)"
+  },
+  "nkb2_iwao": {
+   "name": "リリアの はな",
+   "mp": 10,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    60,
+    80
+   ],
+   "desc": "肩の 小さな 花が 全員の HPを 回復する"
+  },
+  "nkx_iwao": {
+   "name": "だいちの いかり",
+   "mp": 16,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.45,
+   "desc": "守るために 振るう 拳で 敵全体を 打つ(絆10)"
+  },
+  "nkb2_lux": {
+   "name": "しろがねの 誓い",
+   "mp": 9,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "atk",
+   "desc": "白銀騎士の 構えで 敵1グループの ちからを 下げる"
+  },
+  "nkx_lux": {
+   "name": "あけぼのの 剣",
+   "mp": 20,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.65,
+   "desc": "夜明けの 光を 宿す 全体攻撃(絆10)"
+  },
+  "kz_rin5": {
+   "name": "エルナの 子守唄",
+   "mp": 12,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    60,
+    80
+   ],
+   "desc": "母の 歌で 全員の HPを 回復する(交流5)"
+  },
+  "kz_rin10": {
+   "name": "泣いていい いのり",
+   "mp": 26,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    150,
+    190
+   ],
+   "desc": "涙ごと 包む 祈りで 全員を 大きく 回復(交流10)"
+  },
+  "kz_ganz5": {
+   "name": "焼き入れ",
+   "mp": 10,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "desc": "仲間の 武器を 打ちなおし、全員の ちからを 上げる(交流5)"
+  },
+  "kz_ganz10": {
+   "name": "ガルド直伝 二度打ち",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 1.3,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "親父の 槌筋で 同じ 敵を 2回 打つ(交流10)"
+  },
+  "kz_salt5": {
+   "name": "弱点講義",
+   "mp": 6,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "急所を 言いあて、敵1グループの まもりを 下げる(交流5)"
+  },
+  "kz_salt10": {
+   "name": "痛みの学",
+   "mp": 18,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    100,
+    130
+   ],
+   "desc": "痛みを 正しく 手当てし、全員を 回復(交流10)"
+  },
+  "kz_nox5": {
+   "name": "影ぬい",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.7,
+   "desc": "影に 短剣を 突き立て、敵1体の 動きを 止める(交流5)"
+  },
+  "kz_nox10": {
+   "name": "霧の とばり",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "霧に まぎれて 4〜5回 斬りつける(交流10)"
+  },
+  "kz_masha5": {
+   "name": "帰り道の 結界",
+   "mp": 9,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "転移の 目印で 全員の まもりを 上げる(交流5)"
+  },
+  "kz_masha10": {
+   "name": "ただいまの 灯",
+   "mp": 22,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    110,
+    140
+   ],
+   "desc": "帰る 場所の 灯で 全員を 大きく 回復(交流10)"
+  },
+  "kz_vice5": {
+   "name": "ひと思いに",
+   "mp": 8,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.2,
+   "desc": "「痛みは 長引かせるな」――急所を 一突き 2.2倍攻撃(交流5)"
+  }
+ },
+ "learn": {
+  "hero": {
+   "spells": [
+    [
+     3,
+     "fusso"
+    ],
+    [
+     5,
+     "yag"
+    ],
+    [
+     8,
+     "xylo"
+    ],
+    [
+     10,
+     "recall"
+    ],
+    [
+     14,
+     "rinse"
+    ],
+    [
+     16,
+     "fussora"
+    ],
+    [
+     19,
+     "yagra"
+    ],
+    [
+     24,
+     "denmes"
+    ],
+    [
+     27,
+     "sealant"
+    ],
+    [
+     32,
+     "fussoma"
+    ],
+    [
+     38,
+     "denmesra"
+    ],
+    [
+     42,
+     "revasc"
+    ],
+    [
+     48,
+     "fussoraM"
+    ]
+   ],
+   "skills": [
+    [
+     4,
+     "scaling"
+    ],
+    [
+     12,
+     "rootplane"
+    ],
+    [
+     22,
+     "extract"
+    ],
+    [
+     30,
+     "turbine"
+    ],
+    [
+     35,
+     "occlus"
+    ],
+    [
+     45,
+     "implant"
+    ]
+   ]
+  },
+  "rin": {
+   "spells": [
+    [
+     1,
+     "fusso"
+    ],
+    [
+     3,
+     "rinse"
+    ],
+    [
+     5,
+     "xylo"
+    ],
+    [
+     6,
+     "dejon"
+    ],
+    [
+     7,
+     "saliva"
+    ],
+    [
+     9,
+     "sealant"
+    ],
+    [
+     11,
+     "fussora"
+    ],
+    [
+     14,
+     "suction"
+    ],
+    [
+     17,
+     "shoki"
+    ],
+    [
+     20,
+     "fussoma"
+    ],
+    [
+     24,
+     "revasc"
+    ],
+    [
+     30,
+     "fussoraM"
+    ],
+    [
+     34,
+     "adrena"
+    ],
+    [
+     40,
+     "revascM"
+    ],
+    [
+     46,
+     "oral"
+    ]
+   ],
+   "skills": [
+    [
+     6,
+     "floss"
+    ],
+    [
+     12,
+     "brushing"
+    ],
+    [
+     18,
+     "pmtc"
+    ]
+   ]
+  },
+  "ganz": {
+   "spells": [
+    [
+     15,
+     "sealant"
+    ],
+    [
+     25,
+     "adrena"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "casting"
+    ],
+    [
+     1,
+     "impress"
+    ],
+    [
+     8,
+     "polish"
+    ],
+    [
+     13,
+     "solder"
+    ],
+    [
+     20,
+     "occlus"
+    ],
+    [
+     28,
+     "denture"
+    ],
+    [
+     36,
+     "metalbond"
+    ],
+    [
+     44,
+     "cadcam"
+    ]
+   ]
+  },
+  "salt": {
+   "spells": [
+    [
+     1,
+     "cryo"
+    ],
+    [
+     1,
+     "yag"
+    ],
+    [
+     1,
+     "scan"
+    ],
+    [
+     1,
+     "dejon"
+    ],
+    [
+     24,
+     "yagra"
+    ],
+    [
+     26,
+     "cryora"
+    ],
+    [
+     28,
+     "mouthlock"
+    ],
+    [
+     30,
+     "denmes"
+    ],
+    [
+     32,
+     "xray"
+    ],
+    [
+     36,
+     "denmesra"
+    ],
+    [
+     42,
+     "yagzoma"
+    ],
+    [
+     50,
+     "gamma"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "contrast"
+    ],
+    [
+     30,
+     "shield"
+    ]
+   ]
+  },
+  "nox": {
+   "spells": [
+    [
+     30,
+     "mouthlock"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "steal"
+    ],
+    [
+     1,
+     "dual"
+    ],
+    [
+     20,
+     "venom"
+    ],
+    [
+     24,
+     "shuriken"
+    ],
+    [
+     28,
+     "smoke"
+    ],
+    [
+     34,
+     "mirage"
+    ],
+    [
+     40,
+     "assassin"
+    ],
+    [
+     50,
+     "oboro"
+    ]
+   ]
+  },
+  "masha": {
+   "spells": [
+    [
+     1,
+     "recall"
+    ],
+    [
+     1,
+     "yag"
+    ],
+    [
+     1,
+     "dejon"
+    ],
+    [
+     3,
+     "scan"
+    ],
+    [
+     6,
+     "cryo"
+    ],
+    [
+     9,
+     "mouthlock"
+    ],
+    [
+     13,
+     "adrena"
+    ],
+    [
+     17,
+     "sealant"
+    ],
+    [
+     22,
+     "yagra"
+    ],
+    [
+     27,
+     "cryora"
+    ],
+    [
+     33,
+     "denmes"
+    ],
+    [
+     40,
+     "yagzoma"
+    ],
+    [
+     48,
+     "gamma"
+    ]
+   ],
+   "skills": []
+  },
+  "puru": {
+   "spells": [
+    [
+     1,
+     "fusso"
+    ],
+    [
+     3,
+     "rinse"
+    ],
+    [
+     8,
+     "sealant"
+    ],
+    [
+     12,
+     "fussora"
+    ],
+    [
+     16,
+     "saliva"
+    ],
+    [
+     24,
+     "revasc"
+    ],
+    [
+     30,
+     "fussoma"
+    ],
+    [
+     36,
+     "fussoraM"
+    ],
+    [
+     46,
+     "revascM"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "nk_tackle"
+    ],
+    [
+     4,
+     "nk_puru"
+    ],
+    [
+     10,
+     "nk_bubble"
+    ]
+   ]
+  },
+  "yata": {
+   "spells": [
+    [
+     18,
+     "dejon"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "nk_peck"
+    ],
+    [
+     1,
+     "steal"
+    ],
+    [
+     6,
+     "nk_wingtrip"
+    ],
+    [
+     16,
+     "nk_feather"
+    ],
+    [
+     24,
+     "smoke"
+    ],
+    [
+     32,
+     "mirage"
+    ],
+    [
+     40,
+     "assassin"
+    ],
+    [
+     50,
+     "oboro"
+    ]
+   ]
+  },
+  "grin": {
+   "spells": [
+    [
+     20,
+     "sealant"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "casting"
+    ],
+    [
+     5,
+     "nk_shieldbash"
+    ],
+    [
+     9,
+     "solder"
+    ],
+    [
+     16,
+     "nk_gobrush"
+    ],
+    [
+     26,
+     "turbine"
+    ],
+    [
+     34,
+     "extract"
+    ],
+    [
+     44,
+     "cadcam"
+    ]
+   ]
+  },
+  "pokkle": {
+   "spells": [
+    [
+     1,
+     "nk_leaf"
+    ],
+    [
+     3,
+     "fusso"
+    ],
+    [
+     5,
+     "xylo"
+    ],
+    [
+     10,
+     "sealant"
+    ],
+    [
+     14,
+     "mouthlock"
+    ],
+    [
+     18,
+     "fussora"
+    ],
+    [
+     20,
+     "nk_leafstorm"
+    ],
+    [
+     24,
+     "shoki"
+    ],
+    [
+     30,
+     "adrena"
+    ],
+    [
+     38,
+     "nk_gaia"
+    ]
+   ],
+   "skills": [
+    [
+     8,
+     "brushing"
+    ]
+   ]
+  },
+  "iwao": {
+   "spells": [],
+   "skills": [
+    [
+     1,
+     "solder"
+    ],
+    [
+     3,
+     "nk_rock"
+    ],
+    [
+     10,
+     "polish"
+    ],
+    [
+     18,
+     "metalbond"
+    ],
+    [
+     24,
+     "denture"
+    ],
+    [
+     36,
+     "nk_rockslide"
+    ]
+   ]
+  },
+  "kohaku": {
+   "spells": [
+    [
+     1,
+     "yag"
+    ],
+    [
+     4,
+     "nk_breath"
+    ],
+    [
+     15,
+     "yagra"
+    ],
+    [
+     26,
+     "nk_breath2"
+    ],
+    [
+     36,
+     "yagzoma"
+    ],
+    [
+     46,
+     "nk_breath3"
+    ]
+   ],
+   "skills": [
+    [
+     6,
+     "nk_claw"
+    ],
+    [
+     12,
+     "polish"
+    ]
+   ]
+  },
+  "ciel": {
+   "spells": [
+    [
+     1,
+     "cryo"
+    ],
+    [
+     3,
+     "xylo"
+    ],
+    [
+     6,
+     "suction"
+    ],
+    [
+     12,
+     "mouthlock"
+    ],
+    [
+     16,
+     "cryora"
+    ],
+    [
+     20,
+     "shoki"
+    ],
+    [
+     26,
+     "nk_lily"
+    ],
+    [
+     34,
+     "nk_waltz"
+    ]
+   ],
+   "skills": [
+    [
+     8,
+     "nk_wisp"
+    ]
+   ]
+  },
+  "lux": {
+   "spells": [
+    [
+     5,
+     "fusso"
+    ],
+    [
+     20,
+     "fussora"
+    ],
+    [
+     34,
+     "xray"
+    ],
+    [
+     42,
+     "revasc"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "scaling"
+    ],
+    [
+     6,
+     "solder"
+    ],
+    [
+     12,
+     "nk_oath"
+    ],
+    [
+     16,
+     "extract"
+    ],
+    [
+     28,
+     "nk_blueflame"
+    ],
+    [
+     40,
+     "cadcam"
+    ]
+   ]
+  },
+  "vice": {
+   "spells": [],
+   "skills": [
+    [
+     1,
+     "vx_pierce"
+    ],
+    [
+     1,
+     "vx_guard"
+    ],
+    [
+     1,
+     "vx_sweep"
+    ],
+    [
+     52,
+     "vx_rain"
+    ],
+    [
+     58,
+     "vx_oath"
+    ]
+   ]
+  }
+ },
+ "renkei": [
+  {
+   "id": "aseptic",
+   "name": "完全無菌結界",
+   "m": [
+    "hero",
+    "rin"
+   ],
+   "desc": "全員のHPを全回復し、3ターン被ダメージを半減する",
+   "fx": {
+    "healAll": 1,
+    "barrier": {
+     "rate": 0.5,
+     "turns": 3
+    }
+   },
+   "col": "#f8f4ff"
+  },
+  {
+   "id": "stealthcut",
+   "name": "レーザー・ステルス切開",
+   "m": [
+    "salt",
+    "nox"
+   ],
+   "desc": "敵1体に守備無視の光の大ダメージ",
+   "fx": {
+    "dmgOne": {
+     "pw": 5.5,
+     "elem": "light",
+     "pierce": 1
+    }
+   },
+   "col": "#ff60a0"
+  },
+  {
+   "id": "twinscale",
+   "name": "ダブル・スケーリング",
+   "m": [
+    "hero",
+    "ganz"
+   ],
+   "desc": "敵全体に2回の重い斬撃",
+   "fx": {
+    "dmgAll": {
+     "pw": 1.6,
+     "hits": 2
+    }
+   },
+   "col": "#d8e8ff"
+  },
+  {
+   "id": "radiance",
+   "name": "聖光ラジエーション",
+   "m": [
+    "hero",
+    "salt"
+   ],
+   "desc": "敵全体に光ダメージ+まもりを下げる",
+   "fx": {
+    "dmgAll": {
+     "pw": 2.4,
+     "elem": "light"
+    },
+    "debuffAll": {
+     "def": 2
+    }
+   },
+   "col": "#ffffc0"
+  },
+  {
+   "id": "shadowdig",
+   "name": "シャドウ・エキスカベーション",
+   "m": [
+    "hero",
+    "nox"
+   ],
+   "desc": "敵1体に必ず会心の4連撃",
+   "fx": {
+    "dmgOne": {
+     "pw": 1.2,
+     "hits": 4,
+     "crit": 1
+    }
+   },
+   "col": "#c090ff"
+  },
+  {
+   "id": "occlusrehab",
+   "name": "咬合リハビリテーション",
+   "m": [
+    "rin",
+    "ganz"
+   ],
+   "desc": "全員のちから・まもりを2段階上げ、毎ターン再生",
+   "fx": {
+    "buffAll": {
+     "atk": 2,
+     "def": 2
+    },
+    "regen": {
+     "rate": 0.08,
+     "turns": 4
+    }
+   },
+   "col": "#ffd080"
+  },
+  {
+   "id": "microheal",
+   "name": "マイクロスコープ・ヒール",
+   "m": [
+    "rin",
+    "salt"
+   ],
+   "desc": "全員を大回復し、MPを30%回復",
+   "fx": {
+    "healAll": 0.7,
+    "mpAll": 0.3
+   },
+   "col": "#a0f0ff"
+  },
+  {
+   "id": "painless",
+   "name": "無痛麻酔の霧",
+   "m": [
+    "rin",
+    "nox"
+   ],
+   "desc": "敵全体を眠らせ、全員の回避を高める",
+   "fx": {
+    "statusAll": {
+     "st": "sleep",
+     "rate": 0.9
+    },
+    "buffAll": {
+     "def": 1
+    }
+   },
+   "col": "#c8c8ff"
+  },
+  {
+   "id": "castmeteor",
+   "name": "鋳造メテオ",
+   "m": [
+    "ganz",
+    "salt"
+   ],
+   "desc": "敵全体に灼熱の隕石",
+   "fx": {
+    "dmgAll": {
+     "pw": 3,
+     "elem": "fire"
+    }
+   },
+   "col": "#ff8040"
+  },
+  {
+   "id": "instantext",
+   "name": "瞬間抜去",
+   "m": [
+    "ganz",
+    "nox"
+   ],
+   "desc": "敵1体を一撃で倒す(ボスには特大ダメージ)",
+   "fx": {
+    "ko": {
+     "bossPw": 6
+    }
+   },
+   "col": "#ff4040"
+  },
+  {
+   "id": "triplecrown",
+   "name": "トリプル・クラウン",
+   "m": [
+    "hero",
+    "rin",
+    "ganz"
+   ],
+   "desc": "敵全体に聖なる3連撃+全員を回復",
+   "fx": {
+    "dmgAll": {
+     "pw": 1.5,
+     "hits": 3,
+     "elem": "light"
+    },
+    "healAll": 0.5
+   },
+   "col": "#fff0a0"
+  },
+  {
+   "id": "rootcanal",
+   "name": "三位一体・根管穿通",
+   "m": [
+    "hero",
+    "salt",
+    "nox"
+   ],
+   "desc": "敵1体に究極の貫通攻撃",
+   "fx": {
+    "dmgOne": {
+     "pw": 12,
+     "elem": "light",
+     "pierce": 1
+    }
+   },
+   "col": "#e0b0ff"
+  },
+  {
+   "id": "aurora",
+   "name": "オーラル・オーロラ",
+   "m": [
+    "rin",
+    "salt",
+    "nox"
+   ],
+   "desc": "敵全体に光ダメージ+全員の状態異常を治し再生",
+   "fx": {
+    "dmgAll": {
+     "pw": 2.6,
+     "elem": "light"
+    },
+    "cureAll": 1,
+    "regen": {
+     "rate": 0.1,
+     "turns": 3
+    }
+   },
+   "col": "#80ffd0"
+  },
+  {
+   "id": "finalope",
+   "name": "ファイナル・オペ",
+   "m": [
+    "hero",
+    "ganz",
+    "nox"
+   ],
+   "desc": "敵全体に渾身の総攻撃",
+   "fx": {
+    "dmgAll": {
+     "pw": 4.2
+    }
+   },
+   "col": "#ffffff"
+  },
+  {
+   "id": "teamcare",
+   "name": "チーム医療・全人的ケア",
+   "m": [
+    "rin",
+    "ganz",
+    "salt"
+   ],
+   "desc": "全員を全回復+ちから・まもり2段階上昇",
+   "fx": {
+    "healAll": 1,
+    "buffAll": {
+     "atk": 2,
+     "def": 2
+    }
+   },
+   "col": "#a0ffa0"
+  }
+ ]
+}

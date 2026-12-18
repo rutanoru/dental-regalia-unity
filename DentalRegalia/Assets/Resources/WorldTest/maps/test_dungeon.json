@@ -1,0 +1,95 @@
+{
+ "id": "test_dungeon",
+ "name": "テストの迷宮",
+ "kind": "dungeon",
+ "w": 15,
+ "h": 12,
+ "ts": 48,
+ "pass": "000000000000000000000000000000011111111111110011111111111110011101111101110011111111111110011111111111110011111111111110011101111101110011111111111110011111111111110000000010000000",
+ "ground": "maps/test_dungeon_ground",
+ "objects": [
+  {
+   "sprite": "maps/test_dungeon_o0",
+   "x": 0,
+   "y": 0,
+   "w": 720,
+   "h": 144,
+   "footY": 96,
+   "layer": "stand"
+  },
+  {
+   "sprite": "maps/test_dungeon_o1",
+   "x": 192,
+   "y": 96,
+   "w": 48,
+   "h": 144,
+   "footY": 240,
+   "layer": "stand"
+  },
+  {
+   "sprite": "maps/test_dungeon_o2",
+   "x": 480,
+   "y": 96,
+   "w": 48,
+   "h": 144,
+   "footY": 240,
+   "layer": "stand"
+  },
+  {
+   "sprite": "maps/test_dungeon_o3",
+   "x": 192,
+   "y": 288,
+   "w": 48,
+   "h": 144,
+   "footY": 432,
+   "layer": "stand"
+  },
+  {
+   "sprite": "maps/test_dungeon_o4",
+   "x": 480,
+   "y": 288,
+   "w": 48,
+   "h": 144,
+   "footY": 432,
+   "layer": "stand"
+  }
+ ],
+ "events": [
+  {
+   "x": 7,
+   "y": 10,
+   "kind": "transfer",
+   "to": {
+    "map": "test_town",
+    "x": 6,
+    "y": 6,
+    "dir": "down"
+   }
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "dir": "down",
+   "sprite": "chars/elder",
+   "npc": true,
+   "lines": [
+    "暗い迷宮へようこそ。"
+   ]
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "kind": "torch"
+  },
+  {
+   "x": 12,
+   "y": 3,
+   "kind": "torch"
+  }
+ ],
+ "bgm": "dungeon",
+ "encounter": {
+  "region": 1,
+  "rate": 30
+ }
+}

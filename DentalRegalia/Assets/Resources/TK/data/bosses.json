@@ -1,0 +1,558 @@
+{
+ "bosses": [
+  {
+   "index": 0,
+   "file": "b00_jelly",
+   "name": "ゼリーキング",
+   "fam": "jelly",
+   "pal": 7,
+   "reg": 0,
+   "ml": 7,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "fusso"
+   ],
+   "boss": true,
+   "hpM": 3,
+   "atkM": 0.9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "family": {
+    "hp": 0.8,
+    "atk": 0.85,
+    "def": 0.9,
+    "spd": 0.8
+   },
+   "stats": {
+    "hp": 79,
+    "mp": 24,
+    "atk": 22,
+    "def": 13,
+    "spd": 12,
+    "exp": 141,
+    "gold": 18,
+    "ml": 7
+   },
+   "image": "enemies/b00_jelly",
+   "imageW": 322,
+   "imageH": 360,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "U_jk",
+    0
+   ]
+  },
+  {
+   "index": 1,
+   "file": "b01_plant",
+   "name": "樹海の番人ドリュアス",
+   "fam": "plant",
+   "pal": 1,
+   "reg": 1,
+   "ml": 13,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "bite",
+    "fusso",
+    "poisonCloud"
+   ],
+   "boss": true,
+   "hpM": 4,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "family": {
+    "hp": 1.1,
+    "atk": 0.95,
+    "def": 0.9,
+    "spd": 0.6
+   },
+   "stats": {
+    "hp": 267,
+    "mp": 36,
+    "atk": 68,
+    "def": 22,
+    "spd": 15,
+    "exp": 226,
+    "gold": 47,
+    "ml": 13
+   },
+   "image": "enemies/b01_plant",
+   "imageW": 218,
+   "imageH": 360,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "U_drd",
+    0
+   ]
+  },
+  {
+   "index": 2,
+   "file": "b02_bone",
+   "name": "砂の古王セトラ",
+   "fam": "bone",
+   "pal": 2,
+   "reg": 2,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "power",
+    "yagra",
+    "defup",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 4.2,
+   "atkM": 1.25,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "family": {
+    "hp": 1,
+    "atk": 1.1,
+    "def": 1.05,
+    "spd": 0.9
+   },
+   "stats": {
+    "hp": 382,
+    "mp": 48,
+    "atk": 97,
+    "def": 36,
+    "spd": 33,
+    "exp": 303,
+    "gold": 93,
+    "ml": 19
+   },
+   "image": "enemies/b02_bone",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 3,
+   "file": "b03_golem",
+   "name": "ラーヴァタイタン",
+   "fam": "golem",
+   "pal": 4,
+   "reg": 3,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "power",
+    "breathFire2",
+    "defup"
+   ],
+   "boss": true,
+   "hpM": 5.5,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "ice",
+   "resist": "fire",
+   "family": {
+    "hp": 1.5,
+    "atk": 1.15,
+    "def": 1.5,
+    "spd": 0.5
+   },
+   "stats": {
+    "hp": 1019,
+    "mp": 60,
+    "atk": 153,
+    "def": 67,
+    "spd": 23,
+    "exp": 376,
+    "gold": 156,
+    "ml": 25
+   },
+   "image": "enemies/b03_golem",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 4,
+   "file": "b04_snake",
+   "name": "ヒュドラ",
+   "fam": "snake",
+   "pal": 3,
+   "reg": 4,
+   "ml": 31,
+   "acts": [
+    "double",
+    "poisonCloud",
+    "breathFire2",
+    "bite",
+    "atk"
+   ],
+   "boss": true,
+   "hpM": 9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "family": {
+    "hp": 0.9,
+    "atk": 1,
+    "def": 0.9,
+    "spd": 1
+   },
+   "stats": {
+    "hp": 1280,
+    "mp": 72,
+    "atk": 163,
+    "def": 50,
+    "spd": 57,
+    "exp": 445,
+    "gold": 237,
+    "ml": 31
+   },
+   "image": "enemies/b04_snake",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 5,
+   "file": "b05_dragon",
+   "name": "氷竜グレイシア",
+   "fam": "dragon",
+   "pal": 4,
+   "reg": 5,
+   "ml": 37,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "power",
+    "cryora",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "fire",
+   "resist": "ice",
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 2448,
+    "mp": 84,
+    "atk": 242,
+    "def": 78,
+    "spd": 64,
+    "exp": 511,
+    "gold": 335,
+    "ml": 37
+   },
+   "image": "enemies/b05_dragon",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 6,
+   "file": "b06_dragon",
+   "name": "骨竜ボーンドラゴン",
+   "fam": "dragon",
+   "pal": 5,
+   "reg": 6,
+   "ml": 43,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "power",
+    "poisonCloud",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 11,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "fire",
+   "family": {
+    "hp": 1.4,
+    "atk": 1.25,
+    "def": 1.2,
+    "spd": 0.95
+   },
+   "stats": {
+    "hp": 3576,
+    "mp": 96,
+    "atk": 280,
+    "def": 91,
+    "spd": 74,
+    "exp": 575,
+    "gold": 450,
+    "ml": 43
+   },
+   "image": "enemies/b06_dragon",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 7,
+   "file": "b07_demon",
+   "name": "魔将アビス",
+   "fam": "demon",
+   "pal": 2,
+   "reg": 7,
+   "ml": 49,
+   "acts": [
+    "atk",
+    "power",
+    "yagzoma",
+    "denmesra",
+    "fussoraE",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 10,
+   "atkM": 1.3,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "family": {
+    "hp": 1.2,
+    "atk": 1.25,
+    "def": 1.1,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 3259,
+    "mp": 108,
+    "atk": 285,
+    "def": 94,
+    "spd": 98,
+    "exp": 638,
+    "gold": 582,
+    "ml": 49
+   },
+   "image": "enemies/b07_demon",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  },
+  {
+   "index": 8,
+   "file": "b08_demon",
+   "name": "蝕の魔王カリオストロ",
+   "fam": "demon",
+   "pal": 3,
+   "reg": 8,
+   "ml": 56,
+   "acts": [
+    "atk",
+    "power",
+    "denmesra",
+    "breathFire3",
+    "silence",
+    "fussoraE",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 12,
+   "atkM": 1.1,
+   "expM": 10,
+   "goldM": 0,
+   "size": 6,
+   "family": {
+    "hp": 1.2,
+    "atk": 1.25,
+    "def": 1.1,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 4597,
+    "mp": 122,
+    "atk": 275,
+    "def": 107,
+    "spd": 111,
+    "exp": 886,
+    "gold": 126,
+    "ml": 56
+   },
+   "image": "enemies/b08_demon",
+   "imageW": 256,
+   "imageH": 360,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "U_kr1",
+    0
+   ]
+  },
+  {
+   "index": 9,
+   "file": "b09_demon",
+   "name": "蝕神カリオストロ",
+   "fam": "demon",
+   "pal": 4,
+   "reg": 8,
+   "ml": 60,
+   "acts": [
+    "power",
+    "breathIce3",
+    "breathFire3",
+    "denmesra",
+    "double",
+    "glare"
+   ],
+   "boss": true,
+   "hpM": 12,
+   "atkM": 1.05,
+   "defM": 1.1,
+   "expM": 12,
+   "goldM": 0,
+   "size": 6,
+   "family": {
+    "hp": 1.2,
+    "atk": 1.25,
+    "def": 1.1,
+    "spd": 1.1
+   },
+   "stats": {
+    "hp": 5001,
+    "mp": 130,
+    "atk": 281,
+    "def": 115,
+    "spd": 119,
+    "exp": 1123,
+    "gold": 145,
+    "ml": 60
+   },
+   "image": "enemies/b09_demon",
+   "imageW": 326,
+   "imageH": 360,
+   "procedural": false,
+   "inArtMap": true,
+   "art": [
+    "U_kr2",
+    0
+   ]
+  },
+  {
+   "index": 10,
+   "file": "b10_eye",
+   "name": "虚無の王ゼロ",
+   "fam": "eye",
+   "pal": 4,
+   "reg": 9,
+   "ml": 98,
+   "acts": [
+    "power",
+    "gamma",
+    "breathIce3",
+    "breathFire3",
+    "double",
+    "glare",
+    "fussoraE"
+   ],
+   "boss": true,
+   "hpM": 16,
+   "atkM": 1.2,
+   "defM": 1.15,
+   "expM": 15,
+   "goldM": 0,
+   "size": 6,
+   "family": {
+    "hp": 0.8,
+    "atk": 0.8,
+    "def": 0.85,
+    "spd": 1.05
+   },
+   "stats": {
+    "hp": 8185,
+    "mp": 206,
+    "atk": 333,
+    "def": 150,
+    "spd": 183,
+    "exp": 2072,
+    "gold": 385,
+    "ml": 98
+   },
+   "image": "enemies/b10_eye",
+   "imageW": 240,
+   "imageH": 240,
+   "procedural": true,
+   "inArtMap": false,
+   "art": null
+  }
+ ],
+ "byRegion": [
+  {
+   "region": 0,
+   "boss": "ゼリーキング",
+   "bossIndex": 0
+  },
+  {
+   "region": 1,
+   "boss": "樹海の番人ドリュアス",
+   "bossIndex": 1
+  },
+  {
+   "region": 2,
+   "boss": "砂の古王セトラ",
+   "bossIndex": 2
+  },
+  {
+   "region": 3,
+   "boss": "ラーヴァタイタン",
+   "bossIndex": 3
+  },
+  {
+   "region": 4,
+   "boss": "ヒュドラ",
+   "bossIndex": 4
+  },
+  {
+   "region": 5,
+   "boss": "氷竜グレイシア",
+   "bossIndex": 5
+  },
+  {
+   "region": 6,
+   "boss": "骨竜ボーンドラゴン",
+   "bossIndex": 6
+  },
+  {
+   "region": 7,
+   "boss": "魔将アビス",
+   "bossIndex": 7
+  },
+  {
+   "region": 8,
+   "boss": "蝕の魔王カリオストロ",
+   "bossIndex": 8
+  },
+  {
+   "region": 9,
+   "boss": "虚無の王ゼロ",
+   "bossIndex": 10
+  }
+ ]
+}

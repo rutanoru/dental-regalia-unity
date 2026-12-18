@@ -1,0 +1,1211 @@
+{
+ "items": {
+  "gum": {
+   "name": "ポーション",
+   "price": 8,
+   "kind": "heal",
+   "pw": 30,
+   "desc": "HPを約30回復"
+  },
+  "xgum": {
+   "name": "ハイポーション",
+   "price": 60,
+   "kind": "heal",
+   "pw": 90,
+   "desc": "HPを約90回復"
+  },
+  "hap": {
+   "name": "エクスポーション",
+   "price": 600,
+   "kind": "heal",
+   "pw": 9999,
+   "desc": "HPを全回復"
+  },
+  "fgel": {
+   "name": "エーテル",
+   "price": 300,
+   "kind": "mp",
+   "pw": 40,
+   "desc": "MPを40回復"
+  },
+  "elixir": {
+   "name": "エリクサー",
+   "price": 0,
+   "kind": "elixir",
+   "desc": "HPとMPを全回復する秘薬"
+  },
+  "gargle": {
+   "name": "どくけし",
+   "price": 10,
+   "kind": "cure",
+   "cure": [
+    "poison"
+   ],
+   "desc": "毒をなおす"
+  },
+  "asaliva": {
+   "name": "ばんのうやく",
+   "price": 25,
+   "kind": "cure",
+   "cure": [
+    "sleep",
+    "paralyze",
+    "silence",
+    "poison"
+   ],
+   "desc": "眠り・麻痺・沈黙・毒をなおす"
+  },
+  "aed": {
+   "name": "フェニックスの尾",
+   "price": 500,
+   "kind": "revive",
+   "ratio": 0.5,
+   "desc": "戦闘不能の味方をHP半分で蘇生"
+  },
+  "ticket": {
+   "name": "テレポストーン",
+   "price": 25,
+   "kind": "warp",
+   "fieldOnly": true,
+   "desc": "訪れたことのある町へ移動する"
+  },
+  "dejonB": {
+   "name": "デジョンの書",
+   "price": 30,
+   "kind": "escape",
+   "fieldOnly": true,
+   "desc": "ダンジョンや塔から外へ脱出する"
+  },
+  "mwash": {
+   "name": "せいすい",
+   "price": 40,
+   "kind": "repel",
+   "desc": "しばらく弱い魔物を寄せつけない"
+  },
+  "caFruit": {
+   "name": "ちからのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "atk",
+   "desc": "ちからが永久に上がる"
+  },
+  "enFruit": {
+   "name": "まもりのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "def",
+   "desc": "まもりが永久に上がる"
+  },
+  "xyFruit": {
+   "name": "すばやさのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "spd",
+   "desc": "すばやさが永久に上がる"
+  },
+  "flossOfWis": {
+   "name": "まりょくのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "int",
+   "desc": "まりょくが永久に上がる"
+  },
+  "pulpFruit": {
+   "name": "いのちのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "hp",
+   "desc": "最大HPが永久に上がる"
+  },
+  "salFruit": {
+   "name": "まほうのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "mp",
+   "desc": "最大MPが永久に上がる"
+  }
+ },
+ "equips": {
+  "explorer": {
+   "name": "ナイフ",
+   "slot": "w",
+   "atk": 4,
+   "price": 10,
+   "eq": "hrgsn",
+   "wt": "knife"
+  },
+  "tweezer": {
+   "name": "ロッド",
+   "slot": "w",
+   "atk": 8,
+   "price": 40,
+   "eq": "hrs",
+   "wt": "rod"
+  },
+  "scaler": {
+   "name": "ブロードソード",
+   "slot": "w",
+   "atk": 13,
+   "price": 110,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "curette": {
+   "name": "ヒーラーのつえ",
+   "slot": "w",
+   "atk": 11,
+   "price": 90,
+   "eq": "rs",
+   "wt": "staff"
+  },
+  "kunai": {
+   "name": "クナイ",
+   "slot": "w",
+   "atk": 12,
+   "price": 90,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "elevator": {
+   "name": "ロングソード",
+   "slot": "w",
+   "atk": 20,
+   "price": 280,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "waxknife": {
+   "name": "ミスリルナイフ",
+   "slot": "w",
+   "atk": 18,
+   "price": 320,
+   "eq": "rgsn",
+   "wt": "knife"
+  },
+  "kukri": {
+   "name": "ククリ",
+   "slot": "w",
+   "atk": 30,
+   "price": 700,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "forceps": {
+   "name": "ミスリルソード",
+   "slot": "w",
+   "atk": 28,
+   "price": 620,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "mirrorRod": {
+   "name": "ルーンのつえ",
+   "slot": "w",
+   "atk": 26,
+   "int": 10,
+   "price": 1300,
+   "eq": "rs",
+   "wt": "staff",
+   "res": {
+    "light": 0.1
+   }
+  },
+  "micromotor": {
+   "name": "アイスブランド",
+   "slot": "w",
+   "atk": 38,
+   "price": 1500,
+   "eq": "hg",
+   "wt": "sword",
+   "res": {
+    "ice": 0.15
+   }
+  },
+  "turbineW": {
+   "name": "フレイムタン",
+   "slot": "w",
+   "atk": 50,
+   "price": 2800,
+   "eq": "hg",
+   "wt": "sword",
+   "res": {
+    "fire": 0.15
+   }
+  },
+  "assassinD": {
+   "name": "アサシンダガー",
+   "slot": "w",
+   "atk": 52,
+   "price": 3000,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "piezo": {
+   "name": "ディフェンダー",
+   "slot": "w",
+   "atk": 46,
+   "def": 6,
+   "price": 3200,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "burner": {
+   "name": "トールハンマー",
+   "slot": "w",
+   "atk": 62,
+   "price": 5200,
+   "eq": "g",
+   "wt": "hammer"
+  },
+  "cbctRod": {
+   "name": "ウィザードロッド",
+   "slot": "w",
+   "atk": 40,
+   "int": 25,
+   "price": 5400,
+   "eq": "rs",
+   "wt": "rod"
+  },
+  "laser": {
+   "name": "ルーンブレイド",
+   "slot": "w",
+   "atk": 68,
+   "price": 6400,
+   "eq": "h",
+   "wt": "sword"
+  },
+  "masamune": {
+   "name": "まさむね",
+   "slot": "w",
+   "atk": 76,
+   "price": 7200,
+   "eq": "n",
+   "wt": "katana"
+  },
+  "zircRod": {
+   "name": "クリスタルロッド",
+   "slot": "w",
+   "atk": 58,
+   "int": 40,
+   "price": 0,
+   "eq": "rs",
+   "wt": "rod"
+  },
+  "mbHammer": {
+   "name": "グランドアクス",
+   "slot": "w",
+   "atk": 104,
+   "price": 0,
+   "eq": "g",
+   "wt": "axe"
+  },
+  "holyImp": {
+   "name": "聖剣レガリア",
+   "slot": "w",
+   "atk": 112,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy"
+  },
+  "voidShank": {
+   "name": "ラグナロク",
+   "slot": "w",
+   "atk": 150,
+   "int": 20,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy"
+  },
+  "coat": {
+   "name": "ぬののふく",
+   "slot": "a",
+   "def": 4,
+   "price": 15,
+   "eq": "hrgsnv"
+  },
+  "casey": {
+   "name": "レザーアーマー",
+   "slot": "a",
+   "def": 9,
+   "price": 70,
+   "eq": "hrgsnv"
+  },
+  "scrub": {
+   "name": "ブロンズアーマー",
+   "slot": "a",
+   "def": 15,
+   "price": 240,
+   "eq": "hgnv"
+  },
+  "robe1": {
+   "name": "まどうしのローブ",
+   "slot": "a",
+   "def": 13,
+   "int": 4,
+   "price": 220,
+   "eq": "rs"
+  },
+  "dispo": {
+   "name": "アイアンアーマー",
+   "slot": "a",
+   "def": 22,
+   "price": 520,
+   "eq": "hgnv"
+  },
+  "surgical": {
+   "name": "ミスリルメイル",
+   "slot": "a",
+   "def": 30,
+   "price": 1150,
+   "eq": "hrgsnv"
+  },
+  "isolate": {
+   "name": "ホワイトローブ",
+   "slot": "a",
+   "def": 36,
+   "imm": 8,
+   "price": 2000,
+   "eq": "rs",
+   "res": {
+    "light": 0.25,
+    "dark": 0.25
+   }
+  },
+  "ninjaGarb": {
+   "name": "くろしょうぞく",
+   "slot": "a",
+   "def": 38,
+   "imm": 6,
+   "price": 2200,
+   "eq": "n",
+   "res": {
+    "dark": 0.2
+   }
+  },
+  "leadApron": {
+   "name": "ゴールドアーマー",
+   "slot": "a",
+   "def": 44,
+   "price": 2500,
+   "eq": "hgv",
+   "res": {
+    "thunder": 0.25
+   }
+  },
+  "sterile": {
+   "name": "ダイヤアーマー",
+   "slot": "a",
+   "def": 54,
+   "price": 5000,
+   "eq": "hrgsnv"
+  },
+  "profRobe": {
+   "name": "賢者のローブ",
+   "slot": "a",
+   "def": 78,
+   "int": 15,
+   "price": 0,
+   "eq": "hrgsnv",
+   "res": {
+    "all": 0.2
+   }
+  },
+  "mask": {
+   "name": "レザーシールド",
+   "slot": "s",
+   "def": 2,
+   "price": 15,
+   "eq": "hrgsnv"
+  },
+  "smask": {
+   "name": "ブロンズシールド",
+   "slot": "s",
+   "def": 6,
+   "price": 90,
+   "eq": "hrgsnv"
+  },
+  "n95": {
+   "name": "ミスリルシールド",
+   "slot": "s",
+   "def": 11,
+   "imm": 5,
+   "price": 450,
+   "eq": "hrgsnv"
+  },
+  "fshield": {
+   "name": "ダイヤシールド",
+   "slot": "s",
+   "def": 17,
+   "price": 1500,
+   "eq": "hrgsnv",
+   "res": {
+    "fire": 0.15,
+    "ice": 0.15
+   }
+  },
+  "royalShield": {
+   "name": "王家の盾",
+   "slot": "s",
+   "def": 24,
+   "imm": 10,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.3
+   }
+  },
+  "leadScreen": {
+   "name": "イージスのたて",
+   "slot": "s",
+   "def": 26,
+   "price": 4200,
+   "eq": "hgv",
+   "res": {
+    "fire": 0.25,
+    "ice": 0.25,
+    "thunder": 0.25
+   }
+  },
+  "cap": {
+   "name": "かわのぼうし",
+   "slot": "h",
+   "def": 2,
+   "price": 20,
+   "eq": "hrgsnv"
+  },
+  "headlight": {
+   "name": "ブロンズヘルム",
+   "slot": "h",
+   "def": 5,
+   "price": 140,
+   "eq": "hrgsnv"
+  },
+  "loupe": {
+   "name": "まどうしのぼうし",
+   "slot": "h",
+   "def": 9,
+   "int": 5,
+   "price": 800,
+   "eq": "hrgsnv"
+  },
+  "microCrown": {
+   "name": "リボン",
+   "slot": "h",
+   "def": 16,
+   "int": 15,
+   "price": 3400,
+   "eq": "hrgsnv"
+  },
+  "vxSpear": {
+   "name": "ローデンの黒槍",
+   "slot": "w",
+   "atk": 92,
+   "price": 0,
+   "eq": "v",
+   "wt": "spear"
+  },
+  "vxLance": {
+   "name": "白百合の槍",
+   "slot": "w",
+   "atk": 128,
+   "int": 12,
+   "price": 0,
+   "eq": "v",
+   "wt": "spear",
+   "res": {
+    "dark": 0.15
+   }
+  },
+  "vxMail": {
+   "name": "門送りの黒鎧",
+   "slot": "a",
+   "def": 52,
+   "imm": 6,
+   "price": 0,
+   "eq": "v",
+   "res": {
+    "dark": 0.3
+   }
+  },
+  "kzPuru": {
+   "name": "ぷるぷるの盾",
+   "slot": "s",
+   "def": 21,
+   "imm": 9,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "thunder": 0.15
+   }
+  },
+  "kzPokkle": {
+   "name": "若葉の冠",
+   "slot": "h",
+   "def": 14,
+   "int": 14,
+   "imm": 8,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.1
+   }
+  },
+  "kzCiel": {
+   "name": "白百合のリボン",
+   "slot": "h",
+   "def": 17,
+   "int": 17,
+   "imm": 12,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.25
+   }
+  },
+  "kzKohaku": {
+   "name": "琥珀竜の鱗盾",
+   "slot": "s",
+   "def": 27,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "fire": 0.2,
+    "ice": 0.2
+   }
+  },
+  "kzGrin": {
+   "name": "はぐれの丸盾",
+   "slot": "s",
+   "def": 24,
+   "atk": 8,
+   "price": 0,
+   "eq": "h"
+  },
+  "kzYata": {
+   "name": "青い風切り羽",
+   "slot": "h",
+   "def": 13,
+   "spd": 12,
+   "imm": 6,
+   "price": 0,
+   "eq": "h"
+  },
+  "kzIwao": {
+   "name": "苔むした石の鎧",
+   "slot": "a",
+   "def": 72,
+   "imm": 10,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "thunder": 0.2
+   }
+  },
+  "kzLux": {
+   "name": "白銀騎士の鎧",
+   "slot": "a",
+   "def": 76,
+   "imm": 12,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.25,
+    "ice": 0.15
+   }
+  },
+  "kzRinCord": {
+   "name": "エルナの 髪紐",
+   "slot": "h",
+   "def": 14,
+   "int": 10,
+   "imm": 12,
+   "price": 0,
+   "eq": "hr",
+   "res": {
+    "dark": 0.1
+   }
+  },
+  "kzLilyPin": {
+   "name": "白百合の かんざし",
+   "slot": "h",
+   "def": 18,
+   "int": 8,
+   "imm": 14,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.15,
+    "fire": 0.1
+   }
+  },
+  "kzSaltBook": {
+   "name": "痛みの学 草稿",
+   "slot": "s",
+   "def": 16,
+   "int": 16,
+   "price": 0,
+   "eq": "hs"
+  },
+  "kzLunaCharm": {
+   "name": "ルナの 守り袋",
+   "slot": "h",
+   "def": 15,
+   "imm": 16,
+   "price": 0,
+   "eq": "hn",
+   "res": {
+    "poison": 0.3
+   }
+  },
+  "kzMashaCloak": {
+   "name": "帰り道の 外套",
+   "slot": "a",
+   "def": 40,
+   "int": 10,
+   "imm": 10,
+   "price": 0,
+   "eq": "hs"
+  },
+  "kzTiara": {
+   "name": "セレネの ティアラ",
+   "slot": "h",
+   "def": 20,
+   "int": 14,
+   "imm": 14,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.2,
+    "ice": 0.1
+   }
+  },
+  "kzBerntShield": {
+   "name": "近衛の 古盾",
+   "slot": "s",
+   "def": 34,
+   "imm": 6,
+   "price": 0,
+   "eq": "hgv"
+  },
+  "kzStarVeil": {
+   "name": "星読みの ヴェール",
+   "slot": "h",
+   "def": 12,
+   "int": 18,
+   "imm": 10,
+   "price": 0,
+   "eq": "hrs"
+  },
+  "kzSilverMail": {
+   "name": "白銀の 胸当て",
+   "slot": "a",
+   "def": 46,
+   "imm": 8,
+   "price": 0,
+   "eq": "hgnv",
+   "res": {
+    "ice": 0.25
+   }
+  },
+  "uraShield": {
+   "name": "門送りの 大盾",
+   "slot": "s",
+   "def": 38,
+   "imm": 12,
+   "price": 0,
+   "eq": "hgv",
+   "res": {
+    "dark": 0.3,
+    "ice": 0.15
+   }
+  },
+  "uraCrown": {
+   "name": "白百合の 冠",
+   "slot": "h",
+   "def": 26,
+   "int": 26,
+   "imm": 22,
+   "price": 0,
+   "eq": "hrgsnv",
+   "res": {
+    "all": 0.15
+   }
+  },
+  "granzyme": {
+   "name": "聖剣グランザイム",
+   "slot": "w",
+   "atk": 148,
+   "int": 24,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy",
+   "res": {
+    "dark": 0.15
+   },
+   "desc": "武器　攻撃力+148 魔力+24　装備:ミオ　蝕に とどめを させる 唯一の剣"
+  },
+  "perforin": {
+   "name": "聖杖パーフォリン",
+   "slot": "w",
+   "atk": 66,
+   "int": 52,
+   "price": 0,
+   "eq": "rs",
+   "wt": "staff",
+   "res": {
+    "light": 0.2,
+    "dark": 0.2
+   },
+   "desc": "武器　攻撃力+66 魔力+52　装備:リン・ソルト・マーシャ　蝕の 膜に 穴を うがつ"
+  }
+ },
+ "shops": [
+  {
+   "items": [
+    "gum",
+    "gargle",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "explorer",
+    "tweezer",
+    "coat",
+    "casey",
+    "mask",
+    "cap"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "tweezer",
+    "scaler",
+    "curette",
+    "kunai",
+    "casey",
+    "scrub",
+    "mask",
+    "smask",
+    "cap"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "scaler",
+    "curette",
+    "elevator",
+    "waxknife",
+    "kunai",
+    "scrub",
+    "robe1",
+    "smask",
+    "headlight"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed"
+   ],
+   "equips": [
+    "elevator",
+    "waxknife",
+    "forceps",
+    "kukri",
+    "dispo",
+    "robe1",
+    "surgical",
+    "smask",
+    "n95",
+    "headlight"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel"
+   ],
+   "equips": [
+    "forceps",
+    "mirrorRod",
+    "micromotor",
+    "kukri",
+    "surgical",
+    "isolate",
+    "n95",
+    "loupe"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "micromotor",
+    "turbineW",
+    "piezo",
+    "mirrorRod",
+    "assassinD",
+    "isolate",
+    "ninjaGarb",
+    "leadApron",
+    "fshield",
+    "loupe"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "turbineW",
+    "piezo",
+    "burner",
+    "cbctRod",
+    "assassinD",
+    "leadApron",
+    "ninjaGarb",
+    "sterile",
+    "fshield",
+    "microCrown"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "laser",
+    "burner",
+    "cbctRod",
+    "masamune",
+    "sterile",
+    "leadScreen",
+    "microCrown"
+   ]
+  }
+ ],
+ "materials": {
+  "jellyGel": {
+   "name": "ぷるぷるゼリー",
+   "desc": "ゼリー系の魔物の体液。接着剤の材料になる"
+  },
+  "beastFang": {
+   "name": "けもののキバ",
+   "desc": "鋭い牙。刃物の芯材に使われる"
+  },
+  "softWood": {
+   "name": "精霊樹の小枝",
+   "desc": "しなやかな木材。杖の材料"
+  },
+  "boneShard": {
+   "name": "じょうぶな骨片",
+   "desc": "砂漠の骸骨兵の骨。軽くて硬い"
+  },
+  "sandGlass": {
+   "name": "砂漠のガラス",
+   "desc": "雷が砂を焼いてできたガラス"
+  },
+  "ironOre": {
+   "name": "鉄鉱石",
+   "desc": "カストの坑道で採れる"
+  },
+  "fireCrys": {
+   "name": "炎の結晶",
+   "desc": "火山の魔物の核。熱を蓄える"
+  },
+  "venomSac": {
+   "name": "毒袋",
+   "desc": "湿原の魔物の毒腺。薬にも毒にもなる"
+  },
+  "mistPearl": {
+   "name": "霧の真珠",
+   "desc": "霧の町の沼でとれる、白く光る真珠"
+  },
+  "iceCrys": {
+   "name": "氷の結晶",
+   "desc": "溶けない氷。冷気を宿す"
+  },
+  "silverOre": {
+   "name": "白銀鉱",
+   "desc": "雪原の奥で採れる、輝く鉱石"
+  },
+  "dragonScale": {
+   "name": "竜のうろこ",
+   "desc": "竜族の鱗。炎も氷も通さない"
+  },
+  "ivory": {
+   "name": "象牙のかけら",
+   "desc": "峡谷の迷宮で見つかる白い欠片"
+  },
+  "darkOrb": {
+   "name": "闇の宝珠",
+   "desc": "魔境の魔物が宿す、黒い宝珠"
+  },
+  "mythril": {
+   "name": "ミスリル",
+   "desc": "ミスリルゼリーからとれる貴重な金属"
+  },
+  "starDust": {
+   "name": "星くず",
+   "desc": "夜空から落ちた光の粉。まれに宝箱に入っている"
+  }
+ },
+ "matByRegion": [
+  [
+   "jellyGel",
+   "beastFang"
+  ],
+  [
+   "softWood",
+   "beastFang",
+   "jellyGel"
+  ],
+  [
+   "boneShard",
+   "sandGlass"
+  ],
+  [
+   "ironOre",
+   "fireCrys"
+  ],
+  [
+   "venomSac",
+   "mistPearl"
+  ],
+  [
+   "iceCrys",
+   "silverOre"
+  ],
+  [
+   "ivory",
+   "dragonScale",
+   "boneShard"
+  ],
+  [
+   "darkOrb",
+   "dragonScale"
+  ],
+  [
+   "darkOrb",
+   "starDust"
+  ]
+ ],
+ "matDropRate": 0.22,
+ "recipes": [
+  {
+   "eq": "scaler",
+   "mats": {
+    "beastFang": 2,
+    "jellyGel": 1
+   },
+   "gold": 60,
+   "reg": 0
+  },
+  {
+   "eq": "curette",
+   "mats": {
+    "softWood": 2,
+    "jellyGel": 1
+   },
+   "gold": 50,
+   "reg": 1
+  },
+  {
+   "eq": "kunai",
+   "mats": {
+    "beastFang": 2
+   },
+   "gold": 40,
+   "reg": 1
+  },
+  {
+   "eq": "scrub",
+   "mats": {
+    "boneShard": 2,
+    "jellyGel": 2
+   },
+   "gold": 120,
+   "reg": 2
+  },
+  {
+   "eq": "robe1",
+   "mats": {
+    "softWood": 1,
+    "sandGlass": 2
+   },
+   "gold": 110,
+   "reg": 2
+  },
+  {
+   "eq": "elevator",
+   "mats": {
+    "ironOre": 3,
+    "beastFang": 1
+   },
+   "gold": 150,
+   "reg": 3
+  },
+  {
+   "eq": "kukri",
+   "mats": {
+    "ironOre": 2,
+    "fireCrys": 1
+   },
+   "gold": 300,
+   "reg": 3
+  },
+  {
+   "eq": "n95",
+   "mats": {
+    "ironOre": 2,
+    "sandGlass": 2
+   },
+   "gold": 220,
+   "reg": 3
+  },
+  {
+   "eq": "forceps",
+   "mats": {
+    "ironOre": 3,
+    "fireCrys": 2
+   },
+   "gold": 320,
+   "reg": 4
+  },
+  {
+   "eq": "isolate",
+   "mats": {
+    "mistPearl": 2,
+    "venomSac": 1
+   },
+   "gold": 900,
+   "reg": 4
+  },
+  {
+   "eq": "micromotor",
+   "mats": {
+    "iceCrys": 3,
+    "silverOre": 2
+   },
+   "gold": 800,
+   "reg": 5
+  },
+  {
+   "eq": "fshield",
+   "mats": {
+    "silverOre": 3,
+    "iceCrys": 1
+   },
+   "gold": 700,
+   "reg": 5
+  },
+  {
+   "eq": "assassinD",
+   "mats": {
+    "ivory": 2,
+    "venomSac": 2
+   },
+   "gold": 1400,
+   "reg": 6
+  },
+  {
+   "eq": "leadApron",
+   "mats": {
+    "dragonScale": 2,
+    "ironOre": 3
+   },
+   "gold": 1200,
+   "reg": 6
+  },
+  {
+   "eq": "cbctRod",
+   "mats": {
+    "ivory": 2,
+    "mythril": 1
+   },
+   "gold": 2400,
+   "reg": 6
+  },
+  {
+   "eq": "laser",
+   "mats": {
+    "darkOrb": 2,
+    "dragonScale": 2,
+    "mythril": 1
+   },
+   "gold": 3000,
+   "reg": 7
+  },
+  {
+   "eq": "masamune",
+   "mats": {
+    "darkOrb": 2,
+    "mythril": 2
+   },
+   "gold": 3400,
+   "reg": 7
+  },
+  {
+   "eq": "microCrown",
+   "mats": {
+    "starDust": 2,
+    "silverOre": 2,
+    "mythril": 1
+   },
+   "gold": 1800,
+   "reg": 7
+  }
+ ]
+}

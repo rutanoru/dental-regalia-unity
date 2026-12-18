@@ -1,0 +1,169 @@
+{
+ "size": [
+  816,
+  624
+ ],
+ "list": {
+  "field_0": {
+   "region": 0,
+   "inDungeon": false,
+   "nbbKey": "grass",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_0": {
+   "region": 0,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_1": {
+   "region": 1,
+   "inDungeon": false,
+   "nbbKey": "forest",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_1": {
+   "region": 1,
+   "inDungeon": true,
+   "nbbKey": "forest",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "field_2": {
+   "region": 2,
+   "inDungeon": false,
+   "nbbKey": "desert",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_2": {
+   "region": 2,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_3": {
+   "region": 3,
+   "inDungeon": false,
+   "nbbKey": "volcano",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_3": {
+   "region": 3,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_4": {
+   "region": 4,
+   "inDungeon": false,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "dungeon_4": {
+   "region": 4,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_5": {
+   "region": 5,
+   "inDungeon": false,
+   "nbbKey": "snow",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_5": {
+   "region": 5,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_6": {
+   "region": 6,
+   "inDungeon": false,
+   "nbbKey": "cliff",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_6": {
+   "region": 6,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_7": {
+   "region": 7,
+   "inDungeon": false,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "dungeon_7": {
+   "region": 7,
+   "inDungeon": true,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "field_8": {
+   "region": 8,
+   "inDungeon": false,
+   "nbbKey": null,
+   "source": "手続き描画(battle.js battleBack)"
+  },
+  "dungeon_8": {
+   "region": 8,
+   "inDungeon": true,
+   "nbbKey": "prison",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "field_9": {
+   "region": 9,
+   "inDungeon": false,
+   "nbbKey": "sky",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "dungeon_9": {
+   "region": 9,
+   "inDungeon": true,
+   "nbbKey": "hall",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_grass": {
+   "nbbKey": "grass",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_forest": {
+   "nbbKey": "forest",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_desert": {
+   "nbbKey": "desert",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_volcano": {
+   "nbbKey": "volcano",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_snow": {
+   "nbbKey": "snow",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_cliff": {
+   "nbbKey": "cliff",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_hall": {
+   "nbbKey": "hall",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_prison": {
+   "nbbKey": "prison",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_sky": {
+   "nbbKey": "sky",
+   "source": "TK 1枚絵(NBB)"
+  },
+  "nbb_throne": {
+   "nbbKey": "throne",
+   "source": "TK 1枚絵(NBB)"
+  }
+ },
+ "rule": "function nbbKey(r, inDun) {\n  const def = BT.en && BT.en[0] && BT.en[0].def, GB = (typeof GD !== 'undefined' && GD.BOSSES) || [];\n  if (BT.finalPhase) return 'throneF';                                   // 蝕神カリオス(玉座の間・変身後)\n  if (CUR && CUR.ura) return CUR.uraBg || 'prison';                     // 王城の 地下〈白の揺籃〉(裏ダンジョン)\n  const is = i => def && GB[i] && def.name === GB[i].name;\n  if (is(8) || is(9)) return 'throne';                                   // 魔王カリオス(玉座の間)\n  if (is(10)) return 'sky';                                              // 虚無の王ゼロ(叡智の塔の 頂)\n  if (CUR && CUR.kin) return 'forest';                                   // 幼少期の 禁裏の森\n  if (CUR && (CUR.role === 'castle' || CUR.role === 'palace')) return 'hall'; // 城・宮殿の 中\n  if (inDun) {\n    const last = CUR && CUR.kind === 'dungeon' && typeof dunFloors === 'function' && CUR.f === dunFloors(r) - 1;\n    if (r === 1) return 'forest';                                        // 迷いの樹海塔\n    if (r === 8) return last ? 'throne' : 'prison';                      // 魔城カリオス(城内・地下牢/玉座の間)\n    if (r === 9) return last ? 'sky' : 'hall';                           // 叡智の塔(白亜の 大広間/頂の テラス)\n    return null;\n  }\n  if (S && S.flags && S.flags.fall && !S.flags.clear && r <= 6) return null; // 世界が 蝕まれている 間は 荒野のまま\n  return ['grass', 'forest', 'desert', 'volcano', null, 'snow', 'cliff', null, null, 'sky'][r] || null;\n}"
+}

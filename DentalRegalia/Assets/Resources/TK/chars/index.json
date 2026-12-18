@@ -1,0 +1,540 @@
+{
+ "note": "TK の歩行シート。1コマ fw×fh、3列(歩行パターン0,1,2)×4行(下・左・右・上)。コマの下端中央 = マスの下端中央(TK の描画位置そのまま)。影は除いてある。",
+ "chars": {
+  "npc1": {
+   "file": "chars/npc1",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc1"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "npc5": {
+   "file": "chars/npc5",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc5"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "npc8": {
+   "file": "chars/npc8",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc8"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "guard": {
+   "file": "chars/guard",
+   "fw": 64,
+   "fh": 69,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "guard"
+   },
+   "usedIn": [
+    "T0",
+    "I0_castle"
+   ]
+  },
+  "t6": {
+   "file": "chars/t6",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t6"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "mira": {
+   "file": "chars/mira",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "mira"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "nataria": {
+   "file": "chars/nataria",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "nataria"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "catgirl": {
+   "file": "chars/catgirl",
+   "fw": 48,
+   "fh": 68,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "catgirl"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "blonde": {
+   "file": "chars/blonde",
+   "fw": 48,
+   "fh": 68,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "blonde"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "bknight": {
+   "file": "chars/bknight",
+   "fw": 48,
+   "fh": 76,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "bknight"
+   },
+   "usedIn": [
+    "T0",
+    "I0_castle"
+   ]
+  },
+  "m_waitress": {
+   "file": "chars/m_waitress",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_waitress"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "m_oldman": {
+   "file": "chars/m_oldman",
+   "fw": 48,
+   "fh": 60,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_oldman"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "student2": {
+   "file": "chars/student2",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "student2"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "m_maid": {
+   "file": "chars/m_maid",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_maid"
+   },
+   "usedIn": [
+    "T0"
+   ]
+  },
+  "chest": {
+   "file": "chars/chest",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "chest",
+    "open": false
+   },
+   "usedIn": [
+    "D0_0",
+    "D0_1"
+   ]
+  },
+  "nk_puru": {
+   "file": "chars/nk_puru",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "puru",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D0_0"
+   ]
+  },
+  "uraW_jk": {
+   "file": "chars/uraW_jk",
+   "fw": 92,
+   "fh": 82,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "jk"
+   },
+   "usedIn": [
+    "D0_1"
+   ]
+  },
+  "king": {
+   "file": "chars/king",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "king"
+   },
+   "usedIn": [
+    "I0_castle"
+   ]
+  },
+  "maid": {
+   "file": "chars/maid",
+   "fw": 48,
+   "fh": 68,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "maid"
+   },
+   "usedIn": [
+    "I0_castle"
+   ]
+  },
+  "sage": {
+   "file": "chars/sage",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "sage"
+   },
+   "usedIn": [
+    "I0_academy"
+   ]
+  },
+  "student1": {
+   "file": "chars/student1",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "student1"
+   },
+   "usedIn": [
+    "I0_academy"
+   ]
+  },
+  "robekid": {
+   "file": "chars/robekid",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "robekid"
+   },
+   "usedIn": [
+    "I0_academy"
+   ]
+  },
+  "innk": {
+   "file": "chars/innk",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "innk"
+   },
+   "usedIn": [
+    "I0_inn"
+   ]
+  },
+  "m_travel": {
+   "file": "chars/m_travel",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_travel"
+   },
+   "usedIn": [
+    "I0_inn"
+   ]
+  },
+  "clerk": {
+   "file": "chars/clerk",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "clerk"
+   },
+   "usedIn": [
+    "I0_item"
+   ]
+  },
+  "party_hero": {
+   "usedIn": [],
+   "file": "chars/party_hero",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "hero"
+   }
+  },
+  "party_rin": {
+   "usedIn": [],
+   "file": "chars/party_rin",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "rin"
+   }
+  },
+  "party_ganz": {
+   "usedIn": [],
+   "file": "chars/party_ganz",
+   "fw": 48,
+   "fh": 50,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "ganz"
+   }
+  },
+  "party_salt": {
+   "usedIn": [],
+   "file": "chars/party_salt",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "salt"
+   }
+  },
+  "party_nox": {
+   "usedIn": [],
+   "file": "chars/party_nox",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "nox"
+   }
+  },
+  "party_masha": {
+   "usedIn": [],
+   "file": "chars/party_masha",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "masha"
+   }
+  },
+  "party_puru": {
+   "usedIn": [],
+   "file": "chars/party_puru",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "puru"
+   }
+  },
+  "party_yata": {
+   "usedIn": [],
+   "file": "chars/party_yata",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "yata"
+   }
+  },
+  "party_grin": {
+   "usedIn": [],
+   "file": "chars/party_grin",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "grin"
+   }
+  },
+  "party_pokkle": {
+   "usedIn": [],
+   "file": "chars/party_pokkle",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "pokkle"
+   }
+  },
+  "party_iwao": {
+   "usedIn": [],
+   "file": "chars/party_iwao",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "iwao"
+   }
+  },
+  "party_kohaku": {
+   "usedIn": [],
+   "file": "chars/party_kohaku",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "kohaku"
+   }
+  },
+  "party_ciel": {
+   "usedIn": [],
+   "file": "chars/party_ciel",
+   "fw": 48,
+   "fh": 50,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "ciel"
+   }
+  },
+  "party_lux": {
+   "usedIn": [],
+   "file": "chars/party_lux",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "lux"
+   }
+  },
+  "party_vice": {
+   "usedIn": [],
+   "file": "chars/party_vice",
+   "fw": 64,
+   "fh": 65,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "vice"
+   }
+  }
+ }
+}

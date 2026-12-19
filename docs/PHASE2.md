@@ -79,3 +79,11 @@ TK の中身は読むだけ。**TK のファイルは絶対に書き換えない
   - ボスに勝った時 `StoryDirector.OnBossBeaten(n)` を呼ぶ。台詞の選び方は `StoryDirector.LinesFor(event)`(step に合う linesByStep)。
 - UI が作る共通窓: `DialogueService.Show(lines, onDone)`、`ChoiceService.Ask(question, options, onPick)`、`ShopService.Open(shopId, onClose)`、
   `InnService.Open(price, onClose)`、`GameMenu.Open()`(状態・道具・装備・作戦なし・セーブ・図鑑は任意)、`StoryScreen.Show(text, onDone)`(章の幕・エンディング)。
+
+## 確定した署名(統括、第2段階の途中で決定)
+- `DentalRegalia.Story.StoryDirector`(static): `string[] LinesFor(string eventJson)`(該当なし null)、`bool TryHandle(string eventJson, string mapId)`、
+  `static bool IsBusy`、`bool IsBlocked(string mapId,int x,int y)`、`string BlockedMessage(string mapId,int x,int y)`、
+  `void OnMapEnter(string mapId)`、`void OnBossBeaten(string bossId)`(bossId = troopId と同じ "boss<n>" / "ura:<key>")。
+- `DentalRegalia.Battle.PartyStore`(static): `Current`、`Data`、`Commit()`、`AddItem(id,n=1)`、`AddEquip(id,n=1)`、`AddKey(id)`、`AddGold(n)`、`Reset()`。
+  お金の正は `Current.Gold`(Commit で GameFlow.State.gold にも写す)。BattleParty に `Equips`(装備品の在庫)と `Keys`(だいじなもの)。
+- 顔: `Resources/TK/faces/index.json` = {"話者名":"顔キー"}。

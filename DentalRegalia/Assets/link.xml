@@ -1,0 +1,10 @@
+<linker>
+  <!-- IL2CPP のストリップで Newtonsoft.Json が反射で使う型が消えないように(統括が管理) -->
+  <assembly fullname="Newtonsoft.Json" preserve="all"/>
+  <assembly fullname="DentalRegalia.Battle" preserve="all"/>
+  <assembly fullname="Assembly-CSharp">
+    <namespace fullname="DentalRegalia.Battle" preserve="all"/>
+    <namespace fullname="DentalRegalia.Data" preserve="all"/>
+    <namespace fullname="DentalRegalia.Story" preserve="all"/>
+  </assembly>
+</linker>

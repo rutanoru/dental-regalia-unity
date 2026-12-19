@@ -50,8 +50,11 @@ namespace DentalRegalia.Battle
         public bool Dungeon;
         /// <summary>難易度(S.diff)。null なら ノーマル</summary>
         public string Diff;
+        /// <summary>EncounterRequest.canEscape=false(イベント戦など)。TK の ボス戦と 同じく 逃げられない</summary>
+        public bool NoEscape;
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
     public sealed class BattleSystem
     {
         public readonly BattleData D;
@@ -77,6 +80,37 @@ namespace DentalRegalia.Battle
             D = d; S = party; En = troop; Opt = opt ?? new BattleOptions(); R = rng ?? new SystemBattleRandom();
             Diff = D.Diff(Opt.Diff);
             for (int i = 0; i < En.Count; i++) En[i].Index = i;
+            SetupHolyLock();
+        }
+
+        // ------------------------------------------------------------------
+        //  蝕の 膜(nakama.js 3227-3468)
+        // ------------------------------------------------------------------
+        public const string GZ = "granzyme", PF = "perforin";
+        static readonly string[] LOCK_NAMES = { "蝕神カリオス", "蝕神カリオストロ", "齲蝕神カリエス〈真〉" };
+        /// <summary>nakama.js 3236 isLock</summary>
+        public static bool IsLock(BattleData D, MonsterDef d) =>
+            d != null && D.Equips.ContainsKey(GZ) && ((D.Bosses.Count > 9 && d.Name == D.Bosses[9].Name) || LOCK_NAMES.Contains(d.Name));
+        PartyMember act;          // BT._act(いま 行動中の 味方)
+        int seq;                  // BT._seq
+        bool gz;                  // BT._gz
+        int holyHint;             // BT._holyHint
+        /// <summary>nakama.js 3352 pfName(セリフの 話し手)。BattleView が 入れる(null なら 括弧書き)</summary>
+        public string PfName;
+        static bool PfOf(PartyMember m) => m != null && m.Eq.TryGetValue("w", out var w) && w == PF;
+        static bool GzOf(PartyMember m) => m != null && m.Eq.TryGetValue("w", out var w) && w == GZ;
+        bool IsOpen(Enemy e) => Turn <= e.PoreUntil;
+        public bool AnyHolyLock => En.Any(e => e.HolyLock);
+        void SetupHolyLock()
+        {
+            bool any = false;
+            foreach (var e in En) if (IsLock(D, e.Def)) { e.HolyLock = true; e.PoreUntil = -1; e.LockSeq = -1; any = true; }
+            if (any) holyHint = 0;
+            if (PfName == null)
+            {
+                var h = S.Members.FirstOrDefault(PfOf);
+                PfName = h != null ? S.Name(h) : (S.Has("salt") ? S.Name(S.Member("salt")) : null);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -218,7 +252,7 @@ namespace DentalRegalia.Battle
         public bool NeedsQuiz(List<BattleCommand> cmds, string quizMode)
         {
             if (Diff.IsPatient) return false;
-            bool doQuiz = quizMode == "turn" || (quizMode == "boss" && Boss) || (quizMode == "half" && Turn % 2 == 1);
+            bool doQuiz = quizMode == "turn" || (quizMode == "boss" && Boss) || (quizMode == "half" && (Turn + 1) % 2 == 1);   // TK は 入力の 前に BT.turn++ 済み
             return doQuiz && cmds.Any(c => c.Type != BattleCommandType.Defend);
         }
         /// <summary>193 + kinri.js 85: 問いの 正解/不正解の 倍率</summary>
@@ -255,7 +289,7 @@ namespace DentalRegalia.Battle
             var s = Begin();
             Turn++; ClearLog();
             Log($"{S.HeroName}たちは 逃げだした!");
-            if (Boss) { Log("しかし まわりこまれてしまった!"); Finish(ActionPhase(new List<BattleCommand>())); return End(s); }
+            if (Boss || Opt.NoEscape) { Log("しかし まわりこまれてしまった!"); Finish(ActionPhase(new List<BattleCommand>())); return End(s); }
             var am = AliveM(); var ae = AliveE();
             double pS = am.Sum(m => S.P(m, "spd")) / Math.Max(1, am.Count), eS = ae.Sum(e => (double)e.Spd) / Math.Max(1, ae.Count);
             if (R.Next() < 0.45 + Diff.Esc + (pS - eS) / 120 + EscTry * 0.15 || ae.All(e => e.Metal)) { Finish(BattleResult.Escape); return End(s); }
@@ -283,6 +317,8 @@ namespace DentalRegalia.Battle
 
         BattleResult ActionPhase(List<BattleCommand> cmds)
         {
+            // nakama.js 3419-3426:膜が 閉じる
+            foreach (var e in AliveE()) if (e.HolyLock && e.PoreUntil >= 0 && e.PoreUntil == Turn - 1) { ClearLog(); Log($"{e.Name}の 膜が、ふたたび 閉じた……!", 520); EvEnemy(BattleEventKind.EnemyStatus, e); }
             var acts = new List<Act>();
             foreach (var c in cmds) acts.Add(new Act { M = c.Actor, Cmd = c, Sp = S.P(c.Actor, "spd") * R.Rnd(0.75, 1.25) + (c.Type == BattleCommandType.Defend ? 9999 : 0) });
             foreach (var m in BattleM()) if (m.Hp > 0 && !cmds.Any(c => c.Actor == m)) acts.Add(new Act { M = m, Cmd = new BattleCommand { Type = BattleCommandType.None, Actor = m }, Sp = S.P(m, "spd") * R.Rnd(0.75, 1.25) });
@@ -348,12 +384,56 @@ namespace DentalRegalia.Battle
         /// <summary>322</summary>
         void KillE(Enemy e)
         {
+            // nakama.js 3447-3467
+            if (e.HolyLock && !gz)
+            {
+                e.Hp = 1; e.Alive = true;
+                EvEnemy(BattleEventKind.EnemyHealed, e, 0);
+                if (e.LockSeq != seq)
+                {
+                    e.LockSeq = seq;
+                    Log($"しかし {e.Name}は 崩れない! 黒い 膿が 傷口を ふさいでいく……", 700);
+                    if (holyHint < 2)
+                    {
+                        holyHint++;
+                        string msg = !IsOpen(e) ? "パーフォリンで 膜を 開いて、グランザイムで とどめを!" : "いまです! グランザイムで、内側から!";
+                        Log(PfName != null ? $"{PfName}「{msg}」" : $"({msg})", 900);
+                    }
+                }
+                return;
+            }
+            if (e.HolyLock) Log("聖剣グランザイムが、膜の 内へ 届いた!\n蝕が 内側から、静かに ほどけていく……", 900);
             e.Alive = false; e.Hp = 0; S.Kills++;
             EvEnemy(BattleEventKind.EnemyKilled, e);
             Log($"{e.Name}を たおした!", 420);
         }
         /// <summary>323-331</summary>
         void DmgE(Enemy e, double d, bool crit = false)
+        {
+            // nakama.js 3428-3445
+            if (!e.HolyLock || !e.Alive) { DmgEInner(e, d, crit); return; }
+            var a = act;
+            try
+            {
+                if (PfOf(a) && d > 0)
+                {
+                    bool was = IsOpen(e); e.PoreUntil = Turn + 2;
+                    EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "pore");
+                    if (!was) Log($"聖杖パーフォリンが {e.Name}の 膜に 穴を うがった!", 520);
+                }
+                if (!IsOpen(e) && !PfOf(a))
+                {
+                    d = d * 0.12;
+                    if (e.AbsSeq != seq) { e.AbsSeq = seq; Log("黒い 膜が、衝撃を 呑みこんだ……!", 300); }
+                }
+                gz = GzOf(a) && IsOpen(e);
+                if (gz && d > 0 && e.Hp - d <= 0) EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "holy");
+                DmgEInner(e, d, crit);
+            }
+            finally { gz = false; }
+        }
+
+        void DmgEInner(Enemy e, double d, bool crit)
         {
             if (e.Metal) d = Math.Min(d, R.Next() < 0.4 ? 1 : 0);
             int di = Math.Max(0, JsMath.RoundI(d)); e.Hp -= di;
@@ -380,7 +460,14 @@ namespace DentalRegalia.Battle
         // ------------------------------------------------------------------
         //  味方の行動(337-412)
         // ------------------------------------------------------------------
+        /// <summary>nakama.js 3414-3417:BT._act / BT._seq</summary>
         void PartyAct(BattleCommand c)
+        {
+            var prev = act; act = c.Actor; seq++;
+            try { PartyActInner(c); } finally { act = prev; }
+        }
+
+        void PartyActInner(BattleCommand c)
         {
             var m = c.Actor; double mul = Mul; string nm = Nm(m);
             if (m.St.Has("sleep") || m.St.Has("paralyze")) { StatusSkip(m); return; }

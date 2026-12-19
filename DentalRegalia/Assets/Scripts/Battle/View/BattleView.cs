@@ -1,14 +1,16 @@
-// 戦闘シーンの 進行役。BattleSystem(計算)の 出来事を 順に 見せ、UI 担当に イベントで 知らせる。
-//  UI(uGUI)は 次のイベントに つなぐ:
+// 戦闘シーンの 進行役(TK js/battle.js battle() の 流れ)。BattleSystem(計算)の 出来事を 順に 見せ、UI 担当に イベントで 知らせる。
+//  UI(uGUI)は 次のイベントに つなぐ(BattleHudBinder が 自動で つなぐ):
 //    OnBattleStart(view)            … 戦闘開始(view.System / view.Party で 中身を読む)
 //    OnLog(text) / OnLogClear()     … ログ窓(TK の blog / blogClear と 同じ 文言)
-//    OnCommandRequest(req)          … コマンド入力の 依頼。req.Submit(cmds[, quizMul]) か req.Escape() を 呼ぶ
+//    OnCommandRequest(req)          … コマンド入力の 依頼。req.Submit(cmds) か req.Escape() を 呼ぶ
 //                                     (だれも つないでいなければ 自動戦闘 = 全員こうげき)
 //    OnHpChanged(index, hp, mp)     … 戦う4人の HP / MP が 変わった(index は 隊列の 0〜3)
 //    OnStatusChanged(index, text)   … 状態異常・強化の 字(毒 Zz 痺 黙 攻↑ 防↓ …)
 //    OnActiveMember(index)          … コマンド入力中 / 行動中の 人(-1 で なし)
 //    OnEvent(ev)                    … すべての 出来事(細かい 演出を 自前で やるとき)
 //    OnBattleEnd(result)            … 結果(勝ち/負け/逃げ)。この後 GameFlow.EndBattle を 呼ぶ
+//  叡智の問い(battle.js 187-195 + kinri.js 82-91)は コマンドを 受けとった あと ここで 出す。
+//  全滅(main.js 161 gameOver + kinri.js 93 / 序章は kinri_story.js 527)も ここで 済ませてから EndBattle(Lose)。
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -29,11 +31,12 @@ namespace DentalRegalia.Battle
         public List<BattleCommand> Commands { get; private set; }
         public double? QuizMul { get; private set; }
         public CommandRequest(BattleSystem s) { System = s; Members = s.CommandableMembers(); }
-        /// <summary>全員分の コマンド。quizMul は 叡智の問いの 倍率(System.QuizMul(正解か))。問わなければ null</summary>
+        /// <summary>全員分の コマンド。quizMul を 渡すと 叡智の問いを 出さずに その倍率を 使う(ふつうは null)</summary>
         public void Submit(List<BattleCommand> cmds, double? quizMul = null) { if (Done) return; Commands = cmds ?? new List<BattleCommand>(); QuizMul = quizMul; Done = true; }
         public void Escape() { if (Done) return; IsEscape = true; Done = true; }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
     public class BattleView : MonoBehaviour
     {
         [Header("材質(WebGL の シェーダの 取りこぼしを 防ぐため アセットを 割り当てる)")]
@@ -44,16 +47,18 @@ namespace DentalRegalia.Battle
         public VolumeProfile volumeProfile; // HD2D_Profile
 
         [Header("進行")]
-        [Tooltip("TK の メッセージ速度(OPT.msgSpd=2 →1.25)。大きいほど速い")]
-        public float messageSpeed = 1.25f;
         [Tooltip("UI が つながっていない ときは 全員こうげきで 最後まで 進める")]
         public bool autoBattleWhenNoUI = true;
         [Tooltip("GameFlow から来たとき、終わったら World に戻る")]
         public bool returnToWorld = true;
+        [Tooltip("テスト用:コマンド入力を 待たずに 全員こうげき(script eval から 切りかえる)")]
+        public bool forceAuto = false;
+        [Tooltip("テスト用:叡智の問いを 自動で 答える(-1 = しない / 0 = まちがえる / 1 = 正解)")]
+        public int autoQuizAnswer = -1;
 
         [Header("単独で 動かす ときの 戦い(GameFlow の 依頼が 無いとき)")]
-        public int testRegion = 0;
-        public string[] testEnemies = { "プルゼリー", "ナイトバット", "ゴブリン" };
+        public string testTroopId = "region0";
+        public string[] testEnemies = new string[0];
         public string[] testParty = { "hero:5" };
         public string testDifficulty = "normal";
         [Tooltip("-1 なら 毎回 ちがう")]
@@ -73,11 +78,21 @@ namespace DentalRegalia.Battle
         public BattleParty Party { get; private set; }
         public BattleData Data { get; private set; }
         public BattleStage Stage { get; private set; }
+        public TroopResult Troop { get; private set; }
         public bool IsRunning { get; private set; }
+        /// <summary>いま コマンド入力を 待っているか(テストの 自動入力用)</summary>
+        public CommandRequest PendingRequest { get; private set; }
+        public BattleQuizView Quiz { get; private set; }
+        /// <summary>全滅画面で キーを 待っているか</summary>
+        public bool WaitingGameOver { get; private set; }
         public static BattleView Current { get; private set; }
 
         string diffKey = "normal";
-        bool fromFlow;
+        bool fromFlow, kid;
+        EncounterRequest req;
+        readonly List<string> logLines = new List<string>();
+        /// <summary>この戦闘の ログ(テスト用。TK の blog に 出た 順)</summary>
+        public IReadOnlyList<string> LogHistory => logLines;
 
         void Awake() { Current = this; }
         void OnDestroy() { if (Current == this) Current = null; }
@@ -85,101 +100,246 @@ namespace DentalRegalia.Battle
         void Start()
         {
             Data = BattleData.LoadDefault();
-            var req = GameFlow.PendingEncounter;
+            req = GameFlow.PendingEncounter;
             fromFlow = req != null;
-            // パーティ
-            Party = PartySave.FromJson(Data, GameFlow.State.partyJson, GameFlow.HeroName, GameFlow.State.gold, out diffKey);
-            if (Party == null)
-            {
-                if (fromFlow) { Party = PartySave.NewGame(Data, GameFlow.HeroName); }
-                else
-                {
-                    Party = new BattleParty(Data) { HeroName = GameFlow.HeroName, Gold = 40 };
-                    foreach (var s in testParty) { var p = s.Split(':'); Party.AddMember(p[0], p.Length > 1 ? int.Parse(p[1]) : 1); }
-                    Party.Items["gum"] = 3;
-                    diffKey = testDifficulty;
-                }
-            }
-            // 敵
-            var rng = testSeed >= 0 && !fromFlow ? (IBattleRandom)new SystemBattleRandom(testSeed) : new SystemBattleRandom();
-            int region = testRegion; bool boss = false; string[] names = testEnemies;
+            kid = GameFlow.State.HasFlag("kid");
+            IBattleRandom rng;
             if (fromFlow)
             {
-                boss = req.isBoss; names = req.enemies;
-                if (!int.TryParse(req.battleback, out region)) region = 0;
+                Party = PartyStore.Current;
+                diffKey = PartyStore.Difficulty;
+                rng = new SystemBattleRandom();
             }
-            List<Enemy> troop;
-            if (names != null && names.Length > 0)
+            else
             {
-                troop = new List<Enemy>();
-                foreach (var n in names)
-                {
-                    var def = Data.FindMonster(n);
-                    if (def == null) { Debug.LogWarning("[Battle] 敵が 見つからない: " + n); continue; }
-                    troop.Add(BattleSystem.MkEnemy(Data, def, region, diffKey));
-                }
-                if (troop.Count == 0) troop = BattleSystem.MakeTroop(Data, Party, region, rng, diffKey);
+                Party = new BattleParty(Data) { HeroName = GameFlow.HeroName, Gold = 40 };
+                foreach (var s in testParty) { var p = s.Split(':'); Party.AddMember(p[0], p.Length > 1 ? int.Parse(p[1]) : 1); }
+                Party.Items["gum"] = 3;
+                diffKey = testDifficulty;
+                rng = testSeed >= 0 ? new SystemBattleRandom(testSeed) : new SystemBattleRandom();
+                req = new EncounterRequest { troopId = testTroopId, enemies = testEnemies };
             }
-            else troop = BattleSystem.MakeTroop(Data, Party, region, rng, diffKey);
 
-            System = new BattleSystem(Data, Party, troop, new BattleOptions { Region = region, Boss = boss, Diff = diffKey }, rng);
+            // 群れ
+            bool dungeon = req.battleback != null && req.battleback.StartsWith("dungeon");
+            Troop = TroopFactory.Make(Data, Party, req.troopId, req.enemies, kid, dungeon, diffKey, rng);
+            if (Troop.Error != null) Debug.LogWarning("[Battle] " + Troop.Error);
+            if (req.isBoss) Troop.Boss = true;
+            PartyStore.LastTroopId = req.troopId ?? "";
+            PartyStore.LastBossIndex = Troop.BossIndex;
+
+            // 背景(依頼に 名前が あれば それ。ボス・裏・序章は 決まった 背景)
+            var back = Troop.Back;
+            var bb = TroopFactory.ParseBattleback(req.battleback, out bool numeric, out int bbRegion);
+            if (!Troop.Boss && !Troop.Ura && !Troop.Kid)
+            {
+                if (bb != null) back = new BattlebackInfo { Name = bb };
+                else if (numeric) back = TroopFactory.BackFor(bbRegion, false);
+            }
+
+            // 蝕の 膜(nakama.js 3391-3410 ensureHoly)
+            var holyNote = Troop.Troop.Any(e => BattleSystem.IsLock(Data, e.Def)) ? EnsureHoly() : null;
+
+            System = new BattleSystem(Data, Party, Troop.Troop, new BattleOptions { Region = Troop.Region, Boss = Troop.Boss, Dungeon = dungeon, Diff = diffKey, NoEscape = !req.canEscape }, rng);
 
             // 見た目
             Stage = new GameObject("BattleStage").AddComponent<BattleStage>();
             Stage.transform.SetParent(transform, false);
             Stage.Init(spriteMaterial, shadowMaterial, overlayMaterial, backdropMaterial, volumeProfile);
-            Stage.BuildBackground(LoadTex("battlebacks/" + Mathf.Min(region, 9)));
-            Stage.BuildEnemies(troop, e => LoadTex("enemies/" + e.Def.Name));
-            Stage.BuildParty(Party.BattleM(), m => LoadTex("chars/" + m.Id) ?? LoadTex("chars/party_" + m.Id));
+            var bbTex = LoadTex("battlebacks/" + back.Name) ?? LoadTex("battlebacks/" + (dungeon ? "dungeon_" : "field_") + Mathf.Clamp(Troop.Region, 0, 9));
+            Stage.BuildBackground(bbTex, back.Pale, back.Dark);
+            Stage.BuildEnemies(Troop.Troop, e => EnemyArt.Load(e.Def));
+            Stage.BuildParty(Party.BattleM(), m => LoadTex("chars/party_" + m.Id) ?? LoadTex("chars/" + m.Id));
 
-            StartCoroutine(Run());
+            Quiz = BattleQuizView.Create(transform);
+            StartCoroutine(Run(holyNote));
         }
 
         /// <summary>Resources/TK/ を先に、無ければ Resources/BattleTest/</summary>
         static Texture2D LoadTex(string rel) => Resources.Load<Texture2D>("TK/" + rel) ?? Resources.Load<Texture2D>("BattleTest/" + rel);
 
-        IEnumerator Run()
+        /// <summary>
+        /// nakama.js 3352-3385 ensureHoly:聖剣グランザイムを 主人公に、聖杖パーフォリンを ソルト(か リン)に 持たせ、戦う4人へ。
+        /// (研究帳の 場面〈awaken〉は Story 側。ここでは 武器が そろって いなければ 足す)
+        /// </summary>
+        string EnsureHoly()
+        {
+            const string GZ = BattleSystem.GZ, PF = BattleSystem.PF;
+            if (!Data.Equips.ContainsKey(GZ) || !Data.Equips.ContainsKey(PF)) return null;
+            var notes = new List<string>();
+            PartyMember Holder(string id) => Party.Members.Concat(Party.Benched.Values).FirstOrDefault(m => m.Eq.TryGetValue("w", out var w) && w == id);
+            bool InBattle(PartyMember m) => Party.BattleM().Contains(m);
+            void Bring(string id)
+            {
+                int i = Party.Members.FindIndex(m => m.Id == id); if (i < 4) return;
+                int j = 3; while (j > 0 && (Party.Members[j].Id == "hero" || (Party.Members[j].Eq.TryGetValue("w", out var w) && w == GZ))) j--;
+                (Party.Members[i], Party.Members[j]) = (Party.Members[j], Party.Members[i]);
+            }
+            var g = Holder(GZ);
+            if (g == null || !InBattle(g) || g.Hp <= 0)
+            {
+                var hero = Party.Member("hero");
+                if (hero != null && Party.Has("hero"))
+                {
+                    if (g != null && g != hero) Party.SetEquip(g, "w", null);
+                    if (Party.EquipCount(GZ) == 0 && !(hero.Eq.TryGetValue("w", out var hw) && hw == GZ)) Party.AddEquip(GZ, 1);
+                    Bring("hero");
+                    if (!(hero.Eq.TryGetValue("w", out var hw2) && hw2 == GZ)) Party.SetEquip(hero, "w", GZ);
+                    if (hero.Hp <= 0) hero.Hp = 1;
+                    notes.Add($"聖剣グランザイムを {Party.Name(hero)}に");
+                }
+            }
+            var p = Holder(PF);
+            if (p == null || !InBattle(p) || p.Hp <= 0)
+            {
+                var cand = new[] { "salt", "rin" }.Where(Party.Has).Select(Party.Member).ToList();
+                var w = cand.FirstOrDefault(m => InBattle(m) && m.Hp > 0) ?? cand.FirstOrDefault();
+                if (w != null)
+                {
+                    if (p != null && p != w) Party.SetEquip(p, "w", null);
+                    if (Party.EquipCount(PF) == 0 && !(w.Eq.TryGetValue("w", out var ww) && ww == PF)) Party.AddEquip(PF, 1);
+                    Bring(w.Id);
+                    if (!(w.Eq.TryGetValue("w", out var ww2) && ww2 == PF)) Party.SetEquip(w, "w", PF);
+                    if (w.Hp <= 0) w.Hp = 1;
+                    notes.Add($"聖杖パーフォリンを {Party.Name(w)}に");
+                }
+            }
+            if (notes.Count == 0) return null;
+            if (fromFlow) PartyStore.Commit();
+            return "聖剣と 聖杖が 呼びあい、戦う 者の 手へと 還った……!\n(" + string.Join("、", notes) + " 装備させました)";
+        }
+
+        static float MsgSpeed => new[] { 0.8f, 1f, 1.25f, 1.6f }[Mathf.Clamp(GameOptions.Data.msgSpd, 0, 3)];   // battle.js 113
+        float Sec(int ms) => ms / 1000f / MsgSpeed;
+
+        IEnumerator Run(string holyNote)
         {
             IsRunning = true;
             OnBattleStart?.Invoke(this);
             PushAllHp();
-            yield return new WaitForSeconds(0.4f);
+            // 遭遇の 演出(battle.js 170:白く 3回 点滅)
+            for (int i = 0; i < 3; i++) { Stage.Flash(new Color(1, 1, 1, 0.85f), 0.12f); yield return new WaitForSeconds(0.14f); }
+            yield return new WaitForSeconds(0.25f);
+            if (holyNote != null) { EmitLog(holyNote); yield return new WaitForSeconds(Sec(1400)); OnLogClear?.Invoke(); }
             yield return Play(System.Start().Events);
             while (System.Result == BattleResult.None)
             {
                 BattleStep step;
-                if (OnCommandRequest != null || !autoBattleWhenNoUI)
+                if (!forceAuto && (OnCommandRequest != null || !autoBattleWhenNoUI))
                 {
-                    var req = new CommandRequest(System);
-                    OnCommandRequest?.Invoke(req);
-                    while (!req.Done) yield return null;
-                    step = req.IsEscape ? System.TryEscape() : System.RunTurn(req.Commands, req.QuizMul);
+                    var r = new CommandRequest(System);
+                    PendingRequest = r;
+                    OnCommandRequest?.Invoke(r);
+                    while (!r.Done && !forceAuto) yield return null;
+                    PendingRequest = null;
+                    if (!r.Done) { r.Submit(System.AutoCommands()); }
+                    if (r.IsEscape) step = System.TryEscape();
+                    else
+                    {
+                        double? mul = r.QuizMul;
+                        if (mul == null && System.NeedsQuiz(r.Commands, QuizBank.Mode))
+                        {
+                            bool? res = null;
+                            yield return AskQuiz(v => res = v);
+                            mul = System.QuizMul(res == true);
+                            PushAllHp();
+                        }
+                        step = System.RunTurn(r.Commands, mul);
+                    }
                 }
                 else
                 {
                     yield return new WaitForSeconds(0.25f);
-                    step = System.RunTurn(System.AutoCommands());
+                    var cmds = System.AutoCommands();
+                    double? mul = null;
+                    if (autoQuizAnswer >= 0 && System.NeedsQuiz(cmds, QuizBank.Mode)) { bool? res = null; yield return AskQuiz(v => res = v); mul = System.QuizMul(res == true); }
+                    step = System.RunTurn(cmds, mul);
                 }
                 yield return Play(step.Events);
             }
             OnActiveMember?.Invoke(-1);
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(0.3f);   // battle.js 474 wait(300)
             IsRunning = false;
-            var res = System.Result;
-            OnBattleEnd?.Invoke(res);
-            SaveBack();
+            var result = System.Result;
+            OnBattleEnd?.Invoke(result);
+            if (result == BattleResult.Lose) { yield return GameOver(); yield break; }
+            if (fromFlow) PartyStore.Commit();
             if (fromFlow && returnToWorld)
-                GameFlow.EndBattle(res == BattleResult.Win ? BattleOutcome.Win : res == BattleResult.Lose ? BattleOutcome.Lose : BattleOutcome.Escape);
-            else Debug.Log($"[Battle] 結果: {res}  経験値 {System.WonExp} / {System.WonGold}G  ターン {System.Turn}");
+                GameFlow.EndBattle(result == BattleResult.Win ? BattleOutcome.Win : BattleOutcome.Escape);
+            else Debug.Log($"[Battle] 結果: {result}  経験値 {System.WonExp} / {System.WonGold}G  ターン {System.Turn}");
         }
 
-        /// <summary>パーティの 状態を GameFlow.State に 書き戻す</summary>
-        void SaveBack()
+        // ------------------------------------------------------------------
+        //  叡智の問い(battle.js 189-195 / kinri.js 58-60 qLead・qEff)
+        // ------------------------------------------------------------------
+        static string FmtMul(double v) { var s = (Math.Floor(v * 10 + 0.5) / 10).ToString("0.0", global::System.Globalization.CultureInfo.InvariantCulture); return (s.EndsWith(".0") ? s.Substring(0, s.Length - 2) : s) + "倍"; }
+
+        IEnumerator AskQuiz(Action<bool> done)
         {
-            if (!fromFlow) return;
-            GameFlow.State.partyJson = PartySave.ToJson(Party, diffKey);
-            GameFlow.State.gold = (int)Math.Min(int.MaxValue, Party.Gold);
+            var q = QuizBank.PickQuestion(kid);
+            if (q == null) { done(false); yield break; }
+            var d = System.Diff;
+            string lead = $"正解すると このターンの 味方の行動が <b>{FmtMul(d.QOk)}</b> に!" + (d.QNg != 0.7 ? $"<size=80%>(不正解だと {FmtMul(d.QNg)})</size>" : "");
+            string title = (kid ? "こどもの問い" : "叡智の問い") + (System.Boss ? "(ボス戦)" : "");
+            bool fin = false, ok = false;
+            Quiz.Show(q, title, $"ターン {System.Turn + 1}", lead, QuizBank.Timer,
+                v => v ? $"言霊の力が みなぎる! 威力 {FmtMul(d.QOk)}!" : $"集中が乱れた… 威力 {FmtMul(d.QNg)}",
+                v => { ok = v; fin = true; });
+            if (autoQuizAnswer >= 0) { yield return new WaitForSeconds(0.3f); AutoAnswer(q, autoQuizAnswer == 1); }
+            while (!fin) yield return null;
+            done(ok);
         }
+
+        /// <summary>テスト用:今 出ている 問いに 答えて 閉じる</summary>
+        public void AutoAnswer(QuizQuestion q, bool right)
+        {
+            var f = typeof(BattleQuizView);
+            var picked = (HashSet<int>)f.GetField("picked", global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Instance).GetValue(Quiz);
+            picked.Clear();
+            if (right) foreach (var a in q.a) picked.Add(a);
+            else picked.Add(Enumerable.Range(0, q.c.Length).First(i => !q.a.Contains(i)));
+            f.GetMethod("Judge", global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Instance).Invoke(Quiz, new object[] { false });
+            f.GetMethod("Finish", global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Instance).Invoke(Quiz, null);
+        }
+
+        // ------------------------------------------------------------------
+        //  全滅(main.js 161-168 gameOver + kinri.js 93-96 / 序章 kinri_story.js 527-534)
+        // ------------------------------------------------------------------
+        IEnumerator GameOver()
+        {
+            if (!fromFlow) { Debug.Log("[Battle] 全滅"); yield break; }
+            var st = GameFlow.State;
+            if (kid)
+            {
+                // 子どもの 間は、倒れても その 階の 入口で 起きあがる(所持金は そのまま)
+                Party.HealAll(); PartyStore.Commit();
+                string floor = req.troopId != null && req.troopId.StartsWith("kid:") ? req.troopId.Substring(4) : (st.mapId != null && st.mapId.StartsWith("K") ? st.mapId : "K1");
+                st.mapId = floor; st.x = -1; st.y = -1; st.dir = 3;
+                PartyStore.PendingWakeMessage = "……気がつくと、森の 道ばたに 倒れていた。\fガンツ「いってえ……。\n……くそっ、もういっぺんだ! お守りを 取り返すまで、帰れねえ!」";
+                GameFlow.EndBattle(BattleOutcome.Lose);
+                yield break;
+            }
+            // GAME OVER の 画面 → キー
+            WaitingGameOver = true;
+            var go = GameOverScreen.Create(transform);
+            yield return go.FadeIn(0.6f);
+            float t = 0;
+            while (!(WorldInput.ConfirmDown || WorldInput.CancelDown || go.Tapped) && t < 600f) { t += Time.unscaledDeltaTime; yield return null; }
+            WorldInput.Consume();
+            WaitingGameOver = false;
+            // お金・全快・宿屋
+            double lose = System.Diff.Lose;
+            Party.Gold = (long)Math.Floor(Party.Gold * (1 - lose));
+            Party.HealAll();
+            PartyStore.Commit();
+            int r = Party.LastTown;
+            st.mapId = "T" + r; st.x = -1; st.y = -1; st.dir = 0;
+            string loseMsg = lose <= 0 ? "(イージー:所持金は そのまま)" : lose >= 0.5 ? "(所持金が 半分に なった)" : $"(所持金が {Math.Floor(lose * 100 + 0.5)}% 減った)";
+            PartyStore.PendingWakeMessage = $"……{Party.HeroName}たちは 宿屋で 目を覚ました。\n{loseMsg}";
+            GameFlow.EndBattle(BattleOutcome.Lose);
+        }
+
+        void EmitLog(string t) { logLines.Add(t); OnLog?.Invoke(t); }
 
         int IndexOf(PartyMember m) => Party.BattleM().IndexOf(m);
         void PushAllHp()
@@ -187,8 +347,6 @@ namespace DentalRegalia.Battle
             var b = Party.BattleM();
             for (int i = 0; i < b.Count; i++) { OnHpChanged?.Invoke(i, b[i].Hp, b[i].Mp); OnStatusChanged?.Invoke(i, BattleSystem.StatusText(b[i])); }
         }
-
-        float Sec(int ms) => ms / 1000f / Mathf.Max(0.1f, messageSpeed);
 
         IEnumerator Play(List<BattleEvent> evs)
         {
@@ -199,7 +357,7 @@ namespace DentalRegalia.Battle
                 switch (ev.Kind)
                 {
                     case BattleEventKind.Log:
-                        OnLog?.Invoke(ev.Text);
+                        EmitLog(BattleData.Rename(ev.Text));
                         yield return new WaitForSeconds(Sec(ev.Ms));
                         break;
                     case BattleEventKind.ClearLog: OnLogClear?.Invoke(); break;
@@ -208,21 +366,23 @@ namespace DentalRegalia.Battle
                     case BattleEventKind.EnemyKilled: Stage.KillEnemy(ev.Enemy, ev.Enemy.Boss); break;
                     case BattleEventKind.EnemyFled: Stage.RemoveEnemy(ev.Enemy); break;
                     case BattleEventKind.EnemyHealed: Stage.HealEnemy(ev.Enemy, ev.Amount); break;
+                    case BattleEventKind.EnemyStatus: Stage.SetEnemyStatus(ev.Enemy); break;
                     case BattleEventKind.ActorAct:
                         OnActiveMember?.Invoke(mi);
                         Stage.ActorAct(mi, ev.Text == "attack");
-                        yield return new WaitForSeconds(ev.Text == "defend" ? 0 : 0.22f);
+                        yield return new WaitForSeconds(ev.Text == "defend" ? 0 : 0.22f);   // battle.js 339
                         break;
                     case BattleEventKind.ActorHit:
-                        Stage.HitActor(mi, ev.Amount); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
+                        Stage.HitActor(mi, ev.Amount, ev.Elem); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
                     case BattleEventKind.ActorHealed:
                         Stage.HealActor(mi, ev.Amount, ev.Mp, ev.Text); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
                     case BattleEventKind.ActorDown: Stage.SetActorDown(mi, true); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
                     case BattleEventKind.ActorRevived: Stage.SetActorDown(mi, false); Stage.HealActor(mi, 0, false, "復活"); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
+                    case BattleEventKind.ActorStatus: if (!string.IsNullOrEmpty(ev.Text)) Stage.HealActor(mi, 0, false, ev.Text); break;
                     case BattleEventKind.LevelUp: Stage.HealActor(mi, 0, false, "LEVEL UP"); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
                     case BattleEventKind.Effect:
-                        if (ev.Text == "bolt") Stage.Flash(new Color(1f, 1f, 0.86f, 0.5f), 0.3f);   // battle.js 152
-                        else if (ev.Text == "burst" && ev.Enemy != null) Stage.BlinkEnemy(ev.Enemy);
+                        Stage.Effect(ev.Text, ev.Enemy, ev.Elem);
+                        if (ev.Text == "slash") yield return new WaitForSeconds(0.16f);   // battle.js 345 wait(160)
                         break;
                     case BattleEventKind.Shake: Stage.Shake(ev.Ms / 1000f); break;
                     case BattleEventKind.Flash: Stage.Flash(CssColor(ev.Color), ev.Ms / 1000f); break;
@@ -233,8 +393,6 @@ namespace DentalRegalia.Battle
                 }
             }
         }
-
-        static Color ElemColor(string el) => el == "fire" ? new Color(1f, 0.48f, 0.19f) : el == "ice" ? new Color(0.66f, 0.88f, 1f) : el == "thunder" ? new Color(1f, 1f, 0.5f) : new Color(1f, 0.97f, 0.75f);
 
         /// <summary>"rgba(r,g,b,a)" を 色に</summary>
         static Color CssColor(string s)

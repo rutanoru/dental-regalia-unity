@@ -1,0 +1,389 @@
+{
+ "FLOORS": [
+  {
+   "name": "王城の 地下牢",
+   "bg": "prison"
+  },
+  {
+   "name": "門送りの 回廊",
+   "bg": "prison"
+  },
+  {
+   "name": "送り子の 霊廟",
+   "bg": "prison"
+  },
+  {
+   "name": "白亜の 礎",
+   "bg": "hallP"
+  },
+  {
+   "name": "リリアの 庭",
+   "bg": "forestP"
+  },
+  {
+   "name": "聖王の 揺籃",
+   "bg": "throneP"
+  }
+ ],
+ "MON": {
+  "ロウゴクの亡者": {
+   "name": "ロウゴクの亡者",
+   "fam": "bone",
+   "pal": 0,
+   "reg": 99,
+   "ml": 56,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "poisonAtk"
+   ],
+   "ura": true
+  },
+  "ウミゼリー": {
+   "name": "ウミゼリー",
+   "fam": "jelly",
+   "pal": 0,
+   "reg": 99,
+   "ml": 55,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "double"
+   ],
+   "ura": true
+  },
+  "ツミクイガラス": {
+   "name": "ツミクイガラス",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 99,
+   "ml": 57,
+   "acts": [
+    "atk",
+    "double",
+    "glare"
+   ],
+   "ura": true
+  },
+  "オクリの番犬": {
+   "name": "オクリの番犬",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 60,
+   "acts": [
+    "atk",
+    "bite",
+    "howl",
+    "double"
+   ],
+   "ura": true
+  },
+  "エガキの小鬼": {
+   "name": "エガキの小鬼",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 61,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "double"
+   ],
+   "ura": true
+  },
+  "ユリカゴの魔女": {
+   "name": "ユリカゴの魔女",
+   "fam": "mage",
+   "pal": 0,
+   "reg": 99,
+   "ml": 65,
+   "acts": [
+    "atk",
+    "sleepSong",
+    "breathIce2",
+    "silence"
+   ],
+   "ura": true
+  },
+  "シラユリの蛇姫": {
+   "name": "シラユリの蛇姫",
+   "fam": "snake",
+   "pal": 0,
+   "reg": 99,
+   "ml": 66,
+   "acts": [
+    "atk",
+    "glare",
+    "poisonCloud",
+    "double"
+   ],
+   "ura": true
+  },
+  "ナキガラ騎士": {
+   "name": "ナキガラ騎士",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 67,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ],
+   "ura": true
+  },
+  "クオンのハーピー": {
+   "name": "クオンのハーピー",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 99,
+   "ml": 71,
+   "acts": [
+    "atk",
+    "double",
+    "sleepSong"
+   ],
+   "ura": true
+  },
+  "ワスレジの牛鬼": {
+   "name": "ワスレジの牛鬼",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 72,
+   "acts": [
+    "atk",
+    "power",
+    "power",
+    "howl"
+   ],
+   "ura": true
+  },
+  "クオンのアラクネ": {
+   "name": "クオンのアラクネ",
+   "fam": "spider",
+   "pal": 0,
+   "reg": 99,
+   "ml": 77,
+   "acts": [
+    "atk",
+    "web",
+    "poisonCloud",
+    "double"
+   ],
+   "ura": true
+  },
+  "千年キマイラ": {
+   "name": "千年キマイラ",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 79,
+   "acts": [
+    "atk",
+    "breathFire3",
+    "breathIce2",
+    "double"
+   ],
+   "ura": true
+  }
+ },
+ "ART": {
+  "ロウゴクの亡者": [
+   "03_Skeleton",
+   200
+  ],
+  "ウミゼリー": [
+   "02_Slime",
+   160
+  ],
+  "ツミクイガラス": [
+   "06_DarkCrow",
+   90
+  ],
+  "オクリの番犬": [
+   "04_Werewolf",
+   120
+  ],
+  "エガキの小鬼": [
+   "05_Demon",
+   180
+  ],
+  "ユリカゴの魔女": [
+   "10_DarkElf",
+   120
+  ],
+  "シラユリの蛇姫": [
+   "09_Medusa",
+   200
+  ],
+  "ナキガラ騎士": [
+   "13_Dullahan",
+   240
+  ],
+  "クオンのハーピー": [
+   "14_Harpy",
+   200
+  ],
+  "ワスレジの牛鬼": [
+   "11_Minotaur",
+   120
+  ],
+  "クオンのアラクネ": [
+   "15_Arachne",
+   200
+  ],
+  "千年キマイラ": [
+   "16_Chimera",
+   120
+  ]
+ },
+ "POOL": [
+  [
+   "ロウゴクの亡者",
+   "ウミゼリー",
+   "ツミクイガラス"
+  ],
+  [
+   "ロウゴクの亡者",
+   "オクリの番犬",
+   "エガキの小鬼",
+   "ツミクイガラス"
+  ],
+  [
+   "ユリカゴの魔女",
+   "シラユリの蛇姫",
+   "ナキガラ騎士",
+   "オクリの番犬"
+  ],
+  [
+   "クオンのハーピー",
+   "ワスレジの牛鬼",
+   "ユリカゴの魔女",
+   "ナキガラ騎士"
+  ],
+  [
+   "クオンのアラクネ",
+   "千年キマイラ",
+   "クオンのハーピー",
+   "ワスレジの牛鬼"
+  ],
+  [
+   "クオンのアラクネ",
+   "千年キマイラ",
+   "ワスレジの牛鬼"
+  ]
+ ],
+ "LVUP": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  5
+ ],
+ "BOSS": {
+  "gaius": {
+   "name": "門送りの祖 ガイウス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 86,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "defup",
+    "glare",
+    "breathIce2"
+   ],
+   "boss": true,
+   "hpM": 10,
+   "atkM": 1.4,
+   "expM": 10,
+   "goldM": 8,
+   "size": 5,
+   "weak": "fire",
+   "ura": true
+  },
+  "c1": {
+   "name": "齲蝕神カリエス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 100,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "defup",
+    "glare",
+    "breathIce3"
+   ],
+   "boss": true,
+   "hpM": 11,
+   "atkM": 1.45,
+   "expM": 10,
+   "goldM": 8,
+   "size": 5,
+   "ura": true
+  },
+  "c2": {
+   "name": "齲蝕神カリエス〈冠〉",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 104,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "denmesra",
+    "silence",
+    "breathFire3",
+    "glare"
+   ],
+   "boss": true,
+   "hpM": 13,
+   "atkM": 1.5,
+   "expM": 12,
+   "goldM": 10,
+   "size": 5,
+   "resist": "ice",
+   "ura": true
+  },
+  "c3": {
+   "name": "齲蝕神カリエス〈真〉",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 108,
+   "acts": [
+    "power",
+    "gamma",
+    "breathFire3",
+    "breathIce3",
+    "double",
+    "glare",
+    "fussoraE"
+   ],
+   "boss": true,
+   "hpM": 16,
+   "atkM": 1.55,
+   "expM": 14,
+   "goldM": 12,
+   "size": 5,
+   "ura": true
+  }
+ },
+ "note": "TK js/nakama.js 2563-2604(URA:裏ダンジョン〈白の揺籃〉の 階・魔物・群れ・ボス)を 機械的に JSON 化。Export の ura.json が 来るまでの 代わり",
+ "RARE_CHANCE": 0.041666666666666664,
+ "BOSS_FLOOR": {
+  "gaius": 2,
+  "c1": 5,
+  "c2": 5,
+  "c3": 5
+ }
+}

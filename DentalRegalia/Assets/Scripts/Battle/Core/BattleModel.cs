@@ -49,6 +49,9 @@ namespace DentalRegalia.Battle
         public string Weak, Resist;
         /// <summary>戦場に並んだ順(BT.en の添字)。</summary>
         public int Index;
+        /// <summary>nakama.js 3391-3468 蝕の 膜(聖杖パーフォリンで 開き、聖剣グランザイムで とどめ)</summary>
+        public bool HolyLock;
+        public int PoreUntil = -1, LockSeq = -1, AbsSeq = -1;
         public int Buf(string k) => k == "atk" ? BufAtk : BufDef;
         public void SetBuf(string k, int v) { if (k == "atk") BufAtk = v; else BufDef = v; }
     }
@@ -62,7 +65,17 @@ namespace DentalRegalia.Battle
         public List<PartyMember> Members = new List<PartyMember>();
         public long Gold;
         public Dictionary<string, int> Items = new Dictionary<string, int>();
+        /// <summary>S.equips(装備品の在庫 id→数。身につけている物は含まない)</summary>
+        public Dictionary<string, int> Equips = new Dictionary<string, int>();
+        /// <summary>S.keys(だいじなもの。加えた順)</summary>
+        public List<string> Keys = new List<string>();
+        /// <summary>S.mem のうち 今 パーティに いない 仲間(leaveParty で 抜けた人。再加入で 戻る)</summary>
+        public Dictionary<string, PartyMember> Benched = new Dictionary<string, PartyMember>();
         public int Kills, Battles;
+        /// <summary>S.lastTown(全滅したとき 目を覚ます町の 番号)</summary>
+        public int LastTown;
+        /// <summary>S.repel(聖水の 残り歩数)</summary>
+        public int Repel;
 
         public BattleParty(BattleData d) { D = d; }
 
@@ -143,6 +156,71 @@ namespace DentalRegalia.Battle
             }
             return new ExpResult { Up = m.Lv > before, Lv = m.Lv, Learned = learned };
         }
+        // ---------------- 仲間の 出入り(state.js 52-60)----------------
+        public bool Has(string id) => Members.Any(m => m.Id == id);
+        public PartyMember Member(string id) => Members.FirstOrDefault(m => m.Id == id) ?? (Benched.TryGetValue(id ?? "", out var b) ? b : null);
+        /// <summary>state.js 52 joinParty:はじめてなら Lv = max(lvMin, round(平均Lv-1))、前に いた人は lvMin まで 上げる。HP/MP 全快</summary>
+        public PartyMember JoinParty(string id, int lvMin = 1)
+        {
+            var cur = Members.FirstOrDefault(x => x.Id == id);
+            if (cur != null) return cur;
+            if (!Benched.TryGetValue(id, out var m))
+            {
+                int lv = Math.Max(lvMin, (int)JsMath.Round(AvgLv() - 1));
+                m = new PartyMember { Id = id };
+                SetLevel(m, lv);
+                if (D.StartEq.TryGetValue(id, out var se)) foreach (var kv in se) m.Eq[kv.Key] = kv.Value;
+            }
+            else { Benched.Remove(id); if (m.Lv < lvMin) SetLevel(m, lvMin); }
+            m.Hp = Mhp(m); m.Mp = Mmp(m); m.St.Clear();
+            Members.Add(m);
+            return m;
+        }
+        /// <summary>state.js 60 leaveParty(主人公=先頭は 抜けない)</summary>
+        public void LeaveParty(string id)
+        {
+            int i = Members.FindIndex(x => x.Id == id);
+            if (i <= 0) return;
+            var m = Members[i]; Members.RemoveAt(i); Benched[id] = m;
+        }
+        /// <summary>state.js 74 healAll(控え・抜けた人も)</summary>
+        public void HealAll()
+        {
+            foreach (var m in Members.Concat(Benched.Values)) { m.Hp = Mhp(m); m.Mp = Mmp(m); m.St.Clear(); }
+        }
+        /// <summary>state.js 51 canEquip</summary>
+        public bool CanEquip(PartyMember m, string eid) =>
+            eid != null && D.Equips.TryGetValue(eid, out var e) && D.EqLetter.TryGetValue(m.Id, out var l) && !string.IsNullOrEmpty(l) && (e.Eq ?? "").Contains(l);
+        /// <summary>menu.js 145 setEquip:外した物は 在庫へ、付けた物は 在庫から</summary>
+        public void SetEquip(PartyMember m, string slot, string id)
+        {
+            m.Eq.TryGetValue(slot, out var old);
+            if (old != null) AddEquip(old, 1);
+            if (id != null) AddEquip(id, -1);
+            m.Eq[slot] = id;
+            m.Hp = Math.Min(m.Hp, Mhp(m)); m.Mp = Math.Min(m.Mp, Mmp(m));
+        }
+        /// <summary>state.js 73 addEquip</summary>
+        public void AddEquip(string id, int n = 1)
+        {
+            Equips.TryGetValue(id, out var c); c += n;
+            if (c <= 0) Equips.Remove(id); else Equips[id] = c;
+        }
+        public int EquipCount(string id) => Equips.TryGetValue(id, out var c) ? c : 0;
+        /// <summary>state.js 75-76 hasKey / addKey</summary>
+        public bool HasKey(string k) => Keys.Contains(k);
+        public void AddKey(string k) { if (!HasKey(k)) Keys.Add(k); }
+        public void RemoveKey(string k) => Keys.Remove(k);
+        /// <summary>menu.js 304 ownCount(道具+在庫+身につけている数)</summary>
+        public int OwnCount(string id)
+        {
+            int n = ItemCount(id) + EquipCount(id);
+            foreach (var m in Members.Concat(Benched.Values)) foreach (var kv in m.Eq) if (kv.Value == id) n++;
+            return n;
+        }
+        /// <summary>state.js 74 itemName</summary>
+        public string ItemName(string id) => D.ItemName(id);
+
         /// <summary>state.js 72 addItem</summary>
         public void AddItem(string id, int n = 1)
         {

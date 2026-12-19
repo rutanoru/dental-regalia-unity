@@ -10,6 +10,7 @@ using UnityEngine;
 
 namespace DentalRegalia.Battle.Tests
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
     public class BattleTkParityTests
     {
         static JObject fx;

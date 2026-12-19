@@ -1,0 +1,250 @@
+// 群れを作る(EncounterRequest.troopId → 敵の並び・地方・戦闘背景)。
+//  region<n>  … battle.js 62-72 makeTroop(r)
+//  kid:<K?>   … kinri_story.js 511-520(序章の森。NKD.FLOORS の ml / n)
+//  boss<n>    … main.js 77 bossDef / 298 mkEnemy(b, r)・428-432(GD.BOSSES[8]/[9] は r=8、[10] は r=9)
+//  ura:f<n>   … nakama.js 3182-3190(裏ダンジョンの 階 n の 群れ)
+//  ura:<key>  … nakama.js 3026・3082-3096(ガイウス / カリエス 三形態。r=0)
+//  乱数を引く順番は TK と同じ。
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace DentalRegalia.Battle
+{
+    /// <summary>裏ダンジョン〈白の揺籃〉の データ(TK window.URA)。</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
+    public sealed class UraData
+    {
+        public List<string> FloorNames = new List<string>();
+        public List<string> FloorBg = new List<string>();
+        public Dictionary<string, MonsterDef> Mon = new Dictionary<string, MonsterDef>();
+        public List<List<string>> Pool = new List<List<string>>();
+        public int[] Lvup = new int[0];
+        public Dictionary<string, MonsterDef> Boss = new Dictionary<string, MonsterDef>();
+        public Dictionary<string, int> BossFloor = new Dictionary<string, int>();
+        public double RareChance = 1.0 / 24;
+        /// <summary>名前 → 戦闘絵のパス(Resources/ 以下。分かれば)</summary>
+        public Dictionary<string, string> Image = new Dictionary<string, string>();
+        public string Source = "";
+
+        static UraData cached;
+        public static UraData Load()
+        {
+            if (cached != null) return cached;
+            foreach (var path in new[] { "TK/data/ura", "BattleData/ura_fallback" })
+            {
+                var ta = Resources.Load<TextAsset>(path);
+                if (ta == null) continue;
+                try
+                {
+                    var u = Parse(JObject.Parse(ta.text));
+                    if (u.Mon.Count == 0 || u.Pool.Count == 0) { Debug.LogWarning($"[Battle] {path} に 裏の 魔物が ない"); continue; }
+                    u.Source = path; return cached = u;
+                }
+                catch (Exception e) { Debug.LogWarning($"[Battle] {path} を 読めない: {e.Message}"); }
+            }
+            return cached = new UraData { Source = "(なし)" };
+        }
+        public static void ClearCache() => cached = null;
+
+        static JToken K(JObject o, params string[] keys)
+        {
+            foreach (var k in keys) foreach (var p in o.Properties()) if (string.Equals(p.Name, k, StringComparison.OrdinalIgnoreCase)) return p.Value;
+            return null;
+        }
+
+        public static UraData Parse(JObject o)
+        {
+            var u = new UraData();
+            if (K(o, "FLOORS") is JArray fl) foreach (var f in fl) { u.FloorNames.Add((string)f["name"]); u.FloorBg.Add((string)f["bg"] ?? "prison"); }
+            var mon = K(o, "MON", "monsters");
+            if (mon is JObject mo) foreach (var p in mo.Properties()) { var m = BattleData.ParseMonsterToken(p.Value); m.Name = m.Name ?? p.Name; u.Mon[m.Name] = m; ReadImage(u, m.Name, p.Value); }
+            else if (mon is JArray ma) foreach (var v in ma) { var m = BattleData.ParseMonsterToken(v); u.Mon[m.Name] = m; ReadImage(u, m.Name, v); }
+            if (K(o, "POOL", "pools") is JArray pl) foreach (var x in pl) u.Pool.Add(x.Select(n => (string)n).ToList());
+            if (K(o, "LVUP") is JArray lv) u.Lvup = lv.Select(x => (int)x).ToArray();
+            if (K(o, "BOSS", "bosses") is JObject bo) foreach (var p in bo.Properties()) { var m = BattleData.ParseMonsterToken(p.Value); u.Boss[p.Name] = m; ReadImage(u, m.Name, p.Value); }
+            if (K(o, "BOSS_FLOOR") is JObject bf) foreach (var p in bf.Properties()) u.BossFloor[p.Name] = (int)p.Value;
+            if (K(o, "RARE_CHANCE") is JValue rc) u.RareChance = (double)rc;
+            if (K(o, "IMAGES", "image") is JObject im) foreach (var p in im.Properties()) u.Image[p.Name] = (string)p.Value;
+            return u;
+        }
+        static void ReadImage(UraData u, string name, JToken v)
+        {
+            var im = v?["image"];
+            if (im != null && im.Type == JTokenType.String) u.Image[name] = (string)im;
+        }
+    }
+
+    /// <summary>戦闘背景の 決め方の 結果(mvassets.js 140-158 nbbKey)。</summary>
+    public struct BattlebackInfo
+    {
+        /// <summary>Resources/TK/battlebacks/ の 中の 名前(field_3 / dungeon_8 / nbb_throne …)</summary>
+        public string Name;
+        /// <summary>白亜(hallP / forestP / throneP:色を 抜く)</summary>
+        public bool Pale;
+        /// <summary>throneF(変身後の 玉座の間:黒い月の 影)</summary>
+        public bool Dark;
+    }
+
+    public sealed class TroopResult
+    {
+        public List<Enemy> Troop = new List<Enemy>();
+        public int Region;
+        public bool Boss;
+        /// <summary>GD.BOSSES の 番号(boss&lt;n&gt;)。それ以外 -1</summary>
+        public int BossIndex = -1;
+        public bool Kid, Ura;
+        public int UraFloor = -1;
+        public BattlebackInfo Back;
+        public string Error;
+    }
+
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
+    public static class TroopFactory
+    {
+        // ---------------- 序章の森 ----------------
+        sealed class KidFloor { public int[] Ml = { 1, 4 }, N = { 1, 2 }; }
+        static Dictionary<string, KidFloor> kidFloors;
+        static KidFloor KidFloorOf(string id)
+        {
+            if (kidFloors == null)
+            {
+                kidFloors = new Dictionary<string, KidFloor>();
+                var ta = Resources.Load<TextAsset>("BattleData/kid_floors");
+                if (ta != null)
+                {
+                    var o = JObject.Parse(ta.text);
+                    foreach (var p in ((JObject)o["FLOORS"]).Properties())
+                        kidFloors[p.Name] = new KidFloor { Ml = p.Value["ml"].Select(x => (int)x).ToArray(), N = p.Value["n"].Select(x => (int)x).ToArray() };
+                }
+            }
+            return id != null && kidFloors.TryGetValue(id, out var f) ? f : new KidFloor();
+        }
+
+        /// <summary>kinri_story.js 511-520</summary>
+        public static List<Enemy> KidTroop(BattleData D, string floorId, IBattleRandom R, string diff)
+        {
+            var F = KidFloorOf(floorId);
+            int lo = F.Ml[0], hi = F.Ml[1], n0 = F.N[0], n1 = F.N[1];
+            var pool = D.Monsters.Where(m => m.Reg <= 1 && m.Ml >= lo && m.Ml <= hi).ToList();
+            if (pool.Count == 0) pool = D.Monsters.Where(m => m.Reg == 0 && m.Ml <= 4).ToList();
+            var kinds = R.Shuffle(pool.ToList()).Take(R.Rint(1, 2)).ToList();
+            int n = R.Rint(n0, n1); var list = new List<Enemy>();
+            for (int i = 0; i < n; i++) list.Add(BattleSystem.MkEnemy(D, R.Pick(kinds), 0, diff));
+            return list;
+        }
+
+        /// <summary>nakama.js 3182-3190</summary>
+        public static List<Enemy> UraTroop(BattleData D, UraData U, int f, IBattleRandom R, string diff)
+        {
+            f = Math.Max(0, Math.Min(U.Pool.Count - 1, f));
+            var pool = U.Pool[f].Where(U.Mon.ContainsKey).Select(n => U.Mon[n]).ToList();
+            var kinds = R.Shuffle(pool.ToList()).Take(R.Rint(1, 2)).ToList();
+            int n = R.Rint(f == 0 ? 1 : 2, f >= 4 ? 3 : 4); var list = new List<Enemy>();
+            int up = f < U.Lvup.Length ? U.Lvup[f] : 0;
+            for (int i = 0; i < n; i++)
+            {
+                var d = R.Pick(kinds);
+                if (up != 0) { d = d.Clone(); d.Ml = d.Ml + up; }
+                list.Add(BattleSystem.MkEnemy(D, d, 0, diff));
+            }
+            if (R.Next() < U.RareChance && D.Rare != null) list[list.Count - 1] = BattleSystem.MkEnemy(D, D.Rare, 0, diff);
+            return list;
+        }
+
+        /// <summary>main.js 77:bossDef(r) の 逆。GD.BOSSES[n] を 出す 地方</summary>
+        public static int BossRegion(int n) => n >= 10 ? 9 : n >= 8 ? 8 : n;
+
+        static readonly string[] NBB_FIELD = { "grass", "forest", "desert", "volcano", null, "snow", "cliff", null, null, "sky" };
+
+        /// <summary>
+        /// troopId から 群れを 作る。names(EncounterRequest.enemies)が あれば そちらを 優先。
+        /// kidFlag は TK の S.flags.kid(序章の間は region でも 森の 群れ)。dungeon は 今の マップが ダンジョンか。
+        /// </summary>
+        public static TroopResult Make(BattleData D, BattleParty party, string troopId, string[] names, bool kidFlag, bool dungeon, string diff, IBattleRandom R)
+        {
+            var res = new TroopResult();
+            troopId = (troopId ?? "").Trim();
+            int n;
+            if (troopId.StartsWith("boss") && int.TryParse(troopId.Substring(4), out n))
+            {
+                if (n < 0 || n >= D.Bosses.Count) { res.Error = "ボスの 番号が ない: " + troopId; n = Math.Max(0, Math.Min(D.Bosses.Count - 1, n)); }
+                int r = BossRegion(n);
+                res.Boss = true; res.BossIndex = n; res.Region = r;
+                res.Troop.Add(BattleSystem.MkEnemy(D, D.Bosses[n], r, diff));
+                res.Back = n == 9 ? new BattlebackInfo { Name = "nbb_throne", Dark = true }
+                         : n == 8 ? new BattlebackInfo { Name = "nbb_throne" }
+                         : n == 10 ? new BattlebackInfo { Name = "nbb_sky" }
+                         : new BattlebackInfo { Name = "dungeon_" + r };
+            }
+            else if (troopId.StartsWith("ura:"))
+            {
+                var U = UraData.Load(); var key = troopId.Substring(4);
+                res.Ura = true; res.Region = 0;
+                int f;
+                if (key.StartsWith("f") && int.TryParse(key.Substring(1), out f))
+                {
+                    res.UraFloor = f;
+                    if (U.Pool.Count > 0) res.Troop = UraTroop(D, U, f, R, diff);
+                    else { res.Error = "裏の 魔物の データが ない"; res.Troop = BattleSystem.MakeTroop(D, party, 8, R, diff); }
+                }
+                else if (U.Boss.TryGetValue(key, out var b))
+                {
+                    res.Boss = true; res.UraFloor = U.BossFloor.TryGetValue(key, out var bf) ? bf : Math.Max(0, U.FloorBg.Count - 1);
+                    res.Troop.Add(BattleSystem.MkEnemy(D, b, 0, diff));
+                }
+                else { res.Error = "裏の 群れが ない: " + key; res.Troop = BattleSystem.MakeTroop(D, party, 8, R, diff); }
+                string bg = res.UraFloor >= 0 && res.UraFloor < U.FloorBg.Count ? U.FloorBg[res.UraFloor] : "prison";
+                bool pale = bg.EndsWith("P");
+                res.Back = new BattlebackInfo { Name = "nbb_" + (pale ? bg.Substring(0, bg.Length - 1) : bg), Pale = pale };
+            }
+            else if (troopId.StartsWith("kid:") || (kidFlag && troopId.StartsWith("region")))
+            {
+                res.Kid = true; res.Region = 0;
+                res.Troop = KidTroop(D, troopId.StartsWith("kid:") ? troopId.Substring(4) : null, R, diff);
+                res.Back = new BattlebackInfo { Name = "nbb_forest" };   // kinri_story.js 524 / nbbKey 147
+            }
+            else
+            {
+                int r = 0;
+                if (troopId.StartsWith("region") && !int.TryParse(troopId.Substring(6), out r)) { res.Error = "地方の 番号が 読めない: " + troopId; r = 0; }
+                else if (!troopId.StartsWith("region") && troopId.Length > 0) res.Error = "知らない troopId: " + troopId;
+                res.Region = r;
+                res.Troop = BattleSystem.MakeTroop(D, party, r, R, diff);
+                res.Back = BackFor(r, dungeon);
+            }
+            // 名前で 指定された 敵(EncounterRequest.enemies)
+            if (names != null && names.Length > 0)
+            {
+                var list = new List<Enemy>();
+                foreach (var nm in names)
+                {
+                    var def = D.FindMonster(nm) ?? (UraData.Load().Mon.TryGetValue(nm ?? "", out var um) ? um : null);
+                    if (def == null) { Debug.LogWarning("[Battle] 敵が 見つからない: " + nm); continue; }
+                    list.Add(BattleSystem.MkEnemy(D, def, res.Region, diff));
+                    if (def.Boss) res.Boss = true;
+                }
+                if (list.Count > 0) res.Troop = list;
+            }
+            return res;
+        }
+
+        /// <summary>mvassets.js 140-158 nbbKey(ふつうの 戦闘)→ 書き出された 背景の 名前</summary>
+        public static BattlebackInfo BackFor(int r, bool dungeon)
+        {
+            int rr = Math.Max(0, Math.Min(9, r));
+            return new BattlebackInfo { Name = (dungeon ? "dungeon_" : "field_") + rr };
+        }
+
+        /// <summary>EncounterRequest.battleback の 解釈("field_3" / "dungeon_8" / "nbb_hall" / "3")。読めなければ null</summary>
+        public static string ParseBattleback(string s, out bool numeric, out int region)
+        {
+            numeric = false; region = 0;
+            if (string.IsNullOrEmpty(s)) return null;
+            if (int.TryParse(s, out region)) { numeric = true; return null; }
+            return s.StartsWith("battlebacks/") ? s.Substring(12) : s;
+        }
+    }
+}

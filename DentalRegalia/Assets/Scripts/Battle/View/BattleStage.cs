@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 
 namespace DentalRegalia.Battle
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
     public class BattleStage : MonoBehaviour
     {
         // 画面の TK 座標(816×624)→ 世界座標
@@ -83,7 +84,10 @@ namespace DentalRegalia.Battle
         // ------------------------------------------------------------------
         //  背景・床
         // ------------------------------------------------------------------
-        public void BuildBackground(Texture2D bb)
+        public void BuildBackground(Texture2D bb) => BuildBackground(bb, false, false);
+
+        /// <summary>pale:白亜(mvassets.js 170 hallP/forestP/throneP)、dark:変身後の 玉座の間(mvassets.js 165 throneF)</summary>
+        public void BuildBackground(Texture2D bb, bool pale, bool dark)
         {
             if (bb == null) bb = GradientTex();
             bb.wrapMode = TextureWrapMode.Clamp;
@@ -93,12 +97,16 @@ namespace DentalRegalia.Battle
             float w = 26f, h = w * bb.height / bb.width;
             q.transform.position = new Vector3(0.2f, h * 0.5f - 4.6f, 9f); q.transform.localScale = new Vector3(w, h, 1);
             var r = q.GetComponent<Renderer>(); r.material = new Material(backdropMat); SetTex(r.material, bb); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            if (dark) SetColor(r.material, new Color(0.63f, 0.42f, 0.62f));
+            else if (pale) SetColor(r.material, new Color(0.93f, 0.94f, 0.98f));
             // 床:背景の下のほうの色
             Color fc = AvgColor(bb, 0.0f, 0.22f);
             var f = GameObject.CreatePrimitive(PrimitiveType.Plane); Destroy(f.GetComponent<Collider>());
             f.name = "Floor"; f.transform.SetParent(root, false); f.transform.position = new Vector3(0, 0, 2); f.transform.localScale = new Vector3(3.2f, 1, 1.6f);
-            var fr = f.GetComponent<Renderer>(); fr.material = new Material(spriteMat); SetTex(fr.material, FloorTex(bb)); fr.material.SetTextureScale("_BaseMap", new Vector2(1, 1));
-            SetColor(fr.material, Color.Lerp(fc, Color.white, 0.25f)); fr.shadowCastingMode = ShadowCastingMode.Off; fr.receiveShadows = true;
+            var fr = f.GetComponent<Renderer>(); fr.material = new Material(spriteMat); var ft = FloorTex(bb);
+            if (ft != null) SetTex(fr.material, ft);
+            else { SetTex(fr.material, bb); fr.material.SetTextureScale("_BaseMap", new Vector2(-1, -0.22f)); fr.material.SetTextureOffset("_BaseMap", new Vector2(1, 0.22f)); }   // 読めない絵は 下 22% を UV で 使う(Plane の UV は 向きが 逆)
+            SetColor(fr.material, bb.isReadable ? Color.Lerp(fc, Color.white, 0.25f) : new Color(0.92f, 0.92f, 0.92f)); fr.shadowCastingMode = ShadowCastingMode.Off; fr.receiveShadows = true;
             fr.material.SetColor("_EmissionColor", Color.black);
         }
 
@@ -212,7 +220,8 @@ namespace DentalRegalia.Battle
             var a = party[i]; if (a.co != null) StopCoroutine(a.co);
             a.co = StartCoroutine(StepCo(a, forward));
         }
-        public void HitActor(int i, int dmg)
+        public void HitActor(int i, int dmg) => HitActor(i, dmg, null);
+        public void HitActor(int i, int dmg, string elem)
         {
             if (i < 0 || i >= party.Count) return;
             var a = party[i];
@@ -232,6 +241,92 @@ namespace DentalRegalia.Battle
             a.quad.localRotation = down ? Quaternion.Euler(0, 0, 90) : Quaternion.identity;
             a.quad.localPosition = new Vector3(0, down ? a.h * 0.25f : a.h * 0.5f, 0);
             a.mat.SetColor("_BaseColor", down ? new Color(0.6f, 0.55f, 0.6f) : Color.white);
+        }
+
+        /// <summary>状態異常・強化が 変わった(眠りの Z を 出す/消す。battle.js 129)</summary>
+        public void SetEnemyStatus(Enemy e)
+        {
+            if (e == null || !enemies.TryGetValue(e, out var a)) return;
+            var z = a.tr.Find("Zz");
+            bool sleep = e.Alive && e.St.Has("sleep");
+            if (sleep && z == null)
+            {
+                var g = new GameObject("Zz"); g.transform.SetParent(a.tr, false); g.transform.localPosition = new Vector3(a.quad.localScale.x * 0.33f, a.h * 0.95f, -0.05f);
+                MakeText(g.transform, "Z", Color.white, Vector3.zero);
+            }
+            else if (!sleep && z != null) Destroy(z.gameObject);
+        }
+
+        /// <summary>battle.js 145-153 fxAt:slash / burst / bolt / sparkle</summary>
+        public void Effect(string type, Enemy e, string elem)
+        {
+            if (e == null || !enemies.TryGetValue(e, out var a)) return;
+            Vector3 at = EnemyHead(e) + new Vector3(0, -a.h * 0.1f, -0.3f);
+            Color col = elem == "fire" ? new Color(1f, 0.48f, 0.19f) : elem == "ice" ? new Color(0.66f, 0.88f, 1f) : elem == "thunder" ? new Color(1f, 1f, 0.5f)
+                      : elem == "pore" ? new Color(0.85f, 0.96f, 1f) : elem == "holy" ? new Color(1f, 0.97f, 0.82f) : new Color(1f, 0.97f, 0.75f);
+            switch (type)
+            {
+                case "slash": StartCoroutine(SlashCo(at)); break;
+                case "bolt": Flash(new Color(1f, 1f, 0.86f, 0.5f), 0.3f); StartCoroutine(BurstCo(at, col, 0.3f)); break;
+                case "sparkle": StartCoroutine(BurstCo(at, col, 0.45f, true)); break;
+                default: StartCoroutine(BurstCo(at, col, elem == "holy" ? 0.7f : 0.45f)); BlinkEnemy(e); break;
+            }
+        }
+
+        GameObject Billboard(string name, Color c, float size)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>());
+            q.name = name; q.transform.SetParent(root, false); q.transform.localScale = new Vector3(size, size, 1);
+            var r = q.GetComponent<Renderer>(); r.material = new Material(overlayMat); SetTex(r.material, BlobTex()); SetColor(r.material, c); r.shadowCastingMode = ShadowCastingMode.Off;
+            return q;
+        }
+        IEnumerator SlashCo(Vector3 at)
+        {
+            var parts = new List<Transform>();
+            for (int i = 0; i < 3; i++)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>());
+                q.transform.SetParent(root, false);
+                var r = q.GetComponent<Renderer>(); r.material = new Material(overlayMat); SetColor(r.material, Color.white); r.shadowCastingMode = ShadowCastingMode.Off;
+                parts.Add(q.transform);
+            }
+            float t0 = Time.time, dur = 0.38f;
+            while (Time.time - t0 < dur)
+            {
+                float k = (Time.time - t0) / dur, grow = Mathf.Min(1, k * 2.5f);
+                for (int i = 0; i < 3; i++)
+                {
+                    var p = parts[i]; p.rotation = Cam.transform.rotation * Quaternion.Euler(0, 0, -45);
+                    p.position = at + Cam.transform.right * (-0.25f + i * 0.18f) + Cam.transform.up * (0.2f - k * 0.1f);
+                    p.localScale = new Vector3(1.2f * grow, 0.06f * (1 - k * 0.6f), 1);
+                    SetColor(p.GetComponent<Renderer>().material, new Color(1, 1, 1, 1 - k));
+                }
+                yield return null;
+            }
+            foreach (var p in parts) Destroy(p.gameObject);
+        }
+        IEnumerator BurstCo(Vector3 at, Color col, float dur, bool rise = false)
+        {
+            const int N = 12; var ps = new List<GameObject>();
+            var core = Billboard("Burst", new Color(col.r, col.g, col.b, 0.4f), 0.4f);
+            for (int i = 0; i < N; i++) ps.Add(Billboard("P", col, 0.12f));
+            float t0 = Time.time;
+            while (Time.time - t0 < dur)
+            {
+                float k = (Time.time - t0) / dur;
+                core.transform.position = at; core.transform.rotation = Cam.transform.rotation; core.transform.localScale = Vector3.one * (0.3f + k * 1.2f);
+                SetColor(core.GetComponent<Renderer>().material, new Color(col.r, col.g, col.b, (1 - k) * 0.4f));
+                for (int i = 0; i < N; i++)
+                {
+                    float an = i / (float)N * Mathf.PI * 2; float rr = 0.1f + k * 0.8f;
+                    var off = Cam.transform.right * Mathf.Cos(an) * rr + Cam.transform.up * (Mathf.Sin(an) * rr * 0.7f + (rise ? k * 0.6f : 0));
+                    ps[i].transform.position = at + off; ps[i].transform.rotation = Cam.transform.rotation;
+                    ps[i].transform.localScale = Vector3.one * (0.14f * (1 - k) + 0.03f);
+                    SetColor(ps[i].GetComponent<Renderer>().material, new Color(col.r, col.g, col.b, 1 - k));
+                }
+                yield return null;
+            }
+            Destroy(core); foreach (var p in ps) Destroy(p);
         }
 
         public void Shake(float sec) => StartCoroutine(ShakeCo(sec));

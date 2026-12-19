@@ -12,6 +12,7 @@ using UnityEngine;
 
 namespace DentalRegalia.Battle
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
     public sealed class BattleData
     {
         public int MaxLv = 99;
@@ -32,6 +33,8 @@ namespace DentalRegalia.Battle
         public Dictionary<int, StatFix> RegFix = new Dictionary<int, StatFix>();
         public Dictionary<string, string> MemberNames = new Dictionary<string, string>();
         public Dictionary<string, Dictionary<string, string>> StartEq = new Dictionary<string, Dictionary<string, string>>();
+        /// <summary>state.js 6 EQ_LETTER(+ nakama.js / npc2.js の 追加分)。装備できる字</summary>
+        public Dictionary<string, string> EqLetter = new Dictionary<string, string> { { "hero", "h" }, { "rin", "r" }, { "ganz", "g" }, { "salt", "s" }, { "nox", "n" }, { "masha", "s" }, { "vice", "v" } };
         /// <summary>どこから読んだか(ログ用)。</summary>
         public string Source = "";
 
@@ -101,12 +104,16 @@ namespace DentalRegalia.Battle
         {
             if (cached != null) return cached;
             var tk = TryLoadTkExport();
-            if (tk != null) return cached = tk;
-            var ta = Resources.Load<TextAsset>("BattleTest/gd");
-            if (ta == null) throw new Exception("[Battle] 戦闘データが ありません(Resources/TK/data/ も Resources/BattleTest/gd.json も 無い)");
-            cached = FromJson(ta.text);
-            cached.Source = "Resources/BattleTest/gd.json";
-            return cached;
+            if (tk == null)
+            {
+                var ta = Resources.Load<TextAsset>("BattleTest/gd");
+                if (ta == null) throw new Exception("[Battle] 戦闘データが ありません(Resources/TK/data/ も Resources/BattleTest/gd.json も 無い)");
+                tk = FromJson(ta.text);
+                tk.Source = "Resources/BattleTest/gd.json";
+            }
+            AugmentFromTkParty(tk);
+            tk.ApplyRenames();
+            return cached = tk;
         }
         public static void ClearCache() { cached = null; }
 
@@ -156,6 +163,33 @@ namespace DentalRegalia.Battle
             d.Source = "Resources/TK/data";
             return d;
         }
+
+        /// <summary>Resources/TK/data/party.json(書き出し担当)の 装備の字・仲間の名前・初期装備で 補う。</summary>
+        static void AugmentFromTkParty(BattleData d)
+        {
+            var ta = Resources.Load<TextAsset>("TK/data/party");
+            if (ta == null) return;
+            try
+            {
+                var o = JObject.Parse(ta.text);
+                if (o["equipLetter"] is JObject el) foreach (var p in el.Properties()) if (p.Value.Type == JTokenType.String) d.EqLetter[p.Name] = (string)p.Value;
+                if (o["memberName"] is JObject mn) foreach (var p in mn.Properties()) if (!d.MemberNames.ContainsKey(p.Name)) d.MemberNames[p.Name] = p.Value.Type == JTokenType.String ? (string)p.Value : null;
+                if (o["startEquip"] is JObject se)
+                    foreach (var p in se.Properties())
+                        if (!d.StartEq.ContainsKey(p.Name) && p.Value is JObject q)
+                        { var m = new Dictionary<string, string>(); foreach (var x in q.Properties()) m[x.Name] = (string)x.Value; d.StartEq[p.Name] = m; }
+            }
+            catch (Exception e) { Debug.LogWarning("[Battle] TK/data/party.json を 読めない: " + e.Message); }
+        }
+
+        /// <summary>nakama.js 3801-3816:骨竜ボーンドラゴン → 骨竜ボルカース(KIN.BOSS_FIX は 両方の 名前で 引ける)</summary>
+        public void ApplyRenames()
+        {
+            const string OLD = "ボーンドラゴン", NEW = "ボルカース";
+            foreach (var b in Bosses) if (b.Name != null && b.Name.Contains(OLD)) b.Name = b.Name.Replace(OLD, NEW);
+            foreach (var k in BossFix.Keys.ToList()) if (k.Contains(OLD)) { var n = k.Replace(OLD, NEW); if (!BossFix.ContainsKey(n)) BossFix[n] = BossFix[k]; }
+        }
+        public static string Rename(string s) => s == null ? null : s.Replace("ボーンドラゴン", "ボルカース");
 
         static string KeyForFile(string f)
         {
@@ -251,6 +285,7 @@ namespace DentalRegalia.Battle
             if (K(r, "BOSS_FIX") is JObject bf) foreach (var p in bf.Properties()) d.BossFix[p.Name] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk") };
             if (K(r, "REG_FIX") is JObject rf) foreach (var p in rf.Properties()) d.RegFix[int.Parse(p.Name)] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk") };
             if (K(r, "MEMBER_NAME") is JObject mn) foreach (var p in mn.Properties()) d.MemberNames[p.Name] = p.Value.Type == JTokenType.Null ? null : (string)p.Value;
+            if (K(r, "EQ_LETTER") is JObject el) foreach (var p in el.Properties()) d.EqLetter[p.Name] = (string)p.Value;
             if (K(r, "START_EQ") is JObject se)
                 foreach (var p in se.Properties())
                 {
@@ -273,6 +308,7 @@ namespace DentalRegalia.Battle
             };
         }
 
+        public static MonsterDef ParseMonsterToken(JToken v) => ParseMonster(v);
         static MonsterDef ParseMonster(JToken v) => new MonsterDef
         {
             Name = S(v, "name"), Fam = S(v, "fam"), Weak = S(v, "weak"), Resist = S(v, "resist"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),

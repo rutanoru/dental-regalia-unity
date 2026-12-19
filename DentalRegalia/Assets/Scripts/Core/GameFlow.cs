@@ -16,6 +16,11 @@ public class SaveData
     public List<string> flags = new List<string>();
     public string partyJson = "";             // パーティの状態(バトル担当が中身を決める)
     public string extraJson = "";             // その他(World 担当などが自由に使う)
+    public int step = 0;                      // 物語の段階(TK の S.step。STORY.STEPS の番号 0..18)。Story 担当が進める
+    public List<string> openedChests = new List<string>();  // 開けた宝箱のキー(TK の S.chests: "c<r>_<f>_<i>" など)
+    public List<string> beatenBosses = new List<string>();  // 倒したボス(GD.BOSSES の番号を文字列で。裏ボスは名前)
+    public int playSeconds = 0;               // 遊んだ秒数
+    public string difficulty = "normal";      // easy / normal / ronin(TK OPT.diff)
     public long savedAtUnix = 0;
 
     public bool HasFlag(string f) => flags != null && flags.Contains(f);
@@ -151,6 +156,8 @@ public static class GameFlow
             var d = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SaveKey));
             if (d == null) return false;
             if (d.flags == null) d.flags = new List<string>();
+            if (d.openedChests == null) d.openedChests = new List<string>();
+            if (d.beatenBosses == null) d.beatenBosses = new List<string>();
             s_state = d;
             return true;
         }

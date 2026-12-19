@@ -1,0 +1,927 @@
+[
+ {
+  "name": "r0_attack_1",
+  "seed": 1,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_attack_2",
+  "seed": 2,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_attack_3",
+  "seed": 3,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_attack_4",
+  "seed": 4,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_attack_5",
+  "seed": 5,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_attack_6",
+  "seed": 6,
+  "party": [
+   [
+    "hero",
+    3
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "ナイトバット"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r0_lose",
+  "seed": 7,
+  "party": [
+   [
+    "hero",
+    1
+   ]
+  ],
+  "enemies": [
+   "ゴブリン",
+   "ゴブリン",
+   "ツツキドリ"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "r1_mixed_11",
+  "seed": 11,
+  "party": [
+   [
+    "hero",
+    12
+   ],
+   [
+    "rin",
+    12
+   ],
+   [
+    "ganz",
+    12
+   ],
+   [
+    "salt",
+    12
+   ]
+  ],
+  "enemies": [
+   "グリーンスネーク",
+   "グリーンスネーク",
+   "マンイーター",
+   "ヨルノメダマ"
+  ],
+  "r": 1,
+  "policy": "mixed"
+ },
+ {
+  "name": "r1_mixed_12",
+  "seed": 12,
+  "party": [
+   [
+    "hero",
+    12
+   ],
+   [
+    "rin",
+    12
+   ],
+   [
+    "ganz",
+    12
+   ],
+   [
+    "salt",
+    12
+   ]
+  ],
+  "enemies": [
+   "グリーンスネーク",
+   "グリーンスネーク",
+   "マンイーター",
+   "ヨルノメダマ"
+  ],
+  "r": 1,
+  "policy": "mixed"
+ },
+ {
+  "name": "r1_mixed_13",
+  "seed": 13,
+  "party": [
+   [
+    "hero",
+    12
+   ],
+   [
+    "rin",
+    12
+   ],
+   [
+    "ganz",
+    12
+   ],
+   [
+    "salt",
+    12
+   ]
+  ],
+  "enemies": [
+   "グリーンスネーク",
+   "グリーンスネーク",
+   "マンイーター",
+   "ヨルノメダマ"
+  ],
+  "r": 1,
+  "policy": "mixed"
+ },
+ {
+  "name": "r3_ronin_21",
+  "seed": 21,
+  "diff": "ronin",
+  "party": [
+   [
+    "hero",
+    26
+   ],
+   [
+    "rin",
+    26
+   ],
+   [
+    "ganz",
+    26
+   ],
+   [
+    "salt",
+    26
+   ]
+  ],
+  "enemies": [
+   "ブレイズゴースト",
+   "ブレイズゴースト",
+   "ロックゴーレム",
+   "サラマンダー"
+  ],
+  "r": 3,
+  "policy": "mixed"
+ },
+ {
+  "name": "r3_ronin_22",
+  "seed": 22,
+  "diff": "ronin",
+  "party": [
+   [
+    "hero",
+    26
+   ],
+   [
+    "rin",
+    26
+   ],
+   [
+    "ganz",
+    26
+   ],
+   [
+    "salt",
+    26
+   ]
+  ],
+  "enemies": [
+   "ブレイズゴースト",
+   "ブレイズゴースト",
+   "ロックゴーレム",
+   "サラマンダー"
+  ],
+  "r": 3,
+  "policy": "mixed"
+ },
+ {
+  "name": "escape_31",
+  "seed": 31,
+  "party": [
+   [
+    "hero",
+    10
+   ],
+   [
+    "nox",
+    10
+   ]
+  ],
+  "enemies": [
+   "ホネツワモノ",
+   "サソリグモ"
+  ],
+  "r": 2,
+  "policy": "mixed",
+  "escape": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ {
+  "name": "escape_32",
+  "seed": 32,
+  "party": [
+   [
+    "hero",
+    10
+   ],
+   [
+    "nox",
+    10
+   ]
+  ],
+  "enemies": [
+   "ホネツワモノ",
+   "サソリグモ"
+  ],
+  "r": 2,
+  "policy": "mixed",
+  "escape": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ {
+  "name": "boss_hydra",
+  "seed": 41,
+  "diff": "easy",
+  "boss": true,
+  "party": [
+   [
+    "hero",
+    36
+   ],
+   [
+    "rin",
+    36
+   ],
+   [
+    "ganz",
+    36
+   ],
+   [
+    "salt",
+    36
+   ]
+  ],
+  "enemies": [
+   "ヒュドラ"
+  ],
+  "r": 4,
+  "policy": "mixed"
+ },
+ {
+  "name": "boss_escape",
+  "seed": 42,
+  "boss": true,
+  "party": [
+   [
+    "hero",
+    10
+   ]
+  ],
+  "enemies": [
+   "ゼリーキング"
+  ],
+  "r": 0,
+  "policy": "attack",
+  "escape": [
+   1
+  ]
+ },
+ {
+  "name": "metal",
+  "seed": 51,
+  "party": [
+   [
+    "hero",
+    20
+   ],
+   [
+    "nox",
+    20
+   ]
+  ],
+  "enemies": [
+   "ミスリルゼリー",
+   "プルゼリー"
+  ],
+  "r": 1,
+  "policy": "mixed"
+ },
+ {
+  "name": "patient",
+  "seed": 61,
+  "diff": "patient",
+  "party": [
+   [
+    "hero",
+    8
+   ],
+   [
+    "rin",
+    8
+   ]
+  ],
+  "enemies": [
+   "ゴブリン",
+   "キノコロ",
+   "キノコロ"
+  ],
+  "r": 0,
+  "policy": "mixed"
+ },
+ {
+  "name": "reserve",
+  "seed": 71,
+  "party": [
+   [
+    "hero",
+    15
+   ],
+   [
+    "rin",
+    15
+   ],
+   [
+    "ganz",
+    15
+   ],
+   [
+    "salt",
+    15
+   ],
+   [
+    "nox",
+    3
+   ]
+  ],
+  "enemies": [
+   "フォレストウルフ",
+   "モリグモ",
+   "ネムリダケ"
+  ],
+  "r": 1,
+  "policy": "attack"
+ },
+ {
+  "name": "r7_mixed",
+  "seed": 81,
+  "party": [
+   [
+    "hero",
+    48
+   ],
+   [
+    "rin",
+    48
+   ],
+   [
+    "ganz",
+    48
+   ],
+   [
+    "salt",
+    48
+   ]
+  ],
+  "enemies": [
+   "ダークメイジ",
+   "デーモンバット",
+   "ヴァンパイア",
+   "ブラックドラゴン"
+  ],
+  "r": 7,
+  "policy": "mixed"
+ },
+ {
+  "name": "wide_91",
+  "seed": 91,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "items": {
+   "aed": 2,
+   "elixir": 1,
+   "asaliva": 2,
+   "fgel": 2,
+   "gum": 3
+  },
+  "enemies": [
+   "アークデーモン",
+   "メイジロード",
+   "デスアイ",
+   "ガーディアン"
+  ],
+  "r": 8,
+  "policy": "wide"
+ },
+ {
+  "name": "wide_92",
+  "seed": 92,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "items": {
+   "aed": 2,
+   "elixir": 1,
+   "asaliva": 2,
+   "fgel": 2,
+   "gum": 3
+  },
+  "enemies": [
+   "アークデーモン",
+   "メイジロード",
+   "デスアイ",
+   "ガーディアン"
+  ],
+  "r": 8,
+  "policy": "wide"
+ },
+ {
+  "name": "wide_93",
+  "seed": 93,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "items": {
+   "aed": 2,
+   "elixir": 1,
+   "asaliva": 2,
+   "fgel": 2,
+   "gum": 3
+  },
+  "enemies": [
+   "アークデーモン",
+   "メイジロード",
+   "デスアイ",
+   "ガーディアン"
+  ],
+  "r": 8,
+  "policy": "wide"
+ },
+ {
+  "name": "wide_94",
+  "seed": 94,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "items": {
+   "aed": 2,
+   "elixir": 1,
+   "asaliva": 2,
+   "fgel": 2,
+   "gum": 3
+  },
+  "enemies": [
+   "アークデーモン",
+   "メイジロード",
+   "デスアイ",
+   "ガーディアン"
+  ],
+  "r": 8,
+  "policy": "wide"
+ },
+ {
+  "name": "wide_nox_95",
+  "seed": 95,
+  "party": [
+   [
+    "hero",
+    45
+   ],
+   [
+    "rin",
+    45
+   ],
+   [
+    "nox",
+    50
+   ],
+   [
+    "salt",
+    45
+   ]
+  ],
+  "items": {
+   "aed": 1,
+   "asaliva": 2,
+   "fgel": 1
+  },
+  "enemies": [
+   "ドクグモクイーン",
+   "フハイダケ",
+   "スワンプアイ",
+   "ゾンビナイト"
+  ],
+  "r": 4,
+  "policy": "wide"
+ },
+ {
+  "name": "wide_nox_96",
+  "seed": 96,
+  "party": [
+   [
+    "hero",
+    45
+   ],
+   [
+    "rin",
+    45
+   ],
+   [
+    "nox",
+    50
+   ],
+   [
+    "salt",
+    45
+   ]
+  ],
+  "items": {
+   "aed": 1,
+   "asaliva": 2,
+   "fgel": 1
+  },
+  "enemies": [
+   "ドクグモクイーン",
+   "フハイダケ",
+   "スワンプアイ",
+   "ゾンビナイト"
+  ],
+  "r": 4,
+  "policy": "wide"
+ },
+ {
+  "name": "levelup_111",
+  "seed": 111,
+  "party": [
+   [
+    "hero",
+    2
+   ],
+   [
+    "rin",
+    2
+   ],
+   [
+    "ganz",
+    25
+   ]
+  ],
+  "enemies": [
+   "ゴブリン",
+   "ゴブリン",
+   "ドクゼリー"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "levelup_112",
+  "seed": 112,
+  "party": [
+   [
+    "hero",
+    2
+   ],
+   [
+    "rin",
+    2
+   ],
+   [
+    "ganz",
+    25
+   ]
+  ],
+  "enemies": [
+   "ゴブリン",
+   "ゴブリン",
+   "ドクゼリー"
+  ],
+  "r": 0,
+  "policy": "attack"
+ },
+ {
+  "name": "revive_121",
+  "seed": 121,
+  "party": [
+   [
+    "hero",
+    5
+   ],
+   [
+    "rin",
+    40
+   ],
+   [
+    "ganz",
+    40
+   ],
+   [
+    "salt",
+    40
+   ]
+  ],
+  "items": {
+   "aed": 1,
+   "asaliva": 1
+  },
+  "enemies": [
+   "キマイラ",
+   "ワイバーン",
+   "ストーンアイ"
+  ],
+  "r": 6,
+  "policy": "wide"
+ },
+ {
+  "name": "revive_122",
+  "seed": 122,
+  "party": [
+   [
+    "hero",
+    5
+   ],
+   [
+    "rin",
+    40
+   ],
+   [
+    "ganz",
+    40
+   ],
+   [
+    "salt",
+    40
+   ]
+  ],
+  "items": {
+   "aed": 1,
+   "asaliva": 1
+  },
+  "enemies": [
+   "キマイラ",
+   "ワイバーン",
+   "ストーンアイ"
+  ],
+  "r": 6,
+  "policy": "wide"
+ },
+ {
+  "name": "revive_123",
+  "seed": 123,
+  "party": [
+   [
+    "hero",
+    5
+   ],
+   [
+    "rin",
+    40
+   ],
+   [
+    "ganz",
+    40
+   ],
+   [
+    "salt",
+    40
+   ]
+  ],
+  "items": {
+   "aed": 1,
+   "asaliva": 1
+  },
+  "enemies": [
+   "キマイラ",
+   "ワイバーン",
+   "ストーンアイ"
+  ],
+  "r": 6,
+  "policy": "wide"
+ },
+ {
+  "name": "steal_101",
+  "seed": 101,
+  "party": [
+   [
+    "hero",
+    20
+   ],
+   [
+    "nox",
+    20
+   ]
+  ],
+  "enemies": [
+   "サンドゼリー",
+   "ハーピー"
+  ],
+  "r": 2,
+  "policy": "mixed"
+ },
+ {
+  "name": "steal_102",
+  "seed": 102,
+  "party": [
+   [
+    "hero",
+    20
+   ],
+   [
+    "nox",
+    20
+   ]
+  ],
+  "enemies": [
+   "サンドゼリー",
+   "ハーピー"
+  ],
+  "r": 2,
+  "policy": "mixed"
+ },
+ {
+  "name": "steal_103",
+  "seed": 103,
+  "party": [
+   [
+    "hero",
+    20
+   ],
+   [
+    "nox",
+    20
+   ]
+  ],
+  "enemies": [
+   "サンドゼリー",
+   "ハーピー"
+  ],
+  "r": 5,
+  "policy": "mixed"
+ },
+ {
+  "name": "steal_104",
+  "seed": 104,
+  "party": [
+   [
+    "hero",
+    20
+   ],
+   [
+    "nox",
+    20
+   ]
+  ],
+  "enemies": [
+   "サンドゼリー",
+   "ハーピー"
+  ],
+  "r": 5,
+  "policy": "mixed"
+ }
+]

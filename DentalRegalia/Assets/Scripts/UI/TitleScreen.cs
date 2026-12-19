@@ -1,0 +1,98 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// タイトル画面(Assets/Scenes/Title.unity に置く)。TK の main.js の renderTitle / titleScreen に合わせる:
+/// 絵(題字入り)をぼかした背景の上に置き、下の帯にひとこと。最初は「タップ/キーでスタート」、
+/// 押したら左下にメニュー(はじめから / つづきから)。
+/// </summary>
+public class TitleScreen : MonoBehaviour
+{
+    [SerializeField] Sprite titleSprite;   // TK main.js の TITLE_PIC(Assets/UI/Title.jpg)
+
+    const string Tagline = "歯科医師国家試験 学習RPG ― ツクールスタイル版";
+    const string PressStart = "画面をタップ / キーを押してスタート";
+
+    TextMeshProUGUI m_press;
+    RectTransform m_menuWin;
+    MenuList m_menu;
+    bool m_started;
+
+    void Start()
+    {
+        var canvas = UIStyle.CreateCanvas("TitleCanvas", 10, transform);
+        var root = (RectTransform)canvas.transform;
+
+        // 背景: 同じ絵を画面いっぱいに広げて暗く(TK は縮小→拡大でぼかし、rgba(6,8,28,.45) を重ねる)
+        var bg = UIStyle.MakeImage("Back", root, titleSprite, new Color(0.42f, 0.42f, 0.5f, 1f));
+        UIStyle.Stretch(bg.rectTransform);
+        if (titleSprite != null)
+        {
+            var f = bg.gameObject.AddComponent<AspectRatioFitter>();
+            f.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            f.aspectRatio = titleSprite.rect.width / titleSprite.rect.height;
+        }
+        var shade = UIStyle.MakeImage("Shade", root, UIStyle.WhiteSprite, new Color(6 / 255f, 8 / 255f, 28 / 255f, 0.45f));
+        UIStyle.Stretch(shade.rectTransform);
+
+        // 本体: 画面に収まる大きさで中央
+        var pic = UIStyle.MakeImage("Picture", root, titleSprite, Color.white);
+        UIStyle.Stretch(pic.rectTransform);
+        pic.preserveAspect = true;
+        if (titleSprite == null) pic.enabled = false;
+
+        if (titleSprite == null)
+        {
+            // 絵が無いとき(TK の titleBack 版の文字だけのタイトル)
+            var t = UIStyle.MakeText("Logo", root, "デンタルレガリア", 66, TextAlignmentOptions.Center, new Color32(0xff, 0xf0, 0xb0, 0xff));
+            UIStyle.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -100), new Vector2(800, 90));
+            var s = UIStyle.MakeText("Sub", root, "〜 白き聖冠と蝕の魔王 〜", 26, TextAlignmentOptions.Center);
+            UIStyle.Place(s.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -180), new Vector2(800, 40));
+        }
+
+        var tag = UIStyle.MakeText("Tagline", root, Tagline, 15, TextAlignmentOptions.Center, new Color(1f, 0.97f, 0.88f, 0.82f));
+        UIStyle.Place(tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(800, 26));
+
+        m_press = UIStyle.MakeText("PressStart", root, PressStart, 24, TextAlignmentOptions.Center);
+        m_press.fontStyle = FontStyles.Bold;
+        UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(800, 34));
+
+        // メニュー窓: 絵(題字と城)を隠さないよう左下に(TK: x=28, y=SH-284, w=350)
+        var win = UIStyle.MakeWindow("Menu", root);
+        m_menuWin = win.rectTransform;
+        UIStyle.Place(m_menuWin, new Vector2(0, 0), new Vector2(28, 60), new Vector2(300, 2 * 44 + 26));
+        var area = UIStyle.NewRect("Area", win.transform); UIStyle.Stretch(area, 12, 13, 12, 13);
+        m_menu = MenuList.Create(area, 1, 44f, 25f);
+        win.gameObject.SetActive(false);
+    }
+
+    void Update()
+    {
+        if (!m_started)
+        {
+            if (m_press != null) m_press.alpha = 0.35f + (0.5f + Mathf.Sin(Time.unscaledTime * 1000f / 300f) * 0.5f) * 0.65f;
+            if (!GameFlow.IsTransitioning && WorldInput.AnyDown)
+            {
+                WorldInput.Consume();
+                m_started = true;
+                m_press.gameObject.SetActive(false);
+                OpenMenu();
+            }
+        }
+    }
+
+    void OpenMenu()
+    {
+        m_menuWin.gameObject.SetActive(true);
+        bool has = GameFlow.HasSave;
+        m_menu.SetItems(new[] { new MenuItem("はじめから"), new MenuItem("つづきから", has) });
+        m_menu.Open(OnChoose, false, has ? 1 : 0);
+    }
+
+    void OnChoose(int i)
+    {
+        if (i == 0) GameFlow.NewGame();
+        else if (i == 1 && !GameFlow.ContinueGame()) OpenMenu();
+    }
+}

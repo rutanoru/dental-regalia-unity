@@ -18,7 +18,16 @@ async function boot(b, errs) {
   return p;
 }
 function mkdirp(d) { fs.mkdirSync(d, { recursive: true }); }
-function writeJSON(rel, obj) { const f = path.join(OUT, rel); mkdirp(path.dirname(f)); fs.writeFileSync(f, JSON.stringify(obj, null, 1)); return f; }
+// TK は 表示の時に「ボーンドラゴン」を「ボルカース」に 置きかえる(nakama.js の改名)。書き出す文にも同じ置きかえをする
+const RN_OLD = 'ボーンドラゴン', RN_NEW = 'ボルカース';
+function rn(s) { return typeof s === 'string' && s.indexOf(RN_OLD) >= 0 ? s.split(RN_OLD).join(RN_NEW) : s; }
+function rnDeep(v) {
+  if (typeof v === 'string') return rn(v);
+  if (Array.isArray(v)) return v.map(rnDeep);
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { const nk = rn(k); if (nk !== k && Object.prototype.hasOwnProperty.call(v, nk)) continue; o[nk] = rnDeep(v[k]); } return o; }
+  return v;
+}
+function writeJSON(rel, obj) { obj = rnDeep(obj); const f = path.join(OUT, rel); mkdirp(path.dirname(f)); fs.writeFileSync(f, JSON.stringify(obj, null, 1)); return f; }
 function writeDataURL(rel, url) { const f = path.join(OUT, rel); mkdirp(path.dirname(f)); fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64')); return f; }
 async function launch() { const b = await chromium.launch(); const errs = []; const p = await boot(b, errs); return { b, p, errs }; }
-module.exports = { boot, launch, OUT, writeJSON, writeDataURL, mkdirp };
+module.exports = { rn, rnDeep, boot, launch, OUT, writeJSON, writeDataURL, mkdirp };

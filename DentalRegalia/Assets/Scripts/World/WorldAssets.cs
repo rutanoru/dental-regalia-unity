@@ -14,7 +14,10 @@ namespace DentalRegalia.World
         static readonly Dictionary<string, Texture2D> s_tex = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_tex.Clear(); }
+        static void ResetStatics() { s_tex.Clear(); EffectMaterial = null; }
+
+        /// <summary>光の板(結界・魔法陣)用の半透明マテリアル(WorldManager が WorldLighting.particleMaterial から作る)。</summary>
+        public static Material EffectMaterial;
 
         /// <summary>root/rel を読み、無ければ TK/rel → WorldTest/rel の順で探す。Point フィルタにする。</summary>
         public static Texture2D LoadTexture(string root, string rel)
@@ -34,17 +37,6 @@ namespace DentalRegalia.World
                     return t;
                 }
             }
-            return null;
-        }
-
-        public static TextAsset LoadMapJson(string mapId, out string root)
-        {
-            foreach (var r in new[] { TkRoot, TestRoot })
-            {
-                var ta = Resources.Load<TextAsset>(r + "/maps/" + mapId);
-                if (ta != null) { root = r; return ta; }
-            }
-            root = null;
             return null;
         }
 

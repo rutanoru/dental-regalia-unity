@@ -58,10 +58,10 @@ public class TitleScreen : MonoBehaviour
         m_press.fontStyle = FontStyles.Bold;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(800, 34));
 
-        // メニュー窓: 絵(題字と城)を隠さないよう左下に(TK: x=28, y=SH-284, w=350)
+        // メニュー窓: 絵(題字と城)を隠さないよう左下に(TK: mkWin(28, SH-284, 350, null, 'tcmd'))
         var win = UIStyle.MakeWindow("Menu", root);
         m_menuWin = win.rectTransform;
-        UIStyle.Place(m_menuWin, new Vector2(0, 0), new Vector2(28, 60), new Vector2(300, 2 * 44 + 26));
+        UIStyle.Place(m_menuWin, new Vector2(0, 0), new Vector2(28, 60), new Vector2(350, 3 * 44 + 26));
         var area = UIStyle.NewRect("Area", win.transform); UIStyle.Stretch(area, 12, 13, 12, 13);
         m_menu = MenuList.Create(area, 1, 44f, 25f);
         win.gameObject.SetActive(false);
@@ -86,13 +86,45 @@ public class TitleScreen : MonoBehaviour
     {
         m_menuWin.gameObject.SetActive(true);
         bool has = GameFlow.HasSave;
-        m_menu.SetItems(new[] { new MenuItem("はじめから"), new MenuItem("つづきから", has) });
+        // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション
+        // (Unity 版に じゅもん・学院の問題は無いので出さない)
+        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>オプション</align>") });
         m_menu.Open(OnChoose, false, has ? 1 : 0);
     }
 
     void OnChoose(int i)
     {
-        if (i == 0) GameFlow.NewGame();
-        else if (i == 1 && !GameFlow.ContinueGame()) OpenMenu();
+        m_menuWin.gameObject.SetActive(false);
+        StartCoroutine(Run(i));
+    }
+
+    System.Collections.IEnumerator Run(int i)
+    {
+        if (i == 0)
+        {
+            // TK: nameInput → (kinri.js) 難易度 → newGame → prologue(Story)
+            string name = GameFlow.State.heroName;
+            if (string.IsNullOrEmpty(name)) name = "アリア";
+            while (true)
+            {
+                var nm = new Box<string>(null);
+                yield return NameEntry.Run(name, nm);
+                if (nm.v == null) break;
+                name = nm.v;
+                var k = new Box<string>(null);
+                yield return DifficultyPicker.Pick(true, k);
+                if (k.v == null) continue;
+                GameFlow.NewGame(nm.v, k.v);
+                yield break;
+            }
+        }
+        else if (i == 1)
+        {
+            var s = new Box<int>(-1);
+            yield return SaveScreen.Run(true, s);
+            if (s.v >= 0 && GameFlow.ContinueGame(s.v)) yield break;
+        }
+        else if (i == 2) yield return OptionScreen.Run(false);
+        OpenMenu();
     }
 }

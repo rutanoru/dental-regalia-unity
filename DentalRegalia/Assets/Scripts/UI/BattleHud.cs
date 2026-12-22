@@ -241,9 +241,9 @@ public class BattleHud : MonoBehaviour
     /// </summary>
     public void ChooseCommand(string actorName, bool[] enabled, Action<int> onChosen, bool allowCancel = true, int startIndex = 0)
     {
-        var items = new MenuItem[CommandLabels.Length];
+        var items = new MenuEntry[CommandLabels.Length];
         for (int i = 0; i < items.Length; i++)
-            items[i] = new MenuItem(CommandLabels[i], enabled == null || i >= enabled.Length || enabled[i]);
+            items[i] = new MenuEntry(CommandLabels[i], enabled == null || i >= enabled.Length || enabled[i]);
         m_cmdTitle.text = actorName ?? "";
         m_cmd.gameObject.SetActive(true);
         m_cmdList.SetItems(items);
@@ -256,8 +256,8 @@ public class BattleHud : MonoBehaviour
     /// <summary>敵の名前の一覧から1体選ぶ。onHighlight はカーソルが乗った敵(絵を点滅させる等)、-1 で解除。</summary>
     public void ChooseEnemy(IList<string> names, Action<int> onChosen, Action<int> onHighlight = null)
     {
-        var items = new List<MenuItem>();
-        if (names != null) foreach (var n in names) items.Add(new MenuItem(n));
+        var items = new List<MenuEntry>();
+        if (names != null) foreach (var n in names) items.Add(new MenuEntry(n));
         m_enemy.gameObject.SetActive(true);
         m_enemyList.SetItems(items);
         m_enemyList.Open(r =>
@@ -272,7 +272,7 @@ public class BattleHud : MonoBehaviour
     public void PointEnemy(int index) => m_enemyList.Point(index);
 
     // ================= じゅもん・とくぎ・どうぐ =================
-    public void ChooseFromList(IList<MenuItem> items, Action<int> onChosen, string emptyText = "つかえるものが ない")
+    public void ChooseFromList(IList<MenuEntry> items, Action<int> onChosen, string emptyText = "つかえるものが ない")
     {
         m_log.gameObject.SetActive(false);
         m_skill.gameObject.SetActive(true);

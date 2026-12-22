@@ -166,5 +166,60 @@ namespace DentalRegalia.World
         {
             return d.Get(key) as List<object>;
         }
+
+        /// <summary>Parse の結果(辞書・配列・文字列・数・真偽・null)を JSON 文字列へ戻す。</summary>
+        public static string Serialize(object v)
+        {
+            var sb = new StringBuilder();
+            Write(sb, v);
+            return sb.ToString();
+        }
+
+        static void Write(StringBuilder sb, object v)
+        {
+            switch (v)
+            {
+                case null: sb.Append("null"); return;
+                case string s: WriteStr(sb, s); return;
+                case bool b: sb.Append(b ? "true" : "false"); return;
+                case double n: sb.Append(n.ToString("R", CultureInfo.InvariantCulture)); return;
+                case float f: sb.Append(((double)f).ToString("R", CultureInfo.InvariantCulture)); return;
+                case int i: sb.Append(i.ToString(CultureInfo.InvariantCulture)); return;
+                case long l: sb.Append(l.ToString(CultureInfo.InvariantCulture)); return;
+                case Dictionary<string, object> d:
+                    {
+                        sb.Append('{'); bool first = true;
+                        foreach (var kv in d) { if (!first) sb.Append(','); first = false; WriteStr(sb, kv.Key); sb.Append(':'); Write(sb, kv.Value); }
+                        sb.Append('}'); return;
+                    }
+                case System.Collections.IList l2:
+                    {
+                        sb.Append('['); for (int k = 0; k < l2.Count; k++) { if (k > 0) sb.Append(','); Write(sb, l2[k]); }
+                        sb.Append(']'); return;
+                    }
+                default: WriteStr(sb, v.ToString()); return;
+            }
+        }
+
+        static void WriteStr(StringBuilder sb, string s)
+        {
+            sb.Append('"');
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    default:
+                        if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4")); else sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+        }
     }
 }

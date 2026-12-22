@@ -12,8 +12,14 @@
     "kind": "npc1"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T7"
+   ],
+   "hash": "5955757a31f8ddbfcad94e939ef7f756"
   },
   "npc5": {
    "file": "chars/npc5",
@@ -27,7 +33,8 @@
    },
    "usedIn": [
     "T0"
-   ]
+   ],
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "npc8": {
    "file": "chars/npc8",
@@ -40,8 +47,25 @@
     "kind": "npc8"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I0_church",
+    "T1",
+    "I1_chief",
+    "T2",
+    "I2_church",
+    "I2_house2",
+    "T3",
+    "I3_house3",
+    "T4",
+    "I4_house4",
+    "T5",
+    "I5_house6",
+    "T6",
+    "T7",
+    "I7_inn",
+    "I7_house1"
+   ],
+   "hash": "248b5ae4b81224ea97dcbfdbea6225a1"
   },
   "guard": {
    "file": "chars/guard",
@@ -55,8 +79,16 @@
    },
    "usedIn": [
     "T0",
-    "I0_castle"
-   ]
+    "I0_castle",
+    "T6",
+    "I6_granary",
+    "I6_barracks1",
+    "I6_barracks2",
+    "I6_barracks3",
+    "I6_inn",
+    "I6_academy"
+   ],
+   "hash": "8617e8083f79cc127f78bb31d92dbdd6"
   },
   "t6": {
    "file": "chars/t6",
@@ -69,8 +101,12 @@
     "kind": "t6"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I0_tavern",
+    "T4",
+    "T6"
+   ],
+   "hash": "1f486c8eace820f1ae8c44049bc6f5a2"
   },
   "mira": {
    "file": "chars/mira",
@@ -84,7 +120,8 @@
    },
    "usedIn": [
     "T0"
-   ]
+   ],
+   "hash": "a70a2bc448d921a757d6cf4b425d5c5e"
   },
   "nataria": {
    "file": "chars/nataria",
@@ -97,8 +134,10 @@
     "kind": "nataria"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I0_church"
+   ],
+   "hash": "855b4fe4dba9f6265b70d62beb49fb4b"
   },
   "catgirl": {
    "file": "chars/catgirl",
@@ -111,8 +150,10 @@
     "kind": "catgirl"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "T2"
+   ],
+   "hash": "f320f5b3e573ff07c2c627272700a1d3"
   },
   "blonde": {
    "file": "chars/blonde",
@@ -125,8 +166,11 @@
     "kind": "blonde"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "T1",
+    "T7"
+   ],
+   "hash": "47c0e29f66f1cf6b9ca56a06f453d5c6"
   },
   "bknight": {
    "file": "chars/bknight",
@@ -140,8 +184,12 @@
    },
    "usedIn": [
     "T0",
-    "I0_castle"
-   ]
+    "I0_castle",
+    "I0_tavern",
+    "I5_palace",
+    "I6_hq"
+   ],
+   "hash": "9a99b9e321272e226e3edef7c001686b"
   },
   "m_waitress": {
    "file": "chars/m_waitress",
@@ -155,7 +203,8 @@
    },
    "usedIn": [
     "T0"
-   ]
+   ],
+   "hash": "4edc53076e16c818d7137ae147ab27a7"
   },
   "m_oldman": {
    "file": "chars/m_oldman",
@@ -168,8 +217,20 @@
     "kind": "m_oldman"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I0_house2",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "I4_house2",
+    "I5_palace",
+    "I5_house2",
+    "T6",
+    "T7",
+    "I7_church"
+   ],
+   "hash": "2cb0a9217c19bd21ffd3f786973a8350"
   },
   "student2": {
    "file": "chars/student2",
@@ -182,8 +243,11 @@
     "kind": "student2"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I1_academy",
+    "I5_academy"
+   ],
+   "hash": "f6240d24b6743a67d8c1bea2115f9d37"
   },
   "m_maid": {
    "file": "chars/m_maid",
@@ -196,8 +260,26 @@
     "kind": "m_maid"
    },
    "usedIn": [
-    "T0"
-   ]
+    "T0",
+    "I0_dorm",
+    "I0_noble",
+    "I0_house1",
+    "T1",
+    "T3",
+    "I3_house1",
+    "T4",
+    "I4_church",
+    "I4_house1",
+    "T5",
+    "I5_inn",
+    "I5_house1",
+    "I5_house4",
+    "T6",
+    "I6_house1",
+    "T7",
+    "I7_house4"
+   ],
+   "hash": "bb316c1fe4fd5b6a034cf7e870b20e0a"
   },
   "chest": {
    "file": "chars/chest",
@@ -211,8 +293,51 @@
    },
    "usedIn": [
     "D0_0",
-    "D0_1"
-   ]
+    "D0_1",
+    "D2_0",
+    "D2_1",
+    "D2_2",
+    "D3_0",
+    "D3_1",
+    "D3_2",
+    "D3_3",
+    "D5_0",
+    "D5_1",
+    "D5_2",
+    "D5_3",
+    "D5_4",
+    "D6_0",
+    "D6_1",
+    "D6_2",
+    "D6_3",
+    "D6_4",
+    "D7_0",
+    "D7_1",
+    "D7_2",
+    "D7_3",
+    "D7_4",
+    "D7_5",
+    "D8_0",
+    "D8_1",
+    "D8_2",
+    "D8_3",
+    "D8_4",
+    "D8_5",
+    "D9_0",
+    "D9_1",
+    "D9_2",
+    "D9_3",
+    "D9_4",
+    "D9_5",
+    "D9_6",
+    "D9_7",
+    "U0",
+    "U1",
+    "U2",
+    "U3",
+    "U4"
+   ],
+   "hash": "337cbc090eb73373f85bfb298ec1d7b2"
   },
   "nk_puru": {
    "file": "chars/nk_puru",
@@ -228,7 +353,8 @@
    },
    "usedIn": [
     "D0_0"
-   ]
+   ],
+   "hash": "21ab7e8a3803d6535e6ebd5a5bda6eee"
   },
   "uraW_jk": {
    "file": "chars/uraW_jk",
@@ -242,7 +368,8 @@
    },
    "usedIn": [
     "D0_1"
-   ]
+   ],
+   "hash": "0f8d1c6aebceffce2f70cb8c982bb7c3"
   },
   "king": {
    "file": "chars/king",
@@ -256,7 +383,8 @@
    },
    "usedIn": [
     "I0_castle"
-   ]
+   ],
+   "hash": "67229182352daac122a951f79696cc1a"
   },
   "maid": {
    "file": "chars/maid",
@@ -269,8 +397,13 @@
     "kind": "maid"
    },
    "usedIn": [
-    "I0_castle"
-   ]
+    "I0_castle",
+    "I0_noble",
+    "I3_manor",
+    "I5_palace",
+    "T7"
+   ],
+   "hash": "13a87f58542cd330143d59d17615d922"
   },
   "sage": {
    "file": "chars/sage",
@@ -283,8 +416,17 @@
     "kind": "sage"
    },
    "usedIn": [
-    "I0_academy"
-   ]
+    "I0_academy",
+    "T0",
+    "I1_academy",
+    "I2_academy",
+    "I3_academy",
+    "I4_academy",
+    "I5_academy",
+    "I6_academy",
+    "I7_academy"
+   ],
+   "hash": "6a7673332fb5af62ed80cdc44ce5f00e"
   },
   "student1": {
    "file": "chars/student1",
@@ -297,8 +439,12 @@
     "kind": "student1"
    },
    "usedIn": [
-    "I0_academy"
-   ]
+    "I0_academy",
+    "I0_dorm",
+    "I4_academy",
+    "I7_academy"
+   ],
+   "hash": "475146fd3833925dabc2bcaa2dc3a436"
   },
   "robekid": {
    "file": "chars/robekid",
@@ -311,8 +457,11 @@
     "kind": "robekid"
    },
    "usedIn": [
-    "I0_academy"
-   ]
+    "I0_academy",
+    "T6",
+    "T7"
+   ],
+   "hash": "bff077e8e4c53672123aaa940cb80bd0"
   },
   "innk": {
    "file": "chars/innk",
@@ -325,8 +474,18 @@
     "kind": "innk"
    },
    "usedIn": [
-    "I0_inn"
-   ]
+    "I0_inn",
+    "T0",
+    "I1_inn",
+    "T3",
+    "I3_inn",
+    "I4_inn",
+    "I5_inn",
+    "T6",
+    "I6_inn",
+    "T7"
+   ],
+   "hash": "4edc53076e16c818d7137ae147ab27a7"
   },
   "m_travel": {
    "file": "chars/m_travel",
@@ -340,7 +499,8 @@
    },
    "usedIn": [
     "I0_inn"
-   ]
+   ],
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "clerk": {
    "file": "chars/clerk",
@@ -353,8 +513,19 @@
     "kind": "clerk"
    },
    "usedIn": [
-    "I0_item"
-   ]
+    "I0_item",
+    "T0",
+    "I0_inn",
+    "I2_academy",
+    "I3_office",
+    "I4_item",
+    "I4_clinic",
+    "I4_house5",
+    "I5_library",
+    "I6_hq",
+    "I7_house3"
+   ],
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "party_hero": {
    "usedIn": [],
@@ -366,7 +537,8 @@
    "src": {
     "type": "char",
     "id": "hero"
-   }
+   },
+   "hash": "5b089db08d3275fe7455b1e6fa30b6a4"
   },
   "party_rin": {
    "usedIn": [],
@@ -378,7 +550,8 @@
    "src": {
     "type": "char",
     "id": "rin"
-   }
+   },
+   "hash": "6394712201a71cea114b73a93b69ef01"
   },
   "party_ganz": {
    "usedIn": [],
@@ -390,7 +563,8 @@
    "src": {
     "type": "char",
     "id": "ganz"
-   }
+   },
+   "hash": "8d241df1e4c160e1944a37fa13262ccd"
   },
   "party_salt": {
    "usedIn": [],
@@ -402,10 +576,16 @@
    "src": {
     "type": "char",
     "id": "salt"
-   }
+   },
+   "hash": "d9c48f21f4e1b27feba91dba56e4e353"
   },
   "party_nox": {
-   "usedIn": [],
+   "usedIn": [
+    "T1",
+    "T2",
+    "T3",
+    "T5"
+   ],
    "file": "chars/party_nox",
    "fw": 48,
    "fh": 51,
@@ -414,7 +594,8 @@
    "src": {
     "type": "char",
     "id": "nox"
-   }
+   },
+   "hash": "276b9efeadb7cb01a1e871a3e9e1b648"
   },
   "party_masha": {
    "usedIn": [],
@@ -426,10 +607,13 @@
    "src": {
     "type": "char",
     "id": "masha"
-   }
+   },
+   "hash": "9c805b80863d14d3beb70d20676c35b9"
   },
   "party_puru": {
-   "usedIn": [],
+   "usedIn": [
+    "K1"
+   ],
    "file": "chars/party_puru",
    "fw": 48,
    "fh": 48,
@@ -438,10 +622,13 @@
    "src": {
     "type": "char",
     "id": "puru"
-   }
+   },
+   "hash": "303df433d1a2867466755eb2c4ac1d27"
   },
   "party_yata": {
-   "usedIn": [],
+   "usedIn": [
+    "K1"
+   ],
    "file": "chars/party_yata",
    "fw": 48,
    "fh": 48,
@@ -450,10 +637,13 @@
    "src": {
     "type": "char",
     "id": "yata"
-   }
+   },
+   "hash": "1c413f4ca04c0fbab10893d72504f2cd"
   },
   "party_grin": {
-   "usedIn": [],
+   "usedIn": [
+    "K2"
+   ],
    "file": "chars/party_grin",
    "fw": 48,
    "fh": 48,
@@ -462,10 +652,13 @@
    "src": {
     "type": "char",
     "id": "grin"
-   }
+   },
+   "hash": "23a26a56d30a3cf4660090b1b97ea630"
   },
   "party_pokkle": {
-   "usedIn": [],
+   "usedIn": [
+    "K2"
+   ],
    "file": "chars/party_pokkle",
    "fw": 48,
    "fh": 48,
@@ -474,7 +667,8 @@
    "src": {
     "type": "char",
     "id": "pokkle"
-   }
+   },
+   "hash": "cb6154fcfa592b2e77a10655378c4677"
   },
   "party_iwao": {
    "usedIn": [],
@@ -486,7 +680,8 @@
    "src": {
     "type": "char",
     "id": "iwao"
-   }
+   },
+   "hash": "049d62b31c407298d1ffed182b59ae34"
   },
   "party_kohaku": {
    "usedIn": [],
@@ -498,7 +693,8 @@
    "src": {
     "type": "char",
     "id": "kohaku"
-   }
+   },
+   "hash": "1b92c1fc8831aeb150c4959d426c9302"
   },
   "party_ciel": {
    "usedIn": [],
@@ -510,10 +706,13 @@
    "src": {
     "type": "char",
     "id": "ciel"
-   }
+   },
+   "hash": "78ca6209efa919c2661d0b56981bb5c4"
   },
   "party_lux": {
-   "usedIn": [],
+   "usedIn": [
+    "K0"
+   ],
    "file": "chars/party_lux",
    "fw": 48,
    "fh": 54,
@@ -522,7 +721,8 @@
    "src": {
     "type": "char",
     "id": "lux"
-   }
+   },
+   "hash": "871d9ffc82efdc8bd15c7d6112401f84"
   },
   "party_vice": {
    "usedIn": [],
@@ -534,7 +734,2202 @@
    "src": {
     "type": "char",
     "id": "vice"
-   }
+   },
+   "hash": "49ac941c8bb3eb2c8f3be562e7565628"
+  },
+  "guard_2": {
+   "file": "chars/guard_2",
+   "fw": 64,
+   "fh": 72,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "guard"
+   },
+   "usedIn": [
+    "I0_castle",
+    "T5",
+    "T6",
+    "I6_church"
+   ],
+   "hash": "9e64bd4962d6104a6563db260283c6a5"
+  },
+  "priest": {
+   "file": "chars/priest",
+   "fw": 48,
+   "fh": 68,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "priest"
+   },
+   "usedIn": [
+    "I0_church",
+    "I1_church",
+    "I2_church",
+    "I3_church",
+    "T4",
+    "I4_church",
+    "T5",
+    "I5_church",
+    "T7"
+   ],
+   "hash": "4cb064dcee52f6945a11fcff23dac87e"
+  },
+  "smith": {
+   "file": "chars/smith",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "smith"
+   },
+   "usedIn": [
+    "I0_weapon",
+    "I0_tavern",
+    "I0_armor",
+    "I1_weapon",
+    "I1_armor",
+    "I2_weapon",
+    "I2_armor",
+    "I3_inn",
+    "I3_weapon",
+    "I3_tavern",
+    "I3_church",
+    "I3_armor",
+    "I3_house4",
+    "I3_house5",
+    "I4_weapon",
+    "I4_armor",
+    "I5_weapon",
+    "I5_armor",
+    "I5_bakery",
+    "I6_item",
+    "I6_weapon",
+    "I6_armor",
+    "I7_weapon",
+    "I7_armor"
+   ],
+   "hash": "5cea52886845e556af2d8187fc01e11f"
+  },
+  "m_girl": {
+   "file": "chars/m_girl",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_girl"
+   },
+   "usedIn": [
+    "I0_house1",
+    "T1",
+    "I1_academy",
+    "I1_church",
+    "I3_house4",
+    "I4_serahome",
+    "I4_house3",
+    "T6",
+    "I6_house1",
+    "T7",
+    "I7_house4"
+   ],
+   "hash": "9c35a28988933006bd30c8e418e8ff43"
+  },
+  "t2": {
+   "file": "chars/t2",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t2"
+   },
+   "usedIn": [
+    "T1",
+    "T4"
+   ],
+   "hash": "df73ec61c1211daf745aacf1e08d3a9b"
+  },
+  "t5": {
+   "file": "chars/t5",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t5"
+   },
+   "usedIn": [
+    "T1",
+    "T2",
+    "T4",
+    "T5",
+    "T7"
+   ],
+   "hash": "7bb2b78d315e99c9d834601a75c34f68"
+  },
+  "guard_3": {
+   "file": "chars/guard_3",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "guard"
+   },
+   "usedIn": [
+    "T1",
+    "T3",
+    "T4",
+    "T6"
+   ],
+   "hash": "17be9a1850bee3293ff3d7119e16abe5"
+  },
+  "elfia": {
+   "file": "chars/elfia",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "elfia"
+   },
+   "usedIn": [
+    "T1"
+   ],
+   "hash": "4261116cba28311e76d58dfab312819d"
+  },
+  "pumpkin": {
+   "file": "chars/pumpkin",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "pumpkin"
+   },
+   "usedIn": [
+    "T1",
+    "T4"
+   ],
+   "hash": "3be1d05fdb7d4d99ce5ce129ac44654d"
+  },
+  "pig": {
+   "file": "chars/pig",
+   "fw": 48,
+   "fh": 58,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "pig"
+   },
+   "usedIn": [
+    "T1"
+   ],
+   "hash": "7ed6c4bd6fa9dad4c7fdb8f0ddfc2044"
+  },
+  "gboy": {
+   "file": "chars/gboy",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "gboy"
+   },
+   "usedIn": [
+    "T1",
+    "T3",
+    "T6"
+   ],
+   "hash": "a74cc69f475aa7ff2a47187af565345e"
+  },
+  "t4": {
+   "file": "chars/t4",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t4"
+   },
+   "usedIn": [
+    "T1",
+    "T2",
+    "T3",
+    "T5",
+    "I5_library",
+    "I6_church"
+   ],
+   "hash": "75703648693725ded5d4cb5c7e6dd859"
+  },
+  "m_farmer": {
+   "file": "chars/m_farmer",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_farmer"
+   },
+   "usedIn": [
+    "T1",
+    "I1_inn",
+    "I1_item",
+    "I1_herb",
+    "I1_woodcutter",
+    "T3",
+    "I3_item",
+    "I3_tavern",
+    "I3_house2",
+    "T4",
+    "I4_inn",
+    "I4_fisher",
+    "I7_item",
+    "I7_house2"
+   ],
+   "hash": "09fd012eb0f12f37c95a444f94b114e6"
+  },
+  "mandra": {
+   "file": "chars/mandra",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "mandra"
+   },
+   "usedIn": [
+    "I1_herb",
+    "T4"
+   ],
+   "hash": "2733aeafc0e90fefb64ca56ac59ade24"
+  },
+  "t7": {
+   "file": "chars/t7",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t7"
+   },
+   "usedIn": [
+    "T2",
+    "T5",
+    "T6",
+    "T7"
+   ],
+   "hash": "4b8603c055a0ad3fcaadc6fe46c4ebf2"
+  },
+  "t10": {
+   "file": "chars/t10",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t10"
+   },
+   "usedIn": [
+    "T2"
+   ],
+   "hash": "3bcb9053edcf0ff362d6b218949941ec"
+  },
+  "guard_4": {
+   "file": "chars/guard_4",
+   "fw": 60,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "guard"
+   },
+   "usedIn": [
+    "T2"
+   ],
+   "hash": "b00830979b9d0f22de13ef6b4c7b1cbb"
+  },
+  "npc6": {
+   "file": "chars/npc6",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc6"
+   },
+   "usedIn": [
+    "T2"
+   ],
+   "hash": "135111f6352a72a127ca685ebaf793a4"
+  },
+  "redhair": {
+   "file": "chars/redhair",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "redhair"
+   },
+   "usedIn": [
+    "T2",
+    "T3"
+   ],
+   "hash": "1bf79b7471ebbfdc040375632bca4d8f"
+  },
+  "m_desM": {
+   "file": "chars/m_desM",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_desM"
+   },
+   "usedIn": [
+    "T2",
+    "I2_inn",
+    "I2_item",
+    "I2_house1"
+   ],
+   "hash": "373cbf25659fb901871a5c318e053367"
+  },
+  "t3": {
+   "file": "chars/t3",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t3"
+   },
+   "usedIn": [
+    "T2",
+    "T3"
+   ],
+   "hash": "a51200b4eabbfd3f0313ce3773b51129"
+  },
+  "m_desW": {
+   "file": "chars/m_desW",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_desW"
+   },
+   "usedIn": [
+    "T2",
+    "I2_inn"
+   ],
+   "hash": "89c4ae5737b53052d47c108c10ad89e4"
+  },
+  "student3": {
+   "file": "chars/student3",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "student3"
+   },
+   "usedIn": [
+    "I2_academy",
+    "I3_academy",
+    "I6_academy"
+   ],
+   "hash": "e5a4f73779025943439d16ba92f88263"
+  },
+  "t9": {
+   "file": "chars/t9",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t9"
+   },
+   "usedIn": [
+    "T3",
+    "T4",
+    "T6"
+   ],
+   "hash": "2d7c5a21c55f088a799d30b522dbda80"
+  },
+  "masterK": {
+   "file": "chars/masterK",
+   "fw": 48,
+   "fh": 60,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "masterK"
+   },
+   "usedIn": [
+    "T3",
+    "I3_forge"
+   ],
+   "hash": "a7fba4a2365190ff4ca6adec9a1513cc"
+  },
+  "student4": {
+   "file": "chars/student4",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "student4"
+   },
+   "usedIn": [
+    "I3_academy",
+    "I4_academy",
+    "I4_gord",
+    "I7_academy"
+   ],
+   "hash": "3415c5a8f69f73371cf164d2c61419ff"
+  },
+  "captain": {
+   "file": "chars/captain",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "captain"
+   },
+   "usedIn": [
+    "I3_manor",
+    "T6"
+   ],
+   "hash": "ce47f64f8f3ec5f86a89db76d11ad242"
+  },
+  "t8": {
+   "file": "chars/t8",
+   "fw": 48,
+   "fh": 52,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "t8"
+   },
+   "usedIn": [
+    "T4",
+    "T7"
+   ],
+   "hash": "9203eae6201106d2fa85246da1a13d5b"
+  },
+  "wgirl": {
+   "file": "chars/wgirl",
+   "fw": 48,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "wgirl"
+   },
+   "usedIn": [
+    "T4"
+   ],
+   "hash": "4e2760d6e05c5f0e7a5e8f462989e353"
+  },
+  "luna": {
+   "file": "chars/luna",
+   "fw": 48,
+   "fh": 57,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "luna"
+   },
+   "usedIn": [
+    "T4"
+   ],
+   "hash": "3eeb04bd0e976735a3568c7b9a4a54af"
+  },
+  "whitegirl": {
+   "file": "chars/whitegirl",
+   "fw": 48,
+   "fh": 66,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "whitegirl"
+   },
+   "usedIn": [
+    "I4_clinic",
+    "T5",
+    "I5_church"
+   ],
+   "hash": "4fa2c76103c37f85a5109395d4e3efef"
+  },
+  "queen": {
+   "file": "chars/queen",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "queen"
+   },
+   "usedIn": [
+    "T5"
+   ],
+   "hash": "afc547396de2d0b6d68f4bd03fc26ce3"
+  },
+  "santa": {
+   "file": "chars/santa",
+   "fw": 48,
+   "fh": 66,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "santa"
+   },
+   "usedIn": [
+    "T5"
+   ],
+   "hash": "d36a88697f32e5bcc55e2fc3f45e7a9d"
+  },
+  "m_furM": {
+   "file": "chars/m_furM",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_furM"
+   },
+   "usedIn": [
+    "T5",
+    "I5_item",
+    "I5_house5"
+   ],
+   "hash": "d7de59ca6d57b21483f7db4c301e6635"
+  },
+  "m_furG": {
+   "file": "chars/m_furG",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_furG"
+   },
+   "usedIn": [
+    "T5",
+    "I5_bakery",
+    "I5_house3"
+   ],
+   "hash": "96e1b6f6526d097b941cb86ecadb109b"
+  },
+  "s_sword": {
+   "file": "chars/s_sword",
+   "fw": 60,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "s_sword"
+   },
+   "usedIn": [
+    "T5",
+    "T6",
+    "I6_tobias"
+   ],
+   "hash": "ac3488a98967c996fd0a3e069bb1e461"
+  },
+  "npc4": {
+   "file": "chars/npc4",
+   "fw": 60,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc4"
+   },
+   "usedIn": [
+    "T7"
+   ],
+   "hash": "96b293899a8692ecbbab4a8144c51583"
+  },
+  "miko": {
+   "file": "chars/miko",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "miko"
+   },
+   "usedIn": [
+    "T7"
+   ],
+   "hash": "7cfa8893a8549e1d3f009aef06e3bd13"
+  },
+  "j_ashigaru": {
+   "file": "chars/j_ashigaru",
+   "fw": 64,
+   "fh": 71,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "j_ashigaru"
+   },
+   "usedIn": [
+    "T7"
+   ],
+   "hash": "54497a9e553cbd9480f3064ecd2ae922"
+  },
+  "m_beggar": {
+   "file": "chars/m_beggar",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_beggar"
+   },
+   "usedIn": [
+    "I7_inn"
+   ],
+   "hash": "c3629a5d25e972aff0f92af1c0100117"
+  },
+  "chest_2": {
+   "file": "chars/chest_2",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "chest",
+    "open": true,
+    "openT": 15792.199999999953
+   },
+   "usedIn": [
+    "D1_0",
+    "D1_1",
+    "D1_2",
+    "D4_0",
+    "D4_1",
+    "D4_2",
+    "D4_3",
+    "K1",
+    "K2",
+    "K3",
+    "K0"
+   ],
+   "hash": "7b9ad83e726a6d30392f37b149fb09ce"
+  },
+  "nk_pokkle": {
+   "file": "chars/nk_pokkle",
+   "fw": 56,
+   "fh": 71,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "pokkle",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D1_1"
+   ],
+   "hash": "2335729c63bc8af7affb9ae3bda2bad9"
+  },
+  "uraW_drd": {
+   "file": "chars/uraW_drd",
+   "fw": 80,
+   "fh": 85,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "drd"
+   },
+   "usedIn": [
+    "D1_2"
+   ],
+   "hash": "19f498f13774877bc0a7e5e938e66cf6"
+  },
+  "dgGate_stone": {
+   "file": "chars/dgGate_stone",
+   "fw": 48,
+   "fh": 88,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgGate",
+    "k": "stone"
+   },
+   "usedIn": [
+    "D2_1"
+   ],
+   "hash": "a9f10b3d49d6177fce4537d5e430737f"
+  },
+  "dgLever_tomb_gate": {
+   "file": "chars/dgLever_tomb_gate",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "lever",
+    "id": "tomb_gate"
+   },
+   "usedIn": [
+    "D2_1",
+    "D8_3",
+    "U0"
+   ],
+   "hash": "fba4bcfdc8ca574c3b3fe015d48bae4d"
+  },
+  "nk_ciel": {
+   "file": "chars/nk_ciel",
+   "fw": 60,
+   "fh": 74,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "ciel",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D2_1"
+   ],
+   "hash": "1a8602b9c4612e52e9e67434b8304bb9"
+  },
+  "mon_bone": {
+   "file": "chars/mon_bone",
+   "fw": 96,
+   "fh": 101,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "bone",
+    "pal": 2,
+    "scale": 6
+   },
+   "usedIn": [
+    "D2_2"
+   ],
+   "hash": "e205653329fd02384c0c49b33957bf6f"
+  },
+  "dgCart_x": {
+   "file": "chars/dgCart_x",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgCart",
+    "dir": "right"
+   },
+   "usedIn": [
+    "D3_1"
+   ],
+   "hash": "bffa47dd5d74b8b80cf694b79a396cc5"
+  },
+  "nk_kohaku": {
+   "file": "chars/nk_kohaku",
+   "fw": 56,
+   "fh": 65,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "kohaku",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D3_2"
+   ],
+   "hash": "840ae3c56da0e40ec18c068670b8a8e2"
+  },
+  "mon_golem": {
+   "file": "chars/mon_golem",
+   "fw": 100,
+   "fh": 113,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "golem",
+    "pal": 4,
+    "scale": 6
+   },
+   "usedIn": [
+    "D3_3"
+   ],
+   "hash": "c16d8d41206ab525a5af7da40b3bad82"
+  },
+  "dgLever_temple_sluice": {
+   "file": "chars/dgLever_temple_sluice",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "wheel",
+    "id": "temple_sluice"
+   },
+   "usedIn": [
+    "D4_1"
+   ],
+   "hash": "117360e7e879e9b5ea3188df2a7b63fb"
+  },
+  "nk_grin": {
+   "file": "chars/nk_grin",
+   "fw": 56,
+   "fh": 71,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "grin",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D4_2"
+   ],
+   "hash": "c59943b0a0afdd02769bed6ed26dd848"
+  },
+  "mon_snake": {
+   "file": "chars/mon_snake",
+   "fw": 112,
+   "fh": 108,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "snake",
+    "pal": 3,
+    "scale": 6
+   },
+   "usedIn": [
+    "D4_3"
+   ],
+   "hash": "3a727fe31c308fd11ab8437934849974"
+  },
+  "dgGate_portcullis": {
+   "file": "chars/dgGate_portcullis",
+   "fw": 48,
+   "fh": 94,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgGate",
+    "k": "portcullis"
+   },
+   "usedIn": [
+    "D5_3",
+    "D8_0"
+   ],
+   "hash": "76f72c43b52212d418c323b7c02d8daa"
+  },
+  "dgLever_ice_bell": {
+   "file": "chars/dgLever_ice_bell",
+   "fw": 48,
+   "fh": 92,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "bell",
+    "id": "ice_bell"
+   },
+   "usedIn": [
+    "D5_3"
+   ],
+   "hash": "d7f4ae891125f3db9407a5a325bb7811"
+  },
+  "nk_yata": {
+   "file": "chars/nk_yata",
+   "fw": 52,
+   "fh": 64,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "yata",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D5_3"
+   ],
+   "hash": "d3a23869d111378cb92a5208143273e3"
+  },
+  "mon_dragon": {
+   "file": "chars/mon_dragon",
+   "fw": 116,
+   "fh": 113,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "dragon",
+    "pal": 4,
+    "scale": 6
+   },
+   "usedIn": [
+    "D5_4"
+   ],
+   "hash": "a0a184fc509dfe88dd7da007f7570f73"
+  },
+  "nk_iwao": {
+   "file": "chars/nk_iwao",
+   "fw": 68,
+   "fh": 79,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "iwao",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D6_3"
+   ],
+   "hash": "55bb6e6533500afa763f0a938f4ebbf7"
+  },
+  "mon_dragon_2": {
+   "file": "chars/mon_dragon_2",
+   "fw": 124,
+   "fh": 104,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "dragon",
+    "pal": 5,
+    "scale": 6
+   },
+   "usedIn": [
+    "D6_4"
+   ],
+   "hash": "59fcf1ed592d720b5a1b762b53615078"
+  },
+  "nk_lux": {
+   "file": "chars/nk_lux",
+   "fw": 64,
+   "fh": 76,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "lux",
+    "dark": true,
+    "idle": true
+   },
+   "usedIn": [
+    "D7_4"
+   ],
+   "hash": "203519d81ce8984d978106b3de5f9a1c"
+  },
+  "mon_demon": {
+   "file": "chars/mon_demon",
+   "fw": 92,
+   "fh": 105,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "demon",
+    "pal": 2,
+    "scale": 6
+   },
+   "usedIn": [
+    "D7_5"
+   ],
+   "hash": "e671bcce44335db618f3485b06890d43"
+  },
+  "dgLever_castle_gate": {
+   "file": "chars/dgLever_castle_gate",
+   "fw": 72,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "winch",
+    "id": "castle_gate"
+   },
+   "usedIn": [
+    "D8_0"
+   ],
+   "hash": "9057ce913853a16fb2133003f0f40d01"
+  },
+  "dgGate_bars": {
+   "file": "chars/dgGate_bars",
+   "fw": 48,
+   "fh": 94,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgGate",
+    "k": "bars"
+   },
+   "usedIn": [
+    "D8_3",
+    "U0"
+   ],
+   "hash": "f4de4637b9c2d7f8fff2b7d29fa6782f"
+  },
+  "uraW_kr1": {
+   "file": "chars/uraW_kr1",
+   "fw": 104,
+   "fh": 101,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "kr1"
+   },
+   "usedIn": [
+    "D8_5"
+   ],
+   "hash": "1cb4b1b3fce9a4a6059c66982bbc94b4"
+  },
+  "dgGate_seal": {
+   "file": "chars/dgGate_seal",
+   "fw": 48,
+   "fh": 92,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgGate",
+    "k": "seal"
+   },
+   "usedIn": [
+    "D9_3",
+    "D9_5",
+    "U3"
+   ],
+   "hash": "16802630645cb84d2dfe9f27fc37d2e9"
+  },
+  "dgLever_tower_q1": {
+   "file": "chars/dgLever_tower_q1",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "lectern",
+    "id": "tower_q1"
+   },
+   "usedIn": [
+    "D9_3",
+    "D9_5",
+    "U3"
+   ],
+   "hash": "ef0295fc12d9a5973da8cf7b7f22dcdf"
+  },
+  "dgGate_light": {
+   "file": "chars/dgGate_light",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgGate",
+    "k": "light",
+    "dir": "v"
+   },
+   "usedIn": [
+    "D9_4"
+   ],
+   "hash": "1acaaaceb795e28a9b789e23b845d234"
+  },
+  "dgLever_tower_l1": {
+   "file": "chars/dgLever_tower_l1",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "dgLever",
+    "k": "lamp",
+    "id": "tower_l1"
+   },
+   "usedIn": [
+    "D9_4"
+   ],
+   "hash": "a81c070adf67291287317425a4e1024b"
+  },
+  "mon_eye": {
+   "file": "chars/mon_eye",
+   "fw": 80,
+   "fh": 105,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "eye",
+    "pal": 4,
+    "scale": 6
+   },
+   "usedIn": [
+    "D9_7"
+   ],
+   "hash": "c0ce5a3fe1e409e765000d4a5bd48d66"
+  },
+  "vx_x": {
+   "file": "chars/vx_x",
+   "fw": 64,
+   "fh": 67,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "vx",
+    "helm": true,
+    "mist": true
+   },
+   "usedIn": [
+    "U2"
+   ],
+   "hash": "677308de5ca207a08fbbb124996558b1"
+  },
+  "kin_lily": {
+   "file": "chars/kin_lily",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      21.50373227521777,
+      37.40626526996493,
+      0.9
+     ],
+     [
+      30.51277290098369,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "714161247a1a06e5385a4b9327b65782"
+  },
+  "kin_lily_2": {
+   "file": "chars/kin_lily_2",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      15.996826676186174,
+      36.06825357442722,
+      0.9
+     ],
+     [
+      33.29078108817339,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "0edd12f899b7dffadbed0a9873e292e6"
+  },
+  "kin_lily_3": {
+   "file": "chars/kin_lily_3",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      22.446565114427358,
+      38.546249779872596,
+      0.9
+     ],
+     [
+      34.776552924886346,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "941b9e0d63e397f835934d35d46ab891"
+  },
+  "kin_lily_4": {
+   "file": "chars/kin_lily_4",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      23.107666206546128,
+      34.10373361222446,
+      0.9
+     ],
+     [
+      30.872125251218677,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "7cf94e9575e726f5f254fac85b73739c"
+  },
+  "kin_lily_5": {
+   "file": "chars/kin_lily_5",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      20.607017198111862,
+      34.70611409842968,
+      0.9
+     ],
+     [
+      35.13098204508424,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "c2caf10bc9aeaf6fa75eb293dd034499"
+  },
+  "kin_lily_6": {
+   "file": "chars/kin_lily_6",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      21.49328553909436,
+      38.4319932051003,
+      0.9
+     ],
+     [
+      31.73585967719555,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "96cbc9df6bbf4110ef7fd2b1e58fc64e"
+  },
+  "kin_lily_7": {
+   "file": "chars/kin_lily_7",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      17.35267695831135,
+      39.935406162403524,
+      0.9
+     ],
+     [
+      29.1060686185956,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "85981cee6ff601c22ea76434207a8e7b"
+  },
+  "kin_lily_8": {
+   "file": "chars/kin_lily_8",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      18.78315562242642,
+      37.9441922637634,
+      0.9
+     ],
+     [
+      28.523880023509264,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "77655de92fe776dba034f51e28f9b490"
+  },
+  "kin_lily_9": {
+   "file": "chars/kin_lily_9",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      14.970831396989524,
+      38.02032439177856,
+      0.9
+     ],
+     [
+      29.47787157446146,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "0e1d226299c9465673a75b7c6a8d5808"
+  },
+  "kin_lily_10": {
+   "file": "chars/kin_lily_10",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      19.81804641522467,
+      39.228667832911015,
+      0.9
+     ],
+     [
+      31.053042041137815,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "9ba8d7009857f2039d94b0dabed20320"
+  },
+  "kin_lily_11": {
+   "file": "chars/kin_lily_11",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      15.34168448857963,
+      34.71849803067744,
+      0.9
+     ],
+     [
+      35.011494463309646,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "cb6fac2abf70f1fc5e96d5d6b425f8d8"
+  },
+  "kin_lily_12": {
+   "file": "chars/kin_lily_12",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      21.448586956597865,
+      39.86194942193106,
+      0.9
+     ],
+     [
+      35.506391763687134,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "f56e89138e2a4c8378c220331661b36b"
+  },
+  "kin_lily_13": {
+   "file": "chars/kin_lily_13",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      15.874714910518378,
+      36.12082264991477,
+      0.9
+     ],
+     [
+      29.57471194677055,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "355fa49037d1d1194a6a327218d8918b"
+  },
+  "kin_lily_14": {
+   "file": "chars/kin_lily_14",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      16.231677533127367,
+      35.601812538690865,
+      0.9
+     ],
+     [
+      33.62207626923919,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "3650b9458595f48f523acb4a232cf7fd"
+  },
+  "kin_lily_15": {
+   "file": "chars/kin_lily_15",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      22.284221403300762,
+      39.79568700585514,
+      0.9
+     ],
+     [
+      32.954246558249,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "ad5d01b9e71d76e7f1ff1e6884a18cee"
+  },
+  "kin_lily_16": {
+   "file": "chars/kin_lily_16",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      14.124187220353633,
+      36.48007373418659,
+      0.9
+     ],
+     [
+      31.377891274169087,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "edf6a85282c6df245a4d81e73c5665bd"
+  },
+  "kin_lily_17": {
+   "file": "chars/kin_lily_17",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      20.760027883574367,
+      39.47895151330158,
+      0.9
+     ],
+     [
+      28.262364434078336,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "86a029302d5ee1fa222f07f45c3de671"
+  },
+  "kin_lily_18": {
+   "file": "chars/kin_lily_18",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      19.128416884690523,
+      35.53717497549951,
+      0.9
+     ],
+     [
+      30.141669003292918,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "cd51a40250c6703110db2dc5f27cec7b"
+  },
+  "kin_lily_19": {
+   "file": "chars/kin_lily_19",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      21.20617817249149,
+      39.788184185512364,
+      0.9
+     ],
+     [
+      32.34478208236396,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "12787720da6a554242a7a8255a7f4d85"
+  },
+  "kin_lily_20": {
+   "file": "chars/kin_lily_20",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      18.38920873682946,
+      38.9922084659338,
+      0.9
+     ],
+     [
+      34.99345809035003,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "dbbc6b9a56d3c6f42b84238a4fbeb295"
+  },
+  "kin_lily_21": {
+   "file": "chars/kin_lily_21",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      15.777222896926105,
+      39.76930047292262,
+      0.9
+     ],
+     [
+      33.90560689754784,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "4d29f546cf9c64d069b434e1e44ba02e"
+  },
+  "kin_lily_22": {
+   "file": "chars/kin_lily_22",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      22.971732975915074,
+      37.82367800595239,
+      0.9
+     ],
+     [
+      31.196634281426668,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "8acc9a47366691d81c53444709813db5"
+  },
+  "kin_lily_23": {
+   "file": "chars/kin_lily_23",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      16.959440804552287,
+      35.55800144420937,
+      0.9
+     ],
+     [
+      28.730713868513703,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "6d8f9283b6bd07734b3d5cf521add6e1"
+  },
+  "kin_lily_24": {
+   "file": "chars/kin_lily_24",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      15.7877241759561,
+      38.590572437271476,
+      0.9
+     ],
+     [
+      34.519965121522546,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "d50a6175130d112ebbd7c184bb7da66c"
+  },
+  "kin_lily_25": {
+   "file": "chars/kin_lily_25",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      19.51121678436175,
+      36.09799189912155,
+      0.9
+     ],
+     [
+      31.164960760623217,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "26e525e1ba7c407739f51ac36f49b3cf"
+  },
+  "kin_lily_26": {
+   "file": "chars/kin_lily_26",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      21.421784449834377,
+      36.64821199607104,
+      0.9
+     ],
+     [
+      32.59505831077695,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "4f90023388c7f27b24fbdf563a714bc7"
+  },
+  "ura_luna": {
+   "file": "chars/ura_luna",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "ura",
+    "kind": "luna",
+    "ghost": 1
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "223c9f8db536998f8fb82975543bfabf"
+  },
+  "uraW_k1": {
+   "file": "chars/uraW_k1",
+   "fw": 116,
+   "fh": 95,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "k1"
+   },
+   "usedIn": [
+    "U5"
+   ],
+   "hash": "66228a596543fe392ac8f24c3e04e9be"
+  },
+  "kin_rot": {
+   "file": "chars/kin_rot",
+   "fw": 56,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "rot"
+   },
+   "usedIn": [
+    "K2"
+   ],
+   "hash": "999ef01e6032884e2f1a3632a6a67cb4"
+  },
+  "kin_rune": {
+   "file": "chars/kin_rune",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "rune",
+    "i": 0
+   },
+   "usedIn": [
+    "K3"
+   ],
+   "hash": "8845cd1010169d7a2e789f053b42e90d"
+  },
+  "kin_rune_2": {
+   "file": "chars/kin_rune_2",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "rune",
+    "i": 1
+   },
+   "usedIn": [
+    "K3"
+   ],
+   "hash": "a2789b8dc68f0622852f6bfe1acab198"
+  },
+  "kin_rune_3": {
+   "file": "chars/kin_rune_3",
+   "fw": 48,
+   "fh": 53,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "rune",
+    "i": 2
+   },
+   "usedIn": [
+    "K3"
+   ],
+   "hash": "c97e064f98a23df4ebca6ab509ac3c99"
+  },
+  "nk_iwao_2": {
+   "file": "chars/nk_iwao_2",
+   "fw": 48,
+   "fh": 66,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "iwao",
+    "sleep": true
+   },
+   "usedIn": [
+    "K3"
+   ],
+   "hash": "47d0d3b5fea2ebedc7267155d482230a"
+  },
+  "kin_egg": {
+   "file": "chars/kin_egg",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "egg"
+   },
+   "usedIn": [
+    "K3"
+   ],
+   "hash": "91877e3f06a017b6f52194cf7f69d299"
+  },
+  "kin_stone": {
+   "file": "chars/kin_stone",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "stone"
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "2db21e8205a24662389081aee5ca2083"
+  },
+  "kin_lily_27": {
+   "file": "chars/kin_lily_27",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      14,
+      36,
+      1
+     ],
+     [
+      30,
+      40,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "319d8474806923ea62ce7984c5befab4"
+  },
+  "kin_lily_28": {
+   "file": "chars/kin_lily_28",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      18,
+      38,
+      0.9
+     ],
+     [
+      32,
+      34,
+      1
+     ]
+    ]
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "75cfdd81f1bafadf0e8464ae15b7830b"
+  },
+  "kin_lily_29": {
+   "file": "chars/kin_lily_29",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      24,
+      30,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "5bb5093e38252815cf6f49d38115d042"
+  },
+  "kin_lily_30": {
+   "file": "chars/kin_lily_30",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      22,
+      34,
+      0.9
+     ]
+    ]
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "2ea5064770f154b823f9c4844b5b382f"
+  },
+  "kin_crow": {
+   "file": "chars/kin_crow",
+   "fw": 60,
+   "fh": 65,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "crow",
+    "charm": true
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "541889f1358268d6631db585c6b7b9d2"
+  },
+  "kin_grave": {
+   "file": "chars/kin_grave",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "grave"
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "6f201b2668d381cf00f371c31d208e2c"
+  },
+  "nk_ciel_2": {
+   "file": "chars/nk_ciel_2",
+   "fw": 48,
+   "fh": 55,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "nk",
+    "id": "ciel",
+    "idle": true,
+    "float": true
+   },
+   "usedIn": [
+    "K0"
+   ],
+   "hash": "54c716dcbb7b134a6b459442423f44ed"
   }
  }
 }

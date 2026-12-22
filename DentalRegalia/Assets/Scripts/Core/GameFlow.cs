@@ -20,8 +20,9 @@ public class SaveData
     public List<string> openedChests = new List<string>();  // 開けた宝箱のキー(TK の S.chests: "c<r>_<f>_<i>" など)
     public List<string> beatenBosses = new List<string>();  // 倒したボス(GD.BOSSES の番号を文字列で。裏ボスは名前)
     public int playSeconds = 0;               // 遊んだ秒数
-    public string difficulty = "normal";      // easy / normal / ronin(TK OPT.diff)
+    public string difficulty = "normal";      // patient / easy / normal / ronin(TK S.diff。kinri.js DIFFS)
     public long savedAtUnix = 0;
+    public string placeName = "";             // セーブした場所の名前(セーブ画面の表示用。TK saveSlot の info.place)
 
     public bool HasFlag(string f) => flags != null && flags.Contains(f);
     public void SetFlag(string f, bool on = true)
@@ -78,17 +79,26 @@ public static class GameFlow
     static SaveData s_state;
 
     // ---------------- タイトル → World ----------------
-    public static void NewGame(string heroName = null)
+    public static void NewGame(string heroName = null) => NewGame(heroName, null);
+
+    /// <summary>はじめから。difficulty は patient/easy/normal/ronin(null なら normal)。</summary>
+    public static void NewGame(string heroName, string difficulty)
     {
         s_state = new SaveData();
         if (!string.IsNullOrEmpty(heroName)) s_state.heroName = heroName;
+        if (!string.IsNullOrEmpty(difficulty)) s_state.difficulty = difficulty;
+        s_playAcc = 0f;
         PendingEncounter = null; LastBattleOutcome = BattleOutcome.None; ReturningFromBattle = false;
         LoadScene(WorldScene);
     }
 
-    public static bool ContinueGame()
+    /// <summary>いちばん新しいセーブから続ける。</summary>
+    public static bool ContinueGame() => ContinueGame(LatestSlot());
+
+    /// <summary>セーブ枠 slot(0..2=ファイル1..3、3=オート)から続ける。</summary>
+    public static bool ContinueGame(int slot)
     {
-        if (!Load()) return false;
+        if (slot < 0 || !LoadSlot(slot)) return false;
         PendingEncounter = null; LastBattleOutcome = BattleOutcome.None; ReturningFromBattle = false;
         LoadScene(WorldScene);
         return true;
@@ -127,8 +137,9 @@ public static class GameFlow
         BattleEnded?.Invoke(outcome);
         if (outcome == BattleOutcome.Lose)
         {
-            if (HasSave && Load()) { ReturningFromBattle = false; LoadScene(WorldScene, 0.6f); }
-            else GoToTitle();
+            // TK の gameOver: セーブは読まない。Battle が State の位置(mapId/x=-1/y=-1/dir)・所持金・全快を先に書いておく。
+            ReturningFromBattle = false;
+            LoadScene(WorldScene, 0.6f);
             return;
         }
         ReturningFromBattle = true;
@@ -137,34 +148,105 @@ public static class GameFlow
     }
 
     // ---------------- セーブ ----------------
-    public static bool HasSave => PlayerPrefs.HasKey(SaveKey);
+    // TK と同じく ファイル1〜3(手動)+ オート(戦闘後・宿など)の 4 枠。オートの枠は以前からの DR_SAVE_0。
+    public const int FileSlots = 3, AutoSlot = 3, SlotCount = 4;
+    static string SlotKey(int slot) => slot == AutoSlot ? SaveKey : "DR_SAVE_F" + slot;
+    const string LastSlotKey = "DR_SAVE_LAST";
+
+    /// <summary>どれかの枠にセーブがあるか。</summary>
+    public static bool HasSave { get { for (int i = 0; i < SlotCount; i++) if (PlayerPrefs.HasKey(SlotKey(i))) return true; return false; } }
+    public static bool HasSlot(int slot) => slot >= 0 && slot < SlotCount && PlayerPrefs.HasKey(SlotKey(slot));
     /// <summary>勝ち/逃げで World に戻るとき自動でセーブする(TK の autoSave 相当)。</summary>
     public static bool AutoSaveAfterBattle = true;
+    /// <summary>セーブの直前に呼ばれる(World が位置を、Story が旗を State へ書く等)。</summary>
+    public static event Action BeforeSave;
+    /// <summary>今いる場所の名前(World がマップに入った時に入れる。セーブ画面・メニューの表示用)。</summary>
+    public static string CurrentPlaceName { get => State.placeName; set => State.placeName = value ?? ""; }
 
-    public static void Save()
+    /// <summary>オートセーブ(TK autoSave)。</summary>
+    public static void Save() => SaveSlot(AutoSlot);
+
+    /// <summary>枠 slot へセーブ(0..2=ファイル、3=オート)。成功で true。</summary>
+    public static bool SaveSlot(int slot)
     {
+        if (slot < 0 || slot >= SlotCount) return false;
+        try { BeforeSave?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+        try { DentalRegalia.Battle.PartyStore.Commit(); } catch (Exception e) { Debug.LogException(e); }
         State.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(State));
-        PlayerPrefs.Save();   // WebGL では IndexedDB へ書き出される
-    }
-
-    public static bool Load()
-    {
-        if (!HasSave) return false;
         try
         {
-            var d = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SaveKey));
-            if (d == null) return false;
+            PlayerPrefs.SetString(SlotKey(slot), JsonUtility.ToJson(State));
+            if (slot < FileSlots) PlayerPrefs.SetInt(LastSlotKey, slot);
+            PlayerPrefs.Save();   // WebGL では IndexedDB へ書き出される
+            return true;
+        }
+        catch (Exception e) { Debug.LogWarning("[GameFlow] セーブに失敗: " + e.Message); return false; }
+    }
+
+    /// <summary>いちばん新しいセーブ(無ければ AutoSlot)を読む。</summary>
+    public static bool Load() => LoadSlot(LatestSlot());
+
+    public static bool LoadSlot(int slot)
+    {
+        var d = PeekSlot(slot);
+        if (d == null) return false;
+        s_state = d; s_playAcc = 0f;
+        return true;
+    }
+
+    /// <summary>枠の中身を読むだけ(今の State は変えない)。無い・壊れていれば null。</summary>
+    public static SaveData PeekSlot(int slot)
+    {
+        if (!HasSlot(slot)) return null;
+        try
+        {
+            var d = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SlotKey(slot)));
+            if (d == null) return null;
             if (d.flags == null) d.flags = new List<string>();
             if (d.openedChests == null) d.openedChests = new List<string>();
             if (d.beatenBosses == null) d.beatenBosses = new List<string>();
-            s_state = d;
-            return true;
+            if (string.IsNullOrEmpty(d.difficulty)) d.difficulty = "normal";
+            return d;
         }
-        catch (Exception e) { Debug.LogWarning("[GameFlow] セーブの読み込みに失敗: " + e.Message); return false; }
+        catch (Exception e) { Debug.LogWarning("[GameFlow] セーブの読み込みに失敗: " + e.Message); return null; }
     }
 
-    public static void DeleteSave() { PlayerPrefs.DeleteKey(SaveKey); PlayerPrefs.Save(); }
+    /// <summary>保存日時が一番新しい枠。無ければ -1。</summary>
+    public static int LatestSlot()
+    {
+        int best = -1; long bt = long.MinValue;
+        for (int i = 0; i < SlotCount; i++)
+        {
+            var d = PeekSlot(i); if (d == null) continue;
+            if (d.savedAtUnix > bt) { bt = d.savedAtUnix; best = i; }
+        }
+        return best;
+    }
+
+    /// <summary>TK の LS.get('last')(最後に手動セーブしたファイル)。</summary>
+    public static int LastFileSlot => Mathf.Clamp(PlayerPrefs.GetInt(LastSlotKey, 0), 0, FileSlots - 1);
+
+    public static void DeleteSave() { for (int i = 0; i < SlotCount; i++) PlayerPrefs.DeleteKey(SlotKey(i)); PlayerPrefs.Save(); }
+    public static void DeleteSlot(int slot) { PlayerPrefs.DeleteKey(SlotKey(slot)); PlayerPrefs.Save(); }
+
+    // ---------------- プレイ時間(TK S.time: map と battle の間だけ数える) ----------------
+    static float s_playAcc;
+    /// <summary>CoreRunner が毎フレーム呼ぶ。</summary>
+    public static void TickPlayTime(float dt)
+    {
+        if (s_state == null || IsTransitioning) return;
+        var sc = SceneManager.GetActiveScene().name;
+        if (sc != WorldScene && sc != BattleScene) return;
+        s_playAcc += dt;
+        if (s_playAcc >= 1f) { int n = (int)s_playAcc; s_state.playSeconds += n; s_playAcc -= n; }
+    }
+
+    /// <summary>TK fmtTime(h:mm:ss)。</summary>
+    public static string FormatTime(int seconds)
+    {
+        seconds = Mathf.Max(0, seconds);
+        return (seconds / 3600) + ":" + (seconds / 60 % 60).ToString("00") + ":" + (seconds % 60).ToString("00");
+    }
 
     // ---------------- シーン遷移 ----------------
     public static void LoadScene(string sceneName, float fade = 0.35f, Action onLoaded = null)
@@ -205,7 +287,7 @@ public static class GameFlow
     static void ResetStatics()
     {
         s_state = null; PendingEncounter = null; LastBattleOutcome = BattleOutcome.None;
-        ReturningFromBattle = false; IsTransitioning = false; AutoSaveAfterBattle = true;
+        ReturningFromBattle = false; IsTransitioning = false; AutoSaveAfterBattle = true; BeforeSave = null; s_playAcc = 0f;
         SceneLoaded = null; BattleStarting = null; BattleEnded = null;
     }
 }

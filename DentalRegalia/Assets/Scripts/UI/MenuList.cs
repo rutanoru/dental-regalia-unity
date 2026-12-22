@@ -6,13 +6,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>メニューの1項目。</summary>
-public struct MenuItem
+public struct MenuEntry
 {
     public string label;
     public string right;     // 右寄せの補足(MP 3 / ×2 など)。null 可
     public bool enabled;
     public string help;      // 選んでいる間に出す説明。null 可
-    public MenuItem(string label, bool enabled = true, string right = null, string help = null)
+    public MenuEntry(string label, bool enabled = true, string right = null, string help = null)
     { this.label = label; this.enabled = enabled; this.right = right; this.help = help; }
 }
 
@@ -30,8 +30,17 @@ public class MenuList : MonoBehaviour
     public bool IsOpen { get; private set; }
     public int Count => m_items.Count;
     public string EmptyText = "";
+    /// <summary>選び終えても選択枠を残す(TK selectList の keep)。</summary>
+    public bool KeepSelection;
+    /// <summary>1列のとき左右キーで呼ぶ(TK selectList の lr: (向き, 番号))。</summary>
+    public Action<int, int> OnLeftRight;
+    /// <summary>行の中身を自分で作る(TK の memberRow など)。(番号, 行の中の領域)。設定すると Label/Right は空になる。</summary>
+    public Action<int, RectTransform> RowDecorator;
+    /// <summary>「保留」の色を付ける行(TK formation の .pend)。-1 で無し。</summary>
+    public int PendingIndex { get => m_pending; set { m_pending = value; Refresh(IsOpen || KeepSelection); } }
+    int m_pending = -1;
 
-    readonly List<MenuItem> m_items = new List<MenuItem>();
+    readonly List<MenuEntry> m_items = new List<MenuEntry>();
     readonly List<Row> m_rows = new List<Row>();
     RectTransform m_viewport, m_content;
     TextMeshProUGUI m_empty;
@@ -43,8 +52,9 @@ public class MenuList : MonoBehaviour
     class Row
     {
         public RectTransform rt;
-        public Image sel;
+        public Image sel, pend;
         public TextMeshProUGUI label, right;
+        public RectTransform deco;
     }
 
     public static MenuList Create(RectTransform area, int columns = 1, float rowHeight = 40f, float fontSize = 24f)
@@ -63,7 +73,7 @@ public class MenuList : MonoBehaviour
         return m;
     }
 
-    public void SetItems(IList<MenuItem> items)
+    public void SetItems(IList<MenuEntry> items)
     {
         m_items.Clear();
         if (items != null) m_items.AddRange(items);
@@ -82,8 +92,10 @@ public class MenuList : MonoBehaviour
             r.rt.pivot = new Vector2(0.5f, 1);
             r.rt.offsetMin = new Vector2(col > 0 ? colGap * 0.5f : 0, -(row + 1) * RowHeight);
             r.rt.offsetMax = new Vector2(col < Columns - 1 ? -colGap * 0.5f : 0, -row * RowHeight);
-            r.label.text = it.label ?? "";
-            r.right.text = it.right ?? "";
+            r.label.text = RowDecorator != null ? "" : (it.label ?? "");
+            r.right.text = RowDecorator != null ? "" : (it.right ?? "");
+            for (int k = r.deco.childCount - 1; k >= 0; k--) Destroy(r.deco.GetChild(k).gameObject);
+            if (RowDecorator != null) RowDecorator(i, r.deco);
             var c = it.enabled ? 1f : 0.45f;
             r.label.alpha = c; r.right.alpha = c;
             r.label.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(it.right) ? -8 : -8 - Mathf.Max(60, r.right.GetPreferredValues(it.right).x + 8), 0);
@@ -92,7 +104,8 @@ public class MenuList : MonoBehaviour
         m_content.sizeDelta = new Vector2(0, rows * RowHeight);
         m_empty.text = m_items.Count == 0 ? EmptyText : "";
         Cursor = Mathf.Clamp(Cursor, 0, Mathf.Max(0, m_items.Count - 1));
-        Refresh(true);
+        m_pending = -1;
+        Refresh(IsOpen);
     }
 
     /// <summary>入力の受け付けを始める。tapOnce=true ならタップした項目をすぐ選ぶ(false なら1回目はカーソル移動)。</summary>
@@ -105,6 +118,9 @@ public class MenuList : MonoBehaviour
         Refresh(true);
         m_onCursor?.Invoke(Cursor);
     }
+
+    /// <summary>外から結果を決めて閉じる(TK の win._finish。例: 装備画面で ◀▶ を押したら -2)。</summary>
+    public void ForceFinish(int result) { if (IsOpen) Finish(result); }
 
     /// <summary>入力の受け付けをやめる(コールバックは呼ばない)。表示はそのまま。</summary>
     public void Close() { IsOpen = false; m_onChoose = null; m_onCursor = null; Refresh(false); }
@@ -141,17 +157,23 @@ public class MenuList : MonoBehaviour
                 else if (c >= n) c = Cursor % Columns;
             }
             else if (Columns > 1) c = (c + mv.x + n) % n;
-            SetCursor(Mathf.Clamp(c, 0, n - 1));
+            else if (OnLeftRight != null && mv.x != 0) { OnLeftRight(mv.x, Cursor); }
+            c = Mathf.Clamp(c, 0, n - 1);
+            if (c != Cursor) UIKit.Se("cursor");
+            SetCursor(c);
+            if (!IsOpen) return;
         }
         if (WorldInput.ConfirmDown && m_items.Count > 0) Choose(Cursor);
-        else if (WorldInput.CancelDown && m_allowCancel) Finish(-1);
+        else if (WorldInput.CancelDown && m_allowCancel) { UIKit.Se("cancel"); Finish(-1); }
         else if (WorldInput.ConfirmDown && m_items.Count == 0 && m_allowCancel) Finish(-1);
         AnimateSel();
     }
 
     void Choose(int i)
     {
-        if (i < 0 || i >= m_items.Count || !m_items[i].enabled) return;
+        if (i < 0 || i >= m_items.Count) return;
+        if (!m_items[i].enabled) { UIKit.Se("buzzer"); return; }
+        UIKit.Se("ok");
         Finish(i);
     }
 
@@ -160,7 +182,7 @@ public class MenuList : MonoBehaviour
         var cb = m_onChoose;
         IsOpen = false; m_onChoose = null; m_onCursor = null;
         WorldInput.Consume();
-        Refresh(false);
+        Refresh(KeepSelection && result >= 0);
         cb?.Invoke(result);
     }
 
@@ -173,7 +195,12 @@ public class MenuList : MonoBehaviour
 
     void Refresh(bool showCursor)
     {
-        for (int i = 0; i < m_rows.Count; i++) m_rows[i].sel.enabled = showCursor && IsOpen && i == Cursor && i < m_items.Count;
+        for (int i = 0; i < m_rows.Count; i++)
+        {
+            m_rows[i].sel.enabled = showCursor && (IsOpen || KeepSelection) && i == Cursor && i < m_items.Count;
+            m_rows[i].pend.enabled = i == m_pending && i < m_items.Count;
+        }
+        if (m_viewport == null) return;
         // カーソルの行が見えるようにスクロール
         int row = Cursor / Columns;
         float vh = m_viewport.rect.height;
@@ -197,6 +224,9 @@ public class MenuList : MonoBehaviour
         var rt = UIStyle.NewRect("Row" + index, m_content);
         var sel = rt.gameObject.AddComponent<Image>();
         sel.sprite = UIStyle.SelectSprite; sel.type = Image.Type.Sliced; sel.enabled = false; sel.raycastTarget = false;
+        var pend = UIStyle.MakeImage("Pend", rt, UIStyle.SelectSprite, new Color(1f, 0.86f, 0.47f, 0.35f));
+        pend.type = Image.Type.Sliced; UIStyle.Stretch(pend.rectTransform); pend.enabled = false;
+        var deco = UIStyle.NewRect("Deco", rt); UIStyle.Stretch(deco);
         // タップ判定用の透明な板(選択枠が消えていても当たるように)
         var hit = UIStyle.NewRect("Hit", rt); UIStyle.Stretch(hit);
         var hitImg = hit.gameObject.AddComponent<Image>(); hitImg.color = new Color(0, 0, 0, 0); hitImg.raycastTarget = true;
@@ -207,7 +237,7 @@ public class MenuList : MonoBehaviour
         var right = UIStyle.MakeText("Right", rt, "", FontSize, TextAlignmentOptions.Right);
         right.textWrappingMode = TextWrappingModes.NoWrap;
         UIStyle.Stretch(right.rectTransform, 10, 0, 10, 0);
-        return new Row { rt = rt, sel = sel, label = label, right = right };
+        return new Row { rt = rt, sel = sel, pend = pend, label = label, right = right, deco = deco };
     }
 
     class RowClick : MonoBehaviour, IPointerClickHandler

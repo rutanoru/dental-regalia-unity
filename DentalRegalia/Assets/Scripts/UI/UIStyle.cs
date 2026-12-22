@@ -24,9 +24,10 @@ public static class UIStyle
 
     public static TMP_FontAsset Font => TMP_Settings.defaultFontAsset;
 
-    static Sprite s_window, s_select, s_white, s_circle, s_ring;
+    static Sprite s_window, s_windowOpaque, s_select, s_white, s_circle, s_ring;
 
     public static Sprite WindowSprite => s_window != null ? s_window : (s_window = BuildWindowSprite());
+    public static Sprite OpaqueWindowSprite => s_windowOpaque != null ? s_windowOpaque : (s_windowOpaque = BuildWindowSprite(1f));
     public static Sprite SelectSprite => s_select != null ? s_select : (s_select = BuildSelectSprite());
     public static Sprite WhiteSprite => s_white != null ? s_white : (s_white = BuildWhite());
     public static Sprite CircleSprite => s_circle != null ? s_circle : (s_circle = BuildCircle(false));
@@ -131,12 +132,14 @@ public static class UIStyle
         return r - outside;
     }
 
-    static Sprite BuildWindowSprite()
+    static Sprite BuildWindowSprite() => BuildWindowSprite(0.93f);
+
+    static Sprite BuildWindowSprite(float alpha)
     {
         const int S = 64, B = 16;
         var tex = NewTex(S, S);
-        var top = new Color(30 / 255f, 48 / 255f, 116 / 255f, 0.93f);
-        var bot = new Color(12 / 255f, 20 / 255f, 64 / 255f, 0.93f);
+        var top = new Color(30 / 255f, 48 / 255f, 116 / 255f, alpha);
+        var bot = new Color(12 / 255f, 20 / 255f, 64 / 255f, alpha);
         var frame = new Color32(0xe6, 0xea, 0xf6, 0xff);
         var inner = new Color(16 / 255f, 24 / 255f, 70 / 255f, 0.95f);
         var glow = new Color(120 / 255f, 150 / 255f, 1f, 1f);
@@ -207,5 +210,5 @@ public static class UIStyle
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_window = s_select = s_white = s_circle = s_ring = null; }
+    static void ResetStatics() { s_window = s_windowOpaque = s_select = s_white = s_circle = s_ring = null; }
 }

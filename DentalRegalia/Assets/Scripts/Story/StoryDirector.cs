@@ -1,0 +1,240 @@
+// 物語の 進行役。World から 呼ばれる 窓口(統括が 決めた 署名)。
+// 台本は Assets/Resources/Story/story_events.json(TK を 実際に 動かして 記録した もの。STORY_FLOW.md 参照)。
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DentalRegalia.Battle;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace DentalRegalia.Story
+{
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class StoryDirector
+    {
+        /// <summary>演出中(World は 入力と 次の 出来事を 止める)。</summary>
+        public static bool IsBusy => StoryRunner.IsRunning;
+
+        static SaveData S => GameFlow.State;
+
+        // ================= 条件 =================
+
+        static bool FlagsOk(JToken t)
+        {
+            if (t["flags"] is JArray f && f.Any(k => !S.HasFlag((string)k))) return false;
+            if (t["notFlags"] is JArray nf && nf.Any(k => S.HasFlag((string)k))) return false;
+            if (t["step"] != null && t["step"].Type == JTokenType.Integer && S.step != (int)t["step"]) return false;
+            if (t["minStep"] != null && t["minStep"].Type == JTokenType.Integer && S.step < (int)t["minStep"]) return false;
+            if (t["maxStep"] != null && t["maxStep"].Type == JTokenType.Integer && S.step > (int)t["maxStep"]) return false;
+            if (t["party"] is JArray p && p.Any(id => !StoryState.InParty((string)id))) return false;
+            return true;
+        }
+
+        static bool MapOk(JToken t, string mapId)
+        {
+            var m = (string)t["map"];
+            if (m != null && m != mapId) return false;
+            var pre = (string)t["mapPrefix"];
+            if (pre != null && (mapId == null || !mapId.StartsWith(pre))) return false;
+            return true;
+        }
+
+        static bool Inside(JToken b, int x, int y)
+        {
+            int bx = (int)b["x"], by = (int)b["y"];
+            int w = b["w"] != null ? (int)b["w"] : 1, h = b["h"] != null ? (int)b["h"] : 1;
+            return x >= bx && x < bx + w && y >= by && y < by + h;
+        }
+
+        /// <summary>main.js:33 の 結界(r&lt;7 で ボス 未撃破)・main.js:112 の 魔城(聖剣 なし)・main.js:113 の 白の塔(step&lt;18)。</summary>
+        static JToken ActiveBlock(string mapId, int x, int y)
+        {
+            foreach (var b in StoryData.Blocks)
+            {
+                if ((string)b["map"] != mapId || !Inside(b, x, y)) continue;
+                var uf = (string)b["unlessFlag"];
+                if (uf != null && S.HasFlag(uf)) continue;
+                if (b["minStep"] != null && S.step >= (int)b["minStep"]) continue;
+                return b;
+            }
+            return null;
+        }
+
+        // ================= World からの 窓口 =================
+
+        public static bool IsBlocked(string mapId, int x, int y) => ActiveBlock(mapId, x, y) != null;
+
+        public static string BlockedMessage(string mapId, int x, int y)
+        {
+            var b = ActiveBlock(mapId, x, y);
+            if (b == null) return null;
+            var t = (string)b["text"];
+            if (t != null) return t;
+            var sid = (string)b["script"];
+            var ops = sid != null ? StoryData.Script(sid) : null;
+            if (ops == null) return null;
+            var says = ops.Where(o => (string)o["op"] == "say").Select(o => (string)o["t"]).ToArray();
+            return says.Length > 0 ? string.Join("\f", says) : null;
+        }
+
+        /// <summary>マップに 入った(読み込み 後)。TK の onMapEnter / townArrival / 地下の arrive / DIRECTOR.check。</summary>
+        public static void OnMapEnter(string mapId)
+        {
+            if (IsBusy || string.IsNullOrEmpty(mapId)) return;
+            var id = PickEnter(mapId, out var setFlag);
+            if (id == null) return;
+            if (setFlag != null) S.SetFlag(setFlag, true);
+            bool low = setFlag != null;
+            StoryRunner.Start(id, low ? (Action)(() => SafeSave()) : null);
+        }
+
+        /// <summary>入った ときに 走る 台本(TK の 順:最初の 物語、普通の 出来事、無ければ DIRECTOR)。</summary>
+        public static string PickEnter(string mapId, out string setFlag)
+        {
+            setFlag = null;
+            if (!S.HasFlag("prologue") && S.step == 0)
+                return StoryData.HasScript("opening") ? "opening" : null;
+            JToken low = null;
+            foreach (var t in StoryData.Triggers)
+            {
+                if ((string)t["on"] != "enter" || !MapOk(t, mapId) || !FlagsOk(t)) continue;
+                if ((bool?)t["low"] == true) { if (low == null) low = t; continue; }
+                return (string)t["script"];
+            }
+            if (low != null) { setFlag = (string)low["setFlag"]; return (string)low["script"]; }
+            return null;
+        }
+
+        /// <summary>出来事を 調べた/触れた。Story が 受け持てば true(以後 IsBusy の 間 World は 待つ)。</summary>
+        public static bool TryHandle(string eventJson, string mapId)
+        {
+            if (IsBusy) return true;
+            JObject e;
+            try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception ex) { Debug.LogWarning("[Story] 出来事の JSON が 読めない: " + ex.Message); return false; }
+            int x = e["x"] != null && e["x"].Type == JTokenType.Integer ? (int)e["x"] : -999;
+            int y = e["y"] != null && e["y"].Type == JTokenType.Integer ? (int)e["y"] : -999;
+            string kind = (string)e["kind"] ?? "";
+            string spr = e["spr"] is JObject so ? (string)so["type"] : null;
+
+            // 1) ボス(main.js bossEvent / shinen.js:725 / nakama.js 黒槍・地下)
+            if (kind == "boss" && e["boss"] != null && e["boss"].Type == JTokenType.Integer)
+            {
+                int n = (int)e["boss"]; int r = n == 10 ? 9 : n;
+                var t = StoryData.Triggers.FirstOrDefault(q => (string)q["on"] == "boss" && (int?)q["boss"] == r);
+                if (t != null && FlagsOk(t)) return StoryRunner.Start((string)t["script"]);
+                return false;
+            }
+
+            // 2) 調べる 出来事(王城の 階段・地下の ガイウス/リリア/王・地下の 出口)
+            foreach (var t in StoryData.Triggers)
+            {
+                if ((string)t["on"] != "event" || !MapOk(t, mapId)) continue;
+                if (t["x"] != null && t["x"].Type == JTokenType.Integer && ((int)t["x"] != x || (int)t["y"] != y)) continue;
+                if (t["spr"] != null && (string)t["spr"] != spr) continue;
+                if ((bool?)t["boss"] == true && kind != "boss") continue;
+                if ((bool?)t["circle"] == true && kind != "circle") continue;
+                if (t["x"] == null || t["x"].Type != JTokenType.Integer)
+                    if (t["spr"] == null && (bool?)t["boss"] != true && (bool?)t["circle"] != true) continue;
+                if (!FlagsOk(t)) continue;
+                return StoryRunner.Start((string)t["script"]);
+            }
+
+            // 3) 門(魔城の 門:初回は 聖剣で 結界を 断つ。main.js:421 castleGate)
+            foreach (var g in StoryData.Gates)
+            {
+                if ((string)g["map"] != mapId || !Inside(g, x, y)) continue;
+                if (IsBlocked(mapId, x, y)) return ShowText(BlockedMessage(mapId, x, y));
+                var fs = (string)g["firstScript"]; var ff = (string)g["firstFlag"];
+                if (fs != null && ff != null && !S.HasFlag(ff))
+                {
+                    var ops = new JArray(StoryData.Script(fs).Select(o => o.DeepClone()));
+                    var to = g["to"];
+                    ops.Add(new JObject { ["op"] = "map", ["id"] = to["map"], ["x"] = to["x"], ["y"] = to["y"], ["dir"] = to["dir"] });
+                    return StoryRunner.StartOps(fs, ops);
+                }
+                return false;   // World が 普通に 移る
+            }
+
+            // 4) ダンジョンの 出口の 魔法陣(main.js:70,125 leaveDungeon)
+            foreach (var x0 in StoryData.Exits)
+            {
+                if ((string)x0["map"] != mapId || (int)x0["x"] != x || (int)x0["y"] != y) continue;
+                var fl = (string)x0["flag"];
+                if (fl != null && !S.HasFlag(fl)) return true;   // まだ 光って いない(TK: cond)
+                var to = x0["to"];
+                var ops = new JArray(new JObject
+                {
+                    ["op"] = "choice", ["q"] = x0["q"], ["opts"] = new JArray("はい", "いいえ"), ["cancelIdx"] = 1,
+                    ["branches"] = new JArray(
+                        new JArray(new JObject { ["op"] = "map", ["id"] = to["map"], ["x"] = to["x"], ["y"] = to["y"], ["dir"] = to["dir"] }),
+                        new JArray()),
+                });
+                return StoryRunner.StartOps("dunExit", ops);
+            }
+
+            // 5) 結界・塔の 扉(調べた/ぶつかった)
+            if (kind == "barrier" || IsBlocked(mapId, x, y))
+            {
+                var msg = BlockedMessage(mapId, x, y);
+                if (msg == null && kind == "barrier") msg = StoryData.Text("barrier");
+                return ShowText(msg);
+            }
+            return false;
+        }
+
+        static bool ShowText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            var ops = new JArray(text.Split('\f').Select(p => (JToken)new JObject { ["op"] = "say", ["t"] = p }));
+            return StoryRunner.StartOps("text", ops);
+        }
+
+        /// <summary>段階に 合う 台詞(linesByStep の S.step を 含む もの)。無ければ null。</summary>
+        public static string[] LinesFor(string eventJson)
+        {
+            JObject e;
+            try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception) { return null; }
+            if (e["linesByStep"] is JArray arr)
+            {
+                foreach (var en in arr)
+                {
+                    int from = en["from"] != null ? (int)en["from"] : 0, to = en["to"] != null ? (int)en["to"] : 99;
+                    if (S.step < from || S.step > to) continue;
+                    if (en["lines"] is JArray l && l.Count > 0) return l.Select(z => (string)z).ToArray();
+                }
+            }
+            return null;
+        }
+
+        /// <summary>World が 自分で ボス戦を 起こして 勝った とき(Story の 台本の 外)。勝った 後の 物語だけ 流す。</summary>
+        public static void OnBossBeaten(string bossId)
+        {
+            if (IsBusy || string.IsNullOrEmpty(bossId)) return;
+            string script = null;
+            if (bossId.StartsWith("boss") && int.TryParse(bossId.Substring(4), out int n))
+            {
+                int r = n == 10 ? 9 : n;
+                if (n == 9) return;   // 蝕神カリオストロ(boss8 の 2戦目)は boss8 の 台本の 中
+                script = "boss" + r;
+            }
+            else if (bossId == "ura:gaius") script = "ura_U2_vx";
+            else if (bossId == "ura:c1") script = "ura_U5_king";
+            else if (bossId == "vice") script = "vx_road";
+            if (script == null || !StoryData.HasScript(script)) return;
+            // 台本の 戦闘の 後から(勝ったので 旗の 判定は しない:World が 先に boss<n> を 立てる)
+            StoryRunner.Start(script, null, 1);
+        }
+
+        static void SafeSave()
+        {
+            try { StoryRunner.Stage.Save(); } catch (Exception ex) { Debug.LogException(ex); }
+        }
+
+        // ================= 画面(UI)向けの 補助 =================
+
+        /// <summary>今の 章名(TK STORY.STEPS[step].ch)。</summary>
+        public static string ChapterTitle => StoryData.Chapter(S.step);
+        /// <summary>今の 目的(TK STORY.STEPS[step].goal)。</summary>
+        public static string Goal => StoryData.Goal(S.step);
+    }
+}

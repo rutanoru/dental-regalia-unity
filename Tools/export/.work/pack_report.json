@@ -1,0 +1,58 @@
+[
+{
+"id": "K1",
+"bytes": 323651,
+"json": 10269,
+"ground": 289646,
+"q": 85,
+"atlas": 23712,
+"atlasMode": "rgba",
+"atlasErr": 0.063,
+"atlasWH": [
+256,
+64
+]
+},
+{
+"id": "K2",
+"bytes": 323344,
+"json": 14068,
+"ground": 295180,
+"q": 85,
+"atlas": 14072,
+"atlasMode": "p256",
+"atlasErr": 0.0087,
+"atlasWH": [
+512,
+394
+]
+},
+{
+"id": "K3",
+"bytes": 360767,
+"json": 12082,
+"ground": 295177,
+"q": 85,
+"atlas": 53484,
+"atlasMode": "rgba",
+"atlasErr": 0.0396,
+"atlasWH": [
+256,
+263
+]
+},
+{
+"id": "U4",
+"bytes": 518123,
+"json": 19153,
+"ground": 496533,
+"q": 85,
+"atlas": 2413,
+"atlasMode": "p256",
+"atlasErr": 0.0014,
+"atlasWH": [
+256,
+88
+]
+}
+]

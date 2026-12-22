@@ -30,7 +30,8 @@ namespace DentalRegalia.World
         /// <summary>見た目を作る。sheet が null なら代用の人形。</summary>
         public void Setup(MapBuilder builder, Texture2D sheet, int tileSize, float tilt, Color placeholderColor, bool persistent = false)
         {
-            if (sheet == null)
+            bool placeholder = sheet == null;
+            if (placeholder)
             {
                 var ph = WorldAssets.PlaceholderSheet(placeholderColor);
                 sheet = persistent ? builder.OwnPersistent(ph) : builder.Own(ph);
@@ -52,7 +53,7 @@ namespace DentalRegalia.World
             mesh.normals = new[] { n, n, n, n };
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.RecalculateBounds();
-            var go = MapBuilder.MakeRenderer("Board", mesh, builder.CutoutMaterial(sheet, persistent), ShadowCastingMode.On);
+            var go = MapBuilder.MakeRenderer("Board", mesh, placeholder ? builder.CutoutMaterial(sheet, persistent) : builder.SharedCutout(sheet), ShadowCastingMode.On);
             m_board = go.transform;
             m_board.SetParent(transform, false);
             m_board.localRotation = Quaternion.Euler(-tilt, 0, 0); // 上端を奥(+Z)へ倒す
@@ -62,6 +63,14 @@ namespace DentalRegalia.World
             m_lastFrame = -1;
             ApplyFrame(1);
         }
+
+        /// <summary>板の高さのずらし(マス単位。宝箱の絵を TK と同じく 6px 上げる等)。</summary>
+        public void SetLift(float lift) { if (m_board != null) { var p = m_board.localPosition; p.y = lift; m_board.localPosition = p; } }
+
+        /// <summary>同じマスに重なる仲間をわずかに奥へずらす(TK の隊列の描画順)。</summary>
+        public void SetDepthOffset(float dz) { if (m_board != null) { var p = m_board.localPosition; p.z = dz; m_board.localPosition = p; } }
+
+        public void SetVisible(bool on) { if (m_renderer != null) m_renderer.enabled = on; }
 
         public void Place(int x, int y, Dir dir)
         {
@@ -89,6 +98,20 @@ namespace DentalRegalia.World
             m_from = transform.localPosition;
             Cell += dv;
             m_to = MapBuilder.CellFoot(Cell.x, Cell.y);
+            m_t = 0f;
+            m_dur = Mathf.Max(0.01f, duration);
+            m_moving = true;
+        }
+
+        /// <summary>隣(または同じ)マスへ動く(隊列の仲間用。通行判定はしない)。</summary>
+        public void MoveToCell(Vector2Int c, float duration)
+        {
+            if (c == Cell) return;
+            var d = c - Cell;
+            Facing = DirUtil.FromDelta(d.x, d.y);
+            m_from = transform.localPosition;
+            Cell = c;
+            m_to = MapBuilder.CellFoot(c.x, c.y);
             m_t = 0f;
             m_dur = Mathf.Max(0.01f, duration);
             m_moving = true;

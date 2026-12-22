@@ -1,0 +1,276 @@
+// 台本(操作の 列)を 順に 実行する。TK の say/narrate/ask/setStep/joinParty… を Unity の UI・PartyStore・World へ つなぐ。
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using DentalRegalia.Battle;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace DentalRegalia.Story
+{
+    /// <summary>画面・戦闘・移動の 受け持ち(本番は UI/World/Battle、試験では すぐ終わる 代わり)。</summary>
+    public interface IStoryStage
+    {
+        IEnumerator Say(string[] pages);
+        IEnumerator Narrate(string text);
+        /// <summary>選んだ 番号を r[0] に。cancelIndex&lt;0 なら 取消 不可。</summary>
+        IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r);
+        IEnumerator Curtain(bool on);
+        IEnumerator Transfer(string map, int x, int y, string dir);
+        /// <summary>戦闘。勝てば r[0]=true。負けた ときは GameFlow が 立て直す(台本は そこで 打ち切り)。</summary>
+        IEnumerator Battle(EncounterRequest req, bool[] r);
+        void Save();
+    }
+
+    /// <summary>本番の 舞台(DialogueService / ChoiceService / StoryScreen / World / GameFlow.StartBattle)。</summary>
+    public sealed class LiveStage : IStoryStage
+    {
+        public IEnumerator Say(string[] pages)
+        {
+            bool done = false; DialogueService.Show(pages, () => done = true);
+            while (!done) yield return null;
+        }
+        public IEnumerator Narrate(string text)
+        {
+            bool done = false; DialogueService.Narrate(text, () => done = true);
+            while (!done) yield return null;
+        }
+        public IEnumerator Ask(string q, string[] opts, int cancelIndex, int[] r)
+        {
+            bool done = false; int pick = 0;
+            ChoiceService.Ask(UIData.Fmt(q), opts.Select(UIData.Fmt).ToArray(), i => { pick = i; done = true; }, cancelIndex, cancelIndex >= 0);
+            while (!done) yield return null;
+            r[0] = pick;
+        }
+        bool m_curtain;
+        public IEnumerator Curtain(bool on)
+        {
+            if (on == m_curtain) yield break;
+            m_curtain = on; bool done = false;
+            if (on) StoryScreen.Show("", () => done = true, null, true);
+            else StoryScreen.Hide(() => done = true);
+            float t = 0; while (!done && t < 3f) { t += Time.unscaledDeltaTime; yield return null; }
+        }
+        public IEnumerator Transfer(string map, int x, int y, string dir)
+        {
+            bool ok = StoryWorldBridge.Transfer(map, x, y, dir);
+            if (!ok) yield break;
+            // World が 新しい マップを 読み終えるまで 待つ(最大 6 秒)
+            float t = 0;
+            while (t < 6f && (StoryWorldBridge.CurrentMapId != map || GameFlow.IsTransitioning)) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return null; yield return null;
+        }
+        public IEnumerator Battle(EncounterRequest req, bool[] r)
+        {
+            yield return Curtain(false);
+            StoryWorldBridge.RecordPosition();
+            PartyStore.Commit();
+            GameFlow.StartBattle(req);
+            // Battle シーンへ 行って、World へ 戻るまで(CoreRunner の 上で 動いているので シーンを またげる)
+            float t = 0;
+            while (t < 2f && SceneManager.GetActiveScene().name != GameFlow.BattleScene) { t += Time.unscaledDeltaTime; yield return null; }
+            // 勝敗は EndBattle で 入り、World の AfterBattle が 読んだあと 消すので、見えた ときに 控える
+            var outcome = BattleOutcome.None;
+            while (GameFlow.PendingEncounter != null || GameFlow.IsTransitioning || SceneManager.GetActiveScene().name != GameFlow.WorldScene)
+            { if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome; yield return null; }
+            if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome;
+            t = 0; while (t < 5f && !StoryWorldBridge.WorldReady) { if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome; t += Time.unscaledDeltaTime; yield return null; }
+            if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome;
+            yield return null; yield return null;
+            r[0] = outcome == BattleOutcome.Win;
+        }
+        public void Save()
+        {
+            StoryWorldBridge.RecordPosition();
+            PartyStore.Commit();
+            GameFlow.Save();
+        }
+    }
+
+    /// <summary>試験用:文は 記録だけ、選択は 決めた 順(無ければ 0)、戦闘は 勝ち、移動は 位置だけ。</summary>
+    public sealed class HeadlessStage : IStoryStage
+    {
+        public readonly List<string> Log = new List<string>();
+        public Queue<int> Answers = new Queue<int>();
+        public int Saves;
+        public readonly List<EncounterRequest> Battles = new List<EncounterRequest>();
+        public IEnumerator Say(string[] pages) { foreach (var p in pages) Log.Add("say: " + p); yield break; }
+        public IEnumerator Narrate(string text) { Log.Add("narr: " + text); yield break; }
+        public IEnumerator Ask(string q, string[] opts, int cancelIndex, int[] r) { r[0] = Answers.Count > 0 ? Answers.Dequeue() : 0; Log.Add("ask: " + q + " → " + opts[Mathf.Clamp(r[0], 0, opts.Length - 1)]); yield break; }
+        public IEnumerator Curtain(bool on) { yield break; }
+        public IEnumerator Transfer(string map, int x, int y, string dir) { StoryWorldBridge.Transfer(map, x, y, dir); Log.Add($"map: {map} {x},{y}"); yield break; }
+        public IEnumerator Battle(EncounterRequest req, bool[] r) { Battles.Add(req); Log.Add("battle: " + req.troopId + " " + string.Join(",", req.enemies)); r[0] = true; yield break; }
+        public void Save() { PartyStore.Commit(); Saves++; }
+    }
+
+    /// <summary>台本の 実行。1度に 1本(IsRunning の 間は 次を 始めない)。</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class StoryRunner
+    {
+        public static IStoryStage Stage = new LiveStage();
+        public static bool IsRunning { get; private set; }
+        public static string CurrentScript { get; private set; }
+        /// <summary>直前に 実行した 台本(試験・確認用)。</summary>
+        public static string LastScript { get; private set; }
+        public static event Action<string> ScriptFinished;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Stage = new LiveStage(); IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; }
+
+        static bool s_aborted, s_curtain, s_fade, s_pic;
+
+        /// <summary>台本 id を 実行(CoreRunner の 上で)。onDone は 終わった とき(負けて 打ち切りでも)。</summary>
+        public static bool Start(string scriptId, Action onDone = null, int skipUntilBattle = 0)
+        {
+            var ops = StoryData.Script(scriptId);
+            if (ops == null || IsRunning) return false;
+            CoreRunner.Run(RunRoutine(scriptId, ops, onDone, skipUntilBattle));
+            return true;
+        }
+
+        /// <summary>その場で 組んだ 操作列を 実行(通行止めの 文・出口の 問いなど)。</summary>
+        public static bool StartOps(string id, JArray ops, Action onDone = null)
+        {
+            if (ops == null || IsRunning) return false;
+            CoreRunner.Run(RunRoutine(id, ops, onDone, 0));
+            return true;
+        }
+
+        /// <summary>試験用:その場で 最後まで 回す(HeadlessStage 向け。待ちが あると 打ち切る)。</summary>
+        public static bool RunNow(string scriptId)
+        {
+            var ops = StoryData.Script(scriptId);
+            if (ops == null || IsRunning) return false;
+            Drive(RunRoutine(scriptId, ops, null, 0));
+            return true;
+        }
+
+        /// <summary>入れ子の IEnumerator を 同期で 回す(null の 待ちは そのまま 次へ。上限つき)。</summary>
+        public static void Drive(IEnumerator root)
+        {
+            var st = new Stack<IEnumerator>(); st.Push(root); int guard = 0;
+            while (st.Count > 0 && guard++ < 2000000)
+            {
+                var top = st.Peek();
+                if (!top.MoveNext()) { st.Pop(); continue; }
+                if (top.Current is IEnumerator inner) st.Push(inner);
+            }
+        }
+
+        static IEnumerator RunRoutine(string id, JArray ops, Action onDone, int skipUntilBattle)
+        {
+            IsRunning = true; CurrentScript = id; s_aborted = false; s_fade = false; s_pic = false;
+            IEnumerable<JToken> list = ops;
+            if (skipUntilBattle > 0)
+            {
+                // ボスを 倒した 後から(World が 自分で 戦闘を 起こした とき): n 個目の battle の 次から
+                int n = 0, i = 0; for (; i < ops.Count; i++) if ((string)ops[i]["op"] == "battle" && ++n == skipUntilBattle) break;
+                list = ops.Skip(i + 1);
+            }
+            yield return RunOps(list.ToList());
+            if (s_curtain) { s_curtain = false; yield return Stage.Curtain(false); }
+            IsRunning = false; LastScript = id; CurrentScript = null;
+            try { onDone?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+            try { ScriptFinished?.Invoke(id); } catch (Exception e) { Debug.LogException(e); }
+        }
+
+        static string[] Strs(JToken t) => t is JArray a ? a.Select(x => (string)x).ToArray() : new string[0];
+
+        static IEnumerator RunOps(List<JToken> ops)
+        {
+            for (int i = 0; i < ops.Count && !s_aborted; i++)
+            {
+                var o = ops[i]; string op = (string)o["op"];
+                switch (op)
+                {
+                    case "say":
+                        {
+                            var pages = new List<string>();
+                            while (i < ops.Count && (string)ops[i]["op"] == "say") { pages.Add((string)ops[i]["t"]); i++; }
+                            i--;
+                            yield return Stage.Say(pages.ToArray());
+                            break;
+                        }
+                    case "narr":
+                        {
+                            var pages = new List<string>();
+                            while (i < ops.Count && (string)ops[i]["op"] == "narr") { pages.Add((string)ops[i]["t"]); i++; }
+                            i--;
+                            yield return Stage.Narrate(string.Join("\f", pages));
+                            break;
+                        }
+                    case "choice":
+                        {
+                            var opts = Strs(o["opts"]);
+                            int ci = o["cancelIdx"] != null ? (int)o["cancelIdx"] : -1;
+                            var r = new int[1];
+                            yield return Stage.Ask((string)o["q"], opts, ci, r);
+                            int pick = r[0] < 0 || r[0] >= opts.Length ? 0 : r[0];
+                            var br = o["branches"] as JArray;
+                            if (br != null && pick < br.Count) yield return RunOps(((JArray)br[pick]).ToList());
+                            break;
+                        }
+                    case "menu":
+                        {
+                            // TK の while ループ(shinen.js endingNew): 一度目の 文 / 二度目の 文 / exit で 抜ける
+                            var opts = Strs(o["opts"]); int exit = (int)o["exit"];
+                            var first = (JArray)o["first"]; var rep = (JArray)o["repeat"];
+                            var seen = new bool[opts.Length];
+                            for (int guard = 0; guard < 64 && !s_aborted; guard++)
+                            {
+                                var r = new int[1];
+                                yield return Stage.Ask((string)o["q"], opts, -1, r);
+                                int c = Mathf.Clamp(r[0], 0, opts.Length - 1);
+                                if (c == exit) break;
+                                if (seen[c]) yield return RunOps(((JArray)rep[c]).ToList());
+                                else { seen[c] = true; yield return RunOps(((JArray)first[c]).ToList()); }
+                            }
+                            break;
+                        }
+                    case "fade":
+                        {
+                            float a = (float)o["a"];
+                            bool on = a >= 0.99f;
+                            if (a <= 0.01f) on = false; else if (!on) break;   // 0.7 などの 薄暗がりは 使わない
+                            s_fade = on;
+                            bool want = s_fade || s_pic;
+                            if (want != s_curtain) { s_curtain = want; yield return Stage.Curtain(want); }
+                            break;
+                        }
+                    case "pic":
+                        {
+                            s_pic = o["n"] != null && o["n"].Type != JTokenType.Null;
+                            bool want = s_fade || s_pic;
+                            if (want != s_curtain) { s_curtain = want; yield return Stage.Curtain(want); }
+                            break;
+                        }
+                    case "map":
+                        yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);
+                        break;
+                    case "battle":
+                        {
+                            var req = new EncounterRequest
+                            {
+                                troopId = (string)o["troopId"] ?? "",
+                                isBoss = (bool?)o["boss"] ?? false,
+                                canEscape = false,
+                                enemies = Strs(o["enemies"]),
+                                bgm = (string)o["bgm"] ?? "",
+                            };
+                            if (s_curtain) { s_curtain = false; s_fade = false; s_pic = false; }
+                            var r = new bool[1];
+                            yield return Stage.Battle(req, r);
+                            if (!r[0]) { s_aborted = true; yield break; }
+                            break;
+                        }
+                    default:
+                        StoryState.Apply(o);
+                        if (op == "save") Stage.Save();
+                        break;
+                }
+            }
+        }
+    }
+}

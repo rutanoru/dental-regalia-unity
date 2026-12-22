@@ -1,5 +1,5 @@
 {
- "note": "TK の全マップ(getMap で生成できるもの)。exported=true は maps/<id>.json を書き出し済み。U*=王城地下(裏)、K*=禁裏の森(幼少期)。",
+ "note": "TK の全マップ(getMap で生成できるもの)。name は場所の名前(セーブ・メニュー用)。exported=true は StreamingAssets/<pack> を書き出し済み。U*=王城地下(裏)、K*=禁裏の森(幼少期)。",
  "maps": [
   {
    "id": "F0",
@@ -10,7 +10,8 @@
    "region": 0,
    "w": 38,
    "h": 28,
-   "exported": true
+   "exported": true,
+   "pack": "tk/maps/F0.drmp"
   },
   {
    "id": "F1",
@@ -21,7 +22,8 @@
    "region": 1,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F1.drmp"
   },
   {
    "id": "F2",
@@ -32,7 +34,8 @@
    "region": 2,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F2.drmp"
   },
   {
    "id": "F3",
@@ -43,7 +46,8 @@
    "region": 3,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F3.drmp"
   },
   {
    "id": "F4",
@@ -54,7 +58,8 @@
    "region": 4,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F4.drmp"
   },
   {
    "id": "F5",
@@ -65,7 +70,8 @@
    "region": 5,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F5.drmp"
   },
   {
    "id": "F6",
@@ -76,7 +82,8 @@
    "region": 6,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F6.drmp"
   },
   {
    "id": "F7",
@@ -87,7 +94,8 @@
    "region": 7,
    "w": 38,
    "h": 28,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/F7.drmp"
   },
   {
    "id": "T0",
@@ -98,7 +106,8 @@
    "region": 0,
    "w": 45,
    "h": 39,
-   "exported": true
+   "exported": true,
+   "pack": "tk/maps/T0.drmp"
   },
   {
    "id": "I0_castle",
@@ -109,7 +118,8 @@
    "region": 0,
    "w": 19,
    "h": 14,
-   "exported": true
+   "exported": true,
+   "pack": "tk/maps/I0_castle.drmp"
   },
   {
    "id": "I0_academy",
@@ -120,7 +130,8 @@
    "region": 0,
    "w": 17,
    "h": 12,
-   "exported": true
+   "exported": false,
+   "pack": "tk/maps/I0_academy.drmp"
   },
   {
    "id": "I0_dorm",
@@ -131,7 +142,8 @@
    "region": 0,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_dorm.drmp"
   },
   {
    "id": "I0_noble",
@@ -142,7 +154,8 @@
    "region": 0,
    "w": 13,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_noble.drmp"
   },
   {
    "id": "I0_church",
@@ -153,7 +166,8 @@
    "region": 0,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_church.drmp"
   },
   {
    "id": "I0_inn",
@@ -164,7 +178,8 @@
    "region": 0,
    "w": 15,
    "h": 11,
-   "exported": true
+   "exported": false,
+   "pack": "tk/maps/I0_inn.drmp"
   },
   {
    "id": "I0_item",
@@ -175,7 +190,8 @@
    "region": 0,
    "w": 13,
    "h": 9,
-   "exported": true
+   "exported": false,
+   "pack": "tk/maps/I0_item.drmp"
   },
   {
    "id": "I0_weapon",
@@ -186,7 +202,8 @@
    "region": 0,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_weapon.drmp"
   },
   {
    "id": "I0_tavern",
@@ -197,7 +214,8 @@
    "region": 0,
    "w": 15,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_tavern.drmp"
   },
   {
    "id": "I0_armor",
@@ -208,7 +226,8 @@
    "region": 0,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_armor.drmp"
   },
   {
    "id": "I0_emma",
@@ -219,7 +238,8 @@
    "region": 0,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_emma.drmp"
   },
   {
    "id": "I0_house1",
@@ -230,7 +250,8 @@
    "region": 0,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_house1.drmp"
   },
   {
    "id": "I0_house2",
@@ -241,7 +262,8 @@
    "region": 0,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I0_house2.drmp"
   },
   {
    "id": "T1",
@@ -252,7 +274,8 @@
    "region": 1,
    "w": 42,
    "h": 35,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T1.drmp"
   },
   {
    "id": "I1_academy",
@@ -263,7 +286,8 @@
    "region": 1,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_academy.drmp"
   },
   {
    "id": "I1_church",
@@ -274,7 +298,8 @@
    "region": 1,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_church.drmp"
   },
   {
    "id": "I1_inn",
@@ -285,7 +310,8 @@
    "region": 1,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_inn.drmp"
   },
   {
    "id": "I1_item",
@@ -296,7 +322,8 @@
    "region": 1,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_item.drmp"
   },
   {
    "id": "I1_weapon",
@@ -307,7 +334,8 @@
    "region": 1,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_weapon.drmp"
   },
   {
    "id": "I1_armor",
@@ -318,7 +346,8 @@
    "region": 1,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_armor.drmp"
   },
   {
    "id": "I1_herb",
@@ -329,7 +358,8 @@
    "region": 1,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_herb.drmp"
   },
   {
    "id": "I1_woodcutter",
@@ -340,7 +370,8 @@
    "region": 1,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_woodcutter.drmp"
   },
   {
    "id": "I1_chief",
@@ -351,7 +382,8 @@
    "region": 1,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_chief.drmp"
   },
   {
    "id": "I1_kaihome",
@@ -362,7 +394,8 @@
    "region": 1,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I1_kaihome.drmp"
   },
   {
    "id": "T2",
@@ -373,7 +406,8 @@
    "region": 2,
    "w": 43,
    "h": 35,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T2.drmp"
   },
   {
    "id": "I2_academy",
@@ -384,7 +418,8 @@
    "region": 2,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_academy.drmp"
   },
   {
    "id": "I2_church",
@@ -395,7 +430,8 @@
    "region": 2,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_church.drmp"
   },
   {
    "id": "I2_hassan",
@@ -406,7 +442,8 @@
    "region": 2,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_hassan.drmp"
   },
   {
    "id": "I2_weapon",
@@ -417,7 +454,8 @@
    "region": 2,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_weapon.drmp"
   },
   {
    "id": "I2_armor",
@@ -428,7 +466,8 @@
    "region": 2,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_armor.drmp"
   },
   {
    "id": "I2_inn",
@@ -439,7 +478,8 @@
    "region": 2,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_inn.drmp"
   },
   {
    "id": "I2_item",
@@ -450,7 +490,8 @@
    "region": 2,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_item.drmp"
   },
   {
    "id": "I2_house1",
@@ -461,7 +502,8 @@
    "region": 2,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_house1.drmp"
   },
   {
    "id": "I2_house2",
@@ -472,7 +514,8 @@
    "region": 2,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_house2.drmp"
   },
   {
    "id": "I2_perihome",
@@ -483,7 +526,8 @@
    "region": 2,
    "w": 9,
    "h": 8,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I2_perihome.drmp"
   },
   {
    "id": "T3",
@@ -494,7 +538,8 @@
    "region": 3,
    "w": 43,
    "h": 35,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T3.drmp"
   },
   {
    "id": "I3_academy",
@@ -505,7 +550,8 @@
    "region": 3,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_academy.drmp"
   },
   {
    "id": "I3_forge",
@@ -516,7 +562,8 @@
    "region": 3,
    "w": 13,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_forge.drmp"
   },
   {
    "id": "I3_office",
@@ -527,7 +574,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_office.drmp"
   },
   {
    "id": "I3_inn",
@@ -538,7 +586,8 @@
    "region": 3,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_inn.drmp"
   },
   {
    "id": "I3_item",
@@ -549,7 +598,8 @@
    "region": 3,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_item.drmp"
   },
   {
    "id": "I3_weapon",
@@ -560,7 +610,8 @@
    "region": 3,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_weapon.drmp"
   },
   {
    "id": "I3_tavern",
@@ -571,7 +622,8 @@
    "region": 3,
    "w": 15,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_tavern.drmp"
   },
   {
    "id": "I3_church",
@@ -582,7 +634,8 @@
    "region": 3,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_church.drmp"
   },
   {
    "id": "I3_armor",
@@ -593,7 +646,8 @@
    "region": 3,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_armor.drmp"
   },
   {
    "id": "I3_bolthome",
@@ -604,7 +658,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_bolthome.drmp"
   },
   {
    "id": "I3_house1",
@@ -615,7 +670,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_house1.drmp"
   },
   {
    "id": "I3_house2",
@@ -626,7 +682,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_house2.drmp"
   },
   {
    "id": "I3_manor",
@@ -637,7 +694,8 @@
    "region": 3,
    "w": 13,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_manor.drmp"
   },
   {
    "id": "I3_house3",
@@ -648,7 +706,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_house3.drmp"
   },
   {
    "id": "I3_house4",
@@ -659,7 +718,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_house4.drmp"
   },
   {
    "id": "I3_house5",
@@ -670,7 +730,8 @@
    "region": 3,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I3_house5.drmp"
   },
   {
    "id": "T4",
@@ -681,7 +742,8 @@
    "region": 4,
    "w": 43,
    "h": 36,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T4.drmp"
   },
   {
    "id": "I4_academy",
@@ -692,7 +754,8 @@
    "region": 4,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_academy.drmp"
   },
   {
    "id": "I4_church",
@@ -703,7 +766,8 @@
    "region": 4,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_church.drmp"
   },
   {
    "id": "I4_inn",
@@ -714,7 +778,8 @@
    "region": 4,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_inn.drmp"
   },
   {
    "id": "I4_item",
@@ -725,7 +790,8 @@
    "region": 4,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_item.drmp"
   },
   {
    "id": "I4_clinic",
@@ -736,7 +802,8 @@
    "region": 4,
    "w": 13,
    "h": 10,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_clinic.drmp"
   },
   {
    "id": "I4_lunahome",
@@ -747,7 +814,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_lunahome.drmp"
   },
   {
    "id": "I4_fisher",
@@ -758,7 +826,8 @@
    "region": 4,
    "w": 9,
    "h": 8,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_fisher.drmp"
   },
   {
    "id": "I4_weapon",
@@ -769,7 +838,8 @@
    "region": 4,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_weapon.drmp"
   },
   {
    "id": "I4_armor",
@@ -780,7 +850,8 @@
    "region": 4,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_armor.drmp"
   },
   {
    "id": "I4_gord",
@@ -791,7 +862,8 @@
    "region": 4,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_gord.drmp"
   },
   {
    "id": "I4_serahome",
@@ -802,7 +874,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_serahome.drmp"
   },
   {
    "id": "I4_house1",
@@ -813,7 +886,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_house1.drmp"
   },
   {
    "id": "I4_house2",
@@ -824,7 +898,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_house2.drmp"
   },
   {
    "id": "I4_house3",
@@ -835,7 +910,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_house3.drmp"
   },
   {
    "id": "I4_house4",
@@ -846,7 +922,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_house4.drmp"
   },
   {
    "id": "I4_house5",
@@ -857,7 +934,8 @@
    "region": 4,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I4_house5.drmp"
   },
   {
    "id": "T5",
@@ -868,7 +946,8 @@
    "region": 5,
    "w": 45,
    "h": 38,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T5.drmp"
   },
   {
    "id": "I5_palace",
@@ -879,7 +958,8 @@
    "region": 5,
    "w": 17,
    "h": 13,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_palace.drmp"
   },
   {
    "id": "I5_library",
@@ -890,7 +970,8 @@
    "region": 5,
    "w": 17,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_library.drmp"
   },
   {
    "id": "I5_church",
@@ -901,7 +982,8 @@
    "region": 5,
    "w": 13,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_church.drmp"
   },
   {
    "id": "I5_academy",
@@ -912,7 +994,8 @@
    "region": 5,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_academy.drmp"
   },
   {
    "id": "I5_item",
@@ -923,7 +1006,8 @@
    "region": 5,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_item.drmp"
   },
   {
    "id": "I5_weapon",
@@ -934,7 +1018,8 @@
    "region": 5,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_weapon.drmp"
   },
   {
    "id": "I5_armor",
@@ -945,7 +1030,8 @@
    "region": 5,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_armor.drmp"
   },
   {
    "id": "I5_inn",
@@ -956,7 +1042,8 @@
    "region": 5,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_inn.drmp"
   },
   {
    "id": "I5_house1",
@@ -967,7 +1054,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house1.drmp"
   },
   {
    "id": "I5_house2",
@@ -978,7 +1066,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house2.drmp"
   },
   {
    "id": "I5_bakery",
@@ -989,7 +1078,8 @@
    "region": 5,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_bakery.drmp"
   },
   {
    "id": "I5_house3",
@@ -1000,7 +1090,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house3.drmp"
   },
   {
    "id": "I5_house4",
@@ -1011,7 +1102,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house4.drmp"
   },
   {
    "id": "I5_house5",
@@ -1022,7 +1114,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house5.drmp"
   },
   {
    "id": "I5_house6",
@@ -1033,7 +1126,8 @@
    "region": 5,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I5_house6.drmp"
   },
   {
    "id": "T6",
@@ -1044,7 +1138,8 @@
    "region": 6,
    "w": 43,
    "h": 37,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T6.drmp"
   },
   {
    "id": "I6_hq",
@@ -1055,7 +1150,8 @@
    "region": 6,
    "w": 17,
    "h": 12,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_hq.drmp"
   },
   {
    "id": "I6_granary",
@@ -1066,7 +1162,8 @@
    "region": 6,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_granary.drmp"
   },
   {
    "id": "I6_barracks1",
@@ -1077,7 +1174,8 @@
    "region": 6,
    "w": 13,
    "h": 8,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_barracks1.drmp"
   },
   {
    "id": "I6_barracks2",
@@ -1088,7 +1186,8 @@
    "region": 6,
    "w": 13,
    "h": 8,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_barracks2.drmp"
   },
   {
    "id": "I6_barracks3",
@@ -1099,7 +1198,8 @@
    "region": 6,
    "w": 13,
    "h": 8,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_barracks3.drmp"
   },
   {
    "id": "I6_inn",
@@ -1110,7 +1210,8 @@
    "region": 6,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_inn.drmp"
   },
   {
    "id": "I6_academy",
@@ -1121,7 +1222,8 @@
    "region": 6,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_academy.drmp"
   },
   {
    "id": "I6_item",
@@ -1132,7 +1234,8 @@
    "region": 6,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_item.drmp"
   },
   {
    "id": "I6_weapon",
@@ -1143,7 +1246,8 @@
    "region": 6,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_weapon.drmp"
   },
   {
    "id": "I6_armor",
@@ -1154,7 +1258,8 @@
    "region": 6,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_armor.drmp"
   },
   {
    "id": "I6_church",
@@ -1165,7 +1270,8 @@
    "region": 6,
    "w": 13,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_church.drmp"
   },
   {
    "id": "I6_tobias",
@@ -1176,7 +1282,8 @@
    "region": 6,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_tobias.drmp"
   },
   {
    "id": "I6_house1",
@@ -1187,7 +1294,8 @@
    "region": 6,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I6_house1.drmp"
   },
   {
    "id": "T7",
@@ -1198,7 +1306,8 @@
    "region": 7,
    "w": 40,
    "h": 36,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/T7.drmp"
   },
   {
    "id": "I7_church",
@@ -1209,7 +1318,8 @@
    "region": 7,
    "w": 13,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_church.drmp"
   },
   {
    "id": "I7_johanhome",
@@ -1220,7 +1330,8 @@
    "region": 7,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_johanhome.drmp"
   },
   {
    "id": "I7_inn",
@@ -1231,7 +1342,8 @@
    "region": 7,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_inn.drmp"
   },
   {
    "id": "I7_academy",
@@ -1242,7 +1354,8 @@
    "region": 7,
    "w": 15,
    "h": 11,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_academy.drmp"
   },
   {
    "id": "I7_item",
@@ -1253,7 +1366,8 @@
    "region": 7,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_item.drmp"
   },
   {
    "id": "I7_weapon",
@@ -1264,7 +1378,8 @@
    "region": 7,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_weapon.drmp"
   },
   {
    "id": "I7_armor",
@@ -1275,7 +1390,8 @@
    "region": 7,
    "w": 13,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_armor.drmp"
   },
   {
    "id": "I7_house1",
@@ -1286,7 +1402,8 @@
    "region": 7,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_house1.drmp"
   },
   {
    "id": "I7_house2",
@@ -1297,7 +1414,8 @@
    "region": 7,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_house2.drmp"
   },
   {
    "id": "I7_house3",
@@ -1308,7 +1426,8 @@
    "region": 7,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_house3.drmp"
   },
   {
    "id": "I7_house4",
@@ -1319,7 +1438,8 @@
    "region": 7,
    "w": 11,
    "h": 9,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/I7_house4.drmp"
   },
   {
    "id": "D0_0",
@@ -1330,7 +1450,8 @@
    "region": 0,
    "w": 42,
    "h": 30,
-   "exported": true
+   "exported": true,
+   "pack": "tk/maps/D0_0.drmp"
   },
   {
    "id": "D0_1",
@@ -1341,7 +1462,8 @@
    "region": 0,
    "w": 42,
    "h": 32,
-   "exported": true
+   "exported": false,
+   "pack": "tk/maps/D0_1.drmp"
   },
   {
    "id": "D1_0",
@@ -1352,7 +1474,8 @@
    "region": 1,
    "w": 37,
    "h": 26,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D1_0.drmp"
   },
   {
    "id": "D1_1",
@@ -1363,7 +1486,8 @@
    "region": 1,
    "w": 37,
    "h": 26,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D1_1.drmp"
   },
   {
    "id": "D1_2",
@@ -1374,7 +1498,8 @@
    "region": 1,
    "w": 37,
    "h": 26,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D1_2.drmp"
   },
   {
    "id": "D2_0",
@@ -1385,7 +1510,8 @@
    "region": 2,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D2_0.drmp"
   },
   {
    "id": "D2_1",
@@ -1396,7 +1522,8 @@
    "region": 2,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D2_1.drmp"
   },
   {
    "id": "D2_2",
@@ -1407,7 +1534,8 @@
    "region": 2,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D2_2.drmp"
   },
   {
    "id": "D3_0",
@@ -1418,7 +1546,8 @@
    "region": 3,
    "w": 44,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D3_0.drmp"
   },
   {
    "id": "D3_1",
@@ -1429,7 +1558,8 @@
    "region": 3,
    "w": 44,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D3_1.drmp"
   },
   {
    "id": "D3_2",
@@ -1440,7 +1570,8 @@
    "region": 3,
    "w": 44,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D3_2.drmp"
   },
   {
    "id": "D3_3",
@@ -1451,7 +1582,8 @@
    "region": 3,
    "w": 44,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D3_3.drmp"
   },
   {
    "id": "D4_0",
@@ -1462,7 +1594,8 @@
    "region": 4,
    "w": 44,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D4_0.drmp"
   },
   {
    "id": "D4_1",
@@ -1473,7 +1606,8 @@
    "region": 4,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D4_1.drmp"
   },
   {
    "id": "D4_2",
@@ -1484,7 +1618,8 @@
    "region": 4,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D4_2.drmp"
   },
   {
    "id": "D4_3",
@@ -1495,7 +1630,8 @@
    "region": 4,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D4_3.drmp"
   },
   {
    "id": "D5_0",
@@ -1506,7 +1642,8 @@
    "region": 5,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D5_0.drmp"
   },
   {
    "id": "D5_1",
@@ -1517,7 +1654,8 @@
    "region": 5,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D5_1.drmp"
   },
   {
    "id": "D5_2",
@@ -1528,7 +1666,8 @@
    "region": 5,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D5_2.drmp"
   },
   {
    "id": "D5_3",
@@ -1539,7 +1678,8 @@
    "region": 5,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D5_3.drmp"
   },
   {
    "id": "D5_4",
@@ -1550,7 +1690,8 @@
    "region": 5,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D5_4.drmp"
   },
   {
    "id": "D6_0",
@@ -1561,7 +1702,8 @@
    "region": 6,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D6_0.drmp"
   },
   {
    "id": "D6_1",
@@ -1572,7 +1714,8 @@
    "region": 6,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D6_1.drmp"
   },
   {
    "id": "D6_2",
@@ -1583,7 +1726,8 @@
    "region": 6,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D6_2.drmp"
   },
   {
    "id": "D6_3",
@@ -1594,7 +1738,8 @@
    "region": 6,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D6_3.drmp"
   },
   {
    "id": "D6_4",
@@ -1605,7 +1750,8 @@
    "region": 6,
    "w": 42,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D6_4.drmp"
   },
   {
    "id": "D7_0",
@@ -1616,7 +1762,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_0.drmp"
   },
   {
    "id": "D7_1",
@@ -1627,7 +1774,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_1.drmp"
   },
   {
    "id": "D7_2",
@@ -1638,7 +1786,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_2.drmp"
   },
   {
    "id": "D7_3",
@@ -1649,7 +1798,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_3.drmp"
   },
   {
    "id": "D7_4",
@@ -1660,7 +1810,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_4.drmp"
   },
   {
    "id": "D7_5",
@@ -1671,7 +1822,8 @@
    "region": 7,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D7_5.drmp"
   },
   {
    "id": "D8_0",
@@ -1682,7 +1834,8 @@
    "region": 8,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_0.drmp"
   },
   {
    "id": "D8_1",
@@ -1693,7 +1846,8 @@
    "region": 8,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_1.drmp"
   },
   {
    "id": "D8_2",
@@ -1704,7 +1858,8 @@
    "region": 8,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_2.drmp"
   },
   {
    "id": "D8_3",
@@ -1715,7 +1870,8 @@
    "region": 8,
    "w": 40,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_3.drmp"
   },
   {
    "id": "D8_4",
@@ -1726,7 +1882,8 @@
    "region": 8,
    "w": 42,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_4.drmp"
   },
   {
    "id": "D8_5",
@@ -1737,7 +1894,8 @@
    "region": 8,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D8_5.drmp"
   },
   {
    "id": "D9_0",
@@ -1748,7 +1906,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_0.drmp"
   },
   {
    "id": "D9_1",
@@ -1759,7 +1918,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_1.drmp"
   },
   {
    "id": "D9_2",
@@ -1770,7 +1930,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_2.drmp"
   },
   {
    "id": "D9_3",
@@ -1781,7 +1942,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_3.drmp"
   },
   {
    "id": "D9_4",
@@ -1792,7 +1954,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_4.drmp"
   },
   {
    "id": "D9_5",
@@ -1803,7 +1966,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_5.drmp"
   },
   {
    "id": "D9_6",
@@ -1814,7 +1978,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_6.drmp"
   },
   {
    "id": "D9_7",
@@ -1825,7 +1990,8 @@
    "region": 9,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/D9_7.drmp"
   },
   {
    "id": "U0",
@@ -1836,7 +2002,8 @@
    "region": 0,
    "w": 38,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U0.drmp"
   },
   {
    "id": "U1",
@@ -1847,7 +2014,8 @@
    "region": 0,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U1.drmp"
   },
   {
    "id": "U2",
@@ -1858,7 +2026,8 @@
    "region": 0,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U2.drmp"
   },
   {
    "id": "U3",
@@ -1869,7 +2038,8 @@
    "region": 0,
    "w": 40,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U3.drmp"
   },
   {
    "id": "U4",
@@ -1880,7 +2050,8 @@
    "region": 0,
    "w": 36,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U4.drmp"
   },
   {
    "id": "U5",
@@ -1891,7 +2062,8 @@
    "region": 0,
    "w": 36,
    "h": 32,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/U5.drmp"
   },
   {
    "id": "K1",
@@ -1902,7 +2074,8 @@
    "region": 1,
    "w": 29,
    "h": 22,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/K1.drmp"
   },
   {
    "id": "K2",
@@ -1913,7 +2086,8 @@
    "region": 1,
    "w": 29,
    "h": 22,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/K2.drmp"
   },
   {
    "id": "K3",
@@ -1924,7 +2098,8 @@
    "region": 1,
    "w": 29,
    "h": 22,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/K3.drmp"
   },
   {
    "id": "K0",
@@ -1935,7 +2110,8 @@
    "region": 1,
    "w": 25,
    "h": 30,
-   "exported": false
+   "exported": false,
+   "pack": "tk/maps/K0.drmp"
   }
  ]
 }

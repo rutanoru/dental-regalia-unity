@@ -14,9 +14,9 @@ const { launch, OUT, writeJSON } = require('./lib');
     for (const id of [...new Set(ids)]) { try { const m = getMap(id); out.push({ id, got: m.id, name: m.name, kind: m.kind, role: m.role || m.type || null, region: m.r, w: m.w, h: m.h }); } catch (e) { out.push({ id, error: String(e) }); } }
     return out;
   });
-  const dir = path.join(OUT, 'maps'); const done = new Set(fs.readdirSync(dir).filter(f => /^[A-Z][\w]*\.json$/.test(f) && f !== 'index.json').map(f => f.slice(0, -5)));
-  list.forEach(m => { m.exported = done.has(m.id); });
-  writeJSON('maps/index.json', { note: 'TK の全マップ(getMap で生成できるもの)。exported=true は maps/<id>.json を書き出し済み。U*=王城地下(裏)、K*=禁裏の森(幼少期)。', maps: list });
+  const dir = path.resolve(OUT, '../../StreamingAssets/tk/maps'); const done = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.drmp')).map(f => f.slice(0, -5)) : []);
+  list.forEach(m => { m.exported = done.has(m.id); m.pack = 'tk/maps/' + m.id + '.drmp'; });
+  writeJSON('maps/index.json', { note: 'TK の全マップ(getMap で生成できるもの)。name は場所の名前(セーブ・メニュー用)。exported=true は StreamingAssets/<pack> を書き出し済み。U*=王城地下(裏)、K*=禁裏の森(幼少期)。', maps: list });
   console.log(list.length, 'maps;', list.filter(m => m.error).length, 'errors'); console.log(list.map(m => m.id + ':' + m.kind + ':' + m.w + 'x' + m.h).join(' '));
   console.log('page errors:', errs.length ? errs.slice(0, 5).join('\n') : 'none'); await b.close();
 })();

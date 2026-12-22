@@ -88,6 +88,40 @@ namespace DentalRegalia.World
         public string sprite;
         public float x, y, w, h, footY;
         public string layer; // stand / flat / upper
+        /// <summary>MapPack 形式: atlas の中の位置(px、左上原点)。</summary>
+        public bool hasRect;
+        public float rx, ry, rw, rh;
+    }
+
+    /// <summary>S.step ごとの台詞(linesByStep の 1 区間)。</summary>
+    [Serializable]
+    public class StepLines
+    {
+        public int from, to;
+        public string[] lines;
+        /// <summary>この段階での移動先(dest)。無ければ hasDest=false(台詞だけ)。</summary>
+        public bool hasDest;
+        public string destMap;
+        public int destX, destY;
+        public bool destHasDir;
+        public Dir destDir;
+        public bool Contains(int step) => step >= from && step <= to;
+    }
+
+    /// <summary>段階の範囲 [from, to]。</summary>
+    [Serializable]
+    public struct StepRange
+    {
+        public int from, to;
+        public bool Contains(int step) => step >= from && step <= to;
+    }
+
+    /// <summary>はい/いいえ などの問い(asks の 1 つ)。</summary>
+    [Serializable]
+    public class AskData
+    {
+        public string text;
+        public string[] choices;
     }
 
     [Serializable]
@@ -113,9 +147,64 @@ namespace DentalRegalia.World
         public bool fixDir;
         /// <summary>踏んだ時に起動(扉・場所移動・床の仕掛け)。</summary>
         public bool onTouch;
+        /// <summary>宝箱(chest: key,item,gold,name)。</summary>
+        public bool hasChest;
+        public string chestKey, chestItem, chestName;
+        /// <summary>chest.kind: "item" / "equip" / null(お金)。</summary>
+        public string chestKind;
+        /// <summary>chest.n(個数。0 以下は 1 個)。</summary>
+        public int chestN;
+        public int chestGold;
+        /// <summary>この段階の間だけ出る(steps)。null なら いつも出る。</summary>
+        public List<StepRange> steps;
+        /// <summary>問い(asks)。</summary>
+        public List<AskData> asks;
+        /// <summary>ボスの troopId("boss&lt;n&gt;" / "ura:&lt;key&gt;")。ボスでなければ null。</summary>
+        public string bossTroop;
+        /// <summary>教会・学院。</summary>
+        public bool church, academy;
+        /// <summary>店(shopId)。空なら店ではない。</summary>
+        public string shop;
+        /// <summary>宿の値段(負なら宿ではない)。</summary>
+        public int inn = -1;
+        /// <summary>spr.type(person / char / chest / barrier / glow / mon / uraW ...)。</summary>
+        public string sprType;
+        /// <summary>条件つき(TK の cond。光の魔法陣はボス撃破後だけ)。</summary>
+        public bool conditional;
+        public List<StepLines> linesByStep;
         /// <summary>書き出し側が足した未知の項目もここで読める。</summary>
         [NonSerialized] public Dictionary<string, object> raw;
+        string m_json;
+        /// <summary>このイベントの JSON(Story の TryHandle などへ渡す)。</summary>
+        public string Json { get { if (m_json == null) m_json = raw != null ? MiniJson.Serialize(raw) : "{}"; return m_json; } }
 
+        /// <summary>段階 step に合う台詞(linesByStep → lines)。</summary>
+        public string[] LinesForStep(int step)
+        {
+            if (linesByStep != null)
+                foreach (var sl in linesByStep)
+                    if (step >= sl.from && step <= sl.to && sl.lines != null) return sl.lines;
+            return lines;
+        }
+
+        /// <summary>段階 step の linesByStep の区間(無ければ null)。</summary>
+        public StepLines StepEntry(int step)
+        {
+            if (linesByStep != null)
+                foreach (var sl in linesByStep)
+                    if (sl.Contains(step)) return sl;
+            return null;
+        }
+
+        /// <summary>段階 step で出ているか(steps が無ければ いつも)。</summary>
+        public bool VisibleAt(int step)
+        {
+            if (steps == null || steps.Count == 0) return true;
+            foreach (var r in steps) if (r.Contains(step)) return true;
+            return false;
+        }
+
+        public bool IsBoss => !string.IsNullOrEmpty(bossTroop);
         public bool HasLines => lines != null && lines.Length > 0;
         public bool IsTransfer => hasTo && !string.IsNullOrEmpty(toMap);
     }
@@ -134,6 +223,8 @@ namespace DentalRegalia.World
         public string id;
         public string name;
         public string kind;
+        public string role;
+        public int region;
         public int w, h;
         public int ts = 48;
         public string pass;
@@ -145,6 +236,9 @@ namespace DentalRegalia.World
         public float encounterRate;
         public int encounterStepsBase;
         public List<MapLightData> lights = new List<MapLightData>();
+        /// <summary>町の宿屋の前(全滅して目を覚ます所)。</summary>
+        public bool hasInnFront;
+        public int innFrontX, innFrontY;
         /// <summary>TK のタイル番号(w*h)。無ければ null。</summary>
         public int[] tiles;
         /// <summary>タイル番号 → 名前(COUNTER など)。</summary>
@@ -185,6 +279,8 @@ namespace DentalRegalia.World
                 id = d.Str("id", ""),
                 name = d.Str("name", ""),
                 kind = d.Str("kind", "town"),
+                role = d.Str("role"),
+                region = d.Has("region") ? d.Int("region") : d.Int("r"),
                 w = d.Int("w"),
                 h = d.Int("h"),
                 ts = d.Int("ts", 48),
@@ -213,6 +309,9 @@ namespace DentalRegalia.World
                 m.encounterRate = (float)enc.Num("rate");
                 m.encounterStepsBase = enc.Int("stepsBase");
             }
+
+            var inf = d.Obj("innFront");
+            if (inf != null) { m.hasInnFront = true; m.innFrontX = inf.Int("x"); m.innFrontY = inf.Int("y"); }
 
             var lts = d.Arr("lights");
             if (lts != null)
@@ -260,6 +359,13 @@ namespace DentalRegalia.World
                         layer = od.Str("layer", "stand"),
                     };
                     mo.footY = od.Has("footY") ? (float)od.Num("footY") : mo.y + mo.h;
+                    var rc = od.Obj("rect");
+                    if (rc != null)
+                    {
+                        mo.hasRect = true;
+                        mo.rx = (float)rc.Num("x"); mo.ry = (float)rc.Num("y");
+                        mo.rw = (float)rc.Num("w", mo.w); mo.rh = (float)rc.Num("h", mo.h);
+                    }
                     m.objects.Add(mo);
                 }
             }
@@ -295,6 +401,68 @@ namespace DentalRegalia.World
                     }
                     else if (ed.Get("lines") is string one) e.lines = new[] { one };
 
+                    var lbs = ed.Arr("linesByStep");
+                    if (lbs != null)
+                    {
+                        e.linesByStep = new List<StepLines>();
+                        foreach (var o2 in lbs)
+                        {
+                            if (!(o2 is Dictionary<string, object> sd)) continue;
+                            var sl = new StepLines { from = sd.Int("from", 0), to = sd.Has("to") ? sd.Int("to") : 999 };
+                            var la = sd.Arr("lines");
+                            if (la != null) { var ls2 = new List<string>(); foreach (var l in la) if (l != null) ls2.Add(l.ToString()); sl.lines = ls2.ToArray(); }
+                            var dd = sd.Obj("dest");
+                            if (dd != null && !string.IsNullOrEmpty(dd.Str("map")))
+                            {
+                                sl.hasDest = true; sl.destMap = dd.Str("map"); sl.destX = dd.Int("x"); sl.destY = dd.Int("y");
+                                sl.destHasDir = dd.Get("dir") != null; sl.destDir = DirUtil.Parse(dd.Get("dir"));
+                            }
+                            e.linesByStep.Add(sl);
+                        }
+                    }
+                    var spr = ed.Obj("spr");
+                    if (spr != null) e.sprType = spr.Str("type");
+                    e.conditional = ed.Bool("conditional");
+                    var ch = ed.Obj("chest");
+                    if (ch != null)
+                    {
+                        e.hasChest = true;
+                        e.chestKey = ch.Str("key"); e.chestItem = ch.Str("item"); e.chestName = ch.Str("name"); e.chestGold = ch.Int("gold");
+                        e.chestKind = ch.Str("kind"); e.chestN = ch.Int("n");
+                    }
+                    var sts = ed.Arr("steps");
+                    if (sts != null)
+                    {
+                        e.steps = new List<StepRange>();
+                        foreach (var o2 in sts)
+                            if (o2 is Dictionary<string, object> rd) e.steps.Add(new StepRange { from = rd.Int("from", 0), to = rd.Has("to") ? rd.Int("to") : 999 });
+                    }
+                    var aks = ed.Arr("asks");
+                    if (aks != null)
+                    {
+                        e.asks = new List<AskData>();
+                        foreach (var o2 in aks)
+                        {
+                            if (!(o2 is Dictionary<string, object> ad)) continue;
+                            var a = new AskData { text = ad.Str("text", "") };
+                            var cs = ad.Arr("choices"); var cl = new List<string>();
+                            if (cs != null) foreach (var c in cs) if (c != null) cl.Add(c.ToString());
+                            a.choices = cl.ToArray();
+                            e.asks.Add(a);
+                        }
+                    }
+                    // ボス: boss(数値 n → "boss<n>"、文字列はそのまま)、uraBoss(→ "ura:<key>")
+                    var bv = ed.Get("boss");
+                    if (bv is double bn) e.bossTroop = "boss" + (int)bn;
+                    else if (bv is string bs && bs.Length > 0) e.bossTroop = bs.StartsWith("boss") || bs.Contains(":") ? bs : "boss" + bs;
+                    var uv = ed.Get("uraBoss");
+                    if (uv is string us && us.Length > 0) e.bossTroop = us.StartsWith("ura:") ? us : "ura:" + us;
+                    else if (uv is double un) e.bossTroop = "ura:c" + (int)un;
+                    if (ed.Get("kidBoss") is string kb && kb.Length > 0) e.bossTroop = "kid:" + m.id;
+                    e.church = ed.Get("church") != null && !(ed.Get("church") is bool cb0 && !cb0);
+                    e.academy = ed.Get("academy") != null && !(ed.Get("academy") is bool ab0 && !ab0);
+                    if (ed.Has("shop")) e.shop = ed.Str("shop");
+                    if (ed.Has("inn")) e.inn = ed.Int("inn");
                     var to = ed.Obj("to");
                     if (to != null)
                     {
@@ -306,6 +474,7 @@ namespace DentalRegalia.World
                         e.toDir = DirUtil.Parse(to.Get("dir"));
                     }
                     if (string.IsNullOrEmpty(e.kind)) e.kind = e.IsTransfer ? "transfer" : (e.npc ? "npc" : "");
+                    if (e.IsBoss && e.kind != "boss" && (e.kind == "other" || e.kind == "npc" || e.kind == "")) e.kind = "boss";
                     // 通せんぼ: 明示があればそれ、無ければ 人/宝箱/絵のある物は塞ぐ、移動系は塞がない
                     if (ed.Has("block")) e.block = ed.Bool("block");
                     else

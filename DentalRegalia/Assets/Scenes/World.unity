@@ -119,6 +119,50 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &180953729
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 180953731}
+  - component: {fileID: 180953730}
+  m_Layer: 0
+  m_Name: Followers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &180953730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180953729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7817cfcffe4c16d8f8cbc8b3fef5ce21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DentalRegalia.World.WorldFollowers
+--- !u!4 &180953731
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180953729}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2126778566}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &668397026
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,6 +545,7 @@ GameObject:
   - component: {fileID: 2126778566}
   - component: {fileID: 2126778565}
   - component: {fileID: 2126778564}
+  - component: {fileID: 2126778567}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -522,18 +567,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DentalRegalia.World.WorldManager
   autoStart: 1
   startMap: T0
-  fallbackMap: test_town
-  startX: -1
-  startY: -1
-  startDir: 0
+  startX: 11
+  startY: 20
+  startDir: 3
   encountersEnabled: 1
-  encounterRateScale: 1
   transferFade: 0.18
-  playerSprite: chars/party_hero
   builder: {fileID: 2137024235}
   player: {fileID: 1455423781}
   worldCamera: {fileID: 1900609822}
   lighting: {fileID: 2126778565}
+  hud: {fileID: 2126778567}
+  followers: {fileID: 180953730}
 --- !u!114 &2126778565
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -643,8 +687,9 @@ MonoBehaviour:
     fogColor: {r: 0.02, g: 0.02, b: 0.04, a: 1}
     fogStart: 18
     fogEnd: 34
-  maxEventLights: 6
-  maxMapLights: 16
+  maxActiveLights: 6
+  maxMapLights: 48
+  particleMaterial: {fileID: 2100000, guid: eaccdc67d4d09088f85bb893e414af3b, type: 2}
 --- !u!4 &2126778566
 Transform:
   m_ObjectHideFlags: 0
@@ -660,8 +705,23 @@ Transform:
   m_Children:
   - {fileID: 2137024236}
   - {fileID: 1455423783}
+  - {fileID: 180953731}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2126778567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126778563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b6d662e74bb0107b8f38618d898f35b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DentalRegalia.World.WorldHud
+  font: {fileID: 11400000, guid: b2a06cf5f1fc3cfffadf1e20065516ba, type: 2}
+  referenceResolution: {x: 816, y: 624}
 --- !u!1 &2137024234
 GameObject:
   m_ObjectHideFlags: 0
@@ -695,6 +755,7 @@ MonoBehaviour:
   cutoutTemplate: {fileID: 2100000, guid: 8f5a6fbc745276773bf112975936f6a3, type: 2}
   standTilt: 8
   flatShadeBoards: 1
+  minShadowHeight: 0.6
 --- !u!4 &2137024236
 Transform:
   m_ObjectHideFlags: 0

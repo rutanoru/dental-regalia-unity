@@ -23,5 +23,7 @@ public class CoreRunner : MonoBehaviour
 
     public static Coroutine Run(IEnumerator routine) => Instance.StartCoroutine(routine);
 
+    void Update() { GameFlow.TickPlayTime(Time.unscaledDeltaTime); }
+
     void OnDestroy() { if (s_inst == this) s_inst = null; }
 }

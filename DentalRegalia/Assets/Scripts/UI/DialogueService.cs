@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
@@ -7,8 +8,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 会話窓。画面下の窓に1行(1ページ)ずつ文字送りで出し、決定キー/タップで次へ。全部終わったら onDone。
-/// 「名前「…」」の形の行は、TK と同じく名前を窓の左上の札に出す。{H} は主人公の名前に置き換える。
+/// 会話窓(TK core.js の say / msgPage / narrate)。
+///  - 1行(lines の1要素)の中の <c>\f</c> は改ページ(TK の書式)。<c>{H}</c> は主人公名。
+///  - 「名前「…」」の形のページは、名前を窓の左上の札に、顔(faces/index.json の名前→顔、仲間・主人公)を左に出す。
+///  - 文字送りの速さは オプションの「文章の速さ」(GameOptions.msgSpd。TK と同じ 1/2/3 文字/フレーム・瞬間)。
+///  - 決定/取消/タップ: 打ちこみ中なら全部出す、出し終えていれば次のページへ。
 /// 開いている間 IsOpen が true(マップ側はこの間プレイヤーを動かさないこと)。
 /// 窓を閉じた決定入力は WorldInput.Consume() で使い切るので、同じフレームでまた話しかけることはない。
 /// </summary>
@@ -16,21 +20,62 @@ using UnityEngine.UI;
 public static class DialogueService
 {
     public static bool IsOpen => s_window != null && s_window.IsBusy;
-    /// <summary>1秒あたりの文字数。</summary>
-    public static float CharsPerSecond = 45f;
+    /// <summary>1秒あたりの文字数(オプションの「文章の速さ」)。</summary>
+    public static float CharsPerSecond => GameOptions.CharsPerSecond;
 
     static DialogueWindow s_window;
 
+    /// <summary>TK say。lines の各要素は \f で更にページに分かれる。全部読み終えたら onDone。</summary>
     public static void Show(string[] lines, Action onDone)
     {
-        if (lines == null || lines.Length == 0) { onDone?.Invoke(); return; }
-        Window.Enqueue(lines, onDone);
+        Show(lines, onDone, false);
     }
 
-    public static void Show(string line, Action onDone = null) => Show(new[] { line }, onDone);
+    /// <summary>keep=true なら読み終えても窓を残す(続けて選択肢を出す等。閉じるのは Hide)。</summary>
+    public static void Show(string[] lines, Action onDone, bool keep)
+    {
+        var pages = Pages(lines);
+        if (pages.Count == 0) { onDone?.Invoke(); return; }
+        Window.Enqueue(new DialogueWindow.Job { pages = pages, onDone = onDone, keep = keep });
+    }
+
+    public static void Show(string text, Action onDone = null) => Show(new[] { text }, onDone);
+
+    /// <summary>TK narrate: 枠のない暗い帯に、中央寄せで語る(章の幕の地の文など)。</summary>
+    public static void Narrate(string text, Action onDone = null)
+    {
+        var pages = Pages(new[] { text });
+        if (pages.Count == 0) { onDone?.Invoke(); return; }
+        Window.Enqueue(new DialogueWindow.Job { pages = pages, onDone = onDone, narrate = true });
+    }
+
+    /// <summary>ChoiceService 用: 問いを出し、最後のページを出し終えたら onTyped(窓は残す)。</summary>
+    internal static void ShowQuestion(string text, Action onTyped)
+    {
+        var pages = Pages(new[] { text });
+        if (pages.Count == 0) { onTyped?.Invoke(); return; }
+        Window.Enqueue(new DialogueWindow.Job { pages = pages, onDone = onTyped, keep = true, autoLast = true });
+    }
+
+    /// <summary>keep で残した窓を閉じる。</summary>
+    public static void Hide() { if (s_window != null) s_window.Release(); }
 
     /// <summary>待っている会話も含めてすぐ閉じる(シーン切り替え時など)。各 onDone は呼ばれる。</summary>
     public static void CloseImmediate() { if (s_window != null) s_window.Abort(); }
+
+    /// <summary>{H}・"\n"(文字の \ と n)を直し、\f でページに分ける。</summary>
+    public static List<string> Pages(IEnumerable<string> lines)
+    {
+        var r = new List<string>();
+        if (lines == null) return r;
+        foreach (var l in lines)
+        {
+            if (l == null) continue;
+            var t = UIData.Fmt(l).Replace("\\n", "\n").Replace("\\f", "\f").Replace("\r", "");
+            foreach (var p in t.Split('\f')) if (p.Length > 0) r.Add(p);
+        }
+        return r;
+    }
 
     static DialogueWindow Window
     {
@@ -42,31 +87,33 @@ public static class DialogueService
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_window = null; CharsPerSecond = 45f; }
+    static void ResetStatics() { s_window = null; }
 }
 
 [DefaultExecutionOrder(-500)]   // マップ(既定 0)より先に入力を見て、使った決定は Consume する
 public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 {
-    class Job { public string[] lines; public Action onDone; }
+    public class Job { public List<string> pages; public Action onDone; public bool keep, narrate, autoLast; }
 
     readonly Queue<Job> m_queue = new Queue<Job>();
     Job m_job;
-    int m_line;
+    int m_page;
     float m_shown;
     int m_total;
-    bool m_typing, m_tapped;
+    bool m_typing, m_tapped, m_held;
     int m_openFrame = -1;
 
     CanvasGroup m_group;
-    RectTransform m_box;
+    RectTransform m_stage, m_box;
+    Image m_boxImg, m_face;
     TextMeshProUGUI m_text, m_name, m_pause;
     GameObject m_namePlate;
 
-    public bool IsBusy => m_job != null;
+    public bool IsBusy => m_job != null || m_held;
 
     static readonly Regex SpeakerRe = new Regex("^([^「\\n]{1,14})「([\\s\\S]*)$");
     static readonly Regex NotNameRe = new Regex("[、。!?！？…]");
+    static readonly Color DimBack = new Color(0, 0, 0, 0.62f);
 
     public static DialogueWindow Build(RectTransform layer)
     {
@@ -77,36 +124,69 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         blocker.color = new Color(0, 0, 0, 0); blocker.raycastTarget = true;
         var w = root.gameObject.AddComponent<DialogueWindow>();
         w.m_group = root.gameObject.AddComponent<CanvasGroup>();
+        w.m_stage = UIKit.Stage(root, "DialogueStage");
 
-        // 窓: TK は (0, SH-186, SW, 186)
-        var box = UIStyle.MakeWindow("Window", root);
+        // 窓: TK msgWin は (0, SH-186, SW, 186)、padding 16px 24px
+        var box = UIStyle.MakeWindow("Window", w.m_stage);
+        w.m_boxImg = box;
         w.m_box = box.rectTransform;
-        w.m_box.anchorMin = new Vector2(0, 0); w.m_box.anchorMax = new Vector2(1, 0); w.m_box.pivot = new Vector2(0.5f, 0);
-        w.m_box.offsetMin = new Vector2(6, 6); w.m_box.offsetMax = new Vector2(-6, 6 + 180);
+
+        // 顔(TK .msg .face: left16 top22 128×128)
+        w.m_face = UIStyle.MakeImage("Face", box.transform, null, Color.white);
+        UIKit.PlaceTL(w.m_face.rectTransform, 16, 22, 128, 128);
+        w.m_face.preserveAspect = true;
 
         w.m_text = UIStyle.MakeText("Text", box.transform, "", 26);
-        w.m_text.lineSpacing = 8;
-        UIStyle.Stretch(w.m_text.rectTransform, 26, 18, 26, 16);
+        w.m_text.lineSpacing = 12;   // TK line-height 1.55
 
         w.m_pause = UIStyle.MakeText("Pause", box.transform, "▼", 18, TextAlignmentOptions.Center);
         UIStyle.Place(w.m_pause.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 2), new Vector2(40, 24));
 
-        // 名前の札(TK .msg .nm: 窓の左上、上に54px はみ出す)
+        // 名前の札(TK .msg .nm: 窓の左上、上に54px はみ出す。padding 6px 20px、24px)
         var plate = UIStyle.MakeWindow("NamePlate", box.transform);
-        UIStyle.Place(plate.rectTransform, new Vector2(0, 1), new Vector2(0, 50), new Vector2(160, 48));
+        UIStyle.Place(plate.rectTransform, new Vector2(0, 1), new Vector2(0, 54), new Vector2(160, 50));
         w.m_namePlate = plate.gameObject;
         w.m_name = UIStyle.MakeText("Name", plate.transform, "", 24, TextAlignmentOptions.Center);
         w.m_name.textWrappingMode = TextWrappingModes.NoWrap;
-        UIStyle.Stretch(w.m_name.rectTransform, 14, 2, 14, 2);
+        UIStyle.Stretch(w.m_name.rectTransform, 12, 2, 12, 2);
 
+        w.Layout(false, false);
         w.SetVisible(false);
         return w;
     }
 
-    public void Enqueue(string[] lines, Action onDone)
+    void Layout(bool narrate, bool face)
     {
-        m_queue.Enqueue(new Job { lines = lines, onDone = onDone });
+        if (narrate)
+        {
+            // TK .msg.dim.center: 枠なし・黒の半透明、上から170px、最低230px、文字は中央
+            UIKit.PlaceTL(m_box, 0, 170, UIKit.SW, 260);
+            m_boxImg.sprite = UIStyle.WhiteSprite; m_boxImg.type = Image.Type.Simple; m_boxImg.color = DimBack;
+            var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = false;
+            m_text.alignment = TextAlignmentOptions.Center;
+            UIStyle.Stretch(m_text.rectTransform, 24, 16, 24, 16);
+        }
+        else
+        {
+            UIKit.PlaceTL(m_box, 0, UIKit.SH - 186, UIKit.SW, 186);
+            m_boxImg.sprite = UIStyle.WindowSprite; m_boxImg.type = Image.Type.Sliced; m_boxImg.color = Color.white;
+            var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = true;
+            m_text.alignment = TextAlignmentOptions.TopLeft;
+            UIStyle.Stretch(m_text.rectTransform, face ? 24 + 146 : 24, 12, 24, 16);
+        }
+    }
+
+    public void Enqueue(Job job)
+    {
+        m_queue.Enqueue(job);
         if (m_job == null) NextJob();
+    }
+
+    /// <summary>keep で残した窓を閉じる。</summary>
+    public void Release()
+    {
+        m_held = false;
+        if (m_job == null && m_queue.Count == 0) SetVisible(false);
     }
 
     // 開いている会話も待っている会話も閉じ、それぞれの onDone は呼ぶ(呼び出し側の入力ブロック等が残らないように)
@@ -115,48 +195,80 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         var pending = new List<Action>();
         if (m_job != null) pending.Add(m_job.onDone);
         while (m_queue.Count > 0) pending.Add(m_queue.Dequeue().onDone);
-        m_job = null; SetVisible(false);
+        m_job = null; m_held = false; SetVisible(false);
         foreach (var cb in pending)
         {
             try { cb?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }
-        if (m_job != null) Abort();   // onDone の中で また Show された場合も閉じる
+        if (m_job != null || m_queue.Count > 0) Abort();   // onDone の中で また Show された場合も閉じる
     }
 
     void NextJob()
     {
         m_job = m_queue.Count > 0 ? m_queue.Dequeue() : null;
-        if (m_job == null) { SetVisible(false); return; }
+        if (m_job == null) { if (!m_held) SetVisible(false); return; }
+        m_held = false;
         m_openFrame = Time.frameCount;
-        m_line = 0;
+        m_page = 0;
         SetVisible(true);
-        ShowLine();
+        ShowPage();
     }
 
-    void ShowLine()
+    void ShowPage()
     {
-        string raw = m_job.lines[m_line] ?? "";
-        raw = raw.Replace("{H}", GameFlow.HeroName).Replace("\\n", "\n");
-        string speaker = null, body = raw;
-        var m = SpeakerRe.Match(raw);
-        if (m.Success && !NotNameRe.IsMatch(m.Groups[1].Value))
+        string raw = m_job.pages[m_page] ?? "";
+        string speaker = null, body = raw, face = null;
+        if (!m_job.narrate)
         {
-            speaker = m.Groups[1].Value.Trim();
-            body = "「" + m.Groups[2].Value;
+            var m = SpeakerRe.Match(raw);
+            if (m.Success && !NotNameRe.IsMatch(m.Groups[1].Value))
+            {
+                speaker = m.Groups[1].Value.Trim();
+                body = "「" + m.Groups[2].Value;
+                face = UIData.FaceKeyForName(speaker);
+            }
         }
+        var faceSprite = face != null ? UIData.FaceSprite(face) : null;
+        Layout(m_job.narrate, faceSprite != null);
+        m_face.sprite = faceSprite; m_face.enabled = faceSprite != null;
         m_namePlate.SetActive(!string.IsNullOrEmpty(speaker));
         if (speaker != null)
         {
-            m_name.text = speaker;
+            m_name.text = UIKit.Esc(speaker);
             var size = m_name.GetPreferredValues(speaker);
-            ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(120, size.x + 44), 48);
+            ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(100, size.x + 46), 50);
         }
-        m_text.text = body;
+        m_text.text = KeepAll(body);
         m_text.maxVisibleCharacters = 0;
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;
         m_shown = 0; m_typing = true; m_tapped = false;
         m_pause.enabled = false;
+    }
+
+    /// <summary>
+    /// TK の word-break:keep-all(空白の所でだけ折り返す)に合わせ、空白で区切った語を &lt;nobr&gt; で包む。
+    /// 1語が長すぎる時は TK の overflow-wrap:anywhere と同じくどこでも折り返す(包まない)。
+    /// </summary>
+    static string KeepAll(string s)
+    {
+        var esc = UIKit.Esc(s);
+        if (esc.IndexOf(' ') < 0 && esc.IndexOf('　') < 0) return esc;
+        var sb = new StringBuilder(esc.Length + 64);
+        var lines = esc.Split('\n');
+        for (int li = 0; li < lines.Length; li++)
+        {
+            if (li > 0) sb.Append('\n');
+            var words = lines[li].Split(' ');
+            for (int wi = 0; wi < words.Length; wi++)
+            {
+                if (wi > 0) sb.Append(' ');
+                var w = words[wi];
+                if (w.Length > 1 && w.Length <= 16 && w.IndexOf('<') < 0) sb.Append("<nobr>").Append(w).Append("</nobr>");
+                else sb.Append(w);
+            }
+        }
+        return sb.ToString();
     }
 
     public void OnPointerClick(PointerEventData e) { if (m_job != null) m_tapped = true; }
@@ -166,39 +278,49 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         if (m_job == null) return;
         bool input = false;
         if (Time.frameCount != m_openFrame)
-        {
             input = WorldInput.ConfirmDown || WorldInput.CancelDown || m_tapped;
-        }
         m_tapped = false;
 
+        bool last = m_page >= m_job.pages.Count - 1;
         if (m_typing)
         {
-            m_shown += DialogueService.CharsPerSecond * Time.unscaledDeltaTime;
+            float cps = DialogueService.CharsPerSecond;
+            m_shown = cps >= float.MaxValue ? m_total : m_shown + cps * Time.unscaledDeltaTime;
             if (input) { m_shown = m_total; WorldInput.Consume(); input = false; }
             int n = Mathf.Min(m_total, Mathf.FloorToInt(m_shown));
             m_text.maxVisibleCharacters = n;
-            if (n >= m_total) { m_typing = false; m_pause.enabled = true; }
+            if (n >= m_total)
+            {
+                m_typing = false;
+                if (last && m_job.autoLast) { FinishJob(); return; }
+                m_pause.enabled = true;
+            }
         }
         else if (input)
         {
             WorldInput.Consume();
-            m_line++;
-            if (m_line < m_job.lines.Length) ShowLine();
-            else
-            {
-                var done = m_job.onDone;
-                m_job = null;
-                if (m_queue.Count == 0) SetVisible(false);
-                done?.Invoke();                      // ここで次の Show が呼ばれてもよい
-                if (m_job == null && m_queue.Count > 0) NextJob();
-            }
+            m_page++;
+            if (m_page < m_job.pages.Count) ShowPage();
+            else FinishJob();
         }
 
         if (m_pause.enabled)
         {
             var rt = m_pause.rectTransform;
-            rt.anchoredPosition = new Vector2(0, 2 + Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 4f);
+            rt.anchoredPosition = new Vector2(0, 2 - Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI / 0.8f)) * 4f);
         }
+    }
+
+    void FinishJob()
+    {
+        var done = m_job.onDone;
+        m_held = m_job.keep;
+        if (m_held) m_pause.enabled = false;
+        m_job = null;
+        if (m_queue.Count == 0 && !m_held) SetVisible(false);
+        try { done?.Invoke(); }                      // ここで次の Show が呼ばれてもよい
+        catch (Exception e) { Debug.LogException(e); }
+        if (m_job == null && m_queue.Count > 0) NextJob();
     }
 
     void SetVisible(bool on)

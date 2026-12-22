@@ -160,11 +160,11 @@ public class BattleHudBinder : MonoBehaviour
                 bool spell = c == (int)HudCommand.Spell;
                 var ids = spell ? sys.BattleSpells(m) : sys.BattleSkills(m);
                 var defs = spell ? sys.D.Spells : sys.D.Skills;
-                var items = new List<MenuItem>();
+                var items = new List<MenuEntry>();
                 foreach (var id in ids)
                 {
                     var d = defs[id];
-                    items.Add(new MenuItem(d.Name, m.Mp >= d.Mp, "MP " + d.Mp, d.Desc));
+                    items.Add(new MenuEntry(d.Name, m.Mp >= d.Mp, "MP " + d.Mp, d.Desc));
                 }
                 Hud.ChooseFromList(items, j =>
                 {
@@ -180,13 +180,13 @@ public class BattleHudBinder : MonoBehaviour
                 var ids = sys.BattleItems();
                 var reserved = new Dictionary<string, int>();
                 foreach (var x in m_cmds) if (x.Type == BattleCommandType.Item && x.Id != null) { reserved.TryGetValue(x.Id, out int n); reserved[x.Id] = n + 1; }
-                var items = new List<MenuItem>();
+                var items = new List<MenuEntry>();
                 foreach (var id in ids)
                 {
                     var d = sys.D.Items[id];
                     reserved.TryGetValue(id, out int rsv);
                     int left = Party.Items.TryGetValue(id, out int have) ? have - rsv : 0;
-                    items.Add(new MenuItem(d.Name, left > 0, "×" + left, d.Desc));
+                    items.Add(new MenuEntry(d.Name, left > 0, "×" + left, d.Desc));
                 }
                 Hud.ChooseFromList(items, j =>
                 {

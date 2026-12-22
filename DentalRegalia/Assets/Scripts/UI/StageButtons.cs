@@ -23,7 +23,7 @@ public class StageButtons : MonoBehaviour
         // ×(TK #btnBack: 右上 4px、46px の丸)
         var back = UIStyle.MakeImage("Back", root, UIStyle.CircleSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.78f));
         back.raycastTarget = true;
-        UIStyle.Place(back.rectTransform, new Vector2(1, 1), new Vector2(-6, -6), new Vector2(50, 50));
+        UIStyle.Place(back.rectTransform, new Vector2(1, 1), new Vector2(-12, -10), new Vector2(50, 50));
         var ring = UIStyle.MakeImage("Ring", back.transform, UIStyle.RingSprite, new Color32(0xe6, 0xea, 0xf6, 0xff)); UIStyle.Stretch(ring.rectTransform);
         var x = UIStyle.MakeText("X", back.transform, "×", 30, TextAlignmentOptions.Center); UIStyle.Stretch(x.rectTransform, 0, 2, 0, 0);
         back.gameObject.AddComponent<Press>();
@@ -32,7 +32,7 @@ public class StageButtons : MonoBehaviour
         // メニュー(TK #btnMenu .sbtn: 右上 10px の角丸ボタン)
         var menu = UIStyle.MakeImage("Menu", root, UIStyle.SelectSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.78f));
         menu.type = Image.Type.Sliced; menu.raycastTarget = true;
-        UIStyle.Place(menu.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(110, 44));
+        UIStyle.Place(menu.rectTransform, new Vector2(1, 1), new Vector2(-20, -14), new Vector2(124, 46));
         var mt = UIStyle.MakeText("Label", menu.transform, "メニュー", 22, TextAlignmentOptions.Center); mt.fontStyle = FontStyles.Bold;
         UIStyle.Stretch(mt.rectTransform);
         menu.gameObject.AddComponent<Press>();

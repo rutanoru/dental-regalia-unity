@@ -161,6 +161,7 @@ namespace DentalRegalia.Battle
         {
             if (answered) return; answered = true;
             ok = !timeout && QuizBank.Judge(q, picked);
+            Sfx.Play(ok ? "correct" : "wrong");   // TK quiz.js: se(ok ? 'correct' : 'wrong')
             QuizBank.RecAnswer(q, ok);
             string ans = string.Join("・", q.a.Select(a => LBL[order.IndexOf(a)]));
             string eff = effect != null ? effect(ok) : "";

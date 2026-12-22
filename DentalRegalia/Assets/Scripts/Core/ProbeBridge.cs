@@ -1,0 +1,56 @@
+using System;
+using System.Text;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using DentalRegalia.World;
+
+/// <summary>
+/// 動作確認用の入口。ページの URL に #probe が付いている時だけ作られ、ふだんの遊びには一切出てこない。
+/// ブラウザから unityInstance.SendMessage("Probe", "Cmd", "map T3 10 12") のように呼ぶ。結果は [Probe] で始まるログに出る。
+/// </summary>
+public class ProbeBridge : MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if (Application.absoluteURL == null || Application.absoluteURL.IndexOf("#probe", StringComparison.Ordinal) < 0) return;
+        var go = new GameObject("Probe"); DontDestroyOnLoad(go); go.AddComponent<ProbeBridge>();
+    }
+
+    public void Cmd(string line)
+    {
+        try { Debug.Log("[Probe] " + Run((line ?? "").Split(' '))); }
+        catch (Exception e) { Debug.LogError("[Probe] " + e); }
+    }
+
+    static int I(string[] a, int i, int d) => a.Length > i && int.TryParse(a[i], out var v) ? v : d;
+
+    static string Run(string[] a)
+    {
+        var s = GameFlow.State; var w = WorldManager.Instance;
+        switch (a[0])
+        {
+            case "new": GameFlow.NewGame(a.Length > 1 ? a[1] : null, a.Length > 2 ? a[2] : "normal"); return "new";
+            case "map": return "map " + (w != null && w.Transfer(a[1], I(a, 2, -1), I(a, 3, -1), null));
+            case "battle":
+                GameFlow.StartBattle(new EncounterRequest { troopId = a[1], isBoss = a[1].StartsWith("boss") || a[1] == "vice", returnMap = s.mapId, returnX = s.x, returnY = s.y });
+                return "battle " + a[1];
+            case "flag": for (int i = 1; i < a.Length; i++) if (!s.flags.Contains(a[i])) s.flags.Add(a[i]); return "flags " + string.Join(",", s.flags);
+            case "beat": for (int i = 1; i < a.Length; i++) if (!s.beatenBosses.Contains(a[i])) s.beatenBosses.Add(a[i]); return "beaten " + string.Join(",", s.beatenBosses);
+            case "step": s.step = I(a, 1, s.step); return "step " + s.step;
+            case "gold": PartyStore.AddGold(I(a, 1, 0)); return "gold";
+            case "save": return "save " + GameFlow.SaveSlot(I(a, 1, 0));
+            case "load": return "load " + GameFlow.ContinueGame(I(a, 1, 0));
+            case "enc": if (w != null) w.encountersEnabled = a[1] == "1"; return "enc";
+            case "speed": Time.timeScale = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); return "speed " + Time.timeScale;
+            case "tap": WorldInput.PressPadConfirm(); return "tap";
+            case "state":
+                var b = new StringBuilder();
+                b.Append("scene=").Append(SceneManager.GetActiveScene().name).Append(" map=").Append(s.mapId).Append(" pos=").Append(s.x).Append(',').Append(s.y)
+                 .Append(" step=").Append(s.step).Append(" busy=").Append(w != null && w.Busy).Append(" trans=").Append(GameFlow.IsTransitioning)
+                 .Append(" beaten=").Append(string.Join(",", s.beatenBosses)).Append(" flags=").Append(string.Join(",", s.flags));
+                return b.ToString();
+        }
+        return "?" + a[0];
+    }
+}

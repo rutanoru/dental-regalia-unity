@@ -250,6 +250,15 @@ public class BattleHud : MonoBehaviour
         m_cmdList.Open(r => { onChosen?.Invoke(r); }, allowCancel, startIndex);
     }
 
+    /// <summary>TK battle.js inputPhase の パーティ全体の 2択(戦う/逃げる)。取消は できない。0=戦う 1=逃げる。</summary>
+    public void ChoosePartyCommand(Action<int> onChosen)
+    {
+        m_cmdTitle.text = "";
+        m_cmd.gameObject.SetActive(true);
+        m_cmdList.SetItems(new[] { new MenuEntry("戦う"), new MenuEntry("逃げる") });
+        m_cmdList.Open(r => { onChosen?.Invoke(r); }, false, 0);
+    }
+
     public void HideCommand() { m_cmdList.Close(); m_cmd.gameObject.SetActive(false); }
 
     // ================= 敵選択 =================

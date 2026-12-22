@@ -40,7 +40,6 @@
    "imageW": 322,
    "imageH": 360,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "U_jk",
     0
@@ -86,7 +85,6 @@
    "imageW": 218,
    "imageH": 360,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "U_drd",
     0
@@ -130,11 +128,13 @@
     "ml": 19
    },
    "image": "enemies/b02_bone",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 316,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_setra",
+    0
+   ]
   },
   {
    "index": 3,
@@ -174,11 +174,13 @@
     "ml": 25
    },
    "image": "enemies/b03_golem",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 332,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_titan",
+    0
+   ]
   },
   {
    "index": 4,
@@ -217,11 +219,13 @@
     "ml": 31
    },
    "image": "enemies/b04_snake",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 353,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_hydra",
+    0
+   ]
   },
   {
    "index": 5,
@@ -262,16 +266,18 @@
     "ml": 37
    },
    "image": "enemies/b05_dragon",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 383,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_glacia",
+    0
+   ]
   },
   {
    "index": 6,
    "file": "b06_dragon",
-   "name": "骨竜ボーンドラゴン",
+   "name": "骨竜ボルカース",
    "fam": "dragon",
    "pal": 5,
    "reg": 6,
@@ -306,11 +312,13 @@
     "ml": 43
    },
    "image": "enemies/b06_dragon",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 374,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_bdrag2",
+    0
+   ]
   },
   {
    "index": 7,
@@ -351,11 +359,13 @@
     "ml": 49
    },
    "image": "enemies/b07_demon",
-   "imageW": 208,
-   "imageH": 208,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 333,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_abyss",
+    0
+   ]
   },
   {
    "index": 8,
@@ -400,7 +410,6 @@
    "imageW": 256,
    "imageH": 360,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "U_kr1",
     0
@@ -449,7 +458,6 @@
    "imageW": 326,
    "imageH": 360,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "U_kr2",
     0
@@ -496,11 +504,13 @@
     "ml": 98
    },
    "image": "enemies/b10_eye",
-   "imageW": 240,
-   "imageH": 240,
-   "procedural": true,
-   "inArtMap": false,
-   "art": null
+   "imageW": 330,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "n_zero",
+    0
+   ]
   }
  ],
  "byRegion": [
@@ -536,7 +546,7 @@
   },
   {
    "region": 6,
-   "boss": "骨竜ボーンドラゴン",
+   "boss": "骨竜ボルカース",
    "bossIndex": 6
   },
   {
@@ -554,5 +564,73 @@
    "boss": "虚無の王ゼロ",
    "bossIndex": 10
   }
- ]
+ ],
+ "extra": {
+  "kidCrow": {
+   "file": "kid_crow",
+   "note": "kinri_story.js CROW(禁裏の森のボス)+ NKD の補正",
+   "name": "ヤミガラス",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 0,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "double",
+    "atk",
+    "glare",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 8,
+   "atkM": 1,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5,
+   "image": "enemies/kid_crow",
+   "imageW": 393,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "06_DarkCrow_hi",
+    0
+   ]
+  },
+  "vice": {
+   "file": "b_vice",
+   "note": "nakama.js VX.BOSS(黒槍のヴァイス)",
+   "name": "黒槍のヴァイス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 7,
+   "ml": 52,
+   "acts": [
+    "atk",
+    "vxThrust",
+    "vxThrust",
+    "double",
+    "vxFlame",
+    "vxMist",
+    "vxStare",
+    "howl"
+   ],
+   "boss": true,
+   "hpM": 9.5,
+   "atkM": 1.18,
+   "expM": 9,
+   "goldM": 5,
+   "size": 5,
+   "resist": [
+    "dark"
+   ],
+   "image": "enemies/b_vice",
+   "imageW": 242,
+   "imageH": 320,
+   "procedural": false,
+   "art": [
+    "07b_BlackKnight",
+    0
+   ]
+  }
+ }
 }

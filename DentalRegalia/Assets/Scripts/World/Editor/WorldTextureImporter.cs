@@ -4,15 +4,15 @@ using UnityEngine;
 namespace DentalRegalia.World.EditorTools
 {
     /// <summary>
-    /// マップと歩行シートの PNG をドット絵向けに取り込む(Point・無圧縮・ミップ無し・2の累乗に伸ばさない)。
-    /// 対象: Assets/Resources/TK/maps/, Assets/Resources/TK/chars/, Assets/Resources/WorldTest/
+    /// 歩行シートの PNG をドット絵向けに取り込む(Point・無圧縮・ミップ無し・2の累乗に伸ばさない)。
+    /// 対象: Assets/Resources/TK/chars/, Assets/Resources/WorldTest/(マップの絵は .drmp の中にあり、実行時に読む)
     /// </summary>
     public class WorldTextureImporter : AssetPostprocessor
     {
         static bool Target(string path)
         {
             path = path.Replace('\\', '/');
-            return path.StartsWith("Assets/Resources/TK/maps/") || path.StartsWith("Assets/Resources/TK/chars/")
+            return path.StartsWith("Assets/Resources/TK/chars/")
                 || path.StartsWith("Assets/Resources/WorldTest/");
         }
 

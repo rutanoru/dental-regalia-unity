@@ -1,5 +1,5 @@
 {
- "note": "GD.MONSTERS。stats は GD.monStats() の計算結果。image は Resources/TK からのパス(拡張子なし)。procedural=true は手続き描画(SPR.monster)",
+ "note": "GD.MONSTERS(最新 TK)。stats は GD.monStats()。image は Resources/TK からのパス(拡張子なし)",
  "monsters": [
   {
    "index": 0,
@@ -32,7 +32,6 @@
    "imageW": 250,
    "imageH": 171,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "02_Slime",
     0
@@ -71,7 +70,6 @@
    "imageW": 250,
    "imageH": 168,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_bat",
     0
@@ -110,7 +108,6 @@
    "imageW": 193,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "01_Goblin",
     0
@@ -149,7 +146,6 @@
    "imageW": 203,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_mush",
     330
@@ -188,7 +184,6 @@
    "imageW": 247,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_hawk",
     0
@@ -226,7 +221,6 @@
    "imageW": 250,
    "imageH": 185,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_slime2",
     0
@@ -265,7 +259,6 @@
    "imageW": 209,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_gsnake",
     0
@@ -304,7 +297,6 @@
    "imageW": 171,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_treant",
     0
@@ -344,7 +336,6 @@
    "imageW": 173,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "04_Werewolf",
     0
@@ -383,7 +374,6 @@
    "imageW": 250,
    "imageH": 182,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_spider",
     0
@@ -422,7 +412,6 @@
    "imageW": 203,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_mush",
     120
@@ -461,7 +450,6 @@
    "imageW": 185,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_neye",
     0
@@ -500,7 +488,6 @@
    "imageW": 250,
    "imageH": 171,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "02_Slime",
     135
@@ -539,7 +526,6 @@
    "imageW": 245,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_dsnake",
     0
@@ -578,7 +564,6 @@
    "imageW": 135,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "03_Skeleton",
     0
@@ -617,7 +602,6 @@
    "imageW": 219,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_scorp",
     0
@@ -656,7 +640,6 @@
    "imageW": 215,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "14_Harpy",
     0
@@ -696,7 +679,6 @@
    "imageW": 220,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": false,
    "art": null
   },
   {
@@ -734,7 +716,6 @@
    "imageW": 165,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_blaze",
     0
@@ -774,7 +755,6 @@
    "imageW": 250,
    "imageH": 171,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "02_Slime",
     180
@@ -814,7 +794,6 @@
    "imageW": 250,
    "imageH": 168,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_batf",
     0
@@ -853,7 +832,6 @@
    "imageW": 224,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_rgolem",
     0
@@ -893,7 +871,6 @@
    "imageW": 247,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_hawkf",
     0
@@ -934,7 +911,6 @@
    "imageW": 198,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_lava",
     0
@@ -973,7 +949,6 @@
    "imageW": 190,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_mud",
     0
@@ -1012,7 +987,6 @@
    "imageW": 195,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "09_Medusa",
     0
@@ -1051,7 +1025,6 @@
    "imageW": 203,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_mush",
     0
@@ -1090,7 +1063,6 @@
    "imageW": 158,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_swamp",
     0
@@ -1130,7 +1102,6 @@
    "imageW": 198,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": false,
    "art": null
   },
   {
@@ -1166,7 +1137,6 @@
    "imageW": 228,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "15_Arachne",
     0
@@ -1207,7 +1177,6 @@
    "imageW": 250,
    "imageH": 171,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "02_Slime",
     315
@@ -1248,7 +1217,6 @@
    "imageW": 173,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": false,
    "art": null
   },
   {
@@ -1287,8 +1255,10 @@
    "imageW": 220,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": false,
-   "art": null
+   "art": [
+    "n_koori",
+    0
+   ]
   },
   {
    "index": 33,
@@ -1325,7 +1295,6 @@
    "imageW": 192,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_frost",
     0
@@ -1366,7 +1335,6 @@
    "imageW": 197,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_iceogre",
     0
@@ -1406,7 +1374,6 @@
    "imageW": 247,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_hawk",
     180
@@ -1445,7 +1412,6 @@
    "imageW": 168,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_pirate",
     0
@@ -1484,7 +1450,6 @@
    "imageW": 198,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "13_Dullahan",
     60
@@ -1523,7 +1488,6 @@
    "imageW": 209,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "16_Chimera",
     0
@@ -1562,7 +1526,6 @@
    "imageW": 250,
    "imageH": 195,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_seye",
     0
@@ -1601,7 +1564,6 @@
    "imageW": 250,
    "imageH": 208,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_wyv",
     0
@@ -1641,7 +1603,6 @@
    "imageW": 249,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "05_Demon",
     0
@@ -1681,7 +1642,6 @@
    "imageW": 220,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "10_DarkElf",
     0
@@ -1720,7 +1680,6 @@
    "imageW": 228,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_garg",
     0
@@ -1759,7 +1718,6 @@
    "imageW": 204,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "08_Vampire",
     0
@@ -1799,7 +1757,6 @@
    "imageW": 201,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "11_Minotaur",
     0
@@ -1838,7 +1795,6 @@
    "imageW": 248,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_bdrag",
     0
@@ -1877,7 +1833,6 @@
    "imageW": 198,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "13_Dullahan",
     0
@@ -1917,7 +1872,6 @@
    "imageW": 188,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_fire",
     0
@@ -1956,7 +1910,6 @@
    "imageW": 250,
    "imageH": 171,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "02_Slime",
     225
@@ -1996,7 +1949,6 @@
    "imageW": 167,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_mlord",
     0
@@ -2035,7 +1987,6 @@
    "imageW": 210,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_drake",
     0
@@ -2074,7 +2025,6 @@
    "imageW": 192,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_robot",
     0
@@ -2114,7 +2064,6 @@
    "imageW": 148,
    "imageH": 210,
    "procedural": false,
-   "inArtMap": true,
    "art": [
     "n_deye",
     0
@@ -2154,7 +2103,6 @@
   "imageW": 250,
   "imageH": 171,
   "procedural": false,
-  "inArtMap": false,
   "art": null
  },
  "eacts": {

@@ -1,0 +1,31 @@
+{
+ "_note": "名前が役目だけの人(generic)や、顔の表に無い人が最初の話し手のとき、話しかけた相手の歩行の種類(spr.kind)から顔を決める(nakama.js parseSpeaker の差し替え)。kind → 顔キー",
+ "kinds": {
+  "student1": "SF_Actor1_0",
+  "student2": "SF_Actor1_1",
+  "student3": "SF_Actor1_6",
+  "student4": "SF_Actor1_4",
+  "t1": "SF_Actor2_0",
+  "t2": "SF_Actor2_1",
+  "t3": "SF_Actor2_2",
+  "t4": "SF_Actor2_4",
+  "t5": "SF_Actor2_0",
+  "t6": "SF_Actor2_7",
+  "t7": "SF_Actor3_0",
+  "t8": "SF_Actor3_1",
+  "t9": "SF_Actor3_2",
+  "t10": "SF_Actor3_6"
+ },
+ "generic": [
+  "学生",
+  "兵士",
+  "学院生",
+  "寮生",
+  "騎士",
+  "近衛騎士",
+  "古参兵",
+  "負傷兵"
+ ],
+ "genericPrefix": "^(非番の|新入りの|見張りの|年寄りの)\\s*",
+ "rule": "name が {H}/NAME_FACE にあればそれ。無ければ generic か prefix 一致なら kinds[spr.kind](無ければ顔なし)。そうでなく 顔が無く、その会話の最初の話し手なら kinds[spr.kind]"
+}

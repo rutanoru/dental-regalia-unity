@@ -27,7 +27,7 @@ public static class GameOptions
         {
             if (s_data == null)
             {
-                try { s_data = PlayerPrefs.HasKey(Key) ? JsonUtility.FromJson<GameOptionsData>(PlayerPrefs.GetString(Key)) : null; } catch { s_data = null; }
+                try { s_data = SaveStore.HasKey(Key) ? JsonUtility.FromJson<GameOptionsData>(SaveStore.GetString(Key)) : null; } catch { s_data = null; }
                 if (s_data == null) s_data = new GameOptionsData();
             }
             return s_data;
@@ -36,8 +36,8 @@ public static class GameOptions
 
     public static void Save()
     {
-        PlayerPrefs.SetString(Key, JsonUtility.ToJson(Data));
-        PlayerPrefs.Save();
+        SaveStore.SetString(Key, JsonUtility.ToJson(Data));
+        SaveStore.Save();
         Changed?.Invoke();
     }
 

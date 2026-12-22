@@ -1,0 +1,246 @@
+// 記録 (rec_main.json, rec_extra.json) を 整理して Unity の Assets/Resources/Story/story_events.json を 作る
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const TK = '/home/user/work/dr_tk';
+const OUT = '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Story/story_events.json';
+const main = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_main.json'), 'utf8'));
+const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_extra.json'), 'utf8'));
+const info = extra.info;
+const kid = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_kid.json'), 'utf8'));
+
+// ---- TK の 文を ソースから そのまま 取り出す(JS の 文字列リテラルを 評価) ----
+const src = (f) => fs.readFileSync(path.join(TK, f), 'utf8');
+function lit(file, before) {
+  const s = src(file); const i = s.indexOf(before); if (i < 0) throw new Error('not found: ' + before);
+  let j = s.indexOf("'", i); // 最初の ' から
+  let k = j + 1; while (k < s.length) { if (s[k] === '\\') { k += 2; continue; } if (s[k] === "'") break; k++; }
+  return { text: eval(s.slice(j, k + 1)), file, line: s.slice(0, j).split('\n').length };
+}
+const T = {
+  barrier0: lit('js/main.js', "async function barrierMsg() { await say(CUR.r === 0 && !S.flags.boss0 ? "),
+  tower: lit('js/main.js', "else { await say('白くそびえる"),
+  castleNoSword: lit('js/main.js', "if (!S.flags.sword) { await say("),
+  stairsLocked: lit('js/nakama.js', "if (!F.clear) { await say('地下へ 続く 階段だ。"),
+  dunExit: lit('js/main.js', "touch: async () => { if (await confirmYN("),
+  kinriAsk: lit('js/kinri_story.js', "if (seen && !(await confirmYN("),
+};
+// barrierMsg の 2つ目(テンプレート文字列)
+{
+  const s = src('js/main.js'); const a = s.indexOf("消えるかもしれない。' : `") + "消えるかもしれない。' : ".length; const b = s.indexOf('`', a + 1);
+  T.barrier = { text: s.slice(a + 1, b).replace(/\\n/g, '\n'), file: 'js/main.js', line: s.slice(0, a).split('\n').length };
+}
+// 幼いころの 序章の 引きつぎの 文(テンプレート文字列そのまま。Unity が ${...} を 埋める)
+function tpl(file, before, endMark) {
+  const s = src(file); const i = s.indexOf(before); if (i < 0) throw new Error('not found: ' + before);
+  const a = i + before.length; const b = s.indexOf(endMark, a); if (b < 0) throw new Error('end not found');
+  return { text: s.slice(a, b).replace(/\\n/g, '\n').replace(/\\f/g, '\f'), file, line: s.slice(0, a).split('\n').length };
+}
+T.kidCarry = tpl('js/kinri_story.js', 'if (c) { delete S.kidCarry; await say(`', '`); }');
+T.ganzCarry = tpl('js/kinri_story.js', "const c = KS.ganzCarry; KS.ganzCarry = null; return t + `", '`; }]);');
+for (const k in T) if (!T[k] || !T[k].text) throw new Error('text missing ' + k);
+
+// ---- 操作列の 整理 ----
+const DROP = new Set(['toast']);
+function clean(ops) {
+  const out = [];
+  for (const o of ops) {
+    if (DROP.has(o.op)) continue;
+    if (o.op === 'se' && o.n === 'cursor') continue;   // 登場人物の 吹き出しの 音(演技は 移さない)
+    if (o.op === 'flag' && o.v !== null && typeof o.v === 'object') continue;   // qx 等(クエストの 入れ物)
+    if (o.op === 'choice') { out.push(Object.assign({}, o, { branches: o.branches.map(clean) })); continue; }
+    if (o.op === 'battle') {
+      const e = o.enemies.map(x => x.name);
+      let troop = '';
+      const bi = o.enemies.length === 1 ? (o.enemies[0].boss >= 0 ? o.enemies[0].boss : info.bossNames.indexOf(o.enemies[0].name)) : -1;
+      const URA = { '門送りの祖 ガイウス': 'ura:gaius', '齲蝕神カリエス': 'ura:c1', '齲蝕神カリエス〈冠〉': 'ura:c2', '齲蝕神カリエス〈真〉': 'ura:c3', '黒槍のヴァイス': 'vice' };
+      if (bi >= 0) troop = 'boss' + bi; else if (URA[e[0]]) troop = URA[e[0]];
+      out.push({ op: 'battle', boss: o.boss, troopId: troop, enemies: e, r: o.r, bgm: o.bgm });
+      continue;
+    }
+    out.push(o);
+  }
+  return out;
+}
+const J = (o) => JSON.stringify(o);
+// 選択肢の 枝の 共通の 後半を 外へ 出す
+function hoist(ops) {
+  const out = [];
+  for (const o of ops) {
+    if (o.op !== 'choice') { out.push(o); continue; }
+    const br = o.branches.map(hoist);
+    let n = 0; const min = Math.min(...br.map(b => b.length));
+    while (n < min && br.every(b => J(b[b.length - 1 - n]) === J(br[0][br[0].length - 1 - n]))) n++;
+    const tail = n ? br[0].slice(br[0].length - n) : [];
+    out.push(Object.assign({}, o, { branches: br.map(b => b.slice(0, b.length - n)) }));
+    out.push(...tail);
+  }
+  return out;
+}
+// menuPick(TK の while ループの 選択)を menu に まとめる。plan = [0,0,1,1,2]
+function menus(ops) {
+  const out = []; let i = 0;
+  while (i < ops.length) {
+    const o = ops[i];
+    if (o.op === 'choice') { out.push(Object.assign({}, o, { branches: o.branches.map(menus) })); i++; continue; }
+    if (o.op !== 'menuPick') { out.push(o); i++; continue; }
+    const idx = []; for (let k = i; k < ops.length; k++) if (ops[k].op === 'menuPick') idx.push(k);
+    if (idx.length !== 5) throw new Error('menu picks ' + idx.length);
+    const seg = (a) => ops.slice(idx[a] + 1, idx[a + 1]);
+    out.push({ op: 'menu', q: o.q, opts: o.opts, exit: 2, first: [seg(0), seg(2), []], repeat: [seg(1), seg(3), []] });
+    i = idx[4] + 1;
+  }
+  return out;
+}
+const stripMap = (ops) => (ops[0] && ops[0].op === 'map' ? ops.slice(1) : ops);
+// 聖剣の 生まれ変わり(装備の 付けかえ)を 1つの 操作に
+function holy(ops) {
+  const out = []; let skip = false;
+  for (const o of ops) {
+    if (o.op === 'flag' && o.k === 'gzm') { out.push(o, { op: 'holyForge', note: 'nakama.js forge(): holyImp→granzyme(装備中でも袋でも)、perforin をソルト(いなければリン)に' }); skip = true; continue; }
+    if (skip && o.op === 'equip') continue;
+    skip = false; out.push(o);
+  }
+  return out;
+}
+
+const S = {};
+const add = (id, ops, meta) => { S[id] = Object.assign({ id }, meta || {}, { ops }); };
+for (const [id, s] of Object.entries(main.scripts)) {
+  let ops = clean(s.ops);
+  if (/^enter_|^town/.test(id)) ops = stripMap(ops);
+  if (id === 'boss8') ops = menus(ops);
+  if (id === 'enter_D8_2') ops = holy(ops);
+  add(id, hoist(ops), { from: s.trigger });
+}
+for (const [id, s] of Object.entries(extra.scripts)) add(id, hoist(clean(s.ops)), { from: s.trigger });
+// 王都 段階11(蝕の日の あと、国王との 再会だけが 残った とき): boss5 の 王都へ 移った 後の 部分(TK: townArrival r0 q11 → kingReunion)
+{
+  const b5 = S.boss5.ops; const i = b5.findIndex(o => o.op === 'map' && o.id === 'T0');
+  add('town0_s11', b5.slice(i + 1), { from: 'derived: boss5 の kingReunion 部分(main.js townArrival r===0&&q===11)' });
+}
+// 王城の 地下の 階段:2回目からは 問いだけ / クリア前は 鎖
+{
+  const cs = S.castle_stairs.ops; add('castle_stairs_again', cs.filter(o => o.op === 'choice'), { from: 'derived: castle_stairs の 問いだけ(ura_intro 済み)' });
+  add('castle_stairs_locked', [{ op: 'say', t: T.stairsLocked.text }], { from: `${T.stairsLocked.file}:${T.stairsLocked.line}` });
+  add('castle_nosword', [{ op: 'say', t: T.castleNoSword.text }], { from: `${T.castleNoSword.file}:${T.castleNoSword.line}` });
+}
+
+// ---- 幼いころの 序章〈禁裏の森〉(rec_kid.json) ----
+const KTROOP = { kid_puru: 'kid:puruFoes', kid_grin: 'kid:grin', kid_iwao: 'kid:iwao', kid_lux: 'kid:lux', kid_crow: 'kid:crow' };
+function kidClean(id, ops) {
+  ops = clean(ops).map(o => {
+    if (o.op === 'party') return o.lv ? { op: 'kparty', ids: o.ids, lv: o.lv } : null;   // S.party を 直接 書きかえる 場面
+    if (o.op === 'battle') return Object.assign({}, o, { troopId: KTROOP[id] || (/^kid_rot/.test(id) ? 'kid:rot' : o.troopId) });
+    return o;
+  }).filter(Boolean);
+  return ops;
+}
+const KS = {};
+for (const [id, sc] of Object.entries(kid.scripts)) KS[id] = kidClean(id, sc.ops);
+// 引きつぎの 文(数は Unity が 入れる)
+{
+  const o = KS.kid_crow; const i = o.findIndex(x => x.op === 'say' && /^……森で 過ごした/.test(x.t));
+  if (i < 0) throw new Error('kidCarry say not found');
+  o.splice(i, o.length - i, { op: 'kidCarry', note: 'kinri_story.js:902 finishKid の S.kidCarry(Lv・森で 得た お金)' });
+}
+add('kid_opening', hoist(KS.kid_opening), { from: 'kinri_story.js:875 prologue(幼いころ)→ sceneCapital → toForest' });
+for (const id of ['kid_puru', 'kid_yata', 'kid_grin', 'kid_pokkleTalk', 'kid_pokkle', 'kid_rot_look', 'kid_iwao_sleep', 'kid_iwao', 'kid_egg_cold', 'kid_egg', 'kid_rune_lit', 'kid_ciel', 'kid_lux_wait', 'kid_lux', 'kid_crow'])
+  add(id, hoist(KS[id]), { from: 'nk_data.js SCENE / kinri_story.js kinEvents・crowEvent' });
+// しずく・光る 石:何個目かで 文が 変わり、どれを 倒したかの 旗が 付く → (個数 × 位置) の 台本に 分ける
+for (let n = 1; n <= 3; n++) for (let i = 0; i < 3; i++) {
+  add(`kid_rot_n${n}_i${i}`, KS['kid_rot_n' + n].map(o => (o.op === 'flag' && /^nk_rot_\d$/.test(o.k)) ? { op: 'flag', k: 'nk_rot_' + i, v: true } : o), { from: 'nk_data.js:374 S.rot(' + n + '個目)' });
+  add(`kid_rune_n${n}_i${i}`, KS['kid_rune_n' + n].map(o => (o.op === 'flag' && /^nk_rune\d$/.test(o.k)) ? { op: 'flag', k: 'nk_rune' + i, v: true } : o), { from: 'nk_data.js:393 S.rune(' + n + '個目)' });
+}
+// 階に 着いた(下り 階段の 後):移動を 除いた 部分
+for (const f of ['K1', 'K2', 'K3']) { const nx = kid.info.floors[f].next; add('kid_arrive_' + nx, stripMap(KS['kid_' + f + '_down']), { from: 'kinri_story.js:486 arrive / nk_data.js NKD.ARRIVE' }); }
+
+// ---- きっかけ(TK の 条件を そのまま 書いた 表) ----
+const TR = [];
+TR.push({ script: 'opening', on: 'newgame', src: 'main.js prologue / shinen.js:708 / kinri_story.js:875(禁裏の森 済み扱い)' });
+TR.push({ script: 'enter_F0_masha', on: 'enter', map: 'F0', flags: ['prologue'], notFlags: ['mashaJoin'], src: 'main.js:185 onMapEnter → npc2.js:136 mashaRescue' });
+const TA = [[1, 1], [2, 3], [3, 5], [4, 7], [5, 9], [6, 12], [7, 14], [3, 16], [0, 11]];
+for (const [r, q] of TA) TR.push({ script: `town${r}_s${q}`, on: 'enter', map: 'T' + r, step: q, src: 'main.js:188 townArrival / shinen.js:739 / nakama.js:579,4962' });
+TR.push({ script: 'enter_D8_2', on: 'enter', map: 'D8_2', flags: ['sword'], notFlags: ['gzm', 'clear'], src: 'nakama.js:3328 (聖剣グランザイム awaken)' });
+TR.push({ script: 'vx_road', on: 'enter', mapPrefix: 'F', step: 17, flags: ['sword'], notFlags: ['vxJoin'], src: 'nakama.js:590 (黒槍に 負けた 後)' });
+for (const u of ['U0', 'U1', 'U2', 'U3', 'U4', 'U5']) TR.push({ script: 'enter_' + u, on: 'enter', map: u, notFlags: ['ura_in_' + u], src: 'nakama.js:2971 arrive' });
+for (const e of info.EDATA) TR.push({ script: 'dir_' + e.id, on: 'enter', map: e.where, minStep: e.minStep, maxStep: e.maxStep == null ? 99 : e.maxStep, party: e.party, flags: ['prologue'].concat(e.clear ? ['clear'] : []), notFlags: ['evd_' + e.id, 'kid'], setFlag: 'evd_' + e.id, low: true, src: 'nakama.js:4846 DIRECTOR.check' });
+for (let r = 0; r <= 7; r++) TR.push({ script: 'boss' + r, on: 'boss', boss: r, notFlags: ['boss' + r], src: 'shinen.js:725 bossEvent' });
+TR.push({ script: 'boss8', on: 'boss', boss: 8, notFlags: ['boss8'], src: 'nakama.js:604 / shinen.js:481 finalBoss → ending' });
+TR.push({ script: 'boss9', on: 'boss', boss: 9, notFlags: ['towerClear'], src: 'shinen.js:725 bossEvent(9) 虚無の王ゼロ' });
+TR.push({ script: 'castle_stairs_locked', on: 'event', map: 'I0_castle', x: 17, y: 8, notFlags: ['clear'], src: 'nakama.js:2928 castleStairs' });
+TR.push({ script: 'castle_stairs', on: 'event', map: 'I0_castle', x: 17, y: 8, flags: ['clear'], notFlags: ['ura_intro'], src: 'nakama.js:2928 castleStairs' });
+TR.push({ script: 'castle_stairs_again', on: 'event', map: 'I0_castle', x: 17, y: 8, flags: ['clear', 'ura_intro'], src: 'nakama.js:2928 castleStairs' });
+TR.push({ script: 'ura_U2_vx', on: 'event', map: 'U2', spr: 'vx', notFlags: ['ura_gaius'], src: 'nakama.js:3016 gaiusEvent' });
+TR.push({ script: 'ura_U4_luna', on: 'event', map: 'U4', spr: 'ura', notFlags: ['ura_lilia'], src: 'nakama.js:3042 liliaEvent' });
+TR.push({ script: 'ura_U5_king', on: 'event', map: 'U5', boss: true, notFlags: ['ura_clear'], src: 'nakama.js:3069 kingEvent' });
+TR.push({ script: 'ura_exit', on: 'event', map: 'U5', x: 18, y: 16, circle: true, flags: ['ura_clear'], src: 'nakama.js:2998 (U5 exitAt 18,16 は TK getMap("U5") の 実行時の 値)' });
+
+// 幼いころの 序章
+{
+  const M = kid.info.maps;
+  const ev = (script, map, p, flags, notFlags, src) => TR.push({ script, on: 'event', map, x: p.x, y: p.y, flags: flags || [], notFlags: notFlags || [], src });
+  ev('kid_puru', 'K1', M.K1.nk.puru, [], ['nk_puru'], 'nk_data.js:321');
+  ev('kid_yata', 'K1', M.K1.nk.yata, [], ['nk_yata'], 'nk_data.js:338');
+  ev('kid_grin', 'K2', M.K2.nk.grin, [], ['nk_grin'], 'nk_data.js:350');
+  ev('kid_pokkle', 'K2', M.K2.nk.pokkle, ['nk_rot_0', 'nk_rot_1', 'nk_rot_2'], ['nk_pokkle'], 'nk_data.js:366,383');
+  ev('kid_pokkleTalk', 'K2', M.K2.nk.pokkle, [], ['nk_pokkle'], 'nk_data.js:366');
+  const subsets = (arr) => arr.reduce((a, x) => a.concat(a.map(s => s.concat([x]))), [[]]);
+  M.K2.nk.rot.forEach((p, i) => {
+    ev('kid_rot_look', 'K2', p, [], ['nk_pokkleAsk'], 'nk_data.js:374');
+    const others = [0, 1, 2].filter(k => k !== i);
+    for (const sub of subsets(others)) ev(`kid_rot_n${sub.length + 1}_i${i}`, 'K2', p, ['nk_pokkleAsk'].concat(sub.map(k => 'nk_rot_' + k)), ['nk_rot_' + i].concat(others.filter(k => !sub.includes(k)).map(k => 'nk_rot_' + k)), 'nk_data.js:374');
+  });
+  M.K3.nk.rune.forEach((p, i) => {
+    ev('kid_rune_lit', 'K3', p, ['nk_rune' + i], [], 'nk_data.js:393');
+    const others = [0, 1, 2].filter(k => k !== i);
+    for (const sub of subsets(others)) ev(`kid_rune_n${sub.length + 1}_i${i}`, 'K3', p, sub.map(k => 'nk_rune' + k), ['nk_rune' + i].concat(others.filter(k => !sub.includes(k)).map(k => 'nk_rune' + k)), 'nk_data.js:393');
+  });
+  ev('kid_iwao', 'K3', M.K3.nk.iwao, ['nk_rune0', 'nk_rune1', 'nk_rune2'], ['nk_iwao'], 'nk_data.js:402');
+  ev('kid_iwao_sleep', 'K3', M.K3.nk.iwao, [], ['nk_iwao'], 'nk_data.js:402');
+  ev('kid_egg', 'K3', M.K3.nk.egg, ['nk_iwao'], ['nk_kohaku'], 'nk_data.js:416');
+  ev('kid_egg_cold', 'K3', M.K3.nk.egg, [], ['nk_iwao'], 'nk_data.js:416');
+  ev('kid_ciel', 'K0', M.K0.nk.ciel, [], ['nk_ciel'], 'nk_data.js:431');
+  for (const p of [M.K0.nk.lux, M.K0.nk.lux2]) { ev('kid_lux', 'K0', p, ['nk_ciel'], ['nk_lux'], 'nk_data.js:446'); ev('kid_lux_wait', 'K0', p, [], ['nk_ciel'], 'kinri_story.js:448'); }
+  ev('kid_crow', 'K0', M.K0.bossAt, [], ['kinCrow'], 'kinri_story.js:715 crowEvent');
+  // 下り 階段:その 階の 出来事が 済むまで 進めない(NKD.gateLine の 文)
+  for (const f of ['K1', 'K2', 'K3']) {
+    const d = M[f].down; for (const k of kid.info.floors[f].key) TR.push({ text: kid.info.gate[f][k], on: 'event', map: f, x: d.x, y: d.y, notFlags: ['nk_' + k], src: 'nk_data.js:277 gateLine / kinri_story.js:497' });
+    const nx = kid.info.floors[f].next; TR.push({ script: 'kid_arrive_' + nx, on: 'enter', map: nx, flags: ['kid'], notFlags: ['nk_in_' + nx], src: 'kinri_story.js:486 arrive' });
+  }
+}
+
+// ---- 通行止め・移動 ----
+const blocks = [];
+for (const b of info.barriers) blocks.push({ map: b.map, x: b.x, y: b.y, w: 1, h: 1, unlessFlag: 'boss' + b.boss, text: b.boss === 0 ? T.barrier0.text : T.barrier.text, kind: 'barrier', src: 'main.js:33 buildEvents / main.js:76 barrierMsg' });
+const F7 = info.fields.F7, F0 = info.fields.F0;
+blocks.push({ map: 'F7', x: F7.castle.x, y: F7.castle.y, w: 2, h: 2, unlessFlag: 'sword', script: 'castle_nosword', kind: 'castle', src: 'main.js:112,421 castleGate' });
+blocks.push({ map: 'F0', x: F0.tower.x, y: F0.tower.y, w: 1, h: 2, minStep: 18, text: T.tower.text, kind: 'tower', src: 'main.js:113' });
+const gates = [
+  { map: 'F7', x: F7.castle.x, y: F7.castle.y, w: 2, h: 2, to: { map: 'D8_0', x: info.D8_0.x, y: info.D8_0.y, dir: 'down' }, firstScript: 'castle_gate', firstFlag: 'gateCut', src: 'main.js:112 / 421 castleGate' },
+  { map: 'F0', x: F0.tower.x, y: F0.tower.y, w: 1, h: 2, to: { map: 'D9_0', x: info.D9_0.x, y: info.D9_0.y, dir: 'down' }, minStep: 18, src: 'main.js:113' }
+];
+// 迷宮の 出口の 魔法陣(ボスを 倒すと 現れる)
+const exits = [];
+for (const [id, d] of Object.entries(info.dungeons)) {
+  if (!d.exitAt) continue; const r = +id.slice(1, id.indexOf('_'));
+  const f = r === 9 ? 'F0' : r === 8 ? 'F7' : 'F' + r; const fd = info.fields[f]; const p = r === 9 ? fd.tower : r === 8 ? fd.castle : fd.dun;
+  exits.push({ map: id, x: d.exitAt.x, y: d.exitAt.y, flag: 'boss' + r, q: T.dunExit.text, to: { map: f, x: p.x, y: p.y + 2, dir: 'down' }, src: 'main.js:70,125 leaveDungeon' });
+}
+
+const STORY = info.STORY;
+const out = {
+  note: 'TK(dr_tk)を Playwright で 実行し、say/narrate/選択/加入/段階/旗 を 記録した 台本(Assets/Scripts/Story/Tools~ の rec_*.js・build_story.js)。文は TK の 表示どおり(fmt 後。{H} は主人公名。カリオス→カリオストロ・ボーンドラゴン→ボルカース の 改名済み)。',
+  crownNames: STORY.CROWN_NAMES,
+  steps: STORY.STEPS,
+  synopsis: STORY.SYNOPSIS,
+  partyTalk: STORY.PARTY_TALK,
+  bossNames: info.bossNames,
+  texts: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, { text: v.text, src: `${v.file}:${v.line}` }])),
+  triggers: TR, blocks, gates, exits,
+  scripts: S
+};
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+console.log('scripts', Object.keys(S).length, 'triggers', TR.length, 'bytes', fs.statSync(OUT).size);
+for (const k in T) console.log(k, T[k].file + ':' + T[k].line, JSON.stringify(T[k].text).slice(0, 80));

@@ -1,0 +1,901 @@
+{
+ "item:0": {
+  "kind": "item",
+  "region": 0,
+  "shop": 0,
+  "items": [
+   {
+    "id": "gum",
+    "name": "ポーション",
+    "price": 8
+   },
+   {
+    "id": "gargle",
+    "name": "どくけし",
+    "price": 10
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   }
+  ]
+ },
+ "weapon:0": {
+  "kind": "weapon",
+  "region": 0,
+  "shop": 0,
+  "equips": [
+   {
+    "id": "explorer",
+    "name": "ナイフ",
+    "price": 10
+   },
+   {
+    "id": "tweezer",
+    "name": "ロッド",
+    "price": 40
+   }
+  ]
+ },
+ "armor:0": {
+  "kind": "armor",
+  "region": 0,
+  "shop": 0,
+  "equips": [
+   {
+    "id": "coat",
+    "name": "ぬののふく",
+    "price": 15
+   },
+   {
+    "id": "casey",
+    "name": "レザーアーマー",
+    "price": 70
+   },
+   {
+    "id": "mask",
+    "name": "レザーシールド",
+    "price": 15
+   },
+   {
+    "id": "cap",
+    "name": "かわのぼうし",
+    "price": 20
+   }
+  ]
+ },
+ "item:1": {
+  "kind": "item",
+  "region": 1,
+  "shop": 1,
+  "items": [
+   {
+    "id": "gum",
+    "name": "ポーション",
+    "price": 8
+   },
+   {
+    "id": "gargle",
+    "name": "どくけし",
+    "price": 10
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   }
+  ]
+ },
+ "weapon:1": {
+  "kind": "weapon",
+  "region": 1,
+  "shop": 1,
+  "equips": [
+   {
+    "id": "tweezer",
+    "name": "ロッド",
+    "price": 40
+   },
+   {
+    "id": "scaler",
+    "name": "ブロードソード",
+    "price": 110
+   },
+   {
+    "id": "curette",
+    "name": "ヒーラーのつえ",
+    "price": 90
+   },
+   {
+    "id": "kunai",
+    "name": "クナイ",
+    "price": 90
+   }
+  ]
+ },
+ "armor:1": {
+  "kind": "armor",
+  "region": 1,
+  "shop": 1,
+  "equips": [
+   {
+    "id": "casey",
+    "name": "レザーアーマー",
+    "price": 70
+   },
+   {
+    "id": "scrub",
+    "name": "ブロンズアーマー",
+    "price": 240
+   },
+   {
+    "id": "mask",
+    "name": "レザーシールド",
+    "price": 15
+   },
+   {
+    "id": "smask",
+    "name": "ブロンズシールド",
+    "price": 90
+   },
+   {
+    "id": "cap",
+    "name": "かわのぼうし",
+    "price": 20
+   }
+  ]
+ },
+ "item:2": {
+  "kind": "item",
+  "region": 2,
+  "shop": 2,
+  "items": [
+   {
+    "id": "gum",
+    "name": "ポーション",
+    "price": 8
+   },
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "gargle",
+    "name": "どくけし",
+    "price": 10
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   }
+  ]
+ },
+ "weapon:2": {
+  "kind": "weapon",
+  "region": 2,
+  "shop": 2,
+  "equips": [
+   {
+    "id": "scaler",
+    "name": "ブロードソード",
+    "price": 110
+   },
+   {
+    "id": "curette",
+    "name": "ヒーラーのつえ",
+    "price": 90
+   },
+   {
+    "id": "elevator",
+    "name": "ロングソード",
+    "price": 280
+   },
+   {
+    "id": "waxknife",
+    "name": "ミスリルナイフ",
+    "price": 320
+   },
+   {
+    "id": "kunai",
+    "name": "クナイ",
+    "price": 90
+   }
+  ]
+ },
+ "armor:2": {
+  "kind": "armor",
+  "region": 2,
+  "shop": 2,
+  "equips": [
+   {
+    "id": "scrub",
+    "name": "ブロンズアーマー",
+    "price": 240
+   },
+   {
+    "id": "robe1",
+    "name": "まどうしのローブ",
+    "price": 220
+   },
+   {
+    "id": "smask",
+    "name": "ブロンズシールド",
+    "price": 90
+   },
+   {
+    "id": "headlight",
+    "name": "ブロンズヘルム",
+    "price": 140
+   }
+  ]
+ },
+ "item:3": {
+  "kind": "item",
+  "region": 3,
+  "shop": 3,
+  "items": [
+   {
+    "id": "gum",
+    "name": "ポーション",
+    "price": 8
+   },
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "gargle",
+    "name": "どくけし",
+    "price": 10
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   }
+  ]
+ },
+ "weapon:3": {
+  "kind": "weapon",
+  "region": 3,
+  "shop": 3,
+  "equips": [
+   {
+    "id": "elevator",
+    "name": "ロングソード",
+    "price": 280
+   },
+   {
+    "id": "waxknife",
+    "name": "ミスリルナイフ",
+    "price": 320
+   },
+   {
+    "id": "forceps",
+    "name": "ミスリルソード",
+    "price": 620
+   },
+   {
+    "id": "kukri",
+    "name": "ククリ",
+    "price": 700
+   }
+  ]
+ },
+ "armor:3": {
+  "kind": "armor",
+  "region": 3,
+  "shop": 3,
+  "equips": [
+   {
+    "id": "dispo",
+    "name": "アイアンアーマー",
+    "price": 520
+   },
+   {
+    "id": "robe1",
+    "name": "まどうしのローブ",
+    "price": 220
+   },
+   {
+    "id": "surgical",
+    "name": "ミスリルメイル",
+    "price": 1150
+   },
+   {
+    "id": "smask",
+    "name": "ブロンズシールド",
+    "price": 90
+   },
+   {
+    "id": "n95",
+    "name": "ミスリルシールド",
+    "price": 450
+   },
+   {
+    "id": "headlight",
+    "name": "ブロンズヘルム",
+    "price": 140
+   }
+  ]
+ },
+ "item:4": {
+  "kind": "item",
+  "region": 4,
+  "shop": 4,
+  "items": [
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "gargle",
+    "name": "どくけし",
+    "price": 10
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   },
+   {
+    "id": "fgel",
+    "name": "エーテル",
+    "price": 300
+   }
+  ]
+ },
+ "weapon:4": {
+  "kind": "weapon",
+  "region": 4,
+  "shop": 4,
+  "equips": [
+   {
+    "id": "forceps",
+    "name": "ミスリルソード",
+    "price": 620
+   },
+   {
+    "id": "mirrorRod",
+    "name": "ルーンのつえ",
+    "price": 1300
+   },
+   {
+    "id": "micromotor",
+    "name": "アイスブランド",
+    "price": 1500
+   },
+   {
+    "id": "kukri",
+    "name": "ククリ",
+    "price": 700
+   }
+  ]
+ },
+ "armor:4": {
+  "kind": "armor",
+  "region": 4,
+  "shop": 4,
+  "equips": [
+   {
+    "id": "surgical",
+    "name": "ミスリルメイル",
+    "price": 1150
+   },
+   {
+    "id": "isolate",
+    "name": "ホワイトローブ",
+    "price": 2000
+   },
+   {
+    "id": "n95",
+    "name": "ミスリルシールド",
+    "price": 450
+   },
+   {
+    "id": "loupe",
+    "name": "まどうしのぼうし",
+    "price": 800
+   }
+  ]
+ },
+ "item:5": {
+  "kind": "item",
+  "region": 5,
+  "shop": 5,
+  "items": [
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   },
+   {
+    "id": "fgel",
+    "name": "エーテル",
+    "price": 300
+   },
+   {
+    "id": "hap",
+    "name": "エクスポーション",
+    "price": 600
+   }
+  ]
+ },
+ "weapon:5": {
+  "kind": "weapon",
+  "region": 5,
+  "shop": 5,
+  "equips": [
+   {
+    "id": "micromotor",
+    "name": "アイスブランド",
+    "price": 1500
+   },
+   {
+    "id": "turbineW",
+    "name": "フレイムタン",
+    "price": 2800
+   },
+   {
+    "id": "piezo",
+    "name": "ディフェンダー",
+    "price": 3200
+   },
+   {
+    "id": "mirrorRod",
+    "name": "ルーンのつえ",
+    "price": 1300
+   },
+   {
+    "id": "assassinD",
+    "name": "アサシンダガー",
+    "price": 3000
+   }
+  ]
+ },
+ "armor:5": {
+  "kind": "armor",
+  "region": 5,
+  "shop": 5,
+  "equips": [
+   {
+    "id": "isolate",
+    "name": "ホワイトローブ",
+    "price": 2000
+   },
+   {
+    "id": "ninjaGarb",
+    "name": "くろしょうぞく",
+    "price": 2200
+   },
+   {
+    "id": "leadApron",
+    "name": "ゴールドアーマー",
+    "price": 2500
+   },
+   {
+    "id": "fshield",
+    "name": "ダイヤシールド",
+    "price": 1500
+   },
+   {
+    "id": "loupe",
+    "name": "まどうしのぼうし",
+    "price": 800
+   }
+  ]
+ },
+ "item:6": {
+  "kind": "item",
+  "region": 6,
+  "shop": 6,
+  "items": [
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   },
+   {
+    "id": "fgel",
+    "name": "エーテル",
+    "price": 300
+   },
+   {
+    "id": "hap",
+    "name": "エクスポーション",
+    "price": 600
+   }
+  ]
+ },
+ "weapon:6": {
+  "kind": "weapon",
+  "region": 6,
+  "shop": 6,
+  "equips": [
+   {
+    "id": "turbineW",
+    "name": "フレイムタン",
+    "price": 2800
+   },
+   {
+    "id": "piezo",
+    "name": "ディフェンダー",
+    "price": 3200
+   },
+   {
+    "id": "burner",
+    "name": "トールハンマー",
+    "price": 5200
+   },
+   {
+    "id": "cbctRod",
+    "name": "ウィザードロッド",
+    "price": 5400
+   },
+   {
+    "id": "assassinD",
+    "name": "アサシンダガー",
+    "price": 3000
+   }
+  ]
+ },
+ "armor:6": {
+  "kind": "armor",
+  "region": 6,
+  "shop": 6,
+  "equips": [
+   {
+    "id": "leadApron",
+    "name": "ゴールドアーマー",
+    "price": 2500
+   },
+   {
+    "id": "ninjaGarb",
+    "name": "くろしょうぞく",
+    "price": 2200
+   },
+   {
+    "id": "sterile",
+    "name": "ダイヤアーマー",
+    "price": 5000
+   },
+   {
+    "id": "fshield",
+    "name": "ダイヤシールド",
+    "price": 1500
+   },
+   {
+    "id": "microCrown",
+    "name": "リボン",
+    "price": 3400
+   }
+  ]
+ },
+ "item:7": {
+  "kind": "item",
+  "region": 7,
+  "shop": 7,
+  "items": [
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   },
+   {
+    "id": "fgel",
+    "name": "エーテル",
+    "price": 300
+   },
+   {
+    "id": "hap",
+    "name": "エクスポーション",
+    "price": 600
+   }
+  ]
+ },
+ "weapon:7": {
+  "kind": "weapon",
+  "region": 7,
+  "shop": 7,
+  "equips": [
+   {
+    "id": "laser",
+    "name": "ルーンブレイド",
+    "price": 6400
+   },
+   {
+    "id": "burner",
+    "name": "トールハンマー",
+    "price": 5200
+   },
+   {
+    "id": "cbctRod",
+    "name": "ウィザードロッド",
+    "price": 5400
+   },
+   {
+    "id": "masamune",
+    "name": "まさむね",
+    "price": 7200
+   }
+  ]
+ },
+ "armor:7": {
+  "kind": "armor",
+  "region": 7,
+  "shop": 7,
+  "equips": [
+   {
+    "id": "sterile",
+    "name": "ダイヤアーマー",
+    "price": 5000
+   },
+   {
+    "id": "leadScreen",
+    "name": "イージスのたて",
+    "price": 4200
+   },
+   {
+    "id": "microCrown",
+    "name": "リボン",
+    "price": 3400
+   }
+  ]
+ },
+ "item:8": {
+  "kind": "item",
+  "region": 8,
+  "shop": 7,
+  "items": [
+   {
+    "id": "xgum",
+    "name": "ハイポーション",
+    "price": 60
+   },
+   {
+    "id": "asaliva",
+    "name": "ばんのうやく",
+    "price": 25
+   },
+   {
+    "id": "ticket",
+    "name": "テレポストーン",
+    "price": 25
+   },
+   {
+    "id": "dejonB",
+    "name": "デジョンの書",
+    "price": 30
+   },
+   {
+    "id": "mwash",
+    "name": "せいすい",
+    "price": 40
+   },
+   {
+    "id": "aed",
+    "name": "フェニックスの尾",
+    "price": 500
+   },
+   {
+    "id": "fgel",
+    "name": "エーテル",
+    "price": 300
+   },
+   {
+    "id": "hap",
+    "name": "エクスポーション",
+    "price": 600
+   }
+  ]
+ },
+ "weapon:8": {
+  "kind": "weapon",
+  "region": 8,
+  "shop": 7,
+  "equips": [
+   {
+    "id": "laser",
+    "name": "ルーンブレイド",
+    "price": 6400
+   },
+   {
+    "id": "burner",
+    "name": "トールハンマー",
+    "price": 5200
+   },
+   {
+    "id": "cbctRod",
+    "name": "ウィザードロッド",
+    "price": 5400
+   },
+   {
+    "id": "masamune",
+    "name": "まさむね",
+    "price": 7200
+   }
+  ]
+ },
+ "armor:8": {
+  "kind": "armor",
+  "region": 8,
+  "shop": 7,
+  "equips": [
+   {
+    "id": "sterile",
+    "name": "ダイヤアーマー",
+    "price": 5000
+   },
+   {
+    "id": "leadScreen",
+    "name": "イージスのたて",
+    "price": 4200
+   },
+   {
+    "id": "microCrown",
+    "name": "リボン",
+    "price": 3400
+   }
+  ]
+ }
+}

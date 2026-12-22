@@ -41,7 +41,7 @@ public static class UIModal
         foreach (var go in s_roots) if (go != null) Object.Destroy(go);
         s_roots.Clear();
         s_owners.Clear();
-        GameMenu.ResetState(); ShopService.ResetState(); InnService.ResetState(); ChurchService.ResetState();
+        GameMenu.ResetState(); ShopService.ResetState(); InnService.ResetState(); ChurchService.ResetState(); AcademyService.ResetState();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

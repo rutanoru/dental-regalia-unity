@@ -154,8 +154,8 @@ public static class GameFlow
     const string LastSlotKey = "DR_SAVE_LAST";
 
     /// <summary>どれかの枠にセーブがあるか。</summary>
-    public static bool HasSave { get { for (int i = 0; i < SlotCount; i++) if (PlayerPrefs.HasKey(SlotKey(i))) return true; return false; } }
-    public static bool HasSlot(int slot) => slot >= 0 && slot < SlotCount && PlayerPrefs.HasKey(SlotKey(slot));
+    public static bool HasSave { get { for (int i = 0; i < SlotCount; i++) if (SaveStore.HasKey(SlotKey(i))) return true; return false; } }
+    public static bool HasSlot(int slot) => slot >= 0 && slot < SlotCount && SaveStore.HasKey(SlotKey(slot));
     /// <summary>勝ち/逃げで World に戻るとき自動でセーブする(TK の autoSave 相当)。</summary>
     public static bool AutoSaveAfterBattle = true;
     /// <summary>セーブの直前に呼ばれる(World が位置を、Story が旗を State へ書く等)。</summary>
@@ -175,10 +175,11 @@ public static class GameFlow
         State.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         try
         {
-            PlayerPrefs.SetString(SlotKey(slot), JsonUtility.ToJson(State));
-            if (slot < FileSlots) PlayerPrefs.SetInt(LastSlotKey, slot);
-            PlayerPrefs.Save();   // WebGL では IndexedDB へ書き出される
-            return true;
+            SaveStore.LastWriteFailed = false;
+            SaveStore.SetString(SlotKey(slot), JsonUtility.ToJson(State));
+            if (slot < FileSlots) SaveStore.SetInt(LastSlotKey, slot);
+            SaveStore.Save();
+            return !SaveStore.LastWriteFailed;   // 書けなかった(WebGL の保存領域)ときは false
         }
         catch (Exception e) { Debug.LogWarning("[GameFlow] セーブに失敗: " + e.Message); return false; }
     }
@@ -200,7 +201,7 @@ public static class GameFlow
         if (!HasSlot(slot)) return null;
         try
         {
-            var d = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SlotKey(slot)));
+            var d = JsonUtility.FromJson<SaveData>(SaveStore.GetString(SlotKey(slot)));
             if (d == null) return null;
             if (d.flags == null) d.flags = new List<string>();
             if (d.openedChests == null) d.openedChests = new List<string>();
@@ -224,10 +225,10 @@ public static class GameFlow
     }
 
     /// <summary>TK の LS.get('last')(最後に手動セーブしたファイル)。</summary>
-    public static int LastFileSlot => Mathf.Clamp(PlayerPrefs.GetInt(LastSlotKey, 0), 0, FileSlots - 1);
+    public static int LastFileSlot => Mathf.Clamp(SaveStore.GetInt(LastSlotKey, 0), 0, FileSlots - 1);
 
-    public static void DeleteSave() { for (int i = 0; i < SlotCount; i++) PlayerPrefs.DeleteKey(SlotKey(i)); PlayerPrefs.Save(); }
-    public static void DeleteSlot(int slot) { PlayerPrefs.DeleteKey(SlotKey(slot)); PlayerPrefs.Save(); }
+    public static void DeleteSave() { for (int i = 0; i < SlotCount; i++) SaveStore.DeleteKey(SlotKey(i)); SaveStore.Save(); }
+    public static void DeleteSlot(int slot) { SaveStore.DeleteKey(SlotKey(slot)); SaveStore.Save(); }
 
     // ---------------- プレイ時間(TK S.time: map と battle の間だけ数える) ----------------
     static float s_playAcc;

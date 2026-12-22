@@ -32,11 +32,14 @@ public static class UIData
     /// <summary>立ち絵(TK IMG['stand_'+id])。</summary>
     public static Sprite StandSprite(string id) => LoadSprite("TK/faces/stand_" + id, "stand_" + id);
 
+    /// <summary>Resources/TK の絵(.bytes)を TkTexture で読んで Sprite に(キャッシュする)。無ければ null。</summary>
+    public static Sprite TkSprite(string path) => LoadSprite(path, path);
+
     static Sprite LoadSprite(string path, string cacheKey)
     {
         if (string.IsNullOrEmpty(cacheKey)) return null;
         if (s_faces.TryGetValue(path, out var sp)) return sp;
-        var tex = Resources.Load<Texture2D>(path);
+        var tex = TkTexture.Load(path);
         sp = tex == null ? null : Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
         s_faces[path] = sp;
         return sp;

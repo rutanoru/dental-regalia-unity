@@ -197,7 +197,8 @@ namespace DentalRegalia.World
             var st = GameFlow.State;
             string key = n >= 0 ? n.ToString() : troop;
             if (!st.beatenBosses.Contains(key)) st.beatenBosses.Add(key);
-            if (n >= 0) st.SetFlag("boss" + (n == 10 ? 9 : n));
+            // boss<n> の旗は地方の番号(ゼロ=boss10 は地方 9)。boss9(蝕神カリオストロ)は boss8 の 2 戦目なので旗を立てない
+            if (n >= 0 && n != 9) st.SetFlag("boss" + (n == 10 ? 9 : n));
             RefreshEvents();
             m_busy++;
             try { WorldBridge.OnBossBeaten(troop); } catch (Exception ex) { Debug.LogException(ex); }
@@ -380,8 +381,11 @@ namespace DentalRegalia.World
             {
                 if (n == null) continue;
                 var e = n.Data;
-                bool on = e.VisibleAt(st.step);
+                bool on = e.VisibleAt(st.step)
+                    && (string.IsNullOrEmpty(e.condFlag) || st.HasFlag(e.condFlag))
+                    && (string.IsNullOrEmpty(e.hideFlag) || !st.HasFlag(e.hideFlag));
                 if (!on) { }
+                else if (!string.IsNullOrEmpty(e.condFlag) || !string.IsNullOrEmpty(e.hideFlag)) { }   // 旗で決まる(書き出しの cond / hideWhen)
                 else if (e.IsBoss || e.kind == "boss")
                 {
                     string troop = BossTroopId(e);
@@ -599,7 +603,25 @@ namespace DentalRegalia.World
                 while (pick < 0) yield return null;
                 if (pick != 0) yield break;
             }
-            yield return TransferRoutine(map, tx, ty, td, true);
+            yield return TransferRoutine(map, tx, ty, td, true, TransferSe(e, map));
+        }
+
+        /// <summary>
+        /// TK の transfer の音: 階段・ダンジョンの出入りは stairs、フィールドどうし・町からフィールドへは鳴らさない、
+        /// ほか(町の建物・フィールドから町)は door。
+        /// </summary>
+        string TransferSe(MapEventData e, string target)
+        {
+            string from = Current != null ? Current.id : "";
+            bool Under(string id) => id.Length > 0 && (id[0] == 'D' || id[0] == 'U' || id[0] == 'K');
+            if (e.kind == "stairs" || Under(from) || Under(target)) return "stairs";
+            if (target.StartsWith("F") && (from.StartsWith("F") || from.StartsWith("T"))) return "none";
+            return "door";
+        }
+
+        static void PlaySe(string name)
+        {
+            try { Sfx.Play(name); } catch (Exception ex) { Debug.LogWarning("[World] Sfx " + name + ": " + ex.Message); }
         }
 
         // ---- 宝箱(TK main.js buildEvents: chest / openChest) ----
@@ -630,6 +652,9 @@ namespace DentalRegalia.World
                 WorldBridge.AddGold(e.chestGold);
                 got = e.chestGold + "G を 手に入れた!";
             }
+            // TK getInfo: se('chest')。装備(大事な物)は ファンファーレ
+            if (e.chestKind == "equip") { try { AudioDirector.PlayMe("fanfare"); } catch (Exception ex) { Debug.LogWarning("[World] fanfare: " + ex.Message); } }
+            else PlaySe("chest");
             yield return Say(new[] { "宝箱を あけた!\n" + got });
         }
 
@@ -723,7 +748,10 @@ namespace DentalRegalia.World
             }
             bool yes = false;
             yield return AskYN("光の魔法陣だ。\nダンジョンの外へ 出ますか?", b => yes = b);
-            if (yes) yield return LeaveDungeon(Current.region);
+            if (!yes) yield break;
+            PlaySe("teleport");
+            if (e.IsTransfer) yield return TransferRoutine(e.toMap, e.toX, e.toY, e.toHasDir ? e.toDir : (Dir?)null, true, "none");
+            else yield return LeaveDungeon(Current.region);
         }
 
         /// <summary>TK leaveDungeon: D&lt;r&gt;_0 の上り階段の行き先(魔城は F7 の門前、塔は F0 の塔の前、他は F&lt;r&gt; の入口の下)。</summary>
@@ -737,7 +765,7 @@ namespace DentalRegalia.World
                 foreach (var e in d0.Map.events)
                     if (e.IsTransfer && e.toMap.StartsWith("F"))
                     {
-                        yield return TransferRoutine(e.toMap, e.toX, e.toY, Dir.Down, false);
+                        yield return TransferRoutine(e.toMap, e.toX, e.toY, Dir.Down, true, "stairs");
                         yield break;
                     }
             Debug.LogWarning("[World] ダンジョンの出口が見つからない: " + first);
@@ -780,8 +808,8 @@ namespace DentalRegalia.World
                     bool moved = false;
                     if (f != null)
                         foreach (var e in f.Map.events)
-                            if (e.IsTransfer && e.toMap == "T" + r) { yield return TransferRoutine(e.toMap, e.toX, e.toY, Dir.Up, true); moved = true; break; }
-                    if (!moved) yield return TransferRoutine("T" + r, -1, -1, Dir.Up, true);
+                            if (e.IsTransfer && e.toMap == "T" + r) { yield return TransferRoutine(e.toMap, e.toX, e.toY, Dir.Up, true, "none"); moved = true; break; }
+                    if (!moved) yield return TransferRoutine("T" + r, -1, -1, Dir.Up, true, "none");
                 }
                 else if (v[0] == 'D' && int.TryParse(v.Substring(1), out var dr)) yield return LeaveDungeon(dr);
             }
@@ -825,10 +853,11 @@ namespace DentalRegalia.World
         IEnumerator BusyWrap(IEnumerator r) { m_busy++; yield return r; m_busy--; }
 
         /// <summary>TK transfer: 暗転(180ms) → setMap(地名) → 明転 → onMapEnter。</summary>
-        public IEnumerator TransferRoutine(string mapId, int x, int y, Dir? dir, bool enter)
+        public IEnumerator TransferRoutine(string mapId, int x, int y, Dir? dir, bool enter, string se = "door")
         {
             if (!WorldMapSource.Exists(mapId)) { Debug.LogWarning("[World] transfer target map not found: " + mapId); yield break; }
             m_busy++;
+            if (!string.IsNullOrEmpty(se) && se != "none") PlaySe(se);   // TK transfer: se(o.se || 'door')
             yield return ScreenFader.FadeTo(1f, transferFade);
             yield return LoadRoutine(mapId, x, y, dir ?? player.Facing, true, false);
             TransferCount++;

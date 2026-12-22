@@ -1,123 +1,56 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using DentalRegalia.Battle;
+using DentalRegalia.Story;
 using UnityEngine;
 
 namespace DentalRegalia.World
 {
     /// <summary>
     /// 他担当の API への窓口。PartyStore(Battle)は直接呼ぶ。
-    /// Story の StoryDirector、UI の ShopService/InnService/GameMenu/ChoiceService は、統括が決めた署名の名前で探して呼ぶ
-    /// 薄い仮の層(相手がまだ無い間はログなど TK に近い代わりの動き)。相手ができたら直接呼びに差し替える。
+    /// Story の StoryDirector、UI の ShopService/InnService/ChurchService/AcademyService/GameMenu/ChoiceService も直接呼ぶ
+    /// (反射は使わない。IL2CPP のストリップに耐える)。
     /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class WorldBridge
     {
-        // ---------------- 型と関数の探索 ----------------
-        static readonly Dictionary<string, Type> s_types = new Dictionary<string, Type>();
-        static readonly Dictionary<string, MethodInfo> s_methods = new Dictionary<string, MethodInfo>();
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_types.Clear(); s_methods.Clear(); s_equipIds = null; }
+        static void ResetStatics() { s_equipIds = null; }
 
-        static Type FindType(string fullName)
-        {
-            if (s_types.TryGetValue(fullName, out var t)) return t;
-            t = null;
-            try { t = typeof(WorldBridge).Assembly.GetType(fullName, false) ?? Type.GetType(fullName, false); } catch (Exception) { t = null; }
-            s_types[fullName] = t;
-            return t;
-        }
-
-        static MethodInfo FindMethod(string typeName, string method, params Type[] args)
-        {
-            string key = typeName + "." + method + "(" + args.Length + ")";
-            if (s_methods.TryGetValue(key, out var m)) return m;
-            m = null;
-            var t = FindType(typeName);
-            if (t != null)
-            {
-                m = t.GetMethod(method, BindingFlags.Public | BindingFlags.Static, null, args, null);
-                if (m == null)
-                {
-                    foreach (var c in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
-                    {
-                        if (c.Name != method) continue;
-                        var ps = c.GetParameters();
-                        if (ps.Length < args.Length) continue;
-                        bool ok = true;
-                        for (int i = 0; i < ps.Length; i++)
-                        {
-                            if (i < args.Length) { if (!ps[i].ParameterType.IsAssignableFrom(args[i])) { ok = false; break; } }
-                            else if (!ps[i].IsOptional) { ok = false; break; }
-                        }
-                        if (ok) { m = c; break; }
-                    }
-                }
-            }
-            s_methods[key] = m;
-            return m;
-        }
-
-        static object Call(MethodInfo m, params object[] args)
-        {
-            if (m == null) return null;
-            var ps = m.GetParameters();
-            object[] full = args;
-            if (ps.Length > args.Length)
-            {
-                full = new object[ps.Length];
-                Array.Copy(args, full, args.Length);
-                for (int i = args.Length; i < ps.Length; i++) full[i] = ps[i].DefaultValue;
-            }
-            try { return m.Invoke(null, full); }
-            catch (TargetInvocationException ex) { Debug.LogException(ex.InnerException ?? ex); return null; }
-        }
-
-        static object GetStaticProp(string typeName, string prop)
-        {
-            var t = FindType(typeName);
-            if (t == null) return null;
-            try
-            {
-                var p = t.GetProperty(prop, BindingFlags.Public | BindingFlags.Static);
-                if (p != null) return p.GetValue(null);
-                var f = t.GetField(prop, BindingFlags.Public | BindingFlags.Static);
-                if (f != null) return f.GetValue(null);
-            }
-            catch (TargetInvocationException ex) { Debug.LogException(ex.InnerException ?? ex); }
-            return null;
-        }
-
-        // ---------------- Story ----------------
-        const string Story = "DentalRegalia.Story.StoryDirector";
-
-        public static bool HasStory => FindType(Story) != null;
+        // ---------------- Story(StoryDirector、直接) ----------------
+        public static bool HasStory => true;
 
         /// <summary>Story が演出中(World は入力を止める)。</summary>
-        public static bool StoryBusy => GetStaticProp(Story, "IsBusy") is bool b && b;
+        public static bool StoryBusy => StoryDirector.IsBusy;
 
-        public static void OnMapEnter(string mapId) => Call(FindMethod(Story, "OnMapEnter", typeof(string)), mapId);
+        public static void OnMapEnter(string mapId) { try { StoryDirector.OnMapEnter(mapId); } catch (Exception ex) { Debug.LogException(ex); } }
 
         public static bool TryHandle(string eventJson, string mapId)
-            => Call(FindMethod(Story, "TryHandle", typeof(string), typeof(string)), eventJson, mapId) is bool b && b;
+        {
+            try { return StoryDirector.TryHandle(eventJson, mapId); }
+            catch (Exception ex) { Debug.LogException(ex); return false; }
+        }
 
-        /// <summary>段階に合う台詞。Story が無い/該当なし(null)なら linesByStep → lines。</summary>
+        /// <summary>段階に合う台詞。Story が該当なし(null)なら linesByStep → lines。</summary>
         public static string[] LinesFor(MapEventData e)
         {
-            var m = FindMethod(Story, "LinesFor", typeof(string));
-            if (m != null && Call(m, e.Json) is string[] l && l.Length > 0) return l;
+            string[] l = null;
+            try { l = StoryDirector.LinesFor(e.Json); } catch (Exception ex) { Debug.LogException(ex); }
+            if (l != null && l.Length > 0) return l;
             return e.LinesForStep(GameFlow.State.step);
         }
 
         public static bool IsBlocked(string mapId, int x, int y)
-            => Call(FindMethod(Story, "IsBlocked", typeof(string), typeof(int), typeof(int)), mapId, x, y) is bool b && b;
+        {
+            try { return StoryDirector.IsBlocked(mapId, x, y); } catch (Exception ex) { Debug.LogException(ex); return false; }
+        }
 
         public static string BlockedMessage(string mapId, int x, int y)
-            => Call(FindMethod(Story, "BlockedMessage", typeof(string), typeof(int), typeof(int)), mapId, x, y) as string;
+        {
+            try { return StoryDirector.BlockedMessage(mapId, x, y); } catch (Exception ex) { Debug.LogException(ex); return null; }
+        }
 
-        public static void OnBossBeaten(string bossId) => Call(FindMethod(Story, "OnBossBeaten", typeof(string)), bossId);
+        public static void OnBossBeaten(string bossId) { try { StoryDirector.OnBossBeaten(bossId); } catch (Exception ex) { Debug.LogException(ex); } }
 
         // ---------------- UI ----------------
         /// <summary>選択(UI の ChoiceService)。cancelIndex は取消で選ばれる番号。</summary>
@@ -152,14 +85,11 @@ namespace DentalRegalia.World
             return true;
         }
 
-        /// <summary>学院(TK academyService(r, fromCircle))。UI に AcademyService.Open(int,bool,Action) が出来るまでは false。</summary>
+        /// <summary>学院(TK academyService(r, fromCircle))。</summary>
         public static bool OpenAcademy(int region, bool fromCircle, Action onClose)
         {
-            var m = FindMethod("AcademyService", "Open", typeof(int), typeof(bool), typeof(Action));
-            if (m != null) { Call(m, region, fromCircle, onClose); return true; }
-            m = FindMethod("AcademyService", "Open", typeof(int), typeof(Action));
-            if (m != null) { Call(m, region, onClose); return true; }
-            return false;
+            AcademyService.Open(region, fromCircle, onClose);
+            return true;
         }
 
         /// <summary>UI の窓(メニュー・店・宿・会話・選択・幕)が開いているか。</summary>

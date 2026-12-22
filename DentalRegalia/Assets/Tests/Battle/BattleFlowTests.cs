@@ -52,7 +52,7 @@ namespace DentalRegalia.Battle.Tests
                 SameTroop((JArray)c["troop"], res.Troop, $"region{r} lv{c["lv"]} seed{c["seed"]} {diff}");
                 n++;
             }
-            Assert.AreEqual(600, n);
+            Assert.AreEqual(((JArray)fx["region"]).Count, n); Assert.Greater(n, 1000);
         }
 
         [Test]
@@ -91,6 +91,54 @@ namespace DentalRegalia.Battle.Tests
                 if (c["n"] != null) Assert.AreEqual((int)c["n"], res.BossIndex);
             }
             Assert.AreEqual("骨竜ボルカース", data.Bosses[6].Name);
+        }
+
+        [Test]
+        public void StoryBosses_ViceAndCrow_MatchTk()
+        {
+            // bosses.json の extra(書き出し)を 読み、TK の mkEnemy(VX.BOSS, 7) / mkEnemy(CROW, 0) と 一致する
+            foreach (JObject c in (JArray)fx["extra"])
+            {
+                string id = (string)c["id"], diff = (string)c["diff"];
+                var res = TroopFactory.Make(data, new BattleParty(data), id, null, false, false, diff, new FixedBattleRandom(0.5));
+                Assert.IsNull(res.Error, id);
+                SameTroop((JArray)c["troop"], res.Troop, id + " " + diff);
+                Assert.IsTrue(res.Boss, id);
+            }
+            var vice = TroopFactory.Make(data, new BattleParty(data), "vice", null, false, false, "normal", new FixedBattleRandom(0.5));
+            Assert.AreEqual(3, vice.Region, "nakama.js 538 battle(..., { r: 3 })");
+            Assert.AreEqual("field_3", vice.Back.Name);
+            Assert.AreEqual(TroopResult.BgmDemon, vice.Bgm);
+            Assert.AreEqual("[dark]", vice.Troop[0].Resist, "TK は resist:['dark'](配列)なので 属性の 比較には 一致しない");
+            var viceFall = TroopFactory.Make(data, new BattleParty(data), "vice", null, false, false, "normal", new FixedBattleRandom(0.5), fall: true);
+            Assert.AreEqual("field_3_fall", viceFall.Back.Name);
+            var crow = TroopFactory.Make(data, new BattleParty(data), "kid:crow", null, true, true, "normal", new FixedBattleRandom(0.5));
+            Assert.AreEqual("ヤミガラス", crow.Troop[0].Name); Assert.IsTrue(crow.Kid); Assert.AreEqual("nbb_forest", crow.Back.Name);
+            Assert.AreEqual(TroopResult.BgmBoss, crow.Bgm);
+            Assert.AreEqual(TroopResult.BgmDemon, TroopFactory.Make(data, new BattleParty(data), "boss9", null, false, true, "normal", new FixedBattleRandom(0.5)).Bgm);
+            Assert.AreEqual(TroopResult.BgmBoss, TroopFactory.Make(data, new BattleParty(data), "boss3", null, false, true, "normal", new FixedBattleRandom(0.5)).Bgm);
+            Assert.AreEqual(TroopResult.BgmBattle, TroopFactory.Make(data, new BattleParty(data), "region3", null, false, false, "normal", new FixedBattleRandom(0.5)).Bgm);
+        }
+
+        [Test]
+        public void NamedEnemies_EmptyTroopId_MashaRescue()
+        {
+            // npc2.js 150:[mkEnemy(weakest, 0) ×2] を battle(troop, { r: 0 })。F0 は フィールド → 背景は field_0(grass)
+            var weakest = data.Monsters.Where(m => m.Reg == 0).OrderBy(m => m.Ml).First();
+            Assert.AreEqual("プルゼリー", weakest.Name);
+            var rng = new Mulberry32(9);
+            var res = TroopFactory.Make(data, new BattleParty(data), "", new[] { "プルゼリー", "プルゼリー" }, false, false, "normal", rng);
+            Assert.IsNull(res.Error);
+            Assert.AreEqual(2, res.Troop.Count); Assert.IsTrue(res.Troop.All(e => e.Name == "プルゼリー"));
+            Assert.AreEqual(BattleSystem.MkEnemy(data, weakest, 0, "normal").MHp, res.Troop[0].MHp);
+            Assert.IsFalse(res.Boss); Assert.AreEqual(0, res.Region); Assert.AreEqual("field_0", res.Back.Name); Assert.AreEqual(TroopResult.BgmBattle, res.Bgm);
+            Assert.AreEqual(new Mulberry32(9).Next(), rng.Next(), "名前だけの 依頼で 乱数を 使わない(TK も 群れを 作らない)");
+            Assert.AreEqual("field_0_fall", TroopFactory.FallName("field_0", true));
+            Assert.AreEqual("field_0", TroopFactory.FallName("field_0", false));
+            Assert.AreEqual("field_7", TroopFactory.FallName("field_7", true), "mvassets.js 156: r <= 6 だけ");
+            Assert.AreEqual("dungeon_2", TroopFactory.FallName("dungeon_2", true));
+            Assert.AreEqual("field_6_fall", TroopFactory.BackFor(6, false, true).Name);
+            Assert.AreEqual("dungeon_6", TroopFactory.BackFor(6, true, true).Name);
         }
 
         [Test]
@@ -180,6 +228,50 @@ namespace DentalRegalia.Battle.Tests
             }
             Assert.IsFalse(boss.Alive, "パーフォリンで 開き グランザイムで とどめ");
             Assert.AreEqual(BattleResult.Win, bs.Result);
+        }
+
+        // ---------------- 絆・交流(戦闘で 閉じている 分) ----------------
+        [Test]
+        public void BondAndKz_SkillsAndWinCounts()
+        {
+            var p = new BattleParty(data) { HeroName = "ミオ" };
+            var hero = p.AddMember("hero", 30); var puru = p.AddMember("puru", 30); var rin = p.AddMember("rin", 30);
+            var baseHero = p.KnownSkills(hero).Count; var basePuru = p.KnownSkills(puru).Count;
+            // 絆 Lv3:puru は 段2 の nkb_puru、主人公は 段3 の nkh_puru(nk_data.js 828)
+            p.Bond["puru"] = new JObject { ["lv"] = 3 };
+            CollectionAssert.Contains(p.KnownSkills(puru), "nkb_puru");
+            CollectionAssert.Contains(p.KnownSkills(hero), "nkh_puru");
+            CollectionAssert.DoesNotContain(p.KnownSkills(puru), "nkb2_puru");
+            // ciel の nkh_ciel は じゅもん(NKD.BOND_SPELLS)
+            p.Bond["ciel"] = new JObject { ["lv"] = 3 };
+            CollectionAssert.Contains(p.KnownSpells(hero), "nkh_ciel"); CollectionAssert.DoesNotContain(p.KnownSkills(hero), "nkh_ciel");
+            // 交流で 覚えた 技(S.kz.sk)
+            p.Kz["sk"] = new JObject { ["rin"] = new JArray("kz_rin5") };
+            CollectionAssert.Contains(p.KnownSkills(rin), "kz_rin5");
+            // 序章は 使えない
+            p.Kid = true;
+            Assert.AreEqual(baseHero, p.KnownSkills(hero).Count); Assert.AreEqual(basePuru, p.KnownSkills(puru).Count);
+            p.Kid = false;
+
+            // 勝った ときの 数え
+            var e1 = BattleSystem.MkEnemy(data, data.FindMonster("プルゼリー"), 2, "normal");
+            var e2 = BattleSystem.MkEnemy(data, data.FindMonster("プルゼリー"), 2, "normal");
+            e1.Alive = false; e1.Hp = 0; e2.Alive = false; e2.Hp = 0;
+            rin.Hp = 0;   // 倒れている
+            p.CountWin(p.BattleM(), new List<Enemy> { e1, e2 }, 2);
+            Assert.AreEqual(1, (int)p.Kz["w"]["hero"]); Assert.IsNull(p.Kz["w"]["rin"], "倒れていた 仲間は 交流の 勝ちに 数えない(aliveM)");
+            Assert.AreEqual(2, (int)p.Kz["kill"]["jelly"]); Assert.AreEqual(2, (int)p.Kz["rk"]["2"]);
+            Assert.AreEqual(1, (int)p.Bond["puru"]["c"]["wins"]); Assert.AreEqual(0, (int)p.Bond["puru"]["c"]["clean"], "だれか 倒れていたら clean は 増えない");
+            Assert.AreEqual(2, (int)p.Bond["puru"]["c"]["fam"]["jelly"]);
+            Assert.IsNull(p.Bond["hero"], "絆は 仲間モンスターだけ");
+            rin.Hp = 10;
+            p.CountWin(p.BattleM(), new List<Enemy> { e1 }, 9);
+            Assert.AreEqual(1, (int)p.Bond["puru"]["c"]["clean"]); Assert.AreEqual(1, (int)p.Kz["rk"]["7"], "地方は min(7, r)");
+            p.Kid = true; p.CountWin(p.BattleM(), new List<Enemy> { e1 }, 0); Assert.AreEqual(2, (int)p.Kz["w"]["hero"], "序章は 数えない");
+            // 保存と 読み込み
+            var q = PartySave.FromJson(data, PartySave.ToJson(p), "ミオ", 0, out _);
+            Assert.AreEqual(3, q.BondLv("puru")); CollectionAssert.Contains(q.KnownSkills(q.Member("rin")), "kz_rin5");
+            Assert.AreEqual(2, (int)q.Kz["w"]["hero"]);
         }
 
         // ---------------- 叡智の問い ----------------

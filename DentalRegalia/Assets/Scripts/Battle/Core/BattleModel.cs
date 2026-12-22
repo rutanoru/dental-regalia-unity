@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 
 namespace DentalRegalia.Battle
 {
@@ -76,6 +77,12 @@ namespace DentalRegalia.Battle
         public int LastTown;
         /// <summary>S.repel(聖水の 残り歩数)</summary>
         public int Repel;
+        /// <summary>S.flags.kid(序章:絆・交流の 技は 使えず、勝っても 数えない)。保存しない(PartyStore が 旗から 入れる)</summary>
+        public bool Kid;
+        /// <summary>S.kz(nakama.js 1213 交流の 記録 lv/acc/base/vis/sk/w/kill/rk/f)。戦闘は w・kill・rk を 数え、sk を 技として 使う。他の 項目は そのまま 保つ</summary>
+        public JObject Kz = new JObject();
+        /// <summary>S.bond(nk_data.js 781 絆の 記録 {id:{lv,c:{towns,wins,clean,fam},b,met,tell}})。戦闘は c.wins・c.clean・c.fam を 数え、lv で 技を 決める</summary>
+        public JObject Bond = new JObject();
 
         public BattleParty(BattleData d) { D = d; }
 
@@ -135,9 +142,68 @@ namespace DentalRegalia.Battle
             return Math.Min(0.75, r);
         }
         /// <summary>state.js 49(テレポの旗 S.flags.rura は 戦闘では使えないので見ない)</summary>
-        public List<string> KnownSpells(PartyMember m) => D.Learn.TryGetValue(m.Id, out var l) ? l.Spells.Where(x => m.Lv >= x.Key).Select(x => x.Value).ToList() : new List<string>();
-        /// <summary>state.js 50</summary>
-        public List<string> KnownSkills(PartyMember m) => D.Learn.TryGetValue(m.Id, out var l) ? l.Skills.Where(x => m.Lv >= x.Key).Select(x => x.Value).ToList() : new List<string>();
+        /// <summary>+ nakama.js 336 絆の じゅもん・1387 交流で 覚えた じゅもん</summary>
+        public List<string> KnownSpells(PartyMember m)
+        {
+            var r = D.Learn.TryGetValue(m.Id, out var l) ? l.Spells.Where(x => m.Lv >= x.Key).Select(x => x.Value).ToList() : new List<string>();
+            if (Kid) return r;
+            foreach (var k in BondSkills(m.Id, true)) if (!r.Contains(k)) r.Add(k);
+            foreach (var k in KzLearned(m.Id)) if (D.Spells.ContainsKey(k) && !r.Contains(k)) r.Add(k);
+            return r;
+        }
+        /// <summary>state.js 50 + nakama.js 335 絆の 技・1386 交流で 覚えた 技</summary>
+        public List<string> KnownSkills(PartyMember m)
+        {
+            var r = D.Learn.TryGetValue(m.Id, out var l) ? l.Skills.Where(x => m.Lv >= x.Key).Select(x => x.Value).ToList() : new List<string>();
+            if (Kid) return r;
+            foreach (var k in BondSkills(m.Id, false)) if (!r.Contains(k)) r.Add(k);
+            foreach (var k in KzLearned(m.Id)) if (D.Skills.ContainsKey(k) && !r.Contains(k)) r.Add(k);
+            return r;
+        }
+
+        // ---------------- 絆・交流(戦闘で 閉じている 分) ----------------
+        /// <summary>nk_data.js 782 NKD.bondLv</summary>
+        public int BondLv(string id) => Bond[id] is JObject o && o["lv"] != null && o["lv"].Type == JTokenType.Integer ? (int)o["lv"] : 0;
+        /// <summary>nakama.js 1214 KZ.lv</summary>
+        public int KzLv(string id) => Kz["lv"] is JObject o && o[id] != null && o[id].Type == JTokenType.Integer ? (int)o[id] : 0;
+        /// <summary>S.kz.sk[id](交流の 段で 覚えた 技の id)</summary>
+        public List<string> KzLearned(string id) => Kz["sk"] is JObject o && o[id] is JArray a ? a.Select(x => (string)x).Where(x => x != null).ToList() : new List<string>();
+        /// <summary>nk_data.js 828 NKD.bondSkills(spells=true で じゅもんの 方)</summary>
+        public List<string> BondSkills(string memberId, bool spells)
+        {
+            var r = new List<string>();
+            void Take(string k) { if (k != null && D.BondSpells.Contains(k) == spells) r.Add(k); }
+            if (D.BondTable.TryGetValue(memberId, out var L)) { int lv = BondLv(memberId); for (int i = 0; i < Math.Min(lv, L.Count); i++) Take(L[i].Key); }
+            else if (memberId == "hero")
+                foreach (var id in D.BondOrder)
+                    if (D.BondTable.TryGetValue(id, out var L2)) { int lv = BondLv(id); for (int i = 0; i < Math.Min(lv, L2.Count); i++) Take(L2[i].Value); }
+            return r;
+        }
+        static JObject Obj(JObject parent, string key) { if (!(parent[key] is JObject o)) parent[key] = o = new JObject(); return o; }
+        static void Inc(JObject o, string key, int n) { var t = o[key]; o[key] = (t != null && t.Type == JTokenType.Integer ? (int)t : 0) + n; }
+        /// <summary>
+        /// 勝った ときの 数え(TK victory の 差しこみ 2つ。どちらも 序章では 数えない)。
+        /// 交流 nakama.js 1367-1372:生きている 戦う 仲間 w+1・敵 全部の 種族 kill・地方 min(7,r) の rk に 敵の 数。
+        /// 絆 nakama.js 338-343 + nk_data.js 809:戦った 仲間モンスター(倒れていても)の c.wins+1・だれも 倒れていなければ c.clean+1・倒した 敵の 種族 c.fam。
+        /// </summary>
+        public void CountWin(IList<PartyMember> battleM, IList<Enemy> en, int region)
+        {
+            if (Kid) return;
+            var alive = battleM.Where(m => m.Hp > 0).ToList();
+            var w = Obj(Kz, "w"); var kill = Obj(Kz, "kill"); var rk = Obj(Kz, "rk");
+            foreach (var m in alive) Inc(w, m.Id, 1);
+            foreach (var e in en) if (e.Def?.Fam != null) Inc(kill, e.Def.Fam, 1);
+            if (region >= 0) Inc(rk, Math.Min(7, region).ToString(), en.Count);
+            bool clean = battleM.All(m => m.Hp > 0);
+            foreach (var m in battleM)
+            {
+                if (!D.BondTable.ContainsKey(m.Id)) continue;
+                var s = Obj(Bond, m.Id); if (s["lv"] == null) s["lv"] = 0;
+                var c = Obj(s, "c"); Obj(c, "towns"); var fam = Obj(c, "fam");
+                Inc(c, "wins", 1); if (clean) Inc(c, "clean", 1); else if (c["clean"] == null) c["clean"] = 0;
+                foreach (var e in en) if ((!e.Alive || e.Hp <= 0) && e.Def?.Fam != null) Inc(fam, e.Def.Fam, 1);
+            }
+        }
 
         public struct ExpResult { public bool Up; public int Lv; public List<string> Learned; }
         /// <summary>state.js 62-71 gainExp</summary>

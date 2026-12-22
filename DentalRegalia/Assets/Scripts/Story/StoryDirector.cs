@@ -81,6 +81,8 @@ namespace DentalRegalia.Story
         public static void OnMapEnter(string mapId)
         {
             if (IsBusy || string.IsNullOrEmpty(mapId)) return;
+            if (IsNewGame) { StartNewGame(); return; }
+            if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) { StoryRunner.Start("opening"); return; }
             var id = PickEnter(mapId, out var setFlag);
             if (id == null) return;
             if (setFlag != null) S.SetFlag(setFlag, true);
@@ -92,8 +94,8 @@ namespace DentalRegalia.Story
         public static string PickEnter(string mapId, out string setFlag)
         {
             setFlag = null;
-            if (!S.HasFlag("prologue") && S.step == 0)
-                return StoryData.HasScript("opening") ? "opening" : null;
+            if (IsNewGame) return KinriSeenNow ? "newgame_choice" : "kid_opening";
+            if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) return "opening";   // 序章は 済み/飛ばした、本編の 朝が まだ
             JToken low = null;
             foreach (var t in StoryData.Triggers)
             {
@@ -103,6 +105,29 @@ namespace DentalRegalia.Story
             }
             if (low != null) { setFlag = (string)low["setFlag"]; return (string)low["script"]; }
             return null;
+        }
+
+        /// <summary>はじめから(本編の 序章も 幼いころの 序章も まだ):kinri_story.js:875。</summary>
+        static bool IsNewGame => !S.HasFlag("prologue") && !S.HasFlag("kid") && !S.HasFlag("kinri") && S.step == 0;
+
+        /// <summary>試験用:「幼いころの 序章を 見た」(null なら PlayerPrefs)。</summary>
+        public static bool? KinriSeenOverride;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { KinriSeenOverride = null; }
+        static bool KinriSeenNow => KinriSeenOverride ?? StoryState.KinriSeen;
+
+        /// <summary>kinri_story.js:875 prologue:初めては 幼いころの 序章から。2回目からは 聞く(いいえなら 本編の 朝から)。</summary>
+        static void StartNewGame()
+        {
+            if (!KinriSeenNow) { StoryRunner.Start("kid_opening"); return; }
+            var ops = new JArray(new JObject
+            {
+                ["op"] = "choice", ["q"] = StoryData.Text("kinriAsk"), ["opts"] = new JArray("はい", "いいえ"), ["cancelIdx"] = 1,
+                ["branches"] = new JArray(
+                    new JArray(new JObject { ["op"] = "run", ["id"] = "kid_opening" }),
+                    new JArray(new JObject { ["op"] = "flag", ["k"] = "kinri", ["v"] = true }, new JObject { ["op"] = "run", ["id"] = "opening" })),
+            });
+            StoryRunner.StartOps("newgame_choice", ops);
         }
 
         /// <summary>出来事を 調べた/触れた。Story が 受け持てば true(以後 IsBusy の 間 World は 待つ)。</summary>
@@ -136,6 +161,7 @@ namespace DentalRegalia.Story
                 if (t["x"] == null || t["x"].Type != JTokenType.Integer)
                     if (t["spr"] == null && (bool?)t["boss"] != true && (bool?)t["circle"] != true) continue;
                 if (!FlagsOk(t)) continue;
+                if (t["text"] != null) return ShowText((string)t["text"]);
                 return StoryRunner.Start((string)t["script"]);
             }
 
@@ -180,6 +206,37 @@ namespace DentalRegalia.Story
                 return ShowText(msg);
             }
             return false;
+        }
+
+        /// <summary>
+        /// 物語で 消える 出来事(幼いころの 序章:仲間に なった 魔物、倒した しずく、かえった たまご、ヤミガラス。kinri_story.js:423 kinEvents)。
+        /// false=出さない、true=出す、null=Story は 関わらない(World の 決まりの まま)。
+        /// </summary>
+        public static bool? IsEventVisible(string eventJson, string mapId)
+        {
+            if (string.IsNullOrEmpty(mapId) || !mapId.StartsWith("K")) return null;
+            JObject e;
+            try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception) { return null; }
+            var spr = e["spr"] as JObject;
+            string type = spr != null ? (string)spr["type"] : null, k = spr != null ? (string)spr["k"] : null;
+            int x = e["x"] != null && e["x"].Type == JTokenType.Integer ? (int)e["x"] : -999, y = e["y"] != null && e["y"].Type == JTokenType.Integer ? (int)e["y"] : -999;
+            if (type == "nk" && spr["id"] != null) return !S.HasFlag("nk_" + (string)spr["id"]);
+            if (k == "crow") return !S.HasFlag("kinCrow");
+            if (k == "egg") return !S.HasFlag("nk_kohaku");
+            if (k == "rot")
+            {
+                if (S.HasFlag("nk_pokkle")) return false;
+                int i = 0;
+                foreach (var t in StoryData.Triggers.Where(t => (string)t["script"] == "kid_rot_look"))
+                {
+                    if ((string)t["map"] == mapId && (int)t["x"] == x && (int)t["y"] == y) return !S.HasFlag("nk_rot_" + i);
+                    i++;
+                }
+                return true;
+            }
+            // ルクスの 2マス目(門の 鎧)
+            if (StoryData.Triggers.Any(t => (string)t["script"] == "kid_lux" && (string)t["map"] == mapId && (int)t["x"] == x && (int)t["y"] == y)) return !S.HasFlag("nk_lux");
+            return null;
         }
 
         static bool ShowText(string text)

@@ -100,7 +100,21 @@ public class BattleHudBinder : MonoBehaviour
     void HandleCommandRequest(CommandRequest req)
     {
         m_req = req; m_cmds = new List<BattleCommand>(); m_actor = 0;
-        NextActor();
+        PartyPhase();
+    }
+
+    // TK battle.js 209-216 inputPhase: まず パーティ全体で 戦う/逃げる(キャンセル不可。ボス戦でも出す)
+    void PartyPhase()
+    {
+        if (m_req == null || m_req.Done) return;
+        m_cmds.Clear(); m_actor = 0;
+        Hud.SetActiveMember(-1);
+        Hud.ChoosePartyCommand(c =>
+        {
+            if (m_req == null || m_req.Done) return;
+            if (c == 1) { Hud.HideCommand(); var r = m_req; m_req = null; r.Escape(); }
+            else NextActor();
+        });
     }
 
     void NextActor()
@@ -122,15 +136,17 @@ public class BattleHudBinder : MonoBehaviour
         en[(int)HudCommand.Skill] = sys.BattleSkills(m).Count > 0;
         en[(int)HudCommand.Item] = true;
         en[(int)HudCommand.Defend] = true;
-        en[(int)HudCommand.Escape] = true;
+        en[(int)HudCommand.Escape] = false;   // TK の1人ずつのコマンドは 攻撃/特技/魔法/防御/アイテム のみ
         m_lastCmd.TryGetValue(m.Id, out int last);
-        Hud.ChooseCommand(Party.Name(m), en, c => OnCommand(m, c), m_actor > 0, last);
+        Hud.ChooseCommand(Party.Name(m), en, c => OnCommand(m, c), true, last == (int)HudCommand.Escape ? 0 : last);
     }
 
     void Back()
     {
         // 前の人に戻る(TK: キャンセルで i--、cmds.pop)
-        if (m_actor > 0) { m_actor--; if (m_cmds.Count > 0) m_cmds.RemoveAt(m_cmds.Count - 1); }
+        // 1人目で キャンセル → 戦う/逃げる に戻る(TK actorCommands: i===0 で null)
+        if (m_actor == 0) { PartyPhase(); return; }
+        m_actor--; if (m_cmds.Count > 0) m_cmds.RemoveAt(m_cmds.Count - 1);
         NextActor();
     }
 

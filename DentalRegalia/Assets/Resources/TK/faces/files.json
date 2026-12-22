@@ -1,0 +1,493 @@
+{
+ "vice": {
+  "src": "IMG.face_vice",
+  "size": 192
+ },
+ "stand_vice": {
+  "src": "IMG.stand_vice",
+  "w": 244,
+  "h": 320
+ },
+ "viceHelm": {
+  "src": "IMG.face_viceHelm",
+  "size": 192
+ },
+ "puru": {
+  "src": "IMG.face_puru",
+  "size": 144
+ },
+ "stand_puru": {
+  "src": "IMG.stand_puru",
+  "w": 260,
+  "h": 288
+ },
+ "yata": {
+  "src": "IMG.face_yata",
+  "size": 144
+ },
+ "stand_yata": {
+  "src": "IMG.stand_yata",
+  "w": 260,
+  "h": 288
+ },
+ "grin": {
+  "src": "IMG.face_grin",
+  "size": 144
+ },
+ "stand_grin": {
+  "src": "IMG.stand_grin",
+  "w": 260,
+  "h": 288
+ },
+ "pokkle": {
+  "src": "IMG.face_pokkle",
+  "size": 144
+ },
+ "stand_pokkle": {
+  "src": "IMG.stand_pokkle",
+  "w": 260,
+  "h": 288
+ },
+ "iwao": {
+  "src": "IMG.face_iwao",
+  "size": 144
+ },
+ "stand_iwao": {
+  "src": "IMG.stand_iwao",
+  "w": 260,
+  "h": 288
+ },
+ "kohaku": {
+  "src": "IMG.face_kohaku",
+  "size": 144
+ },
+ "stand_kohaku": {
+  "src": "IMG.stand_kohaku",
+  "w": 260,
+  "h": 288
+ },
+ "ciel": {
+  "src": "IMG.face_ciel",
+  "size": 144
+ },
+ "stand_ciel": {
+  "src": "IMG.stand_ciel",
+  "w": 260,
+  "h": 288
+ },
+ "lux": {
+  "src": "IMG.face_lux",
+  "size": 144
+ },
+ "stand_lux": {
+  "src": "IMG.stand_lux",
+  "w": 260,
+  "h": 288
+ },
+ "hero": {
+  "src": "IMG.face_hero",
+  "size": 192
+ },
+ "stand_hero": {
+  "src": "IMG.stand_hero",
+  "w": 343,
+  "h": 720
+ },
+ "ganz": {
+  "src": "IMG.face_ganz",
+  "size": 192
+ },
+ "stand_rin": {
+  "src": "IMG.stand_rin",
+  "w": 416,
+  "h": 720
+ },
+ "salt": {
+  "src": "IMG.face_salt",
+  "size": 192
+ },
+ "stand_ganz": {
+  "src": "IMG.stand_ganz",
+  "w": 311,
+  "h": 720
+ },
+ "rin": {
+  "src": "IMG.face_rin",
+  "size": 192
+ },
+ "nox": {
+  "src": "IMG.face_nox",
+  "size": 192
+ },
+ "stand_salt": {
+  "src": "IMG.stand_salt",
+  "w": 342,
+  "h": 720
+ },
+ "stand_nox": {
+  "src": "IMG.stand_nox",
+  "w": 361,
+  "h": 720
+ },
+ "masha": {
+  "src": "IMG.face_masha",
+  "size": 192
+ },
+ "stand_masha": {
+  "src": "IMG.stand_masha",
+  "w": 200,
+  "h": 401
+ },
+ "SF_Actor2_0": {
+  "src": "MV.img.fc_SF_Actor2[0]",
+  "size": 144
+ },
+ "SF_Actor2_1": {
+  "src": "MV.img.fc_SF_Actor2[1]",
+  "size": 144
+ },
+ "SF_Actor2_2": {
+  "src": "MV.img.fc_SF_Actor2[2]",
+  "size": 144
+ },
+ "SF_Actor2_3": {
+  "src": "MV.img.fc_SF_Actor2[3]",
+  "size": 144
+ },
+ "SF_Actor2_4": {
+  "src": "MV.img.fc_SF_Actor2[4]",
+  "size": 144
+ },
+ "SF_Actor2_5": {
+  "src": "MV.img.fc_SF_Actor2[5]",
+  "size": 144
+ },
+ "SF_Actor2_6": {
+  "src": "MV.img.fc_SF_Actor2[6]",
+  "size": 144
+ },
+ "SF_Actor2_7": {
+  "src": "MV.img.fc_SF_Actor2[7]",
+  "size": 144
+ },
+ "SF_Actor1_0": {
+  "src": "MV.img.fc_SF_Actor1[0]",
+  "size": 144
+ },
+ "SF_Actor1_1": {
+  "src": "MV.img.fc_SF_Actor1[1]",
+  "size": 144
+ },
+ "SF_Actor1_2": {
+  "src": "MV.img.fc_SF_Actor1[2]",
+  "size": 144
+ },
+ "SF_Actor1_3": {
+  "src": "MV.img.fc_SF_Actor1[3]",
+  "size": 144
+ },
+ "SF_Actor1_4": {
+  "src": "MV.img.fc_SF_Actor1[4]",
+  "size": 144
+ },
+ "SF_Actor1_5": {
+  "src": "MV.img.fc_SF_Actor1[5]",
+  "size": 144
+ },
+ "SF_Actor1_6": {
+  "src": "MV.img.fc_SF_Actor1[6]",
+  "size": 144
+ },
+ "SF_Actor1_7": {
+  "src": "MV.img.fc_SF_Actor1[7]",
+  "size": 144
+ },
+ "SF_Actor3_0": {
+  "src": "MV.img.fc_SF_Actor3[0]",
+  "size": 144
+ },
+ "SF_Actor3_1": {
+  "src": "MV.img.fc_SF_Actor3[1]",
+  "size": 144
+ },
+ "SF_Actor3_2": {
+  "src": "MV.img.fc_SF_Actor3[2]",
+  "size": 144
+ },
+ "SF_Actor3_3": {
+  "src": "MV.img.fc_SF_Actor3[3]",
+  "size": 144
+ },
+ "SF_Actor3_4": {
+  "src": "MV.img.fc_SF_Actor3[4]",
+  "size": 144
+ },
+ "SF_Actor3_5": {
+  "src": "MV.img.fc_SF_Actor3[5]",
+  "size": 144
+ },
+ "SF_Actor3_6": {
+  "src": "MV.img.fc_SF_Actor3[6]",
+  "size": 144
+ },
+ "SF_Actor3_7": {
+  "src": "MV.img.fc_SF_Actor3[7]",
+  "size": 144
+ },
+ "SF_Others_0": {
+  "src": "MV.img.fc_SF_Others[0]",
+  "size": 144
+ },
+ "SF_Others_1": {
+  "src": "MV.img.fc_SF_Others[1]",
+  "size": 144
+ },
+ "SF_Others_2": {
+  "src": "MV.img.fc_SF_Others[2]",
+  "size": 144
+ },
+ "SF_Others_3": {
+  "src": "MV.img.fc_SF_Others[3]",
+  "size": 144
+ },
+ "SF_Others_4": {
+  "src": "MV.img.fc_SF_Others[4]",
+  "size": 144
+ },
+ "SF_Others_5": {
+  "src": "MV.img.fc_SF_Others[5]",
+  "size": 144
+ },
+ "SF_Others_6": {
+  "src": "MV.img.fc_SF_Others[6]",
+  "size": 144
+ },
+ "SF_Others_7": {
+  "src": "MV.img.fc_SF_Others[7]",
+  "size": 144
+ },
+ "SF_People2_0": {
+  "src": "MV.img.fc_SF_People2[0]",
+  "size": 144
+ },
+ "SF_People2_1": {
+  "src": "MV.img.fc_SF_People2[1]",
+  "size": 144
+ },
+ "SF_People2_2": {
+  "src": "MV.img.fc_SF_People2[2]",
+  "size": 144
+ },
+ "SF_People2_3": {
+  "src": "MV.img.fc_SF_People2[3]",
+  "size": 144
+ },
+ "SF_People2_4": {
+  "src": "MV.img.fc_SF_People2[4]",
+  "size": 144
+ },
+ "SF_People2_5": {
+  "src": "MV.img.fc_SF_People2[5]",
+  "size": 144
+ },
+ "SF_People2_6": {
+  "src": "MV.img.fc_SF_People2[6]",
+  "size": 144
+ },
+ "SF_People2_7": {
+  "src": "MV.img.fc_SF_People2[7]",
+  "size": 144
+ },
+ "NC_elfia_0": {
+  "src": "MV.img.fc_NC_elfia[0]",
+  "size": 144
+ },
+ "NC_elfia_1": {
+  "src": "MV.img.fc_NC_elfia[1]",
+  "size": 144
+ },
+ "NC_elfia_2": {
+  "src": "MV.img.fc_NC_elfia[2]",
+  "size": 144
+ },
+ "NC_elfia_3": {
+  "src": "MV.img.fc_NC_elfia[3]",
+  "size": 144
+ },
+ "NC_elfia_4": {
+  "src": "MV.img.fc_NC_elfia[4]",
+  "size": 144
+ },
+ "NC_elfia_5": {
+  "src": "MV.img.fc_NC_elfia[5]",
+  "size": 144
+ },
+ "NC_elfia_6": {
+  "src": "MV.img.fc_NC_elfia[6]",
+  "size": 144
+ },
+ "NC_elfia_7": {
+  "src": "MV.img.fc_NC_elfia[7]",
+  "size": 144
+ },
+ "NC_masha_0": {
+  "src": "MV.img.fc_NC_masha[0]",
+  "size": 144
+ },
+ "NC_masha_1": {
+  "src": "MV.img.fc_NC_masha[1]",
+  "size": 144
+ },
+ "NC_masha_2": {
+  "src": "MV.img.fc_NC_masha[2]",
+  "size": 144
+ },
+ "NC_masha_3": {
+  "src": "MV.img.fc_NC_masha[3]",
+  "size": 144
+ },
+ "NC_masha_4": {
+  "src": "MV.img.fc_NC_masha[4]",
+  "size": 144
+ },
+ "NC_masha_5": {
+  "src": "MV.img.fc_NC_masha[5]",
+  "size": 144
+ },
+ "NC_masha_6": {
+  "src": "MV.img.fc_NC_masha[6]",
+  "size": 144
+ },
+ "NC_masha_7": {
+  "src": "MV.img.fc_NC_masha[7]",
+  "size": 144
+ },
+ "NC_pumpkin_0": {
+  "src": "MV.img.fc_NC_pumpkin[0]",
+  "size": 144
+ },
+ "NC_pumpkin_1": {
+  "src": "MV.img.fc_NC_pumpkin[1]",
+  "size": 144
+ },
+ "NC_pumpkin_2": {
+  "src": "MV.img.fc_NC_pumpkin[2]",
+  "size": 144
+ },
+ "NC_pumpkin_3": {
+  "src": "MV.img.fc_NC_pumpkin[3]",
+  "size": 144
+ },
+ "NC_pumpkin_4": {
+  "src": "MV.img.fc_NC_pumpkin[4]",
+  "size": 144
+ },
+ "NC_pumpkin_5": {
+  "src": "MV.img.fc_NC_pumpkin[5]",
+  "size": 144
+ },
+ "NC_pumpkin_6": {
+  "src": "MV.img.fc_NC_pumpkin[6]",
+  "size": 144
+ },
+ "NC_pumpkin_7": {
+  "src": "MV.img.fc_NC_pumpkin[7]",
+  "size": 144
+ },
+ "NC_nataria_0": {
+  "src": "MV.img.fc_NC_nataria[0]",
+  "size": 144
+ },
+ "NC_nataria_1": {
+  "src": "MV.img.fc_NC_nataria[1]",
+  "size": 144
+ },
+ "NC_nataria_2": {
+  "src": "MV.img.fc_NC_nataria[2]",
+  "size": 144
+ },
+ "NC_nataria_3": {
+  "src": "MV.img.fc_NC_nataria[3]",
+  "size": 144
+ },
+ "NC_nataria_4": {
+  "src": "MV.img.fc_NC_nataria[4]",
+  "size": 144
+ },
+ "NC_nataria_5": {
+  "src": "MV.img.fc_NC_nataria[5]",
+  "size": 144
+ },
+ "NC_nataria_6": {
+  "src": "MV.img.fc_NC_nataria[6]",
+  "size": 144
+ },
+ "NC_nataria_7": {
+  "src": "MV.img.fc_NC_nataria[7]",
+  "size": 144
+ },
+ "NC_subB_0": {
+  "src": "MV.img.fc_NC_subB[0]",
+  "size": 144
+ },
+ "NC_subB_1": {
+  "src": "MV.img.fc_NC_subB[1]",
+  "size": 144
+ },
+ "NC_subB_2": {
+  "src": "MV.img.fc_NC_subB[2]",
+  "size": 144
+ },
+ "NC_subB_3": {
+  "src": "MV.img.fc_NC_subB[3]",
+  "size": 144
+ },
+ "NC_subB_4": {
+  "src": "MV.img.fc_NC_subB[4]",
+  "size": 144
+ },
+ "NC_subB_5": {
+  "src": "MV.img.fc_NC_subB[5]",
+  "size": 144
+ },
+ "NC_subB_6": {
+  "src": "MV.img.fc_NC_subB[6]",
+  "size": 144
+ },
+ "NC_subB_7": {
+  "src": "MV.img.fc_NC_subB[7]",
+  "size": 144
+ },
+ "NC_subA_0": {
+  "src": "MV.img.fc_NC_subA[0]",
+  "size": 144
+ },
+ "NC_subA_1": {
+  "src": "MV.img.fc_NC_subA[1]",
+  "size": 144
+ },
+ "NC_subA_2": {
+  "src": "MV.img.fc_NC_subA[2]",
+  "size": 144
+ },
+ "NC_subA_3": {
+  "src": "MV.img.fc_NC_subA[3]",
+  "size": 144
+ },
+ "NC_subA_4": {
+  "src": "MV.img.fc_NC_subA[4]",
+  "size": 144
+ },
+ "NC_subA_5": {
+  "src": "MV.img.fc_NC_subA[5]",
+  "size": 144
+ },
+ "NC_subA_6": {
+  "src": "MV.img.fc_NC_subA[6]",
+  "size": 144
+ },
+ "NC_subA_7": {
+  "src": "MV.img.fc_NC_subA[7]",
+  "size": 144
+ }
+}

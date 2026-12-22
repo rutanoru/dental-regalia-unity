@@ -28,7 +28,7 @@ namespace DentalRegalia.World
             foreach (var p in tries)
             {
                 if (s_tex.TryGetValue(p, out var c) && c != null) return c;
-                var t = Resources.Load<Texture2D>(p);
+                var t = TkTexture.Load(p);
                 if (t != null)
                 {
                     t.filterMode = FilterMode.Point;

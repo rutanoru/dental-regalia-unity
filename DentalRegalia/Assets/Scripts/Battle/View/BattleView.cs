@@ -80,6 +80,8 @@ namespace DentalRegalia.Battle
         public BattleStage Stage { get; private set; }
         public TroopResult Troop { get; private set; }
         public bool IsRunning { get; private set; }
+        /// <summary>流す BGM(TK battle() の o.bgm || 'boss' / 'battle')。依頼に bgm が あれば それ</summary>
+        public string Bgm { get; private set; }
         /// <summary>いま コマンド入力を 待っているか(テストの 自動入力用)</summary>
         public CommandRequest PendingRequest { get; private set; }
         public BattleQuizView Quiz { get; private set; }
@@ -107,12 +109,13 @@ namespace DentalRegalia.Battle
             if (fromFlow)
             {
                 Party = PartyStore.Current;
+                Party.Kid = kid;
                 diffKey = PartyStore.Difficulty;
                 rng = new SystemBattleRandom();
             }
             else
             {
-                Party = new BattleParty(Data) { HeroName = GameFlow.HeroName, Gold = 40 };
+                Party = new BattleParty(Data) { HeroName = GameFlow.HeroName, Gold = 40, Kid = kid };
                 foreach (var s in testParty) { var p = s.Split(':'); Party.AddMember(p[0], p.Length > 1 ? int.Parse(p[1]) : 1); }
                 Party.Items["gum"] = 3;
                 diffKey = testDifficulty;
@@ -122,7 +125,9 @@ namespace DentalRegalia.Battle
 
             // 群れ
             bool dungeon = req.battleback != null && req.battleback.StartsWith("dungeon");
-            Troop = TroopFactory.Make(Data, Party, req.troopId, req.enemies, kid, dungeon, diffKey, rng);
+            bool fall = GameFlow.State.HasFlag("fall") && !GameFlow.State.HasFlag("clear");   // mvassets.js 113/156
+            Troop = TroopFactory.Make(Data, Party, req.troopId, req.enemies, kid, dungeon, diffKey, rng, fall);
+            Bgm = !string.IsNullOrEmpty(req.bgm) ? req.bgm : Troop.Bgm;
             if (Troop.Error != null) Debug.LogWarning("[Battle] " + Troop.Error);
             if (req.isBoss) Troop.Boss = true;
             PartyStore.LastTroopId = req.troopId ?? "";
@@ -133,12 +138,21 @@ namespace DentalRegalia.Battle
             var bb = TroopFactory.ParseBattleback(req.battleback, out bool numeric, out int bbRegion);
             if (!Troop.Boss && !Troop.Ura && !Troop.Kid)
             {
-                if (bb != null) back = new BattlebackInfo { Name = bb };
-                else if (numeric) back = TroopFactory.BackFor(bbRegion, false);
+                if (bb != null) back = new BattlebackInfo { Name = TroopFactory.FallName(bb, fall) };
+                else if (numeric) back = TroopFactory.BackFor(bbRegion, false, fall);
             }
 
             // 蝕の 膜(nakama.js 3391-3410 ensureHoly)
-            var holyNote = Troop.Troop.Any(e => BattleSystem.IsLock(Data, e.Def)) ? EnsureHoly() : null;
+            var pre = new List<string>();   // 戦いの 前の 会話(TK は battle() の 前に say)
+            bool locked = Troop.Troop.Any(e => BattleSystem.IsLock(Data, e.Def));
+            if (locked)
+            {
+                var st0 = GameFlow.State;
+                // nakama.js 3369 ensureHoly:まだ 生まれ変わって いなければ(古い セーブ)ここで 鍛える(会話は Story の enter_D8_2 が 受け持つ)
+                if (fromFlow && !st0.HasFlag("gzm")) { DentalRegalia.Story.StoryState.HolyForge(); st0.SetFlag("gzm"); Party = PartyStore.Current; }
+                var note = EnsureHoly(); if (note != null) pre.Add(note);
+            }
+            pre.AddRange(PreBattleTalk(locked));
 
             System = new BattleSystem(Data, Party, Troop.Troop, new BattleOptions { Region = Troop.Region, Boss = Troop.Boss, Dungeon = dungeon, Diff = diffKey, NoEscape = !req.canEscape }, rng);
 
@@ -152,11 +166,11 @@ namespace DentalRegalia.Battle
             Stage.BuildParty(Party.BattleM(), m => LoadTex("chars/party_" + m.Id) ?? LoadTex("chars/" + m.Id));
 
             Quiz = BattleQuizView.Create(transform);
-            StartCoroutine(Run(holyNote));
+            StartCoroutine(Run(pre));
         }
 
         /// <summary>Resources/TK/ を先に、無ければ Resources/BattleTest/</summary>
-        static Texture2D LoadTex(string rel) => Resources.Load<Texture2D>("TK/" + rel) ?? Resources.Load<Texture2D>("BattleTest/" + rel);
+        static Texture2D LoadTex(string rel) => TkTexture.Load("TK/" + rel) ?? TkTexture.Load("BattleTest/" + rel);
 
         /// <summary>
         /// nakama.js 3352-3385 ensureHoly:聖剣グランザイムを 主人公に、聖杖パーフォリンを ソルト(か リン)に 持たせ、戦う4人へ。
@@ -212,7 +226,47 @@ namespace DentalRegalia.Battle
         static float MsgSpeed => new[] { 0.8f, 1f, 1.25f, 1.6f }[Mathf.Clamp(GameOptions.Data.msgSpd, 0, 3)];   // battle.js 113
         float Sec(int ms) => ms / 1000f / MsgSpeed;
 
-        IEnumerator Run(string holyNote)
+        /// <summary>nakama.js 3396-3408:蝕神(BOSSES[9])の 前の 会話・魔王カリオストロ(BOSSES[8])の 前の 会話(1回だけ)</summary>
+        List<string> PreBattleTalk(bool locked)
+        {
+            var r = new List<string>();
+            if (!fromFlow) return r;
+            var st = GameFlow.State;
+            bool Is(int i) => Data.Bosses.Count > i && Troop.Troop.Any(e => e.Def == Data.Bosses[i]);
+            if (locked && !st.HasFlag("gzmTalk9") && Is(9))
+            {
+                st.SetFlag("gzmTalk9");
+                string n = PfNameForTalk();
+                r.Add(string.Join("\f", new[] { "聖剣グランザイムと 聖杖パーフォリンが、\n呼びあうように 光った。", "蝕神の 体を、黒く ぬめる 膜が 覆っている。",
+                    n != null ? $"{n}「あれが 蝕の 膜……! 外から 叩いても、膿で ふさがれて しまう!」\f{n}「わたしが パーフォリンで 穴を あけます。\n{{H}}、グランザイムで 内側から!」" : null }.Where(x => x != null)));
+            }
+            if (Is(8) && st.HasFlag("gzm") && !st.HasFlag("gzmTalk8"))
+            {
+                st.SetFlag("gzmTalk8");
+                r.Add("カリオス「……その 剣と 杖。\nぼくの 書斎に 入ったね。」\fカリオス「パーフォリンと グランザイム。\n……姉さんと ふたりで 名前だけ つけた、出来そこないの 夢だ。」\fカリオス「間に 合わなかった 答えに、今さら 何の 意味が ある。」");
+            }
+            return r;
+        }
+        /// <summary>nakama.js 3325 pfName</summary>
+        string PfNameForTalk()
+        {
+            var m = Party.Members.Concat(Party.Benched.Values).FirstOrDefault(x => x.Eq.TryGetValue("w", out var w) && w == BattleSystem.PF);
+            if (m != null && Party.Has(m.Id)) return Party.Name(m);
+            return Party.Has("salt") ? Party.Name(Party.Member("salt")) : null;
+        }
+
+        /// <summary>戦いの 前の 会話を 出して 待つ(UI の DialogueService。無ければ ログに)</summary>
+        IEnumerator Talk(List<string> pages)
+        {
+            if (pages == null || pages.Count == 0) yield break;
+            if (UIRoot.Instance == null) { foreach (var t in pages) EmitLog(t.Replace("\\f", "\n").Replace("\f", "\n")); yield return new WaitForSeconds(Sec(1400)); OnLogClear?.Invoke(); yield break; }
+            bool done = false;
+            DialogueService.Show(pages.ToArray(), () => done = true);
+            float t0 = 0;
+            while (!done && t0 < 900f) { if (forceAuto) { DialogueService.CloseImmediate(); break; } t0 += Time.unscaledDeltaTime; yield return null; }
+        }
+
+        IEnumerator Run(List<string> pre)
         {
             IsRunning = true;
             OnBattleStart?.Invoke(this);
@@ -220,7 +274,7 @@ namespace DentalRegalia.Battle
             // 遭遇の 演出(battle.js 170:白く 3回 点滅)
             for (int i = 0; i < 3; i++) { Stage.Flash(new Color(1, 1, 1, 0.85f), 0.12f); yield return new WaitForSeconds(0.14f); }
             yield return new WaitForSeconds(0.25f);
-            if (holyNote != null) { EmitLog(holyNote); yield return new WaitForSeconds(Sec(1400)); OnLogClear?.Invoke(); }
+            yield return Talk(pre);
             yield return Play(System.Start().Events);
             while (System.Result == BattleResult.None)
             {
@@ -261,6 +315,7 @@ namespace DentalRegalia.Battle
             yield return new WaitForSeconds(0.3f);   // battle.js 474 wait(300)
             IsRunning = false;
             var result = System.Result;
+            PartyStore.LastDefeated = System.En.Where(e => !e.Alive || e.Hp <= 0).Select(e => e.Def?.Name ?? e.Name).ToList();
             OnBattleEnd?.Invoke(result);
             if (result == BattleResult.Lose) { yield return GameOver(); yield break; }
             if (fromFlow) PartyStore.Commit();
@@ -313,7 +368,10 @@ namespace DentalRegalia.Battle
             {
                 // 子どもの 間は、倒れても その 階の 入口で 起きあがる(所持金は そのまま)
                 Party.HealAll(); PartyStore.Commit();
-                string floor = req.troopId != null && req.troopId.StartsWith("kid:") ? req.troopId.Substring(4) : (st.mapId != null && st.mapId.StartsWith("K") ? st.mapId : "K1");
+                // kinri_story.js 531:CUR.kin ? CUR.id : 'K1'(いまの 森の 階。ヤミガラス戦 kid:crow も その 階)
+                bool IsK(string x) => x != null && global::System.Text.RegularExpressions.Regex.IsMatch(x, @"^K\d+$");
+                string tk = req.troopId != null && req.troopId.StartsWith("kid:") ? req.troopId.Substring(4) : null;
+                string floor = IsK(st.mapId) ? st.mapId : IsK(tk) ? tk : "K1";
                 st.mapId = floor; st.x = -1; st.y = -1; st.dir = 3;
                 PartyStore.PendingWakeMessage = "……気がつくと、森の 道ばたに 倒れていた。\fガンツ「いってえ……。\n……くそっ、もういっぺんだ! お守りを 取り返すまで、帰れねえ!」";
                 GameFlow.EndBattle(BattleOutcome.Lose);

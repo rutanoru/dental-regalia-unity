@@ -30,4 +30,23 @@ function rnDeep(v) {
 function writeJSON(rel, obj) { obj = rnDeep(obj); const f = path.join(OUT, rel); mkdirp(path.dirname(f)); fs.writeFileSync(f, JSON.stringify(obj, null, 1)); return f; }
 function writeDataURL(rel, url) { const f = path.join(OUT, rel); mkdirp(path.dirname(f)); fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64')); return f; }
 async function launch() { const b = await chromium.launch(); const errs = []; const p = await boot(b, errs); return { b, p, errs }; }
-module.exports = { rn, rnDeep, boot, launch, OUT, writeJSON, writeDataURL, mkdirp };
+// TK のソースから、閉じた関数の中の定数(const NAME = {...} / [...])を取り出す
+function literal(src, name, after, env) {
+  let i = after ? src.indexOf(after) : 0; if (i < 0) throw new Error('anchor not found: ' + after);
+  const re = new RegExp('const\\s+' + name + '\\s*=\\s*'); re.lastIndex = 0;
+  const m = re.exec(src.slice(i)); if (!m) throw new Error('const not found: ' + name);
+  let p = i + m.index + m[0].length;
+  if (src.startsWith('new Set(', p)) p += 8; // 中の配列を返す
+  const open = src[p];
+  const close = open === '{' ? '}' : open === '[' ? ']' : null; if (!close) throw new Error('not literal: ' + name);
+  let d = 0, s = p, str = null;
+  for (; p < src.length; p++) {
+    const c = src[p];
+    if (str) { if (c === '\\') p++; else if (c === str) str = null; continue; }
+    if (c === '"' || c === "'" || c === '`') { str = c; continue; }
+    if (c === open) d++; else if (c === close) { d--; if (d === 0) break; }
+  }
+  env = env || {};
+  return Function(...Object.keys(env), '"use strict";return (' + src.slice(s, p + 1) + ')')(...Object.values(env));
+}
+module.exports = { literal, rn, rnDeep, boot, launch, OUT, writeJSON, writeDataURL, mkdirp };

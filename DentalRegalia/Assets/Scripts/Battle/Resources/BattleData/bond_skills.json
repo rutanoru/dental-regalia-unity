@@ -1,0 +1,523 @@
+{
+ "note": "TK nk_data.js NKD.BOND(絆:段ごとの rew.sk / rew.hsk)と nakama.js KZ.CH(交流:段ごとの rw.sk)。capture_tk_bond.js で 機械的に 取った",
+ "BOND_MAX": 10,
+ "BOND_SPELLS": [
+  "nkh_ciel",
+  "nkx_ciel"
+ ],
+ "bond": {
+  "puru": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_puru",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_puru"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_puru",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_puru",
+    "hsk": null
+   }
+  ],
+  "pokkle": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_pokkle",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_pokkle"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_pokkle",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_pokkle",
+    "hsk": null
+   }
+  ],
+  "ciel": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_ciel",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_ciel"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_ciel",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_ciel",
+    "hsk": null
+   }
+  ],
+  "kohaku": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_kohaku",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_kohaku"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_kohaku",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_kohaku",
+    "hsk": null
+   }
+  ],
+  "grin": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_grin",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_grin"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_grin",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_grin",
+    "hsk": null
+   }
+  ],
+  "yata": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_yata",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_yata"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_yata",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_yata",
+    "hsk": null
+   }
+  ],
+  "iwao": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_iwao",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_iwao"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_iwao",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_iwao",
+    "hsk": null
+   }
+  ],
+  "lux": [
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb_lux",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": "nkh_lux"
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkb2_lux",
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": null,
+    "hsk": null
+   },
+   {
+    "sk": "nkx_lux",
+    "hsk": null
+   }
+  ]
+ },
+ "kz": {
+  "rin": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_rin5",
+    null,
+    null,
+    null,
+    null,
+    "kz_rin10"
+   ]
+  },
+  "ganz": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_ganz5",
+    null,
+    null,
+    null,
+    null,
+    "kz_ganz10"
+   ]
+  },
+  "salt": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_salt5",
+    null,
+    null,
+    null,
+    null,
+    "kz_salt10"
+   ]
+  },
+  "nox": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_nox5",
+    null,
+    null,
+    null,
+    null,
+    "kz_nox10"
+   ]
+  },
+  "masha": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_masha5",
+    null,
+    null,
+    null,
+    null,
+    "kz_masha10"
+   ]
+  },
+  "vice": {
+   "npc": false,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    "kz_vice5",
+    null,
+    null,
+    null,
+    null,
+    "vx_lily"
+   ]
+  },
+  "king": {
+   "npc": true,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "luna": {
+   "npc": true,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "captain": {
+   "npc": true,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "miko": {
+   "npc": true,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "queen": {
+   "npc": true,
+   "st": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "order": [
+  "puru",
+  "yata",
+  "grin",
+  "pokkle",
+  "iwao",
+  "kohaku",
+  "ciel",
+  "lux"
+ ]
+}

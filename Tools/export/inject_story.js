@@ -14,9 +14,11 @@
   const stopWith = (o) => { rec(o); H.stop = o; throw STOP; };
   const wrap = (name, make) => { const orig = window[name]; if (typeof orig !== 'function') return; window[name] = make(orig); };
 
+  // 画面に出る文と同じにする(TK の fmt:{H}・改名・誤字の手直し FIX など。名前は '{H}' のままなので {H} は残る)
+  const disp = (t) => { const s0 = String(t); if (window.NODISP) return s0; try { const r = fmt(s0); return typeof r === 'string' ? r : s0; } catch (e) { return s0; } };
   // ---- 台詞・語り・選択肢 ----
-  wrap('say', o => async function (t, opt) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'say', text: String(t) }); });
-  wrap('narrate', o => async function (t) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'narrate', text: String(t) }); });
+  wrap('say', o => async function (t, opt) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'say', text: disp(t) }); });
+  wrap('narrate', o => async function (t) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'narrate', text: disp(t) }); });
   wrap('ask', o => async function (t, choices, opt) {
     if (!isOn()) return o.apply(this, arguments);
     const k = String(t); H.asks[k] = (H.asks[k] || 0) + 1;
@@ -24,10 +26,10 @@
     if (typeof H.pick === 'function') pick = H.pick(k, choices, H.asks[k]);
     if (H.ops.length > 6000) throw STOP;
     pick = Math.max(0, Math.min(choices.length - 1, pick | 0));
-    rec({ op: 'ask', text: k, choices: choices.slice(), pick });
+    rec({ op: 'ask', text: disp(k), choices: choices.map(disp), pick });
     return pick;
   });
-  wrap('getInfo', o => function (title, text) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'info', title: String(title), text: String(text) }); return Promise.resolve(); });
+  wrap('getInfo', o => function (title, text) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'info', title: disp(title), text: disp(text) }); return Promise.resolve(); });
   wrap('toast', o => function (t) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'toast', text: String(t) }); });
   wrap('selectList', o => function (w, items) { if (!isOn()) return o.apply(this, arguments); rec({ op: 'select', items: (items || []).map(i => String(i && i.t || '')).slice(0, 12) }); return Promise.resolve(-1); });
   wrap('waitKey', o => function () { if (!isOn()) return o.apply(this, arguments); return Promise.resolve(); });
@@ -112,7 +114,7 @@
   async function scene(name, fn, o) {
     o = o || {};
     H.mode = 'story'; H.ops = []; H.asks = {}; H.fast = true; H.stop = null;
-    H.pick = o.pick || ((t, c, n) => (n - 1) % c.length);
+    H.pick = o.pick || window.XREC_PICK || ((t, c, n) => (n - 1) % c.length);
     const step0 = S ? S.step : null; let err = null; let timedOut = false;
     try { const t = await Promise.race([Promise.resolve().then(fn).then(() => 'ok'), new Promise(r => ST0(() => r('timeout'), o.ms || 30000))]); if (t === 'timeout') timedOut = true; }
     catch (x) { err = String(x && x.stack || x).slice(0, 400); }

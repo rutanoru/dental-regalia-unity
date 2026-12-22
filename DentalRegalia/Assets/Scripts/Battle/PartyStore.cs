@@ -29,6 +29,7 @@ namespace DentalRegalia.Battle
                 if (s_party == null || !ReferenceEquals(st, s_state) || st.partyJson != s_json) Reload();
                 else if (st.gold != s_gold) { s_party.Gold = st.gold; s_gold = st.gold; }
                 s_party.HeroName = string.IsNullOrEmpty(st.heroName) ? "アリア" : st.heroName;
+                s_party.Kid = st.HasFlag("kid");   // 序章の 間は 絆・交流の 技を 使わない(nakama.js 335/1386 kidOn)
                 return s_party;
             }
         }
@@ -116,11 +117,13 @@ namespace DentalRegalia.Battle
         /// <summary>全滅して 宿屋(序章は 森の 入口)で 目を覚ました ときの 台詞(TK main.js 167 / kinri_story.js 532)。
         /// Battle が 入れ、World が DialogueService.Show で 出したあと 空にする。</summary>
         public static string PendingWakeMessage { get; set; } = "";
+        /// <summary>直前の 戦闘で 倒した 敵の 名前(倒した 数だけ。クエストの 討伐数え nakama.js 4550 用)。勝ち以外でも 倒した 分は 入る</summary>
+        public static System.Collections.Generic.List<string> LastDefeated { get; internal set; } = new System.Collections.Generic.List<string>();
 
         /// <summary>手元の 状態を 捨てる(テスト用)。</summary>
         public static void Clear() { s_party = null; s_state = null; s_json = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; }
+        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; LastDefeated = new System.Collections.Generic.List<string>(); }
     }
 }

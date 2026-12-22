@@ -26,6 +26,14 @@ namespace DentalRegalia.Battle
         public List<MonsterDef> Monsters = new List<MonsterDef>();
         public List<MonsterDef> Bosses = new List<MonsterDef>();
         public MonsterDef Rare;
+        /// <summary>bosses.json の extra(GD に 無い 物語の ボス:vice = nakama.js VX.BOSS、kidCrow = kinri_story.js CROW)</summary>
+        public Dictionary<string, MonsterDef> Extra = new Dictionary<string, MonsterDef>();
+        /// <summary>nk_data.js NKD.BOND:仲間モンスターの 絆の 段ごとの 技(sk:本人 / hsk:主人公)。BattleData/bond_skills.json</summary>
+        public Dictionary<string, List<KeyValuePair<string, string>>> BondTable = new Dictionary<string, List<KeyValuePair<string, string>>>();
+        /// <summary>nk_data.js 43 ORDER(主人公の 絆の 技を 集める 順)</summary>
+        public List<string> BondOrder = new List<string>();
+        /// <summary>NKD.BOND_SPELLS(絆の 技の うち じゅもん 扱いの もの)</summary>
+        public HashSet<string> BondSpells = new HashSet<string>();
         public Dictionary<string, EActDef> EActs = new Dictionary<string, EActDef>();
         public Dictionary<string, DiffDef> Diffs = new Dictionary<string, DiffDef>();
         public double ExpKA = 0.66, ExpKB = 0.68;
@@ -91,7 +99,8 @@ namespace DentalRegalia.Battle
         public DiffDef Diff(string key) => key != null && Diffs.TryGetValue(key, out var d) ? d : (Diffs.TryGetValue("normal", out var n) ? n : new DiffDef { Key = "normal" });
 
         public MonsterDef FindMonster(string name) =>
-            Monsters.FirstOrDefault(m => m.Name == name) ?? Bosses.FirstOrDefault(m => m.Name == name) ?? (Rare != null && Rare.Name == name ? Rare : null);
+            Monsters.FirstOrDefault(m => m.Name == name) ?? Bosses.FirstOrDefault(m => m.Name == name) ?? (Rare != null && Rare.Name == name ? Rare : null)
+            ?? Extra.Values.FirstOrDefault(m => m.Name == name);
 
         public string ItemName(string id) => Items.TryGetValue(id, out var it) ? it.Name : (Equips.TryGetValue(id, out var e) ? e.Name : id);
 
@@ -112,6 +121,8 @@ namespace DentalRegalia.Battle
                 tk.Source = "Resources/BattleTest/gd.json";
             }
             AugmentFromTkParty(tk);
+            LoadExtraBosses(tk);
+            LoadBondTable(tk);
             tk.ApplyRenames();
             return cached = tk;
         }
@@ -119,9 +130,55 @@ namespace DentalRegalia.Battle
 
         static readonly string[] TkFiles = { "monsters", "bosses", "party", "items", "skills", "spells", "equips", "classes", "learn", "family", "eacts", "rare", "diffs", "battle", "gd" };
 
+        /// <summary>BattleData/bond_skills.json(capture_tk_bond.js で TK から 取った 絆の 技の 表)</summary>
+        public static void LoadBondTable(BattleData d)
+        {
+            var ta = Resources.Load<TextAsset>("BattleData/bond_skills");
+            if (ta == null) return;
+            try
+            {
+                var o = JObject.Parse(ta.text);
+                if (o["bond"] is JObject b)
+                    foreach (var p in b.Properties())
+                        d.BondTable[p.Name] = ((JArray)p.Value).Select(x => new KeyValuePair<string, string>(S(x, "sk"), S(x, "hsk"))).ToList();
+                if (o["order"] is JArray od) d.BondOrder = od.Select(x => (string)x).ToList();
+                if (o["BOND_SPELLS"] is JArray bs) foreach (var x in bs) d.BondSpells.Add((string)x);
+            }
+            catch (Exception e) { Debug.LogWarning("[Battle] bond_skills.json を 読めない: " + e.Message); }
+        }
+
+        /// <summary>Resources/TK/data/bosses.json の extra(vice / kidCrow)を 読む。無ければ BattleData/extra_fallback.json</summary>
+        public static void LoadExtraBosses(BattleData d)
+        {
+            foreach (var path in new[] { "TK/data/bosses", "BattleData/extra_fallback" })
+            {
+                var ta = Resources.Load<TextAsset>(path);
+                if (ta == null) continue;
+                try
+                {
+                    var o = JObject.Parse(ta.text);
+                    if (o["extra"] is JObject ex)
+                        foreach (var p in ex.Properties()) if (!d.Extra.ContainsKey(p.Name) && p.Value is JObject) d.Extra[p.Name] = ParseMonster(p.Value);
+                }
+                catch (Exception e) { Debug.LogWarning($"[Battle] {path}.json の extra を 読めない: " + e.Message); }
+                if (d.Extra.ContainsKey("vice") && d.Extra.ContainsKey("kidCrow")) return;
+            }
+        }
+
         /// <summary>Resources/TK/data/*.json を集めて 1つの GD として読む。必要なキーが そろわなければ null。</summary>
         public static BattleData TryLoadTkExport()
         {
+            // 書き出し担当の gd.json(TK の GD を 丸ごと + KIN の 補正)が あれば それだけで 足りる
+            var gd = Resources.Load<TextAsset>("TK/data/gd");
+            if (gd != null)
+            {
+                try
+                {
+                    var g = FromJObject(JObject.Parse(gd.text));
+                    if (g.Monsters.Count > 0 && g.Classes.Count > 0 && g.Spells.Count > 0) { g.Source = "Resources/TK/data/gd.json"; return g; }
+                }
+                catch (Exception e) { Debug.LogWarning("[Battle] TK/data/gd.json を 読めない: " + e.Message); }
+            }
             var root = new JObject();
             int found = 0;
             foreach (var f in TkFiles)
@@ -210,6 +267,8 @@ namespace DentalRegalia.Battle
             foreach (var p in o.Properties()) if (string.Equals(p.Name, key, StringComparison.OrdinalIgnoreCase)) return p.Value;
             return null;
         }
+        /// <summary>属性(weak/resist)。TK は 文字で 比べるので、配列(VX.BOSS の resist:['dark'])は どの 属性とも 一致しない 印 "[dark]" に する</summary>
+        static string SE(JToken o, string k) { var t = o?[k]; if (t == null || t.Type == JTokenType.Null) return null; if (t is JArray a) return "[" + string.Join(",", a.Select(x => (string)x)) + "]"; return (string)t; }
         static string S(JToken o, string k) { var t = o?[k]; return t == null || t.Type == JTokenType.Null ? null : (string)t; }
         static double? Dn(JToken o, string k) { var t = o?[k]; if (t == null || t.Type == JTokenType.Null) return null; if (t.Type == JTokenType.Boolean) return (bool)t ? 1 : 0; return (double)t; }
         static double D(JToken o, string k, double d) => Dn(o, k) ?? d;
@@ -311,7 +370,7 @@ namespace DentalRegalia.Battle
         public static MonsterDef ParseMonsterToken(JToken v) => ParseMonster(v);
         static MonsterDef ParseMonster(JToken v) => new MonsterDef
         {
-            Name = S(v, "name"), Fam = S(v, "fam"), Weak = S(v, "weak"), Resist = S(v, "resist"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),
+            Name = S(v, "name"), Fam = S(v, "fam"), Weak = SE(v, "weak"), Resist = SE(v, "resist"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),
             Acts = SA(v, "acts") ?? new string[0], Boss = B(v, "boss"), Metal = B(v, "metal"),
             HpM = Dn(v, "hpM"), AtkM = Dn(v, "atkM"), DefM = Dn(v, "defM"), ExpM = Dn(v, "expM"), GoldM = Dn(v, "goldM"), Size = Dn(v, "size")
         };

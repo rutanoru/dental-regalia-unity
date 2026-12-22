@@ -13,10 +13,10 @@ const OUT = path0.join(__dirname, 'tk_troops.json');
   const out = await p.evaluate(() => {
     const R0 = Math.random, se0 = window.se, CUR0 = CUR;
     window.se = function () { };
-    const res = { region: [], kid: [], ura: [], boss: [] };
+    const res = { region: [], kid: [], ura: [], boss: [], extra: [] };
     const take = (list) => list.map(e => ({ name: e.def.name, hp: e.hp, atk: e.atk, exp: e.exp, gold: e.gold, ml: e.ml }));
     try {
-      for (const diff of ['normal', 'ronin']) {
+      for (const diff of ['normal', 'ronin', 'easy', 'patient']) {
         S.diff = diff;
         // ふつう:平均Lv(控え込み)を 変えて
         for (const lv of [1, 2, 5, 12, 30]) {
@@ -45,12 +45,15 @@ const OUT = path0.join(__dirname, 'tk_troops.json');
           res.boss.push({ diff, n, troop: take([mkEnemy(GD.BOSSES[n], r)]) });
         }
         for (const k of ['gaius', 'c1', 'c2', 'c3']) res.boss.push({ diff, ura: k, troop: take([mkEnemy(URA.BOSS[k], 0)]) });
+        // 物語の ボス:ヴァイス(nakama.js 538 mkEnemy(VX.BOSS, 7))・ヤミガラス(kinri_story.js 720 mkEnemy(CROW, 0))
+        res.extra.push({ diff, id: 'vice', troop: take([mkEnemy(VX.BOSS, 7)]) });
+        res.extra.push({ diff, id: 'kid:crow', troop: take([mkEnemy(KINRI.CROW, 0)]) });
       }
     } finally { Math.random = R0; window.se = se0; CUR = CUR0; S.diff = 'normal'; }
     return res;
   });
   fs.writeFileSync(OUT, JSON.stringify(out));
-  console.log('region', out.region.length, 'kid', out.kid.length, 'ura', out.ura.length, 'boss', out.boss.length, 'errs', errs.length);
+  console.log('region', out.region.length, 'kid', out.kid.length, 'ura', out.ura.length, 'boss', out.boss.length, 'extra', out.extra.length, 'errs', errs.length);
   if (errs.length) console.log(errs.slice(0, 5).join('\n'));
   await b.close();
 })();

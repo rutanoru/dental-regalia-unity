@@ -1,0 +1,726 @@
+{
+ "_note": "nakama.js の URA(王城の地下〈白の揺籃〉)。POOL/LVUP はソースの定数。makeTroop の差し替え: kinds = shuffle(POOL[f]).slice(0, rint(1,2)); n = rint(f===0?1:2, f>=4?3:4); 各体 ml += LVUP[f]; 1/24 で最後の1体を GD.RARE に",
+ "FLOORS": [
+  {
+   "name": "王城の 地下牢",
+   "th": "castle",
+   "bg": "prison",
+   "bgm": "Dungeon2.mp3",
+   "bgs": "Drips",
+   "dark": 0.46
+  },
+  {
+   "name": "門送りの 回廊",
+   "th": "castle",
+   "bg": "prison",
+   "bgm": "03_Otherworldly_Corridor.mp3",
+   "bgs": "Darkness",
+   "dark": 0.5
+  },
+  {
+   "name": "送り子の 霊廟",
+   "th": "castle",
+   "bg": "prison",
+   "bgm": "03_Otherworldly_Corridor.mp3",
+   "bgs": "Darkness",
+   "dark": 0.4
+  },
+  {
+   "name": "白亜の 礎",
+   "th": "tower",
+   "bg": "hallP",
+   "bgm": "Dungeon3.mp3",
+   "bgs": null,
+   "dark": 0.1
+  },
+  {
+   "name": "リリアの 庭",
+   "th": "wood",
+   "bg": "forestP",
+   "bgm": "03_Fountain_of_Solace.mp3",
+   "bgs": "Wind",
+   "dark": 0.66
+  },
+  {
+   "name": "聖王の 揺籃",
+   "th": "tower",
+   "bg": "throneP",
+   "bgm": "03_Otherworldly_Corridor.mp3",
+   "bgs": null,
+   "dark": 0.12
+  }
+ ],
+ "MON": {
+  "ロウゴクの亡者": {
+   "name": "ロウゴクの亡者",
+   "fam": "bone",
+   "pal": 0,
+   "reg": 99,
+   "ml": 56,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "poisonAtk"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 319,
+    "mp": 122,
+    "atk": 220,
+    "def": 93,
+    "spd": 91,
+    "exp": 89,
+    "gold": 126,
+    "ml": 56
+   },
+   "image": "enemies/u00_bone",
+   "imageW": 180,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_rogoku",
+    0
+   ]
+  },
+  "ウミゼリー": {
+   "name": "ウミゼリー",
+   "fam": "jelly",
+   "pal": 0,
+   "reg": 99,
+   "ml": 55,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 250,
+    "mp": 120,
+    "atk": 167,
+    "def": 79,
+    "spd": 79,
+    "exp": 87,
+    "gold": 122,
+    "ml": 55
+   },
+   "image": "enemies/u01_jelly",
+   "imageW": 250,
+   "imageH": 171,
+   "procedural": false,
+   "art": [
+    "02_Slime",
+    160
+   ]
+  },
+  "ツミクイガラス": {
+   "name": "ツミクイガラス",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 99,
+   "ml": 57,
+   "acts": [
+    "atk",
+    "double",
+    "glare"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 277,
+    "mp": 124,
+    "atk": 204,
+    "def": 72,
+    "spd": 139,
+    "exp": 90,
+    "gold": 131,
+    "ml": 57
+   },
+   "image": "enemies/u02_bird",
+   "imageW": 240,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_tsumi",
+    0
+   ]
+  },
+  "オクリの番犬": {
+   "name": "オクリの番犬",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 60,
+   "acts": [
+    "atk",
+    "bite",
+    "howl",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 347,
+    "mp": 130,
+    "atk": 246,
+    "def": 81,
+    "spd": 130,
+    "exp": 94,
+    "gold": 145,
+    "ml": 60
+   },
+   "image": "enemies/u03_beast",
+   "imageW": 218,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_okuri",
+    0
+   ]
+  },
+  "エガキの小鬼": {
+   "name": "エガキの小鬼",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 61,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 425,
+    "mp": 132,
+    "atk": 272,
+    "def": 106,
+    "spd": 121,
+    "exp": 95,
+    "gold": 150,
+    "ml": 61
+   },
+   "image": "enemies/u04_demon",
+   "imageW": 203,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_egaki",
+    0
+   ]
+  },
+  "ユリカゴの魔女": {
+   "name": "ユリカゴの魔女",
+   "fam": "mage",
+   "pal": 0,
+   "reg": 99,
+   "ml": 65,
+   "acts": [
+    "atk",
+    "sleepSong",
+    "breathIce2",
+    "silence"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 326,
+    "mp": 140,
+    "atk": 185,
+    "def": 87,
+    "spd": 117,
+    "exp": 100,
+    "gold": 170,
+    "ml": 65
+   },
+   "image": "enemies/u05_mage",
+   "imageW": 201,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_yuri",
+    0
+   ]
+  },
+  "シラユリの蛇姫": {
+   "name": "シラユリの蛇姫",
+   "fam": "snake",
+   "pal": 0,
+   "reg": 99,
+   "ml": 66,
+   "acts": [
+    "atk",
+    "glare",
+    "poisonCloud",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 351,
+    "mp": 142,
+    "atk": 235,
+    "def": 94,
+    "spd": 119,
+    "exp": 101,
+    "gold": 175,
+    "ml": 66
+   },
+   "image": "enemies/u06_snake",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "n_shira",
+    0
+   ]
+  },
+  "ナキガラ騎士": {
+   "name": "ナキガラ騎士",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 67,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 477,
+    "mp": 144,
+    "atk": 286,
+    "def": 138,
+    "spd": 102,
+    "exp": 102,
+    "gold": 181,
+    "ml": 67
+   },
+   "image": "enemies/u07_knight",
+   "imageW": 198,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "13_Dullahan",
+    240
+   ]
+  },
+  "クオンのハーピー": {
+   "name": "クオンのハーピー",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 99,
+   "ml": 71,
+   "acts": [
+    "atk",
+    "double",
+    "sleepSong"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 363,
+    "mp": 152,
+    "atk": 253,
+    "def": 90,
+    "spd": 172,
+    "exp": 107,
+    "gold": 203,
+    "ml": 71
+   },
+   "image": "enemies/u08_bird",
+   "imageW": 215,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "14_Harpy",
+    200
+   ]
+  },
+  "ワスレジの牛鬼": {
+   "name": "ワスレジの牛鬼",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 72,
+   "acts": [
+    "atk",
+    "power",
+    "power",
+    "howl"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 435,
+    "mp": 154,
+    "atk": 294,
+    "def": 97,
+    "spd": 155,
+    "exp": 108,
+    "gold": 208,
+    "ml": 72
+   },
+   "image": "enemies/u09_beast",
+   "imageW": 201,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "11_Minotaur",
+    120
+   ]
+  },
+  "クオンのアラクネ": {
+   "name": "クオンのアラクネ",
+   "fam": "spider",
+   "pal": 0,
+   "reg": 99,
+   "ml": 77,
+   "acts": [
+    "atk",
+    "web",
+    "poisonCloud",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 425,
+    "mp": 164,
+    "atk": 274,
+    "def": 109,
+    "spd": 158,
+    "exp": 114,
+    "gold": 238,
+    "ml": 77
+   },
+   "image": "enemies/u10_spider",
+   "imageW": 228,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "15_Arachne",
+    200
+   ]
+  },
+  "千年キマイラ": {
+   "name": "千年キマイラ",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 99,
+   "ml": 79,
+   "acts": [
+    "atk",
+    "breathFire3",
+    "breathIce2",
+    "double"
+   ],
+   "ura": true,
+   "stats": {
+    "hp": 488,
+    "mp": 168,
+    "atk": 323,
+    "def": 106,
+    "spd": 170,
+    "exp": 116,
+    "gold": 251,
+    "ml": 79
+   },
+   "image": "enemies/u11_beast",
+   "imageW": 209,
+   "imageH": 210,
+   "procedural": false,
+   "art": [
+    "16_Chimera",
+    120
+   ]
+  }
+ },
+ "BOSS": {
+  "gaius": {
+   "name": "門送りの祖 ガイウス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 86,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "defup",
+    "glare",
+    "breathIce2"
+   ],
+   "boss": true,
+   "hpM": 10,
+   "atkM": 1.4,
+   "expM": 10,
+   "goldM": 8,
+   "size": 5,
+   "weak": "fire",
+   "ura": true,
+   "stats": {
+    "hp": 6510,
+    "mp": 182,
+    "atk": 512,
+    "def": 193,
+    "spd": 130,
+    "exp": 1245,
+    "gold": 2375,
+    "ml": 86
+   },
+   "image": "enemies/ub_gaius",
+   "imageW": 208,
+   "imageH": 208,
+   "procedural": true,
+   "art": [
+    "U_gaius",
+    0
+   ]
+  },
+  "c1": {
+   "name": "齲蝕神カリエス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 99,
+   "ml": 100,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "defup",
+    "glare",
+    "breathIce3"
+   ],
+   "boss": true,
+   "hpM": 11,
+   "atkM": 1.45,
+   "expM": 10,
+   "goldM": 8,
+   "size": 5,
+   "ura": true,
+   "stats": {
+    "hp": 8659,
+    "mp": 210,
+    "atk": 616,
+    "def": 225,
+    "spd": 151,
+    "exp": 1403,
+    "gold": 3208,
+    "ml": 100
+   },
+   "image": "enemies/ub_c1",
+   "imageW": 429,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "U_k1",
+    0
+   ]
+  },
+  "c2": {
+   "name": "齲蝕神カリエス〈冠〉",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 104,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "denmesra",
+    "silence",
+    "breathFire3",
+    "glare"
+   ],
+   "boss": true,
+   "hpM": 13,
+   "atkM": 1.5,
+   "expM": 12,
+   "goldM": 10,
+   "size": 5,
+   "resist": "ice",
+   "ura": true,
+   "stats": {
+    "hp": 10755,
+    "mp": 218,
+    "atk": 690,
+    "def": 197,
+    "spd": 204,
+    "exp": 1737,
+    "gold": 4336,
+    "ml": 104
+   },
+   "image": "enemies/ub_c2",
+   "imageW": 343,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "U_k2",
+    0
+   ]
+  },
+  "c3": {
+   "name": "齲蝕神カリエス〈真〉",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 99,
+   "ml": 108,
+   "acts": [
+    "power",
+    "gamma",
+    "breathFire3",
+    "breathIce3",
+    "double",
+    "glare",
+    "fussoraE"
+   ],
+   "boss": true,
+   "hpM": 16,
+   "atkM": 1.55,
+   "expM": 14,
+   "goldM": 12,
+   "size": 5,
+   "ura": true,
+   "stats": {
+    "hp": 13886,
+    "mp": 226,
+    "atk": 740,
+    "def": 205,
+    "spd": 211,
+    "exp": 2089,
+    "gold": 5611,
+    "ml": 108
+   },
+   "image": "enemies/ub_c3",
+   "imageW": 355,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "U_k3",
+    0
+   ]
+  }
+ },
+ "POOL": [
+  [
+   "ロウゴクの亡者",
+   "ウミゼリー",
+   "ツミクイガラス"
+  ],
+  [
+   "ロウゴクの亡者",
+   "オクリの番犬",
+   "エガキの小鬼",
+   "ツミクイガラス"
+  ],
+  [
+   "ユリカゴの魔女",
+   "シラユリの蛇姫",
+   "ナキガラ騎士",
+   "オクリの番犬"
+  ],
+  [
+   "クオンのハーピー",
+   "ワスレジの牛鬼",
+   "ユリカゴの魔女",
+   "ナキガラ騎士"
+  ],
+  [
+   "クオンのアラクネ",
+   "千年キマイラ",
+   "クオンのハーピー",
+   "ワスレジの牛鬼"
+  ],
+  [
+   "クオンのアラクネ",
+   "千年キマイラ",
+   "ワスレジの牛鬼"
+  ]
+ ],
+ "LVUP": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  5
+ ],
+ "RARE_CHANCE": 0.041666666666666664,
+ "BOSS_FLOOR": {
+  "gaius": 2,
+  "c1": 5,
+  "c2": 5,
+  "c3": 5
+ },
+ "IMAGES": {
+  "ロウゴクの亡者": "enemies/u00_bone",
+  "ウミゼリー": "enemies/u01_jelly",
+  "ツミクイガラス": "enemies/u02_bird",
+  "オクリの番犬": "enemies/u03_beast",
+  "エガキの小鬼": "enemies/u04_demon",
+  "ユリカゴの魔女": "enemies/u05_mage",
+  "シラユリの蛇姫": "enemies/u06_snake",
+  "ナキガラ騎士": "enemies/u07_knight",
+  "クオンのハーピー": "enemies/u08_bird",
+  "ワスレジの牛鬼": "enemies/u09_beast",
+  "クオンのアラクネ": "enemies/u10_spider",
+  "千年キマイラ": "enemies/u11_beast",
+  "門送りの祖 ガイウス": "enemies/ub_gaius",
+  "齲蝕神カリエス": "enemies/ub_c1",
+  "齲蝕神カリエス〈冠〉": "enemies/ub_c2",
+  "齲蝕神カリエス〈真〉": "enemies/ub_c3",
+  "ミスリルゼリー": "enemies/rare_jelly"
+ },
+ "ART": {
+  "ロウゴクの亡者": [
+   "n_rogoku",
+   0
+  ],
+  "ウミゼリー": [
+   "02_Slime",
+   160
+  ],
+  "ツミクイガラス": [
+   "n_tsumi",
+   0
+  ],
+  "オクリの番犬": [
+   "n_okuri",
+   0
+  ],
+  "エガキの小鬼": [
+   "n_egaki",
+   0
+  ],
+  "ユリカゴの魔女": [
+   "n_yuri",
+   0
+  ],
+  "シラユリの蛇姫": [
+   "n_shira",
+   0
+  ],
+  "ナキガラ騎士": [
+   "13_Dullahan",
+   240
+  ],
+  "クオンのハーピー": [
+   "14_Harpy",
+   200
+  ],
+  "ワスレジの牛鬼": [
+   "11_Minotaur",
+   120
+  ],
+  "クオンのアラクネ": [
+   "15_Arachne",
+   200
+  ],
+  "千年キマイラ": [
+   "16_Chimera",
+   120
+  ]
+ },
+ "troopRule": {
+  "kinds": "shuffle(POOL[f]).slice(0, rint(1,2))",
+  "count": "rint(f===0?1:2, f>=4?3:4)",
+  "ml": "def.ml + LVUP[f]",
+  "rare": "1/24 で最後の1体を GD.RARE"
+ }
+}

@@ -60,8 +60,8 @@ const SCEN = require(path0.join(__dirname, 'scenarios.json'));
         S.items = Object.assign({}, sc.items || { gum: 3 }); S.gold = sc.gold != null ? sc.gold : 40;
         if (!CUR) CUR = { id: 'X', r: sc.r, kind: 'field', bgm: null };
         OPT.quiz = 'off'; OPT.sv = true;
-        const find = n => GD.MONSTERS.concat(GD.BOSSES).concat([GD.RARE]).find(m => m.name === n);
-        const troop = sc.enemies.map(n => mkEnemy(find(n), sc.r));
+        const find = n => GD.MONSTERS.concat(GD.BOSSES).concat([GD.RARE, window.VX && VX.BOSS, window.KINRI && KINRI.CROW].filter(Boolean)).find(m => m.name === n);   // 物語の ボス(ヴァイス・ヤミガラス)も
+        const troop = sc.enemies.map(n => mkEnemy(find(n), sc.mr != null ? sc.mr : sc.r));   // mr: 敵の 強さの 地方(ヴァイスは mkEnemy(VX.BOSS, 7) で 戦闘は r:3)
         // 方針(C# の テストと 同じ もの)
         const firstAlive = () => aliveE()[0];
         const lowAlly = () => { const al = aliveM(); let b = al[0]; for (const m of al) if (m.hp < b.hp) b = m; return b; };

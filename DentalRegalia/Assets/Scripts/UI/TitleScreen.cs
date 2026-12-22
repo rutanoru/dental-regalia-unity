@@ -11,7 +11,7 @@ public class TitleScreen : MonoBehaviour
 {
     [SerializeField] Sprite titleSprite;   // TK main.js の TITLE_PIC(Assets/UI/Title.jpg)
 
-    const string Tagline = "歯科医師国家試験 学習RPG ― ツクールスタイル版";
+    const string Tagline = "歯科医師国家試験 学習RPG ― HD-2D版";
     const string PressStart = "画面をタップ / キーを押してスタート";
 
     TextMeshProUGUI m_press;

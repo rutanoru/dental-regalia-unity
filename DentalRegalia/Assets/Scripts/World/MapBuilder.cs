@@ -61,8 +61,8 @@ namespace DentalRegalia.World
 
         public void Clear()
         {
-            if (Root != null) Destroy(Root.gameObject);
-            foreach (var o in m_owned) if (o != null) Destroy(o);
+            if (Root != null) Kill(Root.gameObject);
+            foreach (var o in m_owned) if (o != null) Kill(o);
             m_owned.Clear();
             Root = null;
             Map = null;
@@ -71,10 +71,13 @@ namespace DentalRegalia.World
         void OnDestroy()
         {
             Clear();
-            foreach (var o in m_persistent) if (o != null) Destroy(o);
+            foreach (var o in m_persistent) if (o != null) Kill(o);
             m_persistent.Clear();
             m_sharedCutout.Clear();
         }
+
+        /// <summary>Play 中は Destroy、Edit モード(テスト)では DestroyImmediate。</summary>
+        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
         /// <summary>この MapBuilder が後始末する(マップ切り替え時に破棄)。</summary>
         public T Own<T>(T o) where T : Object { m_owned.Add(o); return o; }

@@ -21,7 +21,7 @@ public static class UIKit
     // ---------------- 効果音の口(音は別担当。登録が無ければ鳴らさない) ----------------
     /// <summary>TK の se(name) 相当。cursor/ok/cancel/buzzer/equip/buy/heal/save/lvl など TK の名前で呼ぶ。</summary>
     public static Action<string> SoundHandler;
-    public static void Se(string name) { try { SoundHandler?.Invoke(name); } catch (Exception e) { Debug.LogException(e); } }
+    public static void Se(string name) { try { if (SoundHandler != null) SoundHandler(name); else Sfx.Play(name); } catch (Exception e) { Debug.LogException(e); } }
 
     // ---------------- ステージと窓 ----------------
     /// <summary>layer の中央に 816×624 の領域を作る(TK の #stage)。画面がそれより狭ければ縮める。</summary>

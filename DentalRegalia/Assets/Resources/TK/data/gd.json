@@ -1,0 +1,8471 @@
+{
+ "STAT": {
+  "hp": "HP",
+  "mp": "MP",
+  "atk": "ちから",
+  "def": "まもり",
+  "spd": "すばやさ",
+  "int": "まりょく",
+  "imm": "せいしん"
+ },
+ "STAT_SHORT": {
+  "hp": "HP",
+  "mp": "MP",
+  "atk": "力",
+  "def": "守",
+  "spd": "速",
+  "int": "魔",
+  "imm": "精"
+ },
+ "MAX_LV": 99,
+ "CLASSES": {
+  "hero": {
+   "name": "パラディン",
+   "title": "白き紋章の子",
+   "g": {
+    "hp": [
+     22,
+     5.6,
+     0.24
+    ],
+    "mp": [
+     6,
+     2,
+     0.1
+    ],
+    "atk": [
+     9,
+     1.35,
+     0.055
+    ],
+    "def": [
+     6,
+     0.85,
+     0.05
+    ],
+    "spd": [
+     7,
+     1.15,
+     0.04
+    ],
+    "int": [
+     8,
+     1.2,
+     0.06
+    ],
+    "imm": [
+     6,
+     0.8,
+     0.035
+    ]
+   }
+  },
+  "rin": {
+   "name": "白魔道士",
+   "title": "精霊樹の巫女",
+   "g": {
+    "hp": [
+     18,
+     4.4,
+     0.18
+    ],
+    "mp": [
+     12,
+     2.9,
+     0.14
+    ],
+    "atk": [
+     6,
+     0.95,
+     0.035
+    ],
+    "def": [
+     5,
+     0.75,
+     0.04
+    ],
+    "spd": [
+     8,
+     1.25,
+     0.045
+    ],
+    "int": [
+     10,
+     1.55,
+     0.075
+    ],
+    "imm": [
+     8,
+     0.95,
+     0.04
+    ]
+   }
+  },
+  "ganz": {
+   "name": "戦士",
+   "title": "鍛冶師の息子",
+   "g": {
+    "hp": [
+     34,
+     6.6,
+     0.3
+    ],
+    "mp": [
+     2,
+     0.8,
+     0.04
+    ],
+    "atk": [
+     13,
+     1.7,
+     0.065
+    ],
+    "def": [
+     10,
+     1.15,
+     0.06
+    ],
+    "spd": [
+     4,
+     0.85,
+     0.03
+    ],
+    "int": [
+     4,
+     0.7,
+     0.03
+    ],
+    "imm": [
+     5,
+     0.7,
+     0.03
+    ]
+   }
+  },
+  "salt": {
+   "name": "黒魔道士",
+   "title": "白銀の天才魔導士",
+   "g": {
+    "hp": [
+     16,
+     4,
+     0.16
+    ],
+    "mp": [
+     14,
+     3.2,
+     0.16
+    ],
+    "atk": [
+     5,
+     0.85,
+     0.03
+    ],
+    "def": [
+     4,
+     0.7,
+     0.035
+    ],
+    "spd": [
+     7,
+     1.1,
+     0.04
+    ],
+    "int": [
+     12,
+     1.75,
+     0.085
+    ],
+    "imm": [
+     6,
+     0.85,
+     0.035
+    ]
+   }
+  },
+  "nox": {
+   "name": "忍者",
+   "title": "影の情報屋",
+   "g": {
+    "hp": [
+     20,
+     4.9,
+     0.2
+    ],
+    "mp": [
+     5,
+     1.3,
+     0.06
+    ],
+    "atk": [
+     10,
+     1.5,
+     0.06
+    ],
+    "def": [
+     5,
+     0.8,
+     0.04
+    ],
+    "spd": [
+     11,
+     1.55,
+     0.06
+    ],
+    "int": [
+     6,
+     0.9,
+     0.04
+    ],
+    "imm": [
+     9,
+     1.1,
+     0.05
+    ]
+   }
+  },
+  "masha": {
+   "name": "時空魔導士",
+   "title": "学院の転移魔法講師",
+   "g": {
+    "hp": [
+     17,
+     4.2,
+     0.17
+    ],
+    "mp": [
+     13,
+     3,
+     0.15
+    ],
+    "atk": [
+     5,
+     0.9,
+     0.032
+    ],
+    "def": [
+     4,
+     0.72,
+     0.036
+    ],
+    "spd": [
+     9,
+     1.3,
+     0.05
+    ],
+    "int": [
+     11,
+     1.65,
+     0.08
+    ],
+    "imm": [
+     7,
+     0.9,
+     0.038
+    ]
+   }
+  },
+  "puru": {
+   "name": "スライム",
+   "title": "旅好きの スライム",
+   "g": {
+    "hp": [
+     22,
+     5,
+     0.21
+    ],
+    "mp": [
+     12,
+     2.8,
+     0.13
+    ],
+    "atk": [
+     7,
+     1.05,
+     0.04
+    ],
+    "def": [
+     8,
+     1.05,
+     0.05
+    ],
+    "spd": [
+     6,
+     1,
+     0.035
+    ],
+    "int": [
+     9,
+     1.4,
+     0.065
+    ],
+    "imm": [
+     10,
+     1.1,
+     0.05
+    ]
+   }
+  },
+  "yata": {
+   "name": "渡りガラス",
+   "title": "青い スカーフの 渡りガラス",
+   "g": {
+    "hp": [
+     18,
+     4.6,
+     0.19
+    ],
+    "mp": [
+     6,
+     1.4,
+     0.06
+    ],
+    "atk": [
+     10,
+     1.45,
+     0.058
+    ],
+    "def": [
+     5,
+     0.8,
+     0.04
+    ],
+    "spd": [
+     13,
+     1.7,
+     0.068
+    ],
+    "int": [
+     6,
+     0.9,
+     0.04
+    ],
+    "imm": [
+     8,
+     1,
+     0.045
+    ]
+   }
+  },
+  "grin": {
+   "name": "ゴブリン剣士",
+   "title": "はぐれゴブリンの 剣士",
+   "g": {
+    "hp": [
+     28,
+     6,
+     0.27
+    ],
+    "mp": [
+     3,
+     0.9,
+     0.04
+    ],
+    "atk": [
+     12,
+     1.6,
+     0.062
+    ],
+    "def": [
+     9,
+     1.1,
+     0.055
+    ],
+    "spd": [
+     8,
+     1.2,
+     0.045
+    ],
+    "int": [
+     4,
+     0.7,
+     0.03
+    ],
+    "imm": [
+     6,
+     0.8,
+     0.035
+    ]
+   }
+  },
+  "pokkle": {
+   "name": "森の精",
+   "title": "葉っぱ帽子の 森の子",
+   "g": {
+    "hp": [
+     16,
+     4.2,
+     0.17
+    ],
+    "mp": [
+     13,
+     3,
+     0.15
+    ],
+    "atk": [
+     6,
+     1,
+     0.035
+    ],
+    "def": [
+     5,
+     0.8,
+     0.04
+    ],
+    "spd": [
+     9,
+     1.3,
+     0.05
+    ],
+    "int": [
+     11,
+     1.6,
+     0.08
+    ],
+    "imm": [
+     8,
+     0.95,
+     0.04
+    ]
+   }
+  },
+  "iwao": {
+   "name": "ゴーレム",
+   "title": "苔むした 森の 番人",
+   "g": {
+    "hp": [
+     40,
+     7.4,
+     0.34
+    ],
+    "mp": [
+     2,
+     0.6,
+     0.03
+    ],
+    "atk": [
+     12,
+     1.5,
+     0.06
+    ],
+    "def": [
+     13,
+     1.4,
+     0.07
+    ],
+    "spd": [
+     3,
+     0.6,
+     0.02
+    ],
+    "int": [
+     3,
+     0.6,
+     0.02
+    ],
+    "imm": [
+     8,
+     1,
+     0.045
+    ]
+   }
+  },
+  "kohaku": {
+   "name": "仔竜",
+   "title": "琥珀の目の 仔竜",
+   "g": {
+    "hp": [
+     24,
+     5.6,
+     0.25
+    ],
+    "mp": [
+     8,
+     2,
+     0.1
+    ],
+    "atk": [
+     11,
+     1.5,
+     0.06
+    ],
+    "def": [
+     8,
+     1,
+     0.05
+    ],
+    "spd": [
+     6,
+     1,
+     0.04
+    ],
+    "int": [
+     9,
+     1.4,
+     0.065
+    ],
+    "imm": [
+     7,
+     0.9,
+     0.04
+    ]
+   }
+  },
+  "ciel": {
+   "name": "ゴースト",
+   "title": "白百合の 迷い霊",
+   "g": {
+    "hp": [
+     15,
+     4,
+     0.16
+    ],
+    "mp": [
+     14,
+     3.2,
+     0.16
+    ],
+    "atk": [
+     5,
+     0.8,
+     0.03
+    ],
+    "def": [
+     4,
+     0.7,
+     0.035
+    ],
+    "spd": [
+     9,
+     1.3,
+     0.05
+    ],
+    "int": [
+     12,
+     1.7,
+     0.083
+    ],
+    "imm": [
+     10,
+     1.2,
+     0.055
+    ]
+   }
+  },
+  "lux": {
+   "name": "亡霊騎士",
+   "title": "王妃に 仕えた 亡霊騎士",
+   "g": {
+    "hp": [
+     30,
+     6.2,
+     0.28
+    ],
+    "mp": [
+     6,
+     1.6,
+     0.08
+    ],
+    "atk": [
+     13,
+     1.65,
+     0.064
+    ],
+    "def": [
+     12,
+     1.25,
+     0.065
+    ],
+    "spd": [
+     6,
+     1,
+     0.04
+    ],
+    "int": [
+     7,
+     1.1,
+     0.05
+    ],
+    "imm": [
+     10,
+     1.1,
+     0.05
+    ]
+   }
+  },
+  "vice": {
+   "name": "槍騎士",
+   "title": "門送りの 騎士",
+   "g": {
+    "hp": [
+     36,
+     7.1,
+     0.31
+    ],
+    "mp": [
+     6,
+     1.05,
+     0.05
+    ],
+    "atk": [
+     14,
+     1.82,
+     0.07
+    ],
+    "def": [
+     11,
+     1.22,
+     0.062
+    ],
+    "spd": [
+     7,
+     1.12,
+     0.045
+    ],
+    "int": [
+     5,
+     0.8,
+     0.035
+    ],
+    "imm": [
+     7,
+     0.95,
+     0.042
+    ]
+   }
+  }
+ },
+ "SPELLS": {
+  "fusso": {
+   "name": "ケアル",
+   "mp": 3,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    28,
+    36
+   ],
+   "field": true,
+   "desc": "味方1人のHPを約30回復"
+  },
+  "fussora": {
+   "name": "ケアルラ",
+   "mp": 6,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    85,
+    100
+   ],
+   "field": true,
+   "desc": "味方1人のHPを約90回復"
+  },
+  "fussoma": {
+   "name": "ケアルガ",
+   "mp": 10,
+   "kind": "heal",
+   "tgt": "ally",
+   "pw": [
+    999,
+    999
+   ],
+   "field": true,
+   "desc": "味方1人のHPを全回復"
+  },
+  "fussoraM": {
+   "name": "ケアルジャ",
+   "mp": 18,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    140,
+    170
+   ],
+   "field": true,
+   "desc": "味方全員のHPを約150回復"
+  },
+  "oral": {
+   "name": "ホーリーブレス",
+   "mp": 24,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    90,
+    110
+   ],
+   "cureAll": true,
+   "desc": "聖なる息吹で全員を回復し、状態異常もなおす"
+  },
+  "rinse": {
+   "name": "ポイゾナ",
+   "mp": 2,
+   "kind": "cure",
+   "tgt": "ally",
+   "cure": [
+    "poison"
+   ],
+   "field": true,
+   "desc": "味方1人の毒をなおす"
+  },
+  "saliva": {
+   "name": "エスナ",
+   "mp": 3,
+   "kind": "cure",
+   "tgt": "ally",
+   "cure": [
+    "sleep",
+    "paralyze",
+    "silence",
+    "poison"
+   ],
+   "desc": "眠り・麻痺・沈黙・毒をなおす"
+  },
+  "revasc": {
+   "name": "レイズ",
+   "mp": 15,
+   "kind": "revive",
+   "tgt": "ally",
+   "ratio": 0.5,
+   "field": true,
+   "desc": "戦闘不能の味方をHP半分で蘇生(確率)",
+   "rate": 0.6
+  },
+  "revascM": {
+   "name": "アレイズ",
+   "mp": 30,
+   "kind": "revive",
+   "tgt": "ally",
+   "ratio": 1,
+   "field": true,
+   "desc": "戦闘不能の味方を確実に全回復で蘇生",
+   "rate": 1
+  },
+  "yag": {
+   "name": "ファイア",
+   "mp": 2,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    12,
+    18
+   ],
+   "elem": "fire",
+   "desc": "炎で敵1体を焼く"
+  },
+  "yagra": {
+   "name": "ファイラ",
+   "mp": 6,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    30,
+    42
+   ],
+   "elem": "fire",
+   "desc": "炎の渦で敵1グループを焼く"
+  },
+  "yagzoma": {
+   "name": "ファイガ",
+   "mp": 16,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    210,
+    260
+   ],
+   "elem": "fire",
+   "desc": "灼熱の大火球で敵1体に大ダメージ"
+  },
+  "cryo": {
+   "name": "ブリザド",
+   "mp": 3,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    22,
+    30
+   ],
+   "elem": "ice",
+   "desc": "冷気で敵1体を凍てつかせる"
+  },
+  "cryora": {
+   "name": "ブリザラ",
+   "mp": 8,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    62,
+    80
+   ],
+   "elem": "ice",
+   "desc": "氷の嵐で敵1グループを凍てつかせる"
+  },
+  "denmes": {
+   "name": "サンダー",
+   "mp": 8,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    72,
+    92
+   ],
+   "elem": "thunder",
+   "desc": "雷を落として敵1体にダメージ"
+  },
+  "denmesra": {
+   "name": "サンダガ",
+   "mp": 15,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    115,
+    150
+   ],
+   "elem": "thunder",
+   "desc": "激しい雷で敵全体にダメージ"
+  },
+  "xray": {
+   "name": "ホーリー",
+   "mp": 12,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    85,
+    110
+   ],
+   "elem": "light",
+   "desc": "聖なる光で敵全体にダメージ(耐性無視)"
+  },
+  "gamma": {
+   "name": "アルテマ",
+   "mp": 40,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    230,
+    290
+   ],
+   "elem": "light",
+   "desc": "究極の光で敵全体に大ダメージ"
+  },
+  "xylo": {
+   "name": "スリプル",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "group",
+   "st": "sleep",
+   "rate": 0.6,
+   "desc": "敵1グループを眠らせる"
+  },
+  "shoki": {
+   "name": "スリプルガ",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "sleep",
+   "rate": 0.5,
+   "desc": "敵全体を眠らせる"
+  },
+  "mouthlock": {
+   "name": "サイレス",
+   "mp": 4,
+   "kind": "status",
+   "tgt": "group",
+   "st": "silence",
+   "rate": 0.6,
+   "desc": "敵1グループを沈黙させ、魔法を封じる"
+  },
+  "sealant": {
+   "name": "プロテス",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "味方全員のまもりを上げる"
+  },
+  "adrena": {
+   "name": "ブレイブ",
+   "mp": 5,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "desc": "味方全員のちからを上げる"
+  },
+  "suction": {
+   "name": "アスピル",
+   "mp": 0,
+   "kind": "drain",
+   "tgt": "enemy",
+   "pw": [
+    6,
+    12
+   ],
+   "desc": "敵1体のMPを吸い取る"
+  },
+  "recall": {
+   "name": "ルーラ",
+   "mp": 0,
+   "kind": "warp",
+   "tgt": "field",
+   "fieldOnly": true,
+   "desc": "一度訪れた町や ダンジョンの入口へ 一瞬で移動する(MP 0)"
+  },
+  "dejon": {
+   "name": "デジョン",
+   "mp": 4,
+   "kind": "escape",
+   "tgt": "field",
+   "fieldOnly": true,
+   "desc": "ダンジョンや塔から一瞬で外へ脱出する"
+  },
+  "scan": {
+   "name": "ライブラ",
+   "mp": 2,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "nk_leaf": {
+   "name": "リーフカッター",
+   "mp": 3,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    16,
+    22
+   ],
+   "desc": "鋭い 木の葉で 敵1体を 切り裂く"
+  },
+  "nk_leafstorm": {
+   "name": "このはの あらし",
+   "mp": 7,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    46,
+    60
+   ],
+   "desc": "木の葉の 渦で 敵1グループを 切り裂く"
+  },
+  "nk_gaia": {
+   "name": "もりの いかり",
+   "mp": 18,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    150,
+    190
+   ],
+   "desc": "森じゅうの 力を 借りて 敵全体を 打つ"
+  },
+  "nk_breath": {
+   "name": "ほのおの いき",
+   "mp": 4,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    14,
+    20
+   ],
+   "elem": "fire",
+   "desc": "小さな 炎を 吐いて 敵全体を 焼く"
+  },
+  "nk_breath2": {
+   "name": "しゃくねつの いき",
+   "mp": 12,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    92,
+    120
+   ],
+   "elem": "fire",
+   "desc": "灼熱の 炎を 吐いて 敵全体を 焼く"
+  },
+  "nk_breath3": {
+   "name": "りゅうおうの いき",
+   "mp": 26,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    220,
+    270
+   ],
+   "elem": "fire",
+   "desc": "竜の 王の 炎で 敵全体を 焼きつくす"
+  },
+  "nk_waltz": {
+   "name": "たまゆらの ワルツ",
+   "mp": 20,
+   "kind": "dmg",
+   "tgt": "enemies",
+   "pw": [
+    125,
+    155
+   ],
+   "elem": "ice",
+   "desc": "鬼火と 踊る 凍える 輪舞。敵全体に ダメージ"
+  },
+  "nk_lily": {
+   "name": "白百合の うた",
+   "mp": 16,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    110,
+    130
+   ],
+   "cureAll": true,
+   "desc": "子守歌で 全員の HPを 回復し、状態異常も なおす"
+  },
+  "nkh_ciel": {
+   "name": "しらゆりの いのり",
+   "mp": 14,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    80,
+    100
+   ],
+   "cureAll": true,
+   "desc": "白百合の 祈りで 全員の HPを 回復し、状態異常も なおす(シエルとの 絆)"
+  },
+  "nkx_ciel": {
+   "name": "にばんの うた",
+   "mp": 22,
+   "kind": "heal",
+   "tgt": "allies",
+   "pw": [
+    160,
+    200
+   ],
+   "cureAll": true,
+   "desc": "子守唄の 二番で 全員を 大きく 回復し、状態異常も なおす(絆10)"
+  }
+ },
+ "SKILLS": {
+  "scaling": {
+   "name": "ブレイバー",
+   "mp": 2,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.5,
+   "desc": "跳び上がって斬り下ろす 1.5倍攻撃"
+  },
+  "rootplane": {
+   "name": "アーマーブレイク",
+   "mp": 3,
+   "kind": "debuff",
+   "tgt": "enemy",
+   "stat": "def",
+   "desc": "敵1体のまもりを下げる"
+  },
+  "extract": {
+   "name": "ざんてつけん",
+   "mp": 5,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1,
+   "ko": 0.18,
+   "desc": "一定確率で敵を一刀両断(ボスには効かない)"
+  },
+  "turbine": {
+   "name": "みだれうち",
+   "mp": 8,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.65,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "ランダムな敵に3〜4回斬りかかる"
+  },
+  "occlus": {
+   "name": "パワーブレイク",
+   "mp": 4,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "atk",
+   "desc": "敵1グループのちからを下げる"
+  },
+  "implant": {
+   "name": "聖剣技レガリア",
+   "mp": 15,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 3,
+   "desc": "聖剣の光を解き放つ 3倍攻撃"
+  },
+  "floss": {
+   "name": "あしばらい",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.55,
+   "desc": "敵1体を転ばせ、しばらく動けなくする"
+  },
+  "brushing": {
+   "name": "かまいたち",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.7,
+   "desc": "真空の刃で敵全体を切り裂く"
+  },
+  "pmtc": {
+   "name": "いのり",
+   "mp": 5,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    28,
+    36
+   ],
+   "desc": "祈りを捧げ、全員のHPを少し回復"
+  },
+  "casting": {
+   "name": "ヘビースマッシュ",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.8,
+   "desc": "渾身の力で叩きつける 1.8倍攻撃"
+  },
+  "polish": {
+   "name": "ためる",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "atk",
+   "desc": "力をためて、自分のちからを大きく上げる"
+  },
+  "solder": {
+   "name": "てっぺき",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "身構えて、自分のまもりを大きく上げる"
+  },
+  "impress": {
+   "name": "みやぶる",
+   "mp": 0,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "denture": {
+   "name": "アースブレイク",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1,
+   "desc": "大地を割り、敵全体を薙ぎ払う"
+  },
+  "metalbond": {
+   "name": "まもりのじん",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "味方全員のまもりを大きく上げる"
+  },
+  "cadcam": {
+   "name": "メテオレイン",
+   "mp": 14,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    5,
+    5
+   ],
+   "desc": "星の雨のような連撃 ランダムに5回攻撃"
+  },
+  "shield": {
+   "name": "マジックウォール",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "魔力の壁で全員のまもりを上げる"
+  },
+  "contrast": {
+   "name": "みとおす",
+   "mp": 0,
+   "kind": "scan",
+   "tgt": "enemy",
+   "desc": "敵1体のHP・弱点を見抜く"
+  },
+  "steal": {
+   "name": "ぬすむ",
+   "mp": 0,
+   "kind": "steal",
+   "tgt": "enemy",
+   "desc": "敵1体から道具やお金を盗む"
+  },
+  "dual": {
+   "name": "にとうりゅう",
+   "mp": 3,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.85,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "双剣で同じ敵を2回斬る"
+  },
+  "venom": {
+   "name": "どくのやいば",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.1,
+   "st": "poison",
+   "rate": 0.7,
+   "desc": "毒を塗った刃で斬る。毒にすることがある"
+  },
+  "shuriken": {
+   "name": "しゅりけん",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.75,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "手裏剣を投げ、ランダムに3〜4回攻撃"
+  },
+  "mirage": {
+   "name": "かげぶんしん",
+   "mp": 5,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "分身を生み出し、自分のまもりを大きく上げる"
+  },
+  "smoke": {
+   "name": "えんまく",
+   "mp": 4,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "煙幕で全員の姿をくらまし、まもりを上げる"
+  },
+  "assassin": {
+   "name": "あんさつけん",
+   "mp": 9,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.4,
+   "ko": 0.25,
+   "desc": "急所を突く。一定確率で一撃必殺(ボスには効かない)"
+  },
+  "oboro": {
+   "name": "おぼろづき",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.95,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "月影の連撃 ランダムに4〜5回攻撃"
+  },
+  "nk_puru": {
+   "name": "ぷるぷるボディ",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "体を ぷるんと ふるわせ、自分の まもりを 大きく 上げる"
+  },
+  "nk_bubble": {
+   "name": "あわぶく シャワー",
+   "mp": 5,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    26,
+    34
+   ],
+   "desc": "いやしの 泡で 全員の HPを 少し 回復"
+  },
+  "nk_tackle": {
+   "name": "ぷるるん タックル",
+   "mp": 2,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.5,
+   "desc": "体ごと はずんで ぶつかる 1.5倍攻撃"
+  },
+  "nk_peck": {
+   "name": "つつきまわす",
+   "mp": 2,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "同じ 敵を すばやく 2回 つつく"
+  },
+  "nk_feather": {
+   "name": "はねの あらし",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.75,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "鋭い 羽を 飛ばし、ランダムに 3〜4回 攻撃"
+  },
+  "nk_wingtrip": {
+   "name": "めくらまし",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.55,
+   "desc": "目の 前で 羽ばたき、敵1体を ひるませる"
+  },
+  "nk_gobrush": {
+   "name": "ゴブリンラッシュ",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "同じ 敵に 2〜3回 斬りかかる"
+  },
+  "nk_shieldbash": {
+   "name": "シールドバッシュ",
+   "mp": 3,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.5,
+   "desc": "盾で 殴りつけ、敵1体を しびれさせる"
+  },
+  "nk_claw": {
+   "name": "ドラゴンクロー",
+   "mp": 3,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.6,
+   "desc": "小さな 爪で 引っかく 1.6倍攻撃"
+  },
+  "nk_rock": {
+   "name": "いわおとし",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.9,
+   "desc": "岩の 拳を 振りおろす 1.9倍攻撃"
+  },
+  "nk_rockslide": {
+   "name": "いわなだれ",
+   "mp": 12,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.25,
+   "desc": "岩を 崩して 敵全体を 押しつぶす"
+  },
+  "nk_wisp": {
+   "name": "おにびの まい",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    3,
+    4
+   ],
+   "desc": "鬼火を 飛ばし、ランダムに 3〜4回 攻撃"
+  },
+  "nk_blueflame": {
+   "name": "蒼炎剣",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.4,
+   "desc": "魂の 青い 炎を 剣に 宿す 2.4倍攻撃"
+  },
+  "nk_oath": {
+   "name": "騎士の ちかい",
+   "mp": 6,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "盾を かかげて 誓い、全員の まもりを 上げる"
+  },
+  "nkb_puru": {
+   "name": "ねばねば ボディ",
+   "mp": 4,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "ねばる 体で 敵1グループに からみつき、まもりを 下げる"
+  },
+  "nkb_pokkle": {
+   "name": "せいれいの しずく",
+   "mp": 9,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    55,
+    70
+   ],
+   "desc": "精霊樹の しずくで 全員の HPを 回復する"
+  },
+  "nkb_ciel": {
+   "name": "ゆりかごの うた",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "sleep",
+   "rate": 0.45,
+   "desc": "やさしい 子守歌で 敵全体を 眠りに さそう"
+  },
+  "nkb_kohaku": {
+   "name": "きばと つめ",
+   "mp": 5,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.9,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "牙と 爪で 同じ 敵に 2〜3回 かみつく"
+  },
+  "nkb_grin": {
+   "name": "むれの ほうこう",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "twice": true,
+   "desc": "群れを 呼ぶ 雄たけびで 全員の 攻撃力を 大きく 上げる"
+  },
+  "nkb_yata": {
+   "name": "くろはねの まい",
+   "mp": 7,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "paralyze",
+   "rate": 0.4,
+   "desc": "黒い 羽を 舞わせ、敵全体を ひるませる"
+  },
+  "nkb_iwao": {
+   "name": "だいちの かべ",
+   "mp": 7,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "岩の 壁を 立て、全員の まもりを 大きく 上げる"
+  },
+  "nkb_lux": {
+   "name": "月光の 一閃",
+   "mp": 14,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.35,
+   "desc": "月の 光を まとった 剣で 敵全体を なぎはらう"
+  },
+  "nkh_puru": {
+   "name": "ぷるるん スラッシュ",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.8,
+   "desc": "仲間と はずんで 斬りこむ 1.8倍攻撃(プルルとの 絆)"
+  },
+  "nkh_pokkle": {
+   "name": "このはの いやし",
+   "mp": 8,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    48,
+    62
+   ],
+   "desc": "木の葉の 光で 全員の HPを 回復(ポックルとの 絆)"
+  },
+  "nkh_kohaku": {
+   "name": "りゅうの つるぎ",
+   "mp": 7,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.2,
+   "desc": "竜の 炎を 宿した 2.2倍攻撃(コハクとの 絆)"
+  },
+  "nkh_grin": {
+   "name": "きずなの れんげき",
+   "mp": 8,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.85,
+   "hits": [
+    3,
+    3
+   ],
+   "desc": "同じ 敵に 3回 斬りかかる(グリンとの 絆)"
+  },
+  "nkh_yata": {
+   "name": "かぜきりの つるぎ",
+   "mp": 9,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.7,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "風を 切って ランダムに 4〜5回 攻撃(ヤタとの 絆)"
+  },
+  "nkh_iwao": {
+   "name": "まもりの ちかい",
+   "mp": 5,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "全員の まもりを 上げる(イワオとの 絆)"
+  },
+  "nkh_lux": {
+   "name": "蒼月の 剣",
+   "mp": 12,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.6,
+   "desc": "青い 月の 光を 宿す 2.6倍攻撃(ルクスとの 絆)"
+  },
+  "vx_pierce": {
+   "name": "黒槍・穿",
+   "mp": 4,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 1.75,
+   "desc": "槍を まっすぐに 突き通す 1.75倍攻撃"
+  },
+  "vx_guard": {
+   "name": "門番の 構え",
+   "mp": 2,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "槍を 立てて 構え、自分の まもりを 大きく 上げる"
+  },
+  "vx_sweep": {
+   "name": "黒炎薙ぎ",
+   "mp": 9,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.85,
+   "desc": "槍の 炎で 敵全体を 薙ぎはらう"
+  },
+  "vx_rain": {
+   "name": "月下連槍",
+   "mp": 13,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "月の 下の 連続突き ランダムに 4〜5回 攻撃"
+  },
+  "vx_oath": {
+   "name": "盾の 誓い",
+   "mp": 10,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "twice": true,
+   "desc": "「今度は 守る」――味方全員の まもりを 大きく 上げる"
+  },
+  "vx_lily": {
+   "name": "白百合の 一閃",
+   "mp": 18,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 3.1,
+   "desc": "運ぶためでなく 届けるための 槍 3.1倍攻撃(交流で 覚える)"
+  },
+  "nkb2_puru": {
+   "name": "ぷるるん ダイブ",
+   "mp": 6,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 0.8,
+   "hits": [
+    2,
+    3
+   ],
+   "desc": "はずむ 体で 同じ 敵に 2〜3回 体当たり"
+  },
+  "nkx_puru": {
+   "name": "せかいの はての ちず",
+   "mp": 16,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.25,
+   "desc": "旅の すべてを ぶつける 全体攻撃(絆10)"
+  },
+  "nkb2_pokkle": {
+   "name": "ねっこの まもり",
+   "mp": 8,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "大地の 根で 全員の まもりを 上げる"
+  },
+  "nkx_pokkle": {
+   "name": "はなざかりの いのり",
+   "mp": 20,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    120,
+    150
+   ],
+   "desc": "咲いた 精霊樹の 力で 全員を 大きく 回復(絆10)"
+  },
+  "nkb2_ciel": {
+   "name": "つきかげの うた",
+   "mp": 9,
+   "kind": "status",
+   "tgt": "enemies",
+   "st": "paralyze",
+   "rate": 0.42,
+   "desc": "月影の 歌で 敵全体の 動きを 止める"
+  },
+  "nkb2_kohaku": {
+   "name": "こおりの いぶき",
+   "mp": 10,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 0.95,
+   "desc": "母竜から 受けついだ 氷の 息で 敵全体を 攻撃"
+  },
+  "nkx_kohaku": {
+   "name": "りゅうの つばさ",
+   "mp": 18,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.85,
+   "hits": [
+    5,
+    6
+   ],
+   "desc": "大きく なった 翼で 5〜6回 襲いかかる(絆10)"
+  },
+  "nkb2_grin": {
+   "name": "たての かまえ",
+   "mp": 3,
+   "kind": "selfbuff",
+   "stat": "def",
+   "desc": "群れの 盾を 構え、自分の まもりを 大きく 上げる"
+  },
+  "nkx_grin": {
+   "name": "はぐれの いっとう",
+   "mp": 15,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.7,
+   "desc": "はぐれ者の 意地を こめた 2.7倍攻撃(絆10)"
+  },
+  "nkb2_yata": {
+   "name": "かざきり",
+   "mp": 6,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "風を 切る 羽で 敵1グループの まもりを 下げる"
+  },
+  "nkx_yata": {
+   "name": "わたりの かぜ",
+   "mp": 17,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    5,
+    6
+   ],
+   "desc": "渡りの 群れの 風で 5〜6回 攻撃(絆10)"
+  },
+  "nkb2_iwao": {
+   "name": "リリアの はな",
+   "mp": 10,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    60,
+    80
+   ],
+   "desc": "肩の 小さな 花が 全員の HPを 回復する"
+  },
+  "nkx_iwao": {
+   "name": "だいちの いかり",
+   "mp": 16,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.45,
+   "desc": "守るために 振るう 拳で 敵全体を 打つ(絆10)"
+  },
+  "nkb2_lux": {
+   "name": "しろがねの 誓い",
+   "mp": 9,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "atk",
+   "desc": "白銀騎士の 構えで 敵1グループの ちからを 下げる"
+  },
+  "nkx_lux": {
+   "name": "あけぼのの 剣",
+   "mp": 20,
+   "kind": "phys",
+   "tgt": "enemies",
+   "mul": 1.65,
+   "desc": "夜明けの 光を 宿す 全体攻撃(絆10)"
+  },
+  "kz_rin5": {
+   "name": "エルナの 子守唄",
+   "mp": 12,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    60,
+    80
+   ],
+   "desc": "母の 歌で 全員の HPを 回復する(交流5)"
+  },
+  "kz_rin10": {
+   "name": "泣いていい いのり",
+   "mp": 26,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    150,
+    190
+   ],
+   "desc": "涙ごと 包む 祈りで 全員を 大きく 回復(交流10)"
+  },
+  "kz_ganz5": {
+   "name": "焼き入れ",
+   "mp": 10,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "atk",
+   "desc": "仲間の 武器を 打ちなおし、全員の ちからを 上げる(交流5)"
+  },
+  "kz_ganz10": {
+   "name": "ガルド直伝 二度打ち",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "enemy",
+   "fixed": true,
+   "mul": 1.3,
+   "hits": [
+    2,
+    2
+   ],
+   "desc": "親父の 槌筋で 同じ 敵を 2回 打つ(交流10)"
+  },
+  "kz_salt5": {
+   "name": "弱点講義",
+   "mp": 6,
+   "kind": "debuff",
+   "tgt": "group",
+   "stat": "def",
+   "desc": "急所を 言いあて、敵1グループの まもりを 下げる(交流5)"
+  },
+  "kz_salt10": {
+   "name": "痛みの学",
+   "mp": 18,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    100,
+    130
+   ],
+   "desc": "痛みを 正しく 手当てし、全員を 回復(交流10)"
+  },
+  "kz_nox5": {
+   "name": "影ぬい",
+   "mp": 6,
+   "kind": "status",
+   "tgt": "enemy",
+   "st": "paralyze",
+   "rate": 0.7,
+   "desc": "影に 短剣を 突き立て、敵1体の 動きを 止める(交流5)"
+  },
+  "kz_nox10": {
+   "name": "霧の とばり",
+   "mp": 16,
+   "kind": "multi",
+   "tgt": "random",
+   "mul": 0.8,
+   "hits": [
+    4,
+    5
+   ],
+   "desc": "霧に まぎれて 4〜5回 斬りつける(交流10)"
+  },
+  "kz_masha5": {
+   "name": "帰り道の 結界",
+   "mp": 9,
+   "kind": "buff",
+   "tgt": "allies",
+   "buff": "def",
+   "desc": "転移の 目印で 全員の まもりを 上げる(交流5)"
+  },
+  "kz_masha10": {
+   "name": "ただいまの 灯",
+   "mp": 22,
+   "kind": "healp",
+   "tgt": "allies",
+   "pw": [
+    110,
+    140
+   ],
+   "desc": "帰る 場所の 灯で 全員を 大きく 回復(交流10)"
+  },
+  "kz_vice5": {
+   "name": "ひと思いに",
+   "mp": 8,
+   "kind": "phys",
+   "tgt": "enemy",
+   "mul": 2.2,
+   "desc": "「痛みは 長引かせるな」――急所を 一突き 2.2倍攻撃(交流5)"
+  }
+ },
+ "LEARN": {
+  "hero": {
+   "spells": [
+    [
+     3,
+     "fusso"
+    ],
+    [
+     5,
+     "yag"
+    ],
+    [
+     8,
+     "xylo"
+    ],
+    [
+     10,
+     "recall"
+    ],
+    [
+     14,
+     "rinse"
+    ],
+    [
+     16,
+     "fussora"
+    ],
+    [
+     19,
+     "yagra"
+    ],
+    [
+     24,
+     "denmes"
+    ],
+    [
+     27,
+     "sealant"
+    ],
+    [
+     32,
+     "fussoma"
+    ],
+    [
+     38,
+     "denmesra"
+    ],
+    [
+     42,
+     "revasc"
+    ],
+    [
+     48,
+     "fussoraM"
+    ]
+   ],
+   "skills": [
+    [
+     4,
+     "scaling"
+    ],
+    [
+     12,
+     "rootplane"
+    ],
+    [
+     22,
+     "extract"
+    ],
+    [
+     30,
+     "turbine"
+    ],
+    [
+     35,
+     "occlus"
+    ],
+    [
+     45,
+     "implant"
+    ]
+   ]
+  },
+  "rin": {
+   "spells": [
+    [
+     1,
+     "fusso"
+    ],
+    [
+     3,
+     "rinse"
+    ],
+    [
+     5,
+     "xylo"
+    ],
+    [
+     6,
+     "dejon"
+    ],
+    [
+     7,
+     "saliva"
+    ],
+    [
+     9,
+     "sealant"
+    ],
+    [
+     11,
+     "fussora"
+    ],
+    [
+     14,
+     "suction"
+    ],
+    [
+     17,
+     "shoki"
+    ],
+    [
+     20,
+     "fussoma"
+    ],
+    [
+     24,
+     "revasc"
+    ],
+    [
+     30,
+     "fussoraM"
+    ],
+    [
+     34,
+     "adrena"
+    ],
+    [
+     40,
+     "revascM"
+    ],
+    [
+     46,
+     "oral"
+    ]
+   ],
+   "skills": [
+    [
+     6,
+     "floss"
+    ],
+    [
+     12,
+     "brushing"
+    ],
+    [
+     18,
+     "pmtc"
+    ]
+   ]
+  },
+  "ganz": {
+   "spells": [
+    [
+     15,
+     "sealant"
+    ],
+    [
+     25,
+     "adrena"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "casting"
+    ],
+    [
+     1,
+     "impress"
+    ],
+    [
+     8,
+     "polish"
+    ],
+    [
+     13,
+     "solder"
+    ],
+    [
+     20,
+     "occlus"
+    ],
+    [
+     28,
+     "denture"
+    ],
+    [
+     36,
+     "metalbond"
+    ],
+    [
+     44,
+     "cadcam"
+    ]
+   ]
+  },
+  "salt": {
+   "spells": [
+    [
+     1,
+     "cryo"
+    ],
+    [
+     1,
+     "yag"
+    ],
+    [
+     1,
+     "scan"
+    ],
+    [
+     1,
+     "dejon"
+    ],
+    [
+     24,
+     "yagra"
+    ],
+    [
+     26,
+     "cryora"
+    ],
+    [
+     28,
+     "mouthlock"
+    ],
+    [
+     30,
+     "denmes"
+    ],
+    [
+     32,
+     "xray"
+    ],
+    [
+     36,
+     "denmesra"
+    ],
+    [
+     42,
+     "yagzoma"
+    ],
+    [
+     50,
+     "gamma"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "contrast"
+    ],
+    [
+     30,
+     "shield"
+    ]
+   ]
+  },
+  "nox": {
+   "spells": [
+    [
+     30,
+     "mouthlock"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "steal"
+    ],
+    [
+     1,
+     "dual"
+    ],
+    [
+     20,
+     "venom"
+    ],
+    [
+     24,
+     "shuriken"
+    ],
+    [
+     28,
+     "smoke"
+    ],
+    [
+     34,
+     "mirage"
+    ],
+    [
+     40,
+     "assassin"
+    ],
+    [
+     50,
+     "oboro"
+    ]
+   ]
+  },
+  "masha": {
+   "spells": [
+    [
+     1,
+     "recall"
+    ],
+    [
+     1,
+     "yag"
+    ],
+    [
+     1,
+     "dejon"
+    ],
+    [
+     3,
+     "scan"
+    ],
+    [
+     6,
+     "cryo"
+    ],
+    [
+     9,
+     "mouthlock"
+    ],
+    [
+     13,
+     "adrena"
+    ],
+    [
+     17,
+     "sealant"
+    ],
+    [
+     22,
+     "yagra"
+    ],
+    [
+     27,
+     "cryora"
+    ],
+    [
+     33,
+     "denmes"
+    ],
+    [
+     40,
+     "yagzoma"
+    ],
+    [
+     48,
+     "gamma"
+    ]
+   ],
+   "skills": []
+  },
+  "puru": {
+   "spells": [
+    [
+     1,
+     "fusso"
+    ],
+    [
+     3,
+     "rinse"
+    ],
+    [
+     8,
+     "sealant"
+    ],
+    [
+     12,
+     "fussora"
+    ],
+    [
+     16,
+     "saliva"
+    ],
+    [
+     24,
+     "revasc"
+    ],
+    [
+     30,
+     "fussoma"
+    ],
+    [
+     36,
+     "fussoraM"
+    ],
+    [
+     46,
+     "revascM"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "nk_tackle"
+    ],
+    [
+     4,
+     "nk_puru"
+    ],
+    [
+     10,
+     "nk_bubble"
+    ]
+   ]
+  },
+  "yata": {
+   "spells": [
+    [
+     18,
+     "dejon"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "nk_peck"
+    ],
+    [
+     1,
+     "steal"
+    ],
+    [
+     6,
+     "nk_wingtrip"
+    ],
+    [
+     16,
+     "nk_feather"
+    ],
+    [
+     24,
+     "smoke"
+    ],
+    [
+     32,
+     "mirage"
+    ],
+    [
+     40,
+     "assassin"
+    ],
+    [
+     50,
+     "oboro"
+    ]
+   ]
+  },
+  "grin": {
+   "spells": [
+    [
+     20,
+     "sealant"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "casting"
+    ],
+    [
+     5,
+     "nk_shieldbash"
+    ],
+    [
+     9,
+     "solder"
+    ],
+    [
+     16,
+     "nk_gobrush"
+    ],
+    [
+     26,
+     "turbine"
+    ],
+    [
+     34,
+     "extract"
+    ],
+    [
+     44,
+     "cadcam"
+    ]
+   ]
+  },
+  "pokkle": {
+   "spells": [
+    [
+     1,
+     "nk_leaf"
+    ],
+    [
+     3,
+     "fusso"
+    ],
+    [
+     5,
+     "xylo"
+    ],
+    [
+     10,
+     "sealant"
+    ],
+    [
+     14,
+     "mouthlock"
+    ],
+    [
+     18,
+     "fussora"
+    ],
+    [
+     20,
+     "nk_leafstorm"
+    ],
+    [
+     24,
+     "shoki"
+    ],
+    [
+     30,
+     "adrena"
+    ],
+    [
+     38,
+     "nk_gaia"
+    ]
+   ],
+   "skills": [
+    [
+     8,
+     "brushing"
+    ]
+   ]
+  },
+  "iwao": {
+   "spells": [],
+   "skills": [
+    [
+     1,
+     "solder"
+    ],
+    [
+     3,
+     "nk_rock"
+    ],
+    [
+     10,
+     "polish"
+    ],
+    [
+     18,
+     "metalbond"
+    ],
+    [
+     24,
+     "denture"
+    ],
+    [
+     36,
+     "nk_rockslide"
+    ]
+   ]
+  },
+  "kohaku": {
+   "spells": [
+    [
+     1,
+     "yag"
+    ],
+    [
+     4,
+     "nk_breath"
+    ],
+    [
+     15,
+     "yagra"
+    ],
+    [
+     26,
+     "nk_breath2"
+    ],
+    [
+     36,
+     "yagzoma"
+    ],
+    [
+     46,
+     "nk_breath3"
+    ]
+   ],
+   "skills": [
+    [
+     6,
+     "nk_claw"
+    ],
+    [
+     12,
+     "polish"
+    ]
+   ]
+  },
+  "ciel": {
+   "spells": [
+    [
+     1,
+     "cryo"
+    ],
+    [
+     3,
+     "xylo"
+    ],
+    [
+     6,
+     "suction"
+    ],
+    [
+     12,
+     "mouthlock"
+    ],
+    [
+     16,
+     "cryora"
+    ],
+    [
+     20,
+     "shoki"
+    ],
+    [
+     26,
+     "nk_lily"
+    ],
+    [
+     34,
+     "nk_waltz"
+    ]
+   ],
+   "skills": [
+    [
+     8,
+     "nk_wisp"
+    ]
+   ]
+  },
+  "lux": {
+   "spells": [
+    [
+     5,
+     "fusso"
+    ],
+    [
+     20,
+     "fussora"
+    ],
+    [
+     34,
+     "xray"
+    ],
+    [
+     42,
+     "revasc"
+    ]
+   ],
+   "skills": [
+    [
+     1,
+     "scaling"
+    ],
+    [
+     6,
+     "solder"
+    ],
+    [
+     12,
+     "nk_oath"
+    ],
+    [
+     16,
+     "extract"
+    ],
+    [
+     28,
+     "nk_blueflame"
+    ],
+    [
+     40,
+     "cadcam"
+    ]
+   ]
+  },
+  "vice": {
+   "spells": [],
+   "skills": [
+    [
+     1,
+     "vx_pierce"
+    ],
+    [
+     1,
+     "vx_guard"
+    ],
+    [
+     1,
+     "vx_sweep"
+    ],
+    [
+     52,
+     "vx_rain"
+    ],
+    [
+     58,
+     "vx_oath"
+    ]
+   ]
+  }
+ },
+ "ITEMS": {
+  "gum": {
+   "name": "ポーション",
+   "price": 8,
+   "kind": "heal",
+   "pw": 30,
+   "desc": "HPを約30回復"
+  },
+  "xgum": {
+   "name": "ハイポーション",
+   "price": 60,
+   "kind": "heal",
+   "pw": 90,
+   "desc": "HPを約90回復"
+  },
+  "hap": {
+   "name": "エクスポーション",
+   "price": 600,
+   "kind": "heal",
+   "pw": 9999,
+   "desc": "HPを全回復"
+  },
+  "fgel": {
+   "name": "エーテル",
+   "price": 300,
+   "kind": "mp",
+   "pw": 40,
+   "desc": "MPを40回復"
+  },
+  "elixir": {
+   "name": "エリクサー",
+   "price": 0,
+   "kind": "elixir",
+   "desc": "HPとMPを全回復する秘薬"
+  },
+  "gargle": {
+   "name": "どくけし",
+   "price": 10,
+   "kind": "cure",
+   "cure": [
+    "poison"
+   ],
+   "desc": "毒をなおす"
+  },
+  "asaliva": {
+   "name": "ばんのうやく",
+   "price": 25,
+   "kind": "cure",
+   "cure": [
+    "sleep",
+    "paralyze",
+    "silence",
+    "poison"
+   ],
+   "desc": "眠り・麻痺・沈黙・毒をなおす"
+  },
+  "aed": {
+   "name": "フェニックスの尾",
+   "price": 500,
+   "kind": "revive",
+   "ratio": 0.5,
+   "desc": "戦闘不能の味方をHP半分で蘇生"
+  },
+  "ticket": {
+   "name": "テレポストーン",
+   "price": 25,
+   "kind": "warp",
+   "fieldOnly": true,
+   "desc": "訪れたことのある町へ移動する"
+  },
+  "dejonB": {
+   "name": "デジョンの書",
+   "price": 30,
+   "kind": "escape",
+   "fieldOnly": true,
+   "desc": "ダンジョンや塔から外へ脱出する"
+  },
+  "mwash": {
+   "name": "せいすい",
+   "price": 40,
+   "kind": "repel",
+   "desc": "しばらく弱い魔物を寄せつけない"
+  },
+  "caFruit": {
+   "name": "ちからのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "atk",
+   "desc": "ちからが永久に上がる"
+  },
+  "enFruit": {
+   "name": "まもりのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "def",
+   "desc": "まもりが永久に上がる"
+  },
+  "xyFruit": {
+   "name": "すばやさのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "spd",
+   "desc": "すばやさが永久に上がる"
+  },
+  "flossOfWis": {
+   "name": "まりょくのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "int",
+   "desc": "まりょくが永久に上がる"
+  },
+  "pulpFruit": {
+   "name": "いのちのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "hp",
+   "desc": "最大HPが永久に上がる"
+  },
+  "salFruit": {
+   "name": "まほうのみなもと",
+   "price": 0,
+   "kind": "seed",
+   "stat": "mp",
+   "desc": "最大MPが永久に上がる"
+  }
+ },
+ "EQUIPS": {
+  "explorer": {
+   "name": "ナイフ",
+   "slot": "w",
+   "atk": 4,
+   "price": 10,
+   "eq": "hrgsn",
+   "wt": "knife"
+  },
+  "tweezer": {
+   "name": "ロッド",
+   "slot": "w",
+   "atk": 8,
+   "price": 40,
+   "eq": "hrs",
+   "wt": "rod"
+  },
+  "scaler": {
+   "name": "ブロードソード",
+   "slot": "w",
+   "atk": 13,
+   "price": 110,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "curette": {
+   "name": "ヒーラーのつえ",
+   "slot": "w",
+   "atk": 11,
+   "price": 90,
+   "eq": "rs",
+   "wt": "staff"
+  },
+  "kunai": {
+   "name": "クナイ",
+   "slot": "w",
+   "atk": 12,
+   "price": 90,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "elevator": {
+   "name": "ロングソード",
+   "slot": "w",
+   "atk": 20,
+   "price": 280,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "waxknife": {
+   "name": "ミスリルナイフ",
+   "slot": "w",
+   "atk": 18,
+   "price": 320,
+   "eq": "rgsn",
+   "wt": "knife"
+  },
+  "kukri": {
+   "name": "ククリ",
+   "slot": "w",
+   "atk": 30,
+   "price": 700,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "forceps": {
+   "name": "ミスリルソード",
+   "slot": "w",
+   "atk": 28,
+   "price": 620,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "mirrorRod": {
+   "name": "ルーンのつえ",
+   "slot": "w",
+   "atk": 26,
+   "int": 10,
+   "price": 1300,
+   "eq": "rs",
+   "wt": "staff",
+   "res": {
+    "light": 0.1
+   }
+  },
+  "micromotor": {
+   "name": "アイスブランド",
+   "slot": "w",
+   "atk": 38,
+   "price": 1500,
+   "eq": "hg",
+   "wt": "sword",
+   "res": {
+    "ice": 0.15
+   }
+  },
+  "turbineW": {
+   "name": "フレイムタン",
+   "slot": "w",
+   "atk": 50,
+   "price": 2800,
+   "eq": "hg",
+   "wt": "sword",
+   "res": {
+    "fire": 0.15
+   }
+  },
+  "assassinD": {
+   "name": "アサシンダガー",
+   "slot": "w",
+   "atk": 52,
+   "price": 3000,
+   "eq": "n",
+   "wt": "dagger"
+  },
+  "piezo": {
+   "name": "ディフェンダー",
+   "slot": "w",
+   "atk": 46,
+   "def": 6,
+   "price": 3200,
+   "eq": "hg",
+   "wt": "sword"
+  },
+  "burner": {
+   "name": "トールハンマー",
+   "slot": "w",
+   "atk": 62,
+   "price": 5200,
+   "eq": "g",
+   "wt": "hammer"
+  },
+  "cbctRod": {
+   "name": "ウィザードロッド",
+   "slot": "w",
+   "atk": 40,
+   "int": 25,
+   "price": 5400,
+   "eq": "rs",
+   "wt": "rod"
+  },
+  "laser": {
+   "name": "ルーンブレイド",
+   "slot": "w",
+   "atk": 68,
+   "price": 6400,
+   "eq": "h",
+   "wt": "sword"
+  },
+  "masamune": {
+   "name": "まさむね",
+   "slot": "w",
+   "atk": 76,
+   "price": 7200,
+   "eq": "n",
+   "wt": "katana"
+  },
+  "zircRod": {
+   "name": "クリスタルロッド",
+   "slot": "w",
+   "atk": 58,
+   "int": 40,
+   "price": 0,
+   "eq": "rs",
+   "wt": "rod"
+  },
+  "mbHammer": {
+   "name": "グランドアクス",
+   "slot": "w",
+   "atk": 104,
+   "price": 0,
+   "eq": "g",
+   "wt": "axe"
+  },
+  "holyImp": {
+   "name": "聖剣レガリア",
+   "slot": "w",
+   "atk": 112,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy"
+  },
+  "voidShank": {
+   "name": "ラグナロク",
+   "slot": "w",
+   "atk": 150,
+   "int": 20,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy"
+  },
+  "coat": {
+   "name": "ぬののふく",
+   "slot": "a",
+   "def": 4,
+   "price": 15,
+   "eq": "hrgsnv"
+  },
+  "casey": {
+   "name": "レザーアーマー",
+   "slot": "a",
+   "def": 9,
+   "price": 70,
+   "eq": "hrgsnv"
+  },
+  "scrub": {
+   "name": "ブロンズアーマー",
+   "slot": "a",
+   "def": 15,
+   "price": 240,
+   "eq": "hgnv"
+  },
+  "robe1": {
+   "name": "まどうしのローブ",
+   "slot": "a",
+   "def": 13,
+   "int": 4,
+   "price": 220,
+   "eq": "rs"
+  },
+  "dispo": {
+   "name": "アイアンアーマー",
+   "slot": "a",
+   "def": 22,
+   "price": 520,
+   "eq": "hgnv"
+  },
+  "surgical": {
+   "name": "ミスリルメイル",
+   "slot": "a",
+   "def": 30,
+   "price": 1150,
+   "eq": "hrgsnv"
+  },
+  "isolate": {
+   "name": "ホワイトローブ",
+   "slot": "a",
+   "def": 36,
+   "imm": 8,
+   "price": 2000,
+   "eq": "rs",
+   "res": {
+    "light": 0.25,
+    "dark": 0.25
+   }
+  },
+  "ninjaGarb": {
+   "name": "くろしょうぞく",
+   "slot": "a",
+   "def": 38,
+   "imm": 6,
+   "price": 2200,
+   "eq": "n",
+   "res": {
+    "dark": 0.2
+   }
+  },
+  "leadApron": {
+   "name": "ゴールドアーマー",
+   "slot": "a",
+   "def": 44,
+   "price": 2500,
+   "eq": "hgv",
+   "res": {
+    "thunder": 0.25
+   }
+  },
+  "sterile": {
+   "name": "ダイヤアーマー",
+   "slot": "a",
+   "def": 54,
+   "price": 5000,
+   "eq": "hrgsnv"
+  },
+  "profRobe": {
+   "name": "賢者のローブ",
+   "slot": "a",
+   "def": 78,
+   "int": 15,
+   "price": 0,
+   "eq": "hrgsnv",
+   "res": {
+    "all": 0.2
+   }
+  },
+  "mask": {
+   "name": "レザーシールド",
+   "slot": "s",
+   "def": 2,
+   "price": 15,
+   "eq": "hrgsnv"
+  },
+  "smask": {
+   "name": "ブロンズシールド",
+   "slot": "s",
+   "def": 6,
+   "price": 90,
+   "eq": "hrgsnv"
+  },
+  "n95": {
+   "name": "ミスリルシールド",
+   "slot": "s",
+   "def": 11,
+   "imm": 5,
+   "price": 450,
+   "eq": "hrgsnv"
+  },
+  "fshield": {
+   "name": "ダイヤシールド",
+   "slot": "s",
+   "def": 17,
+   "price": 1500,
+   "eq": "hrgsnv",
+   "res": {
+    "fire": 0.15,
+    "ice": 0.15
+   }
+  },
+  "royalShield": {
+   "name": "王家の盾",
+   "slot": "s",
+   "def": 24,
+   "imm": 10,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.3
+   }
+  },
+  "leadScreen": {
+   "name": "イージスのたて",
+   "slot": "s",
+   "def": 26,
+   "price": 4200,
+   "eq": "hgv",
+   "res": {
+    "fire": 0.25,
+    "ice": 0.25,
+    "thunder": 0.25
+   }
+  },
+  "cap": {
+   "name": "かわのぼうし",
+   "slot": "h",
+   "def": 2,
+   "price": 20,
+   "eq": "hrgsnv"
+  },
+  "headlight": {
+   "name": "ブロンズヘルム",
+   "slot": "h",
+   "def": 5,
+   "price": 140,
+   "eq": "hrgsnv"
+  },
+  "loupe": {
+   "name": "まどうしのぼうし",
+   "slot": "h",
+   "def": 9,
+   "int": 5,
+   "price": 800,
+   "eq": "hrgsnv"
+  },
+  "microCrown": {
+   "name": "リボン",
+   "slot": "h",
+   "def": 16,
+   "int": 15,
+   "price": 3400,
+   "eq": "hrgsnv"
+  },
+  "vxSpear": {
+   "name": "ローデンの黒槍",
+   "slot": "w",
+   "atk": 92,
+   "price": 0,
+   "eq": "v",
+   "wt": "spear"
+  },
+  "vxLance": {
+   "name": "白百合の槍",
+   "slot": "w",
+   "atk": 128,
+   "int": 12,
+   "price": 0,
+   "eq": "v",
+   "wt": "spear",
+   "res": {
+    "dark": 0.15
+   }
+  },
+  "vxMail": {
+   "name": "門送りの黒鎧",
+   "slot": "a",
+   "def": 52,
+   "imm": 6,
+   "price": 0,
+   "eq": "v",
+   "res": {
+    "dark": 0.3
+   }
+  },
+  "kzPuru": {
+   "name": "ぷるぷるの盾",
+   "slot": "s",
+   "def": 21,
+   "imm": 9,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "thunder": 0.15
+   }
+  },
+  "kzPokkle": {
+   "name": "若葉の冠",
+   "slot": "h",
+   "def": 14,
+   "int": 14,
+   "imm": 8,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.1
+   }
+  },
+  "kzCiel": {
+   "name": "白百合のリボン",
+   "slot": "h",
+   "def": 17,
+   "int": 17,
+   "imm": 12,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.25
+   }
+  },
+  "kzKohaku": {
+   "name": "琥珀竜の鱗盾",
+   "slot": "s",
+   "def": 27,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "fire": 0.2,
+    "ice": 0.2
+   }
+  },
+  "kzGrin": {
+   "name": "はぐれの丸盾",
+   "slot": "s",
+   "def": 24,
+   "atk": 8,
+   "price": 0,
+   "eq": "h"
+  },
+  "kzYata": {
+   "name": "青い風切り羽",
+   "slot": "h",
+   "def": 13,
+   "spd": 12,
+   "imm": 6,
+   "price": 0,
+   "eq": "h"
+  },
+  "kzIwao": {
+   "name": "苔むした石の鎧",
+   "slot": "a",
+   "def": 72,
+   "imm": 10,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "thunder": 0.2
+   }
+  },
+  "kzLux": {
+   "name": "白銀騎士の鎧",
+   "slot": "a",
+   "def": 76,
+   "imm": 12,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.25,
+    "ice": 0.15
+   }
+  },
+  "kzRinCord": {
+   "name": "エルナの 髪紐",
+   "slot": "h",
+   "def": 14,
+   "int": 10,
+   "imm": 12,
+   "price": 0,
+   "eq": "hr",
+   "res": {
+    "dark": 0.1
+   }
+  },
+  "kzLilyPin": {
+   "name": "白百合の かんざし",
+   "slot": "h",
+   "def": 18,
+   "int": 8,
+   "imm": 14,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.15,
+    "fire": 0.1
+   }
+  },
+  "kzSaltBook": {
+   "name": "痛みの学 草稿",
+   "slot": "s",
+   "def": 16,
+   "int": 16,
+   "price": 0,
+   "eq": "hs"
+  },
+  "kzLunaCharm": {
+   "name": "ルナの 守り袋",
+   "slot": "h",
+   "def": 15,
+   "imm": 16,
+   "price": 0,
+   "eq": "hn",
+   "res": {
+    "poison": 0.3
+   }
+  },
+  "kzMashaCloak": {
+   "name": "帰り道の 外套",
+   "slot": "a",
+   "def": 40,
+   "int": 10,
+   "imm": 10,
+   "price": 0,
+   "eq": "hs"
+  },
+  "kzTiara": {
+   "name": "セレネの ティアラ",
+   "slot": "h",
+   "def": 20,
+   "int": 14,
+   "imm": 14,
+   "price": 0,
+   "eq": "h",
+   "res": {
+    "dark": 0.2,
+    "ice": 0.1
+   }
+  },
+  "kzBerntShield": {
+   "name": "近衛の 古盾",
+   "slot": "s",
+   "def": 34,
+   "imm": 6,
+   "price": 0,
+   "eq": "hgv"
+  },
+  "kzStarVeil": {
+   "name": "星読みの ヴェール",
+   "slot": "h",
+   "def": 12,
+   "int": 18,
+   "imm": 10,
+   "price": 0,
+   "eq": "hrs"
+  },
+  "kzSilverMail": {
+   "name": "白銀の 胸当て",
+   "slot": "a",
+   "def": 46,
+   "imm": 8,
+   "price": 0,
+   "eq": "hgnv",
+   "res": {
+    "ice": 0.25
+   }
+  },
+  "uraShield": {
+   "name": "門送りの 大盾",
+   "slot": "s",
+   "def": 38,
+   "imm": 12,
+   "price": 0,
+   "eq": "hgv",
+   "res": {
+    "dark": 0.3,
+    "ice": 0.15
+   }
+  },
+  "uraCrown": {
+   "name": "白百合の 冠",
+   "slot": "h",
+   "def": 26,
+   "int": 26,
+   "imm": 22,
+   "price": 0,
+   "eq": "hrgsnv",
+   "res": {
+    "all": 0.15
+   }
+  },
+  "granzyme": {
+   "name": "聖剣グランザイム",
+   "slot": "w",
+   "atk": 148,
+   "int": 24,
+   "price": 0,
+   "eq": "h",
+   "wt": "holy",
+   "res": {
+    "dark": 0.15
+   },
+   "desc": "武器　攻撃力+148 魔力+24　装備:ミオ　蝕に とどめを させる 唯一の剣"
+  },
+  "perforin": {
+   "name": "聖杖パーフォリン",
+   "slot": "w",
+   "atk": 66,
+   "int": 52,
+   "price": 0,
+   "eq": "rs",
+   "wt": "staff",
+   "res": {
+    "light": 0.2,
+    "dark": 0.2
+   },
+   "desc": "武器　攻撃力+66 魔力+52　装備:リン・ソルト・マーシャ　蝕の 膜に 穴を うがつ"
+  }
+ },
+ "SHOPS": [
+  {
+   "items": [
+    "gum",
+    "gargle",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "explorer",
+    "tweezer",
+    "coat",
+    "casey",
+    "mask",
+    "cap"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "tweezer",
+    "scaler",
+    "curette",
+    "kunai",
+    "casey",
+    "scrub",
+    "mask",
+    "smask",
+    "cap"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash"
+   ],
+   "equips": [
+    "scaler",
+    "curette",
+    "elevator",
+    "waxknife",
+    "kunai",
+    "scrub",
+    "robe1",
+    "smask",
+    "headlight"
+   ]
+  },
+  {
+   "items": [
+    "gum",
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed"
+   ],
+   "equips": [
+    "elevator",
+    "waxknife",
+    "forceps",
+    "kukri",
+    "dispo",
+    "robe1",
+    "surgical",
+    "smask",
+    "n95",
+    "headlight"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "gargle",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel"
+   ],
+   "equips": [
+    "forceps",
+    "mirrorRod",
+    "micromotor",
+    "kukri",
+    "surgical",
+    "isolate",
+    "n95",
+    "loupe"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "micromotor",
+    "turbineW",
+    "piezo",
+    "mirrorRod",
+    "assassinD",
+    "isolate",
+    "ninjaGarb",
+    "leadApron",
+    "fshield",
+    "loupe"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "turbineW",
+    "piezo",
+    "burner",
+    "cbctRod",
+    "assassinD",
+    "leadApron",
+    "ninjaGarb",
+    "sterile",
+    "fshield",
+    "microCrown"
+   ]
+  },
+  {
+   "items": [
+    "xgum",
+    "asaliva",
+    "ticket",
+    "dejonB",
+    "mwash",
+    "aed",
+    "fgel",
+    "hap"
+   ],
+   "equips": [
+    "laser",
+    "burner",
+    "cbctRod",
+    "masamune",
+    "sterile",
+    "leadScreen",
+    "microCrown"
+   ]
+  }
+ ],
+ "FAMILY": {
+  "jelly": {
+   "hp": 0.8,
+   "atk": 0.85,
+   "def": 0.9,
+   "spd": 0.8
+  },
+  "bat": {
+   "hp": 0.7,
+   "atk": 0.9,
+   "def": 0.7,
+   "spd": 1.4
+  },
+  "beast": {
+   "hp": 1,
+   "atk": 1.15,
+   "def": 0.85,
+   "spd": 1.2
+  },
+  "snake": {
+   "hp": 0.9,
+   "atk": 1,
+   "def": 0.9,
+   "spd": 1
+  },
+  "shroom": {
+   "hp": 1,
+   "atk": 0.85,
+   "def": 0.9,
+   "spd": 0.7
+  },
+  "bone": {
+   "hp": 1,
+   "atk": 1.1,
+   "def": 1.05,
+   "spd": 0.9
+  },
+  "ghost": {
+   "hp": 0.85,
+   "atk": 0.9,
+   "def": 0.8,
+   "spd": 1.1
+  },
+  "golem": {
+   "hp": 1.5,
+   "atk": 1.15,
+   "def": 1.5,
+   "spd": 0.5
+  },
+  "dragon": {
+   "hp": 1.4,
+   "atk": 1.25,
+   "def": 1.2,
+   "spd": 0.95
+  },
+  "mage": {
+   "hp": 0.85,
+   "atk": 0.8,
+   "def": 0.85,
+   "spd": 1
+  },
+  "knight": {
+   "hp": 1.2,
+   "atk": 1.2,
+   "def": 1.3,
+   "spd": 0.85
+  },
+  "plant": {
+   "hp": 1.1,
+   "atk": 0.95,
+   "def": 0.9,
+   "spd": 0.6
+  },
+  "spider": {
+   "hp": 0.9,
+   "atk": 1,
+   "def": 0.9,
+   "spd": 1.15
+  },
+  "eye": {
+   "hp": 0.8,
+   "atk": 0.8,
+   "def": 0.85,
+   "spd": 1.05
+  },
+  "demon": {
+   "hp": 1.2,
+   "atk": 1.25,
+   "def": 1.1,
+   "spd": 1.1
+  },
+  "bird": {
+   "hp": 0.85,
+   "atk": 1,
+   "def": 0.8,
+   "spd": 1.35
+  }
+ },
+ "MONSTERS": [
+  {
+   "name": "プルゼリー",
+   "fam": "jelly",
+   "pal": 0,
+   "reg": 0,
+   "ml": 1,
+   "acts": [
+    "atk"
+   ]
+  },
+  {
+   "name": "ナイトバット",
+   "fam": "bat",
+   "pal": 0,
+   "reg": 0,
+   "ml": 2,
+   "acts": [
+    "atk",
+    "atk",
+    "atk"
+   ]
+  },
+  {
+   "name": "ゴブリン",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 0,
+   "ml": 3,
+   "acts": [
+    "atk",
+    "atk",
+    "bite"
+   ]
+  },
+  {
+   "name": "キノコロ",
+   "fam": "shroom",
+   "pal": 0,
+   "reg": 0,
+   "ml": 3,
+   "acts": [
+    "atk",
+    "atk",
+    "sleepSpore"
+   ]
+  },
+  {
+   "name": "ツツキドリ",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 0,
+   "ml": 4,
+   "acts": [
+    "atk",
+    "atk",
+    "double"
+   ]
+  },
+  {
+   "name": "ドクゼリー",
+   "fam": "jelly",
+   "pal": 1,
+   "reg": 0,
+   "ml": 5,
+   "acts": [
+    "atk",
+    "poisonAtk"
+   ]
+  },
+  {
+   "name": "グリーンスネーク",
+   "fam": "snake",
+   "pal": 0,
+   "reg": 1,
+   "ml": 7,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "atk"
+   ]
+  },
+  {
+   "name": "マンイーター",
+   "fam": "plant",
+   "pal": 0,
+   "reg": 1,
+   "ml": 8,
+   "acts": [
+    "atk",
+    "bite",
+    "sleepSpore"
+   ]
+  },
+  {
+   "name": "フォレストウルフ",
+   "fam": "beast",
+   "pal": 1,
+   "reg": 1,
+   "ml": 9,
+   "acts": [
+    "atk",
+    "atk",
+    "bite",
+    "howl"
+   ]
+  },
+  {
+   "name": "モリグモ",
+   "fam": "spider",
+   "pal": 0,
+   "reg": 1,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "web",
+    "poisonAtk"
+   ]
+  },
+  {
+   "name": "ネムリダケ",
+   "fam": "shroom",
+   "pal": 1,
+   "reg": 1,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "sleepSpore"
+   ]
+  },
+  {
+   "name": "ヨルノメダマ",
+   "fam": "eye",
+   "pal": 0,
+   "reg": 1,
+   "ml": 11,
+   "acts": [
+    "atk",
+    "yag",
+    "glare"
+   ]
+  },
+  {
+   "name": "サンドゼリー",
+   "fam": "jelly",
+   "pal": 2,
+   "reg": 2,
+   "ml": 13,
+   "acts": [
+    "atk",
+    "atk",
+    "defup"
+   ]
+  },
+  {
+   "name": "デザートスネーク",
+   "fam": "snake",
+   "pal": 1,
+   "reg": 2,
+   "ml": 14,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "bite"
+   ]
+  },
+  {
+   "name": "ホネツワモノ",
+   "fam": "bone",
+   "pal": 0,
+   "reg": 2,
+   "ml": 15,
+   "acts": [
+    "atk",
+    "atk",
+    "power"
+   ]
+  },
+  {
+   "name": "サソリグモ",
+   "fam": "spider",
+   "pal": 1,
+   "reg": 2,
+   "ml": 15,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "poisonAtk"
+   ]
+  },
+  {
+   "name": "ハーピー",
+   "fam": "bird",
+   "pal": 1,
+   "reg": 2,
+   "ml": 16,
+   "acts": [
+    "atk",
+    "double",
+    "atk"
+   ]
+  },
+  {
+   "name": "スナノマドウシ",
+   "fam": "mage",
+   "pal": 0,
+   "reg": 2,
+   "ml": 17,
+   "acts": [
+    "atk",
+    "yag",
+    "yagra",
+    "fusso"
+   ]
+  },
+  {
+   "name": "ブレイズゴースト",
+   "fam": "ghost",
+   "pal": 0,
+   "reg": 3,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "yag",
+    "yagra"
+   ],
+   "weak": "ice",
+   "resist": "fire"
+  },
+  {
+   "name": "マグマゼリー",
+   "fam": "jelly",
+   "pal": 3,
+   "reg": 3,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "breathFire1"
+   ],
+   "weak": "ice",
+   "resist": "fire"
+  },
+  {
+   "name": "ヒートバット",
+   "fam": "bat",
+   "pal": 1,
+   "reg": 3,
+   "ml": 20,
+   "acts": [
+    "atk",
+    "atk",
+    "yag"
+   ],
+   "weak": "ice"
+  },
+  {
+   "name": "ロックゴーレム",
+   "fam": "golem",
+   "pal": 0,
+   "reg": 3,
+   "ml": 21,
+   "acts": [
+    "atk",
+    "power",
+    "atk"
+   ]
+  },
+  {
+   "name": "ヒクイドリ",
+   "fam": "bird",
+   "pal": 2,
+   "reg": 3,
+   "ml": 22,
+   "acts": [
+    "atk",
+    "double",
+    "breathFire1"
+   ],
+   "resist": "fire"
+  },
+  {
+   "name": "サラマンダー",
+   "fam": "dragon",
+   "pal": 0,
+   "reg": 3,
+   "ml": 23,
+   "acts": [
+    "atk",
+    "breathFire1",
+    "bite"
+   ],
+   "weak": "ice",
+   "resist": "fire"
+  },
+  {
+   "name": "ドロニンギョウ",
+   "fam": "golem",
+   "pal": 1,
+   "reg": 4,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "power",
+    "poisonAtk"
+   ]
+  },
+  {
+   "name": "メデューサ",
+   "fam": "snake",
+   "pal": 2,
+   "reg": 4,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "bite"
+   ]
+  },
+  {
+   "name": "フハイダケ",
+   "fam": "shroom",
+   "pal": 2,
+   "reg": 4,
+   "ml": 26,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "poisonCloud"
+   ]
+  },
+  {
+   "name": "スワンプアイ",
+   "fam": "eye",
+   "pal": 1,
+   "reg": 4,
+   "ml": 27,
+   "acts": [
+    "atk",
+    "silence",
+    "cryo"
+   ]
+  },
+  {
+   "name": "ゾンビナイト",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 4,
+   "ml": 28,
+   "acts": [
+    "atk",
+    "power",
+    "atk"
+   ],
+   "weak": "fire"
+  },
+  {
+   "name": "ドクグモクイーン",
+   "fam": "spider",
+   "pal": 2,
+   "reg": 4,
+   "ml": 29,
+   "acts": [
+    "atk",
+    "web",
+    "poisonCloud"
+   ]
+  },
+  {
+   "name": "アイスゼリー",
+   "fam": "jelly",
+   "pal": 4,
+   "reg": 5,
+   "ml": 31,
+   "acts": [
+    "atk",
+    "cryo",
+    "defup"
+   ],
+   "weak": "fire",
+   "resist": "ice"
+  },
+  {
+   "name": "スノーウルフ",
+   "fam": "beast",
+   "pal": 2,
+   "reg": 5,
+   "ml": 32,
+   "acts": [
+    "atk",
+    "bite",
+    "howl",
+    "atk"
+   ],
+   "weak": "fire"
+  },
+  {
+   "name": "コオリノマドウシ",
+   "fam": "mage",
+   "pal": 1,
+   "reg": 5,
+   "ml": 33,
+   "acts": [
+    "atk",
+    "cryo",
+    "cryora",
+    "silence"
+   ],
+   "weak": "fire",
+   "resist": "ice"
+  },
+  {
+   "name": "フロストゴースト",
+   "fam": "ghost",
+   "pal": 1,
+   "reg": 5,
+   "ml": 34,
+   "acts": [
+    "atk",
+    "cryo",
+    "breathIce1"
+   ],
+   "weak": "fire",
+   "resist": "ice"
+  },
+  {
+   "name": "アイスゴーレム",
+   "fam": "golem",
+   "pal": 2,
+   "reg": 5,
+   "ml": 34,
+   "acts": [
+    "atk",
+    "power",
+    "breathIce1"
+   ],
+   "weak": "fire",
+   "resist": "ice"
+  },
+  {
+   "name": "スノーグリフォン",
+   "fam": "bird",
+   "pal": 3,
+   "reg": 5,
+   "ml": 35,
+   "acts": [
+    "atk",
+    "double",
+    "breathIce1"
+   ],
+   "weak": "fire"
+  },
+  {
+   "name": "ガイコツケンシ",
+   "fam": "bone",
+   "pal": 1,
+   "reg": 6,
+   "ml": 37,
+   "acts": [
+    "atk",
+    "power",
+    "double"
+   ]
+  },
+  {
+   "name": "シャドウナイト",
+   "fam": "knight",
+   "pal": 1,
+   "reg": 6,
+   "ml": 38,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ]
+  },
+  {
+   "name": "キマイラ",
+   "fam": "beast",
+   "pal": 3,
+   "reg": 6,
+   "ml": 39,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "bite"
+   ]
+  },
+  {
+   "name": "ストーンアイ",
+   "fam": "eye",
+   "pal": 2,
+   "reg": 6,
+   "ml": 40,
+   "acts": [
+    "atk",
+    "glare",
+    "denmes"
+   ]
+  },
+  {
+   "name": "ワイバーン",
+   "fam": "dragon",
+   "pal": 1,
+   "reg": 6,
+   "ml": 41,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "double"
+   ]
+  },
+  {
+   "name": "インプ",
+   "fam": "demon",
+   "pal": 0,
+   "reg": 6,
+   "ml": 41,
+   "acts": [
+    "atk",
+    "yagra",
+    "silence",
+    "fusso"
+   ]
+  },
+  {
+   "name": "ダークメイジ",
+   "fam": "mage",
+   "pal": 2,
+   "reg": 7,
+   "ml": 43,
+   "acts": [
+    "atk",
+    "denmes",
+    "cryora",
+    "fussora"
+   ]
+  },
+  {
+   "name": "デーモンバット",
+   "fam": "bat",
+   "pal": 2,
+   "reg": 7,
+   "ml": 44,
+   "acts": [
+    "atk",
+    "double",
+    "drainBite"
+   ]
+  },
+  {
+   "name": "ヴァンパイア",
+   "fam": "ghost",
+   "pal": 2,
+   "reg": 7,
+   "ml": 45,
+   "acts": [
+    "atk",
+    "sleepSong",
+    "denmes"
+   ]
+  },
+  {
+   "name": "ミノタウロス",
+   "fam": "beast",
+   "pal": 4,
+   "reg": 7,
+   "ml": 46,
+   "acts": [
+    "atk",
+    "power",
+    "bite",
+    "howl"
+   ]
+  },
+  {
+   "name": "ブラックドラゴン",
+   "fam": "dragon",
+   "pal": 2,
+   "reg": 7,
+   "ml": 47,
+   "acts": [
+    "atk",
+    "breathFire2",
+    "power"
+   ]
+  },
+  {
+   "name": "デスナイト",
+   "fam": "knight",
+   "pal": 2,
+   "reg": 7,
+   "ml": 47,
+   "acts": [
+    "atk",
+    "power",
+    "double"
+   ]
+  },
+  {
+   "name": "アークデーモン",
+   "fam": "demon",
+   "pal": 1,
+   "reg": 8,
+   "ml": 50,
+   "acts": [
+    "atk",
+    "power",
+    "yagzoma",
+    "denmesra"
+   ]
+  },
+  {
+   "name": "カオスゼリー",
+   "fam": "jelly",
+   "pal": 5,
+   "reg": 8,
+   "ml": 49,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "defup"
+   ]
+  },
+  {
+   "name": "メイジロード",
+   "fam": "mage",
+   "pal": 3,
+   "reg": 8,
+   "ml": 51,
+   "acts": [
+    "denmesra",
+    "cryora",
+    "fussoraE",
+    "silence"
+   ]
+  },
+  {
+   "name": "ドラゴンロード",
+   "fam": "dragon",
+   "pal": 3,
+   "reg": 8,
+   "ml": 53,
+   "acts": [
+    "atk",
+    "breathFire3",
+    "power"
+   ]
+  },
+  {
+   "name": "ガーディアン",
+   "fam": "golem",
+   "pal": 3,
+   "reg": 8,
+   "ml": 52,
+   "acts": [
+    "atk",
+    "power",
+    "defup"
+   ]
+  },
+  {
+   "name": "デスアイ",
+   "fam": "eye",
+   "pal": 3,
+   "reg": 8,
+   "ml": 51,
+   "acts": [
+    "glare",
+    "denmes",
+    "silence",
+    "atk"
+   ]
+  }
+ ],
+ "RARE": {
+  "name": "ミスリルゼリー",
+  "fam": "jelly",
+  "pal": 6,
+  "reg": -1,
+  "ml": 0,
+  "acts": [
+   "atk",
+   "yag",
+   "flee"
+  ],
+  "metal": true
+ },
+ "BOSSES": [
+  {
+   "name": "ゼリーキング",
+   "fam": "jelly",
+   "pal": 7,
+   "reg": 0,
+   "ml": 7,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "fusso"
+   ],
+   "boss": true,
+   "hpM": 3,
+   "atkM": 0.9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5
+  },
+  {
+   "name": "樹海の番人ドリュアス",
+   "fam": "plant",
+   "pal": 1,
+   "reg": 1,
+   "ml": 13,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "bite",
+    "fusso",
+    "poisonCloud"
+   ],
+   "boss": true,
+   "hpM": 4,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5
+  },
+  {
+   "name": "砂の古王セトラ",
+   "fam": "bone",
+   "pal": 2,
+   "reg": 2,
+   "ml": 19,
+   "acts": [
+    "atk",
+    "power",
+    "yagra",
+    "defup",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 4.2,
+   "atkM": 1.25,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5
+  },
+  {
+   "name": "ラーヴァタイタン",
+   "fam": "golem",
+   "pal": 4,
+   "reg": 3,
+   "ml": 25,
+   "acts": [
+    "atk",
+    "power",
+    "breathFire2",
+    "defup"
+   ],
+   "boss": true,
+   "hpM": 5.5,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "ice",
+   "resist": "fire"
+  },
+  {
+   "name": "ヒュドラ",
+   "fam": "snake",
+   "pal": 3,
+   "reg": 4,
+   "ml": 31,
+   "acts": [
+    "double",
+    "poisonCloud",
+    "breathFire2",
+    "bite",
+    "atk"
+   ],
+   "boss": true,
+   "hpM": 9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5
+  },
+  {
+   "name": "氷竜グレイシア",
+   "fam": "dragon",
+   "pal": 4,
+   "reg": 5,
+   "ml": 37,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "power",
+    "cryora",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 9,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "fire",
+   "resist": "ice"
+  },
+  {
+   "name": "骨竜ボルカース",
+   "fam": "dragon",
+   "pal": 5,
+   "reg": 6,
+   "ml": 43,
+   "acts": [
+    "atk",
+    "breathIce2",
+    "power",
+    "poisonCloud",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 11,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5,
+   "weak": "fire"
+  },
+  {
+   "name": "魔将アビス",
+   "fam": "demon",
+   "pal": 2,
+   "reg": 7,
+   "ml": 49,
+   "acts": [
+    "atk",
+    "power",
+    "yagzoma",
+    "denmesra",
+    "fussoraE",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 10,
+   "atkM": 1.3,
+   "expM": 8,
+   "goldM": 6,
+   "size": 5
+  },
+  {
+   "name": "蝕の魔王カリオストロ",
+   "fam": "demon",
+   "pal": 3,
+   "reg": 8,
+   "ml": 56,
+   "acts": [
+    "atk",
+    "power",
+    "denmesra",
+    "breathFire3",
+    "silence",
+    "fussoraE",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 12,
+   "atkM": 1.1,
+   "expM": 10,
+   "goldM": 0,
+   "size": 6
+  },
+  {
+   "name": "蝕神カリオストロ",
+   "fam": "demon",
+   "pal": 4,
+   "reg": 8,
+   "ml": 60,
+   "acts": [
+    "power",
+    "breathIce3",
+    "breathFire3",
+    "denmesra",
+    "double",
+    "glare"
+   ],
+   "boss": true,
+   "hpM": 12,
+   "atkM": 1.05,
+   "defM": 1.1,
+   "expM": 12,
+   "goldM": 0,
+   "size": 6
+  },
+  {
+   "name": "虚無の王ゼロ",
+   "fam": "eye",
+   "pal": 4,
+   "reg": 9,
+   "ml": 98,
+   "acts": [
+    "power",
+    "gamma",
+    "breathIce3",
+    "breathFire3",
+    "double",
+    "glare",
+    "fussoraE"
+   ],
+   "boss": true,
+   "hpM": 16,
+   "atkM": 1.2,
+   "defM": 1.15,
+   "expM": 15,
+   "goldM": 0,
+   "size": 6
+  }
+ ],
+ "EACTS": {
+  "atk": {
+   "name": "こうげき"
+  },
+  "power": {
+   "name": "痛恨",
+   "mul": 1.9,
+   "msg": "痛恨の一撃をはなった!"
+  },
+  "double": {
+   "name": "2回攻撃",
+   "msg": "すばやく2回攻撃した!"
+  },
+  "bite": {
+   "name": "かみつき",
+   "mul": 1.3,
+   "msg": "するどい牙でかみついた!"
+  },
+  "drainBite": {
+   "name": "吸血",
+   "mul": 1.1,
+   "drain": true,
+   "msg": "血を吸った!"
+  },
+  "poisonAtk": {
+   "name": "毒攻撃",
+   "mul": 1,
+   "st": "poison",
+   "rate": 0.4,
+   "msg": "毒のある攻撃をしてきた!"
+  },
+  "sleepSpore": {
+   "name": "眠り胞子",
+   "st": "sleep",
+   "rate": 0.35,
+   "all": true,
+   "msg": "眠りの胞子をまきちらした!"
+  },
+  "sleepSong": {
+   "name": "悪夢の歌",
+   "st": "sleep",
+   "rate": 0.4,
+   "all": true,
+   "msg": "悪夢の歌をうたった!"
+  },
+  "poisonCloud": {
+   "name": "毒の霧",
+   "st": "poison",
+   "rate": 0.5,
+   "all": true,
+   "msg": "毒の霧をはいた!"
+  },
+  "web": {
+   "name": "糸",
+   "st": "paralyze",
+   "rate": 0.3,
+   "msg": "ねばつく糸をはいた!"
+  },
+  "glare": {
+   "name": "にらみ",
+   "st": "paralyze",
+   "rate": 0.3,
+   "msg": "あやしくにらみつけた!"
+  },
+  "silence": {
+   "name": "ちんもくの霧",
+   "st": "silence",
+   "rate": 0.45,
+   "all": true,
+   "msg": "ちんもくの霧をはいた!"
+  },
+  "howl": {
+   "name": "遠吠え",
+   "selfbuff": "atk",
+   "msg": "遠吠えで力をためた!"
+  },
+  "defup": {
+   "name": "硬化",
+   "selfbuff": "def",
+   "msg": "体を硬くした!"
+  },
+  "breathFire1": {
+   "name": "火の息",
+   "breath": [
+    14,
+    22
+   ],
+   "elem": "fire",
+   "msg": "火の息をはいた!"
+  },
+  "breathFire2": {
+   "name": "はげしい炎",
+   "breath": [
+    38,
+    52
+   ],
+   "elem": "fire",
+   "msg": "はげしい炎をはいた!"
+  },
+  "breathFire3": {
+   "name": "灼熱の業火",
+   "breath": [
+    85,
+    110
+   ],
+   "elem": "fire",
+   "msg": "灼熱の業火をはいた!"
+  },
+  "breathIce1": {
+   "name": "冷たい息",
+   "breath": [
+    16,
+    24
+   ],
+   "elem": "ice",
+   "msg": "冷たい息をはいた!"
+  },
+  "breathIce2": {
+   "name": "こごえる吹雪",
+   "breath": [
+    42,
+    58
+   ],
+   "elem": "ice",
+   "msg": "こごえる吹雪をはいた!"
+  },
+  "breathIce3": {
+   "name": "絶対零度",
+   "breath": [
+    90,
+    120
+   ],
+   "elem": "ice",
+   "msg": "絶対零度の吹雪をはいた!"
+  },
+  "yag": {
+   "spell": "yag"
+  },
+  "yagra": {
+   "spell": "yagra"
+  },
+  "yagzoma": {
+   "spell": "yagzoma"
+  },
+  "cryo": {
+   "spell": "cryo"
+  },
+  "cryora": {
+   "spell": "cryora"
+  },
+  "denmes": {
+   "spell": "denmes"
+  },
+  "denmesra": {
+   "spell": "denmesra"
+  },
+  "gamma": {
+   "spell": "gamma"
+  },
+  "fusso": {
+   "heal": [
+    28,
+    36
+   ],
+   "msg": "ケアルをとなえた!"
+  },
+  "fussoraE": {
+   "heal": [
+    90,
+    120
+   ],
+   "msg": "ケアルラをとなえた!"
+  },
+  "flee": {
+   "flee": true
+  },
+  "vxThrust": {
+   "name": "黒槍・穿",
+   "mul": 1.7,
+   "msg": "黒い 槍で まっすぐに 穿った!"
+  },
+  "vxFlame": {
+   "name": "黒炎薙ぎ",
+   "breath": [
+    78,
+    100
+   ],
+   "elem": "dark",
+   "msg": "黒い 炎の 槍を 横薙ぎに はらった!"
+  },
+  "vxMist": {
+   "name": "蝕の帳",
+   "st": "silence",
+   "rate": 0.4,
+   "all": true,
+   "msg": "兜の すき間から、黒い 霧を 吐いた!"
+  },
+  "vxStare": {
+   "name": "門番の目",
+   "st": "paralyze",
+   "rate": 0.32,
+   "msg": "兜の 奥から、じっと 見すえた……"
+  }
+ },
+ "REGIONS": [
+  {
+   "name": "デンティア平原",
+   "ground": "grass",
+   "town": "王都デンティア",
+   "dungeon": "はじまりの洞窟",
+   "floors": 2,
+   "shop": 0
+  },
+  {
+   "name": "ミラーの森",
+   "ground": "forest",
+   "town": "森の村フロッシュ",
+   "dungeon": "迷いの樹海塔",
+   "floors": 3,
+   "shop": 1
+  },
+  {
+   "name": "カルキ砂漠",
+   "ground": "desert",
+   "town": "オアシスの町スケーラ",
+   "dungeon": "砂の王墓",
+   "floors": 3,
+   "shop": 2
+  },
+  {
+   "name": "ブラキシ火山帯",
+   "ground": "lava",
+   "town": "鍛冶の町カスト",
+   "dungeon": "灼熱の坑道",
+   "floors": 4,
+   "shop": 3
+  },
+  {
+   "name": "ペリオ湿原",
+   "ground": "swamp",
+   "town": "霧の町ジンジバ",
+   "dungeon": "腐蝕の沼神殿",
+   "floors": 4,
+   "shop": 4
+  },
+  {
+   "name": "エマリア雪原",
+   "ground": "snow",
+   "town": "白銀の都ホワイトニア",
+   "dungeon": "氷晶の大聖堂",
+   "floors": 5,
+   "shop": 5
+  },
+  {
+   "name": "ティンダル峡谷",
+   "ground": "canyon",
+   "town": "峡谷の砦オステオ",
+   "dungeon": "象牙の迷宮",
+   "floors": 5,
+   "shop": 6
+  },
+  {
+   "name": "宵闇の魔境",
+   "ground": "dark",
+   "town": "最果ての村アペックス",
+   "dungeon": "奈落の深淵",
+   "floors": 6,
+   "shop": 7
+  },
+  {
+   "name": "魔城カリオストロ",
+   "ground": "dark",
+   "town": null,
+   "dungeon": "魔城カリオストロ",
+   "floors": 6,
+   "shop": 7
+  }
+ ],
+ "SAVE_VERSION": 3,
+ "GSTATES": [
+  "TITLE",
+  "FIELD",
+  "DIALOGUE",
+  "MENU",
+  "SHOP_FORGE",
+  "BATTLE_START",
+  "BATTLE_INPUT",
+  "QUIZ_BOOST",
+  "ORAL_EXAM",
+  "BATTLE_ACTION",
+  "BATTLE_RESULT",
+  "GAMEOVER"
+ ],
+ "BATTLE_SPEED": [
+  {
+   "name": "ふつう",
+   "msg": 1,
+   "anim": 1
+  },
+  {
+   "name": "はやい",
+   "msg": 0.6,
+   "anim": 0.75
+  },
+  {
+   "name": "超はやい",
+   "msg": 0.3,
+   "anim": 0.5
+  }
+ ],
+ "FOCUS": {
+  "mulMin": 1.6,
+  "mulMax": 2,
+  "mpRate": 0.5,
+  "critBonus": 0.15,
+  "speedSec": 5,
+  "speedBonus": 0.2,
+  "timeLimit": 20
+ },
+ "ZONE": {
+  "max": 100,
+  "turns": 4,
+  "mul": 1.2,
+  "gain": {
+   "quiz": 25,
+   "speed": 35,
+   "crit": 15,
+   "hurtPerHp": 40,
+   "kill": 6,
+   "oral": 20
+  }
+ },
+ "TACTICS": [
+  {
+   "id": "all",
+   "name": "ガンガンいこうぜ",
+   "desc": "MPを惜しまず、最大火力で攻める"
+  },
+  {
+   "id": "bal",
+   "name": "バッチリがんばれ",
+   "desc": "攻撃・回復・補助をバランスよく行う"
+  },
+  {
+   "id": "safe",
+   "name": "いのちだいじに",
+   "desc": "回復と守りを最優先にする"
+  },
+  {
+   "id": "nomp",
+   "name": "MPつかうな",
+   "desc": "MPを使わずに戦う"
+  },
+  {
+   "id": "man",
+   "name": "めいれいさせろ",
+   "desc": "自分でコマンドを選ぶ"
+  }
+ ],
+ "ORAL_PHASES": [
+  {
+   "name": "第1問 問診・視診",
+   "short": "問診"
+  },
+  {
+   "name": "第2問 検査・鑑別診断",
+   "short": "鑑別"
+  },
+  {
+   "name": "第3問 最終治療方針",
+   "short": "方針"
+  }
+ ],
+ "ORAL_REWARD": {
+  "1": {
+   "atk": 1
+  },
+  "2": {
+   "atk": 1,
+   "def": 1
+  },
+  "3": {
+   "atk": 2,
+   "def": 2,
+   "stun": 1,
+   "dmgTaken": 1.5,
+   "mp": 0.25
+  }
+ },
+ "TRIAGE": {
+  "reduce": 0.7,
+  "counterMul": 1.5,
+  "telegraph": [
+   "power",
+   "breathFire3",
+   "breathIce3",
+   "gamma",
+   "yagzoma",
+   "denmesra"
+  ]
+ },
+ "MASTERY": {
+  "anatomy": {
+   "name": "解剖学マスタリー",
+   "subj": [
+    "解剖",
+    "組織発生"
+   ],
+   "desc": "急所を見抜く。会心率+10%",
+   "crit": 0.1
+  },
+  "physio": {
+   "name": "生理学マスタリー",
+   "subj": [
+    "生理",
+    "生化"
+   ],
+   "desc": "すばやさ+8%",
+   "spdMul": 0.08
+  },
+  "patho": {
+   "name": "病理学マスタリー",
+   "subj": [
+    "病理",
+    "微生物"
+   ],
+   "desc": "状態異常の成功率+15%",
+   "statusRate": 0.15
+  },
+  "pharma": {
+   "name": "薬理学マスタリー",
+   "subj": [
+    "薬理"
+   ],
+   "desc": "回復・補助の効果+20%",
+   "healMul": 0.2
+  },
+  "materials": {
+   "name": "理工学マスタリー",
+   "subj": [
+    "理工"
+   ],
+   "desc": "まもり+8%",
+   "defMul": 0.08
+  },
+  "operative": {
+   "name": "保存修復学マスタリー",
+   "subj": [
+    "保存修復",
+    "歯内療法"
+   ],
+   "desc": "毎ターン最大HPの5%を自動再生",
+   "regen": 0.05
+  },
+  "perio": {
+   "name": "歯周病学マスタリー",
+   "subj": [
+    "歯周"
+   ],
+   "desc": "毒・眠りにかかりにくい(耐性+30%)",
+   "resist": 0.3
+  },
+  "prostho": {
+   "name": "補綴学マスタリー",
+   "subj": [
+    "冠橋義歯",
+    "有床義歯",
+    "インプラント"
+   ],
+   "desc": "被ダメージ-8%",
+   "guard": 0.08
+  },
+  "surgery": {
+   "name": "口腔外科学マスタリー",
+   "subj": [
+    "口腔外科",
+    "歯科麻酔"
+   ],
+   "desc": "物理攻撃の威力+15%",
+   "physMul": 0.15
+  },
+  "radiology": {
+   "name": "放射線学マスタリー",
+   "subj": [
+    "放射線"
+   ],
+   "desc": "攻撃魔法の威力+15%",
+   "magMul": 0.15
+  },
+  "pediatric": {
+   "name": "成育歯科マスタリー",
+   "subj": [
+    "小児歯科",
+    "矯正"
+   ],
+   "desc": "ゾーンゲージの上昇+25%",
+   "zoneMul": 0.25
+  },
+  "public": {
+   "name": "社会歯科マスタリー",
+   "subj": [
+    "衛生・社会",
+    "倫理・安全",
+    "高齢者・障害者",
+    "内科・全身",
+    "生命科学"
+   ],
+   "desc": "戦闘後の獲得ゴールド+15%",
+   "goldMul": 0.15
+  }
+ },
+ "SKILL_PANEL_DEF": {
+  "hero": {
+   "center": {
+    "n": "白き紋章",
+    "sp": 0,
+    "st": {
+     "hp": 10
+    }
+   },
+   "branches": [
+    {
+     "name": "剣",
+     "nodes": [
+      {
+       "n": "剣の心得",
+       "sp": 2,
+       "st": {
+        "atk": 4
+       }
+      },
+      {
+       "n": "ブレイバー",
+       "sp": 3,
+       "skill": "scaling"
+      },
+      {
+       "n": "剣技の極み",
+       "sp": 4,
+       "st": {
+        "atk": 8
+       }
+      },
+      {
+       "n": "ざんてつけん",
+       "sp": 5,
+       "skill": "extract"
+      },
+      {
+       "n": "みだれうち",
+       "sp": 6,
+       "skill": "turbine"
+      },
+      {
+       "n": "聖剣技レガリア",
+       "sp": 8,
+       "skill": "implant"
+      }
+     ]
+    },
+    {
+     "name": "盾",
+     "nodes": [
+      {
+       "n": "盾の心得",
+       "sp": 2,
+       "st": {
+        "def": 4
+       }
+      },
+      {
+       "n": "アーマーブレイク",
+       "sp": 3,
+       "skill": "rootplane"
+      },
+      {
+       "n": "守りの誓い",
+       "sp": 4,
+       "st": {
+        "def": 8,
+        "hp": 20
+       }
+      },
+      {
+       "n": "パワーブレイク",
+       "sp": 5,
+       "skill": "occlus"
+      },
+      {
+       "n": "不屈の心",
+       "sp": 6,
+       "st": {
+        "hp": 40
+       }
+      },
+      {
+       "n": "補綴学マスタリー",
+       "sp": 7,
+       "mastery": "prostho"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "光",
+     "nodes": [
+      {
+       "n": "祈りの力",
+       "sp": 2,
+       "st": {
+        "mp": 6
+       }
+      },
+      {
+       "n": "プロテス",
+       "sp": 3,
+       "spell": "sealant"
+      },
+      {
+       "n": "光の加護",
+       "sp": 4,
+       "st": {
+        "int": 6,
+        "imm": 4
+       }
+      },
+      {
+       "n": "レイズ",
+       "sp": 6,
+       "spell": "revasc"
+      },
+      {
+       "n": "ケアルジャ",
+       "sp": 7,
+       "spell": "fussoraM"
+      },
+      {
+       "n": "解剖学マスタリー",
+       "sp": 7,
+       "mastery": "anatomy"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "勇気",
+     "nodes": [
+      {
+       "n": "勇気",
+       "sp": 2,
+       "st": {
+        "spd": 4
+       }
+      },
+      {
+       "n": "口腔外科学マスタリー",
+       "sp": 4,
+       "mastery": "surgery"
+      },
+      {
+       "n": "疾風",
+       "sp": 4,
+       "st": {
+        "spd": 8
+       }
+      },
+      {
+       "n": "保存修復学マスタリー",
+       "sp": 6,
+       "mastery": "operative"
+      },
+      {
+       "n": "勇者の資質",
+       "sp": 8,
+       "st": {
+        "atk": 10,
+        "def": 10,
+        "spd": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "rin": {
+   "center": {
+    "n": "精霊樹の祈り",
+    "sp": 0,
+    "st": {
+     "mp": 6
+    }
+   },
+   "branches": [
+    {
+     "name": "回復",
+     "nodes": [
+      {
+       "n": "癒やしの心得",
+       "sp": 2,
+       "st": {
+        "int": 4
+       }
+      },
+      {
+       "n": "いのり",
+       "sp": 3,
+       "skill": "pmtc"
+      },
+      {
+       "n": "ケアルガ",
+       "sp": 5,
+       "spell": "fussoma"
+      },
+      {
+       "n": "慈愛",
+       "sp": 5,
+       "st": {
+        "mp": 20
+       }
+      },
+      {
+       "n": "アレイズ",
+       "sp": 7,
+       "spell": "revascM"
+      },
+      {
+       "n": "ホーリーブレス",
+       "sp": 8,
+       "spell": "oral"
+      }
+     ]
+    },
+    {
+     "name": "守護",
+     "nodes": [
+      {
+       "n": "守りの祈り",
+       "sp": 2,
+       "st": {
+        "def": 4
+       }
+      },
+      {
+       "n": "プロテス",
+       "sp": 3,
+       "spell": "sealant"
+      },
+      {
+       "n": "ブレイブ",
+       "sp": 4,
+       "spell": "adrena"
+      },
+      {
+       "n": "歯周病学マスタリー",
+       "sp": 5,
+       "mastery": "perio"
+      },
+      {
+       "n": "薬理学マスタリー",
+       "sp": 7,
+       "mastery": "pharma"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "杖術",
+     "nodes": [
+      {
+       "n": "杖の心得",
+       "sp": 2,
+       "st": {
+        "atk": 3
+       }
+      },
+      {
+       "n": "あしばらい",
+       "sp": 3,
+       "skill": "floss"
+      },
+      {
+       "n": "かまいたち",
+       "sp": 4,
+       "skill": "brushing"
+      },
+      {
+       "n": "杖技の極み",
+       "sp": 5,
+       "st": {
+        "atk": 8,
+        "spd": 4
+       }
+      },
+      {
+       "n": "病理学マスタリー",
+       "sp": 6,
+       "mastery": "patho"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "巫女",
+     "nodes": [
+      {
+       "n": "精霊の声",
+       "sp": 2,
+       "st": {
+        "imm": 4
+       }
+      },
+      {
+       "n": "アスピル",
+       "sp": 3,
+       "spell": "suction"
+      },
+      {
+       "n": "スリプルガ",
+       "sp": 4,
+       "spell": "shoki"
+      },
+      {
+       "n": "精霊の加護",
+       "sp": 6,
+       "st": {
+        "hp": 30,
+        "mp": 20
+       }
+      },
+      {
+       "n": "成育歯科マスタリー",
+       "sp": 7,
+       "mastery": "pediatric"
+      }
+     ]
+    }
+   ]
+  },
+  "ganz": {
+   "center": {
+    "n": "鍛冶師の腕",
+    "sp": 0,
+    "st": {
+     "atk": 4
+    }
+   },
+   "branches": [
+    {
+     "name": "剛剣",
+     "nodes": [
+      {
+       "n": "剛力",
+       "sp": 2,
+       "st": {
+        "atk": 5
+       }
+      },
+      {
+       "n": "ヘビースマッシュ",
+       "sp": 2,
+       "skill": "casting"
+      },
+      {
+       "n": "ためる",
+       "sp": 3,
+       "skill": "polish"
+      },
+      {
+       "n": "アースブレイク",
+       "sp": 5,
+       "skill": "denture"
+      },
+      {
+       "n": "剛剣の極み",
+       "sp": 6,
+       "st": {
+        "atk": 12
+       }
+      },
+      {
+       "n": "メテオレイン",
+       "sp": 8,
+       "skill": "cadcam"
+      }
+     ]
+    },
+    {
+     "name": "鉄壁",
+     "nodes": [
+      {
+       "n": "頑丈",
+       "sp": 2,
+       "st": {
+        "hp": 20
+       }
+      },
+      {
+       "n": "てっぺき",
+       "sp": 3,
+       "skill": "solder"
+      },
+      {
+       "n": "まもりのじん",
+       "sp": 5,
+       "skill": "metalbond"
+      },
+      {
+       "n": "理工学マスタリー",
+       "sp": 5,
+       "mastery": "materials"
+      },
+      {
+       "n": "不動",
+       "sp": 7,
+       "st": {
+        "def": 14,
+        "hp": 40
+       }
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "鍛冶",
+     "nodes": [
+      {
+       "n": "目利き",
+       "sp": 2,
+       "skill": "impress"
+      },
+      {
+       "n": "火加減",
+       "sp": 3,
+       "st": {
+        "imm": 5
+       }
+      },
+      {
+       "n": "補綴学マスタリー",
+       "sp": 5,
+       "mastery": "prostho"
+      },
+      {
+       "n": "名工の血",
+       "sp": 6,
+       "st": {
+        "atk": 6,
+        "def": 6
+       }
+      },
+      {
+       "n": "口腔外科学マスタリー",
+       "sp": 7,
+       "mastery": "surgery"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "闘志",
+     "nodes": [
+      {
+       "n": "闘志",
+       "sp": 2,
+       "st": {
+        "spd": 3
+       }
+      },
+      {
+       "n": "パワーブレイク",
+       "sp": 4,
+       "skill": "occlus"
+      },
+      {
+       "n": "ブレイブ",
+       "sp": 5,
+       "spell": "adrena"
+      },
+      {
+       "n": "臨戦",
+       "sp": 6,
+       "st": {
+        "spd": 6,
+        "atk": 6
+       }
+      },
+      {
+       "n": "成育歯科マスタリー",
+       "sp": 7,
+       "mastery": "pediatric"
+      }
+     ]
+    }
+   ]
+  },
+  "salt": {
+   "center": {
+    "n": "天才の閃き",
+    "sp": 0,
+    "st": {
+     "int": 4
+    }
+   },
+   "branches": [
+    {
+     "name": "炎",
+     "nodes": [
+      {
+       "n": "炎の理",
+       "sp": 2,
+       "st": {
+        "int": 4
+       }
+      },
+      {
+       "n": "ファイラ",
+       "sp": 3,
+       "spell": "yagra"
+      },
+      {
+       "n": "炎の極み",
+       "sp": 5,
+       "st": {
+        "int": 8
+       }
+      },
+      {
+       "n": "ファイガ",
+       "sp": 7,
+       "spell": "yagzoma"
+      }
+     ]
+    },
+    {
+     "name": "氷雷",
+     "nodes": [
+      {
+       "n": "氷の理",
+       "sp": 2,
+       "st": {
+        "mp": 8
+       }
+      },
+      {
+       "n": "ブリザラ",
+       "sp": 3,
+       "spell": "cryora"
+      },
+      {
+       "n": "サンダー",
+       "sp": 4,
+       "spell": "denmes"
+      },
+      {
+       "n": "サンダガ",
+       "sp": 6,
+       "spell": "denmesra"
+      },
+      {
+       "n": "放射線学マスタリー",
+       "sp": 7,
+       "mastery": "radiology"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "光",
+     "nodes": [
+      {
+       "n": "光の理",
+       "sp": 2,
+       "st": {
+        "imm": 4
+       }
+      },
+      {
+       "n": "ホーリー",
+       "sp": 4,
+       "spell": "xray"
+      },
+      {
+       "n": "マジックウォール",
+       "sp": 4,
+       "skill": "shield"
+      },
+      {
+       "n": "生理学マスタリー",
+       "sp": 5,
+       "mastery": "physio"
+      },
+      {
+       "n": "アルテマ",
+       "sp": 9,
+       "spell": "gamma"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "学究",
+     "nodes": [
+      {
+       "n": "探究心",
+       "sp": 2,
+       "st": {
+        "mp": 10
+       }
+      },
+      {
+       "n": "サイレス",
+       "sp": 3,
+       "spell": "mouthlock"
+      },
+      {
+       "n": "解剖学マスタリー",
+       "sp": 5,
+       "mastery": "anatomy"
+      },
+      {
+       "n": "叡智",
+       "sp": 6,
+       "st": {
+        "int": 12,
+        "mp": 20
+       }
+      },
+      {
+       "n": "社会歯科マスタリー",
+       "sp": 6,
+       "mastery": "public"
+      }
+     ]
+    }
+   ]
+  },
+  "nox": {
+   "center": {
+    "n": "影の掟",
+    "sp": 0,
+    "st": {
+     "spd": 4
+    }
+   },
+   "branches": [
+    {
+     "name": "双剣",
+     "nodes": [
+      {
+       "n": "双剣の心得",
+       "sp": 2,
+       "st": {
+        "atk": 4
+       }
+      },
+      {
+       "n": "にとうりゅう",
+       "sp": 2,
+       "skill": "dual"
+      },
+      {
+       "n": "しゅりけん",
+       "sp": 4,
+       "skill": "shuriken"
+      },
+      {
+       "n": "双剣の極み",
+       "sp": 5,
+       "st": {
+        "atk": 10
+       }
+      },
+      {
+       "n": "おぼろづき",
+       "sp": 8,
+       "skill": "oboro"
+      }
+     ]
+    },
+    {
+     "name": "暗殺",
+     "nodes": [
+      {
+       "n": "急所",
+       "sp": 2,
+       "st": {
+        "imm": 5
+       }
+      },
+      {
+       "n": "どくのやいば",
+       "sp": 3,
+       "skill": "venom"
+      },
+      {
+       "n": "解剖学マスタリー",
+       "sp": 5,
+       "mastery": "anatomy"
+      },
+      {
+       "n": "あんさつけん",
+       "sp": 7,
+       "skill": "assassin"
+      },
+      {
+       "n": "口腔外科学マスタリー",
+       "sp": 7,
+       "mastery": "surgery"
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "影",
+     "nodes": [
+      {
+       "n": "影走り",
+       "sp": 2,
+       "st": {
+        "spd": 6
+       }
+      },
+      {
+       "n": "えんまく",
+       "sp": 3,
+       "skill": "smoke"
+      },
+      {
+       "n": "かげぶんしん",
+       "sp": 4,
+       "skill": "mirage"
+      },
+      {
+       "n": "病理学マスタリー",
+       "sp": 5,
+       "mastery": "patho"
+      },
+      {
+       "n": "疾風迅雷",
+       "sp": 7,
+       "st": {
+        "spd": 14
+       }
+      }
+     ],
+     "link": true
+    },
+    {
+     "name": "盗賊",
+     "nodes": [
+      {
+       "n": "ぬすむ",
+       "sp": 1,
+       "skill": "steal"
+      },
+      {
+       "n": "身軽",
+       "sp": 3,
+       "st": {
+        "hp": 20,
+        "def": 4
+       }
+      },
+      {
+       "n": "サイレス",
+       "sp": 4,
+       "spell": "mouthlock"
+      },
+      {
+       "n": "社会歯科マスタリー",
+       "sp": 5,
+       "mastery": "public"
+      },
+      {
+       "n": "生理学マスタリー",
+       "sp": 6,
+       "mastery": "physio"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "SKILL_PANELS": {
+  "hero": {
+   "c": {
+    "id": "c",
+    "b": -1,
+    "k": 0,
+    "adj": [
+     "b0_1",
+     "b1_1",
+     "b2_1",
+     "b3_1"
+    ],
+    "n": "白き紋章",
+    "sp": 0,
+    "st": {
+     "hp": 10
+    }
+   },
+   "b0_1": {
+    "id": "b0_1",
+    "b": 0,
+    "k": 1,
+    "adj": [
+     "c",
+     "b0_2"
+    ],
+    "branch": "剣",
+    "n": "剣の心得",
+    "sp": 2,
+    "st": {
+     "atk": 4
+    }
+   },
+   "b0_2": {
+    "id": "b0_2",
+    "b": 0,
+    "k": 2,
+    "adj": [
+     "b0_1",
+     "b0_3"
+    ],
+    "branch": "剣",
+    "n": "ブレイバー",
+    "sp": 3,
+    "skill": "scaling"
+   },
+   "b0_3": {
+    "id": "b0_3",
+    "b": 0,
+    "k": 3,
+    "adj": [
+     "b0_2",
+     "b0_4",
+     "b1_3"
+    ],
+    "branch": "剣",
+    "n": "剣技の極み",
+    "sp": 4,
+    "st": {
+     "atk": 8
+    }
+   },
+   "b0_4": {
+    "id": "b0_4",
+    "b": 0,
+    "k": 4,
+    "adj": [
+     "b0_3",
+     "b0_5"
+    ],
+    "branch": "剣",
+    "n": "ざんてつけん",
+    "sp": 5,
+    "skill": "extract"
+   },
+   "b0_5": {
+    "id": "b0_5",
+    "b": 0,
+    "k": 5,
+    "adj": [
+     "b0_4",
+     "b0_6"
+    ],
+    "branch": "剣",
+    "n": "みだれうち",
+    "sp": 6,
+    "skill": "turbine"
+   },
+   "b0_6": {
+    "id": "b0_6",
+    "b": 0,
+    "k": 6,
+    "adj": [
+     "b0_5"
+    ],
+    "branch": "剣",
+    "n": "聖剣技レガリア",
+    "sp": 8,
+    "skill": "implant"
+   },
+   "b1_1": {
+    "id": "b1_1",
+    "b": 1,
+    "k": 1,
+    "adj": [
+     "c",
+     "b1_2"
+    ],
+    "branch": "盾",
+    "n": "盾の心得",
+    "sp": 2,
+    "st": {
+     "def": 4
+    }
+   },
+   "b1_2": {
+    "id": "b1_2",
+    "b": 1,
+    "k": 2,
+    "adj": [
+     "b1_1",
+     "b1_3"
+    ],
+    "branch": "盾",
+    "n": "アーマーブレイク",
+    "sp": 3,
+    "skill": "rootplane"
+   },
+   "b1_3": {
+    "id": "b1_3",
+    "b": 1,
+    "k": 3,
+    "adj": [
+     "b1_2",
+     "b1_4",
+     "b2_3",
+     "b0_3",
+     "b2_3"
+    ],
+    "branch": "盾",
+    "n": "守りの誓い",
+    "sp": 4,
+    "st": {
+     "def": 8,
+     "hp": 20
+    }
+   },
+   "b1_4": {
+    "id": "b1_4",
+    "b": 1,
+    "k": 4,
+    "adj": [
+     "b1_3",
+     "b1_5"
+    ],
+    "branch": "盾",
+    "n": "パワーブレイク",
+    "sp": 5,
+    "skill": "occlus"
+   },
+   "b1_5": {
+    "id": "b1_5",
+    "b": 1,
+    "k": 5,
+    "adj": [
+     "b1_4",
+     "b1_6"
+    ],
+    "branch": "盾",
+    "n": "不屈の心",
+    "sp": 6,
+    "st": {
+     "hp": 40
+    }
+   },
+   "b1_6": {
+    "id": "b1_6",
+    "b": 1,
+    "k": 6,
+    "adj": [
+     "b1_5"
+    ],
+    "branch": "盾",
+    "n": "補綴学マスタリー",
+    "sp": 7,
+    "mastery": "prostho"
+   },
+   "b2_1": {
+    "id": "b2_1",
+    "b": 2,
+    "k": 1,
+    "adj": [
+     "c",
+     "b2_2"
+    ],
+    "branch": "光",
+    "n": "祈りの力",
+    "sp": 2,
+    "st": {
+     "mp": 6
+    }
+   },
+   "b2_2": {
+    "id": "b2_2",
+    "b": 2,
+    "k": 2,
+    "adj": [
+     "b2_1",
+     "b2_3"
+    ],
+    "branch": "光",
+    "n": "プロテス",
+    "sp": 3,
+    "spell": "sealant"
+   },
+   "b2_3": {
+    "id": "b2_3",
+    "b": 2,
+    "k": 3,
+    "adj": [
+     "b1_3",
+     "b2_2",
+     "b2_4",
+     "b3_3",
+     "b1_3"
+    ],
+    "branch": "光",
+    "n": "光の加護",
+    "sp": 4,
+    "st": {
+     "int": 6,
+     "imm": 4
+    }
+   },
+   "b2_4": {
+    "id": "b2_4",
+    "b": 2,
+    "k": 4,
+    "adj": [
+     "b2_3",
+     "b2_5"
+    ],
+    "branch": "光",
+    "n": "レイズ",
+    "sp": 6,
+    "spell": "revasc"
+   },
+   "b2_5": {
+    "id": "b2_5",
+    "b": 2,
+    "k": 5,
+    "adj": [
+     "b2_4",
+     "b2_6"
+    ],
+    "branch": "光",
+    "n": "ケアルジャ",
+    "sp": 7,
+    "spell": "fussoraM"
+   },
+   "b2_6": {
+    "id": "b2_6",
+    "b": 2,
+    "k": 6,
+    "adj": [
+     "b2_5"
+    ],
+    "branch": "光",
+    "n": "解剖学マスタリー",
+    "sp": 7,
+    "mastery": "anatomy"
+   },
+   "b3_1": {
+    "id": "b3_1",
+    "b": 3,
+    "k": 1,
+    "adj": [
+     "c",
+     "b3_2"
+    ],
+    "branch": "勇気",
+    "n": "勇気",
+    "sp": 2,
+    "st": {
+     "spd": 4
+    }
+   },
+   "b3_2": {
+    "id": "b3_2",
+    "b": 3,
+    "k": 2,
+    "adj": [
+     "b3_1",
+     "b3_3"
+    ],
+    "branch": "勇気",
+    "n": "口腔外科学マスタリー",
+    "sp": 4,
+    "mastery": "surgery"
+   },
+   "b3_3": {
+    "id": "b3_3",
+    "b": 3,
+    "k": 3,
+    "adj": [
+     "b2_3",
+     "b3_2",
+     "b3_4"
+    ],
+    "branch": "勇気",
+    "n": "疾風",
+    "sp": 4,
+    "st": {
+     "spd": 8
+    }
+   },
+   "b3_4": {
+    "id": "b3_4",
+    "b": 3,
+    "k": 4,
+    "adj": [
+     "b3_3",
+     "b3_5"
+    ],
+    "branch": "勇気",
+    "n": "保存修復学マスタリー",
+    "sp": 6,
+    "mastery": "operative"
+   },
+   "b3_5": {
+    "id": "b3_5",
+    "b": 3,
+    "k": 5,
+    "adj": [
+     "b3_4"
+    ],
+    "branch": "勇気",
+    "n": "勇者の資質",
+    "sp": 8,
+    "st": {
+     "atk": 10,
+     "def": 10,
+     "spd": 6
+    }
+   }
+  },
+  "rin": {
+   "c": {
+    "id": "c",
+    "b": -1,
+    "k": 0,
+    "adj": [
+     "b0_1",
+     "b1_1",
+     "b2_1",
+     "b3_1"
+    ],
+    "n": "精霊樹の祈り",
+    "sp": 0,
+    "st": {
+     "mp": 6
+    }
+   },
+   "b0_1": {
+    "id": "b0_1",
+    "b": 0,
+    "k": 1,
+    "adj": [
+     "c",
+     "b0_2"
+    ],
+    "branch": "回復",
+    "n": "癒やしの心得",
+    "sp": 2,
+    "st": {
+     "int": 4
+    }
+   },
+   "b0_2": {
+    "id": "b0_2",
+    "b": 0,
+    "k": 2,
+    "adj": [
+     "b0_1",
+     "b0_3"
+    ],
+    "branch": "回復",
+    "n": "いのり",
+    "sp": 3,
+    "skill": "pmtc"
+   },
+   "b0_3": {
+    "id": "b0_3",
+    "b": 0,
+    "k": 3,
+    "adj": [
+     "b0_2",
+     "b0_4",
+     "b1_3"
+    ],
+    "branch": "回復",
+    "n": "ケアルガ",
+    "sp": 5,
+    "spell": "fussoma"
+   },
+   "b0_4": {
+    "id": "b0_4",
+    "b": 0,
+    "k": 4,
+    "adj": [
+     "b0_3",
+     "b0_5"
+    ],
+    "branch": "回復",
+    "n": "慈愛",
+    "sp": 5,
+    "st": {
+     "mp": 20
+    }
+   },
+   "b0_5": {
+    "id": "b0_5",
+    "b": 0,
+    "k": 5,
+    "adj": [
+     "b0_4",
+     "b0_6"
+    ],
+    "branch": "回復",
+    "n": "アレイズ",
+    "sp": 7,
+    "spell": "revascM"
+   },
+   "b0_6": {
+    "id": "b0_6",
+    "b": 0,
+    "k": 6,
+    "adj": [
+     "b0_5"
+    ],
+    "branch": "回復",
+    "n": "ホーリーブレス",
+    "sp": 8,
+    "spell": "oral"
+   },
+   "b1_1": {
+    "id": "b1_1",
+    "b": 1,
+    "k": 1,
+    "adj": [
+     "c",
+     "b1_2"
+    ],
+    "branch": "守護",
+    "n": "守りの祈り",
+    "sp": 2,
+    "st": {
+     "def": 4
+    }
+   },
+   "b1_2": {
+    "id": "b1_2",
+    "b": 1,
+    "k": 2,
+    "adj": [
+     "b1_1",
+     "b1_3"
+    ],
+    "branch": "守護",
+    "n": "プロテス",
+    "sp": 3,
+    "spell": "sealant"
+   },
+   "b1_3": {
+    "id": "b1_3",
+    "b": 1,
+    "k": 3,
+    "adj": [
+     "b1_2",
+     "b1_4",
+     "b2_3",
+     "b0_3",
+     "b2_3"
+    ],
+    "branch": "守護",
+    "n": "ブレイブ",
+    "sp": 4,
+    "spell": "adrena"
+   },
+   "b1_4": {
+    "id": "b1_4",
+    "b": 1,
+    "k": 4,
+    "adj": [
+     "b1_3",
+     "b1_5"
+    ],
+    "branch": "守護",
+    "n": "歯周病学マスタリー",
+    "sp": 5,
+    "mastery": "perio"
+   },
+   "b1_5": {
+    "id": "b1_5",
+    "b": 1,
+    "k": 5,
+    "adj": [
+     "b1_4"
+    ],
+    "branch": "守護",
+    "n": "薬理学マスタリー",
+    "sp": 7,
+    "mastery": "pharma"
+   },
+   "b2_1": {
+    "id": "b2_1",
+    "b": 2,
+    "k": 1,
+    "adj": [
+     "c",
+     "b2_2"
+    ],
+    "branch": "杖術",
+    "n": "杖の心得",
+    "sp": 2,
+    "st": {
+     "atk": 3
+    }
+   },
+   "b2_2": {
+    "id": "b2_2",
+    "b": 2,
+    "k": 2,
+    "adj": [
+     "b2_1",
+     "b2_3"
+    ],
+    "branch": "杖術",
+    "n": "あしばらい",
+    "sp": 3,
+    "skill": "floss"
+   },
+   "b2_3": {
+    "id": "b2_3",
+    "b": 2,
+    "k": 3,
+    "adj": [
+     "b1_3",
+     "b2_2",
+     "b2_4",
+     "b3_3",
+     "b1_3"
+    ],
+    "branch": "杖術",
+    "n": "かまいたち",
+    "sp": 4,
+    "skill": "brushing"
+   },
+   "b2_4": {
+    "id": "b2_4",
+    "b": 2,
+    "k": 4,
+    "adj": [
+     "b2_3",
+     "b2_5"
+    ],
+    "branch": "杖術",
+    "n": "杖技の極み",
+    "sp": 5,
+    "st": {
+     "atk": 8,
+     "spd": 4
+    }
+   },
+   "b2_5": {
+    "id": "b2_5",
+    "b": 2,
+    "k": 5,
+    "adj": [
+     "b2_4"
+    ],
+    "branch": "杖術",
+    "n": "病理学マスタリー",
+    "sp": 6,
+    "mastery": "patho"
+   },
+   "b3_1": {
+    "id": "b3_1",
+    "b": 3,
+    "k": 1,
+    "adj": [
+     "c",
+     "b3_2"
+    ],
+    "branch": "巫女",
+    "n": "精霊の声",
+    "sp": 2,
+    "st": {
+     "imm": 4
+    }
+   },
+   "b3_2": {
+    "id": "b3_2",
+    "b": 3,
+    "k": 2,
+    "adj": [
+     "b3_1",
+     "b3_3"
+    ],
+    "branch": "巫女",
+    "n": "アスピル",
+    "sp": 3,
+    "spell": "suction"
+   },
+   "b3_3": {
+    "id": "b3_3",
+    "b": 3,
+    "k": 3,
+    "adj": [
+     "b2_3",
+     "b3_2",
+     "b3_4"
+    ],
+    "branch": "巫女",
+    "n": "スリプルガ",
+    "sp": 4,
+    "spell": "shoki"
+   },
+   "b3_4": {
+    "id": "b3_4",
+    "b": 3,
+    "k": 4,
+    "adj": [
+     "b3_3",
+     "b3_5"
+    ],
+    "branch": "巫女",
+    "n": "精霊の加護",
+    "sp": 6,
+    "st": {
+     "hp": 30,
+     "mp": 20
+    }
+   },
+   "b3_5": {
+    "id": "b3_5",
+    "b": 3,
+    "k": 5,
+    "adj": [
+     "b3_4"
+    ],
+    "branch": "巫女",
+    "n": "成育歯科マスタリー",
+    "sp": 7,
+    "mastery": "pediatric"
+   }
+  },
+  "ganz": {
+   "c": {
+    "id": "c",
+    "b": -1,
+    "k": 0,
+    "adj": [
+     "b0_1",
+     "b1_1",
+     "b2_1",
+     "b3_1"
+    ],
+    "n": "鍛冶師の腕",
+    "sp": 0,
+    "st": {
+     "atk": 4
+    }
+   },
+   "b0_1": {
+    "id": "b0_1",
+    "b": 0,
+    "k": 1,
+    "adj": [
+     "c",
+     "b0_2"
+    ],
+    "branch": "剛剣",
+    "n": "剛力",
+    "sp": 2,
+    "st": {
+     "atk": 5
+    }
+   },
+   "b0_2": {
+    "id": "b0_2",
+    "b": 0,
+    "k": 2,
+    "adj": [
+     "b0_1",
+     "b0_3"
+    ],
+    "branch": "剛剣",
+    "n": "ヘビースマッシュ",
+    "sp": 2,
+    "skill": "casting"
+   },
+   "b0_3": {
+    "id": "b0_3",
+    "b": 0,
+    "k": 3,
+    "adj": [
+     "b0_2",
+     "b0_4",
+     "b1_3"
+    ],
+    "branch": "剛剣",
+    "n": "ためる",
+    "sp": 3,
+    "skill": "polish"
+   },
+   "b0_4": {
+    "id": "b0_4",
+    "b": 0,
+    "k": 4,
+    "adj": [
+     "b0_3",
+     "b0_5"
+    ],
+    "branch": "剛剣",
+    "n": "アースブレイク",
+    "sp": 5,
+    "skill": "denture"
+   },
+   "b0_5": {
+    "id": "b0_5",
+    "b": 0,
+    "k": 5,
+    "adj": [
+     "b0_4",
+     "b0_6"
+    ],
+    "branch": "剛剣",
+    "n": "剛剣の極み",
+    "sp": 6,
+    "st": {
+     "atk": 12
+    }
+   },
+   "b0_6": {
+    "id": "b0_6",
+    "b": 0,
+    "k": 6,
+    "adj": [
+     "b0_5"
+    ],
+    "branch": "剛剣",
+    "n": "メテオレイン",
+    "sp": 8,
+    "skill": "cadcam"
+   },
+   "b1_1": {
+    "id": "b1_1",
+    "b": 1,
+    "k": 1,
+    "adj": [
+     "c",
+     "b1_2"
+    ],
+    "branch": "鉄壁",
+    "n": "頑丈",
+    "sp": 2,
+    "st": {
+     "hp": 20
+    }
+   },
+   "b1_2": {
+    "id": "b1_2",
+    "b": 1,
+    "k": 2,
+    "adj": [
+     "b1_1",
+     "b1_3"
+    ],
+    "branch": "鉄壁",
+    "n": "てっぺき",
+    "sp": 3,
+    "skill": "solder"
+   },
+   "b1_3": {
+    "id": "b1_3",
+    "b": 1,
+    "k": 3,
+    "adj": [
+     "b1_2",
+     "b1_4",
+     "b2_3",
+     "b0_3",
+     "b2_3"
+    ],
+    "branch": "鉄壁",
+    "n": "まもりのじん",
+    "sp": 5,
+    "skill": "metalbond"
+   },
+   "b1_4": {
+    "id": "b1_4",
+    "b": 1,
+    "k": 4,
+    "adj": [
+     "b1_3",
+     "b1_5"
+    ],
+    "branch": "鉄壁",
+    "n": "理工学マスタリー",
+    "sp": 5,
+    "mastery": "materials"
+   },
+   "b1_5": {
+    "id": "b1_5",
+    "b": 1,
+    "k": 5,
+    "adj": [
+     "b1_4"
+    ],
+    "branch": "鉄壁",
+    "n": "不動",
+    "sp": 7,
+    "st": {
+     "def": 14,
+     "hp": 40
+    }
+   },
+   "b2_1": {
+    "id": "b2_1",
+    "b": 2,
+    "k": 1,
+    "adj": [
+     "c",
+     "b2_2"
+    ],
+    "branch": "鍛冶",
+    "n": "目利き",
+    "sp": 2,
+    "skill": "impress"
+   },
+   "b2_2": {
+    "id": "b2_2",
+    "b": 2,
+    "k": 2,
+    "adj": [
+     "b2_1",
+     "b2_3"
+    ],
+    "branch": "鍛冶",
+    "n": "火加減",
+    "sp": 3,
+    "st": {
+     "imm": 5
+    }
+   },
+   "b2_3": {
+    "id": "b2_3",
+    "b": 2,
+    "k": 3,
+    "adj": [
+     "b1_3",
+     "b2_2",
+     "b2_4",
+     "b3_3",
+     "b1_3"
+    ],
+    "branch": "鍛冶",
+    "n": "補綴学マスタリー",
+    "sp": 5,
+    "mastery": "prostho"
+   },
+   "b2_4": {
+    "id": "b2_4",
+    "b": 2,
+    "k": 4,
+    "adj": [
+     "b2_3",
+     "b2_5"
+    ],
+    "branch": "鍛冶",
+    "n": "名工の血",
+    "sp": 6,
+    "st": {
+     "atk": 6,
+     "def": 6
+    }
+   },
+   "b2_5": {
+    "id": "b2_5",
+    "b": 2,
+    "k": 5,
+    "adj": [
+     "b2_4"
+    ],
+    "branch": "鍛冶",
+    "n": "口腔外科学マスタリー",
+    "sp": 7,
+    "mastery": "surgery"
+   },
+   "b3_1": {
+    "id": "b3_1",
+    "b": 3,
+    "k": 1,
+    "adj": [
+     "c",
+     "b3_2"
+    ],
+    "branch": "闘志",
+    "n": "闘志",
+    "sp": 2,
+    "st": {
+     "spd": 3
+    }
+   },
+   "b3_2": {
+    "id": "b3_2",
+    "b": 3,
+    "k": 2,
+    "adj": [
+     "b3_1",
+     "b3_3"
+    ],
+    "branch": "闘志",
+    "n": "パワーブレイク",
+    "sp": 4,
+    "skill": "occlus"
+   },
+   "b3_3": {
+    "id": "b3_3",
+    "b": 3,
+    "k": 3,
+    "adj": [
+     "b2_3",
+     "b3_2",
+     "b3_4"
+    ],
+    "branch": "闘志",
+    "n": "ブレイブ",
+    "sp": 5,
+    "spell": "adrena"
+   },
+   "b3_4": {
+    "id": "b3_4",
+    "b": 3,
+    "k": 4,
+    "adj": [
+     "b3_3",
+     "b3_5"
+    ],
+    "branch": "闘志",
+    "n": "臨戦",
+    "sp": 6,
+    "st": {
+     "spd": 6,
+     "atk": 6
+    }
+   },
+   "b3_5": {
+    "id": "b3_5",
+    "b": 3,
+    "k": 5,
+    "adj": [
+     "b3_4"
+    ],
+    "branch": "闘志",
+    "n": "成育歯科マスタリー",
+    "sp": 7,
+    "mastery": "pediatric"
+   }
+  },
+  "salt": {
+   "c": {
+    "id": "c",
+    "b": -1,
+    "k": 0,
+    "adj": [
+     "b0_1",
+     "b1_1",
+     "b2_1",
+     "b3_1"
+    ],
+    "n": "天才の閃き",
+    "sp": 0,
+    "st": {
+     "int": 4
+    }
+   },
+   "b0_1": {
+    "id": "b0_1",
+    "b": 0,
+    "k": 1,
+    "adj": [
+     "c",
+     "b0_2"
+    ],
+    "branch": "炎",
+    "n": "炎の理",
+    "sp": 2,
+    "st": {
+     "int": 4
+    }
+   },
+   "b0_2": {
+    "id": "b0_2",
+    "b": 0,
+    "k": 2,
+    "adj": [
+     "b0_1",
+     "b0_3"
+    ],
+    "branch": "炎",
+    "n": "ファイラ",
+    "sp": 3,
+    "spell": "yagra"
+   },
+   "b0_3": {
+    "id": "b0_3",
+    "b": 0,
+    "k": 3,
+    "adj": [
+     "b0_2",
+     "b0_4",
+     "b1_3"
+    ],
+    "branch": "炎",
+    "n": "炎の極み",
+    "sp": 5,
+    "st": {
+     "int": 8
+    }
+   },
+   "b0_4": {
+    "id": "b0_4",
+    "b": 0,
+    "k": 4,
+    "adj": [
+     "b0_3"
+    ],
+    "branch": "炎",
+    "n": "ファイガ",
+    "sp": 7,
+    "spell": "yagzoma"
+   },
+   "b1_1": {
+    "id": "b1_1",
+    "b": 1,
+    "k": 1,
+    "adj": [
+     "c",
+     "b1_2"
+    ],
+    "branch": "氷雷",
+    "n": "氷の理",
+    "sp": 2,
+    "st": {
+     "mp": 8
+    }
+   },
+   "b1_2": {
+    "id": "b1_2",
+    "b": 1,
+    "k": 2,
+    "adj": [
+     "b1_1",
+     "b1_3"
+    ],
+    "branch": "氷雷",
+    "n": "ブリザラ",
+    "sp": 3,
+    "spell": "cryora"
+   },
+   "b1_3": {
+    "id": "b1_3",
+    "b": 1,
+    "k": 3,
+    "adj": [
+     "b1_2",
+     "b1_4",
+     "b2_3",
+     "b0_3",
+     "b2_3"
+    ],
+    "branch": "氷雷",
+    "n": "サンダー",
+    "sp": 4,
+    "spell": "denmes"
+   },
+   "b1_4": {
+    "id": "b1_4",
+    "b": 1,
+    "k": 4,
+    "adj": [
+     "b1_3",
+     "b1_5"
+    ],
+    "branch": "氷雷",
+    "n": "サンダガ",
+    "sp": 6,
+    "spell": "denmesra"
+   },
+   "b1_5": {
+    "id": "b1_5",
+    "b": 1,
+    "k": 5,
+    "adj": [
+     "b1_4"
+    ],
+    "branch": "氷雷",
+    "n": "放射線学マスタリー",
+    "sp": 7,
+    "mastery": "radiology"
+   },
+   "b2_1": {
+    "id": "b2_1",
+    "b": 2,
+    "k": 1,
+    "adj": [
+     "c",
+     "b2_2"
+    ],
+    "branch": "光",
+    "n": "光の理",
+    "sp": 2,
+    "st": {
+     "imm": 4
+    }
+   },
+   "b2_2": {
+    "id": "b2_2",
+    "b": 2,
+    "k": 2,
+    "adj": [
+     "b2_1",
+     "b2_3"
+    ],
+    "branch": "光",
+    "n": "ホーリー",
+    "sp": 4,
+    "spell": "xray"
+   },
+   "b2_3": {
+    "id": "b2_3",
+    "b": 2,
+    "k": 3,
+    "adj": [
+     "b1_3",
+     "b2_2",
+     "b2_4",
+     "b3_3",
+     "b1_3"
+    ],
+    "branch": "光",
+    "n": "マジックウォール",
+    "sp": 4,
+    "skill": "shield"
+   },
+   "b2_4": {
+    "id": "b2_4",
+    "b": 2,
+    "k": 4,
+    "adj": [
+     "b2_3",
+     "b2_5"
+    ],
+    "branch": "光",
+    "n": "生理学マスタリー",
+    "sp": 5,
+    "mastery": "physio"
+   },
+   "b2_5": {
+    "id": "b2_5",
+    "b": 2,
+    "k": 5,
+    "adj": [
+     "b2_4"
+    ],
+    "branch": "光",
+    "n": "アルテマ",
+    "sp": 9,
+    "spell": "gamma"
+   },
+   "b3_1": {
+    "id": "b3_1",
+    "b": 3,
+    "k": 1,
+    "adj": [
+     "c",
+     "b3_2"
+    ],
+    "branch": "学究",
+    "n": "探究心",
+    "sp": 2,
+    "st": {
+     "mp": 10
+    }
+   },
+   "b3_2": {
+    "id": "b3_2",
+    "b": 3,
+    "k": 2,
+    "adj": [
+     "b3_1",
+     "b3_3"
+    ],
+    "branch": "学究",
+    "n": "サイレス",
+    "sp": 3,
+    "spell": "mouthlock"
+   },
+   "b3_3": {
+    "id": "b3_3",
+    "b": 3,
+    "k": 3,
+    "adj": [
+     "b2_3",
+     "b3_2",
+     "b3_4"
+    ],
+    "branch": "学究",
+    "n": "解剖学マスタリー",
+    "sp": 5,
+    "mastery": "anatomy"
+   },
+   "b3_4": {
+    "id": "b3_4",
+    "b": 3,
+    "k": 4,
+    "adj": [
+     "b3_3",
+     "b3_5"
+    ],
+    "branch": "学究",
+    "n": "叡智",
+    "sp": 6,
+    "st": {
+     "int": 12,
+     "mp": 20
+    }
+   },
+   "b3_5": {
+    "id": "b3_5",
+    "b": 3,
+    "k": 5,
+    "adj": [
+     "b3_4"
+    ],
+    "branch": "学究",
+    "n": "社会歯科マスタリー",
+    "sp": 6,
+    "mastery": "public"
+   }
+  },
+  "nox": {
+   "c": {
+    "id": "c",
+    "b": -1,
+    "k": 0,
+    "adj": [
+     "b0_1",
+     "b1_1",
+     "b2_1",
+     "b3_1"
+    ],
+    "n": "影の掟",
+    "sp": 0,
+    "st": {
+     "spd": 4
+    }
+   },
+   "b0_1": {
+    "id": "b0_1",
+    "b": 0,
+    "k": 1,
+    "adj": [
+     "c",
+     "b0_2"
+    ],
+    "branch": "双剣",
+    "n": "双剣の心得",
+    "sp": 2,
+    "st": {
+     "atk": 4
+    }
+   },
+   "b0_2": {
+    "id": "b0_2",
+    "b": 0,
+    "k": 2,
+    "adj": [
+     "b0_1",
+     "b0_3"
+    ],
+    "branch": "双剣",
+    "n": "にとうりゅう",
+    "sp": 2,
+    "skill": "dual"
+   },
+   "b0_3": {
+    "id": "b0_3",
+    "b": 0,
+    "k": 3,
+    "adj": [
+     "b0_2",
+     "b0_4",
+     "b1_3"
+    ],
+    "branch": "双剣",
+    "n": "しゅりけん",
+    "sp": 4,
+    "skill": "shuriken"
+   },
+   "b0_4": {
+    "id": "b0_4",
+    "b": 0,
+    "k": 4,
+    "adj": [
+     "b0_3",
+     "b0_5"
+    ],
+    "branch": "双剣",
+    "n": "双剣の極み",
+    "sp": 5,
+    "st": {
+     "atk": 10
+    }
+   },
+   "b0_5": {
+    "id": "b0_5",
+    "b": 0,
+    "k": 5,
+    "adj": [
+     "b0_4"
+    ],
+    "branch": "双剣",
+    "n": "おぼろづき",
+    "sp": 8,
+    "skill": "oboro"
+   },
+   "b1_1": {
+    "id": "b1_1",
+    "b": 1,
+    "k": 1,
+    "adj": [
+     "c",
+     "b1_2"
+    ],
+    "branch": "暗殺",
+    "n": "急所",
+    "sp": 2,
+    "st": {
+     "imm": 5
+    }
+   },
+   "b1_2": {
+    "id": "b1_2",
+    "b": 1,
+    "k": 2,
+    "adj": [
+     "b1_1",
+     "b1_3"
+    ],
+    "branch": "暗殺",
+    "n": "どくのやいば",
+    "sp": 3,
+    "skill": "venom"
+   },
+   "b1_3": {
+    "id": "b1_3",
+    "b": 1,
+    "k": 3,
+    "adj": [
+     "b1_2",
+     "b1_4",
+     "b2_3",
+     "b0_3",
+     "b2_3"
+    ],
+    "branch": "暗殺",
+    "n": "解剖学マスタリー",
+    "sp": 5,
+    "mastery": "anatomy"
+   },
+   "b1_4": {
+    "id": "b1_4",
+    "b": 1,
+    "k": 4,
+    "adj": [
+     "b1_3",
+     "b1_5"
+    ],
+    "branch": "暗殺",
+    "n": "あんさつけん",
+    "sp": 7,
+    "skill": "assassin"
+   },
+   "b1_5": {
+    "id": "b1_5",
+    "b": 1,
+    "k": 5,
+    "adj": [
+     "b1_4"
+    ],
+    "branch": "暗殺",
+    "n": "口腔外科学マスタリー",
+    "sp": 7,
+    "mastery": "surgery"
+   },
+   "b2_1": {
+    "id": "b2_1",
+    "b": 2,
+    "k": 1,
+    "adj": [
+     "c",
+     "b2_2"
+    ],
+    "branch": "影",
+    "n": "影走り",
+    "sp": 2,
+    "st": {
+     "spd": 6
+    }
+   },
+   "b2_2": {
+    "id": "b2_2",
+    "b": 2,
+    "k": 2,
+    "adj": [
+     "b2_1",
+     "b2_3"
+    ],
+    "branch": "影",
+    "n": "えんまく",
+    "sp": 3,
+    "skill": "smoke"
+   },
+   "b2_3": {
+    "id": "b2_3",
+    "b": 2,
+    "k": 3,
+    "adj": [
+     "b1_3",
+     "b2_2",
+     "b2_4",
+     "b3_3",
+     "b1_3"
+    ],
+    "branch": "影",
+    "n": "かげぶんしん",
+    "sp": 4,
+    "skill": "mirage"
+   },
+   "b2_4": {
+    "id": "b2_4",
+    "b": 2,
+    "k": 4,
+    "adj": [
+     "b2_3",
+     "b2_5"
+    ],
+    "branch": "影",
+    "n": "病理学マスタリー",
+    "sp": 5,
+    "mastery": "patho"
+   },
+   "b2_5": {
+    "id": "b2_5",
+    "b": 2,
+    "k": 5,
+    "adj": [
+     "b2_4"
+    ],
+    "branch": "影",
+    "n": "疾風迅雷",
+    "sp": 7,
+    "st": {
+     "spd": 14
+    }
+   },
+   "b3_1": {
+    "id": "b3_1",
+    "b": 3,
+    "k": 1,
+    "adj": [
+     "c",
+     "b3_2"
+    ],
+    "branch": "盗賊",
+    "n": "ぬすむ",
+    "sp": 1,
+    "skill": "steal"
+   },
+   "b3_2": {
+    "id": "b3_2",
+    "b": 3,
+    "k": 2,
+    "adj": [
+     "b3_1",
+     "b3_3"
+    ],
+    "branch": "盗賊",
+    "n": "身軽",
+    "sp": 3,
+    "st": {
+     "hp": 20,
+     "def": 4
+    }
+   },
+   "b3_3": {
+    "id": "b3_3",
+    "b": 3,
+    "k": 3,
+    "adj": [
+     "b2_3",
+     "b3_2",
+     "b3_4"
+    ],
+    "branch": "盗賊",
+    "n": "サイレス",
+    "sp": 4,
+    "spell": "mouthlock"
+   },
+   "b3_4": {
+    "id": "b3_4",
+    "b": 3,
+    "k": 4,
+    "adj": [
+     "b3_3",
+     "b3_5"
+    ],
+    "branch": "盗賊",
+    "n": "社会歯科マスタリー",
+    "sp": 5,
+    "mastery": "public"
+   },
+   "b3_5": {
+    "id": "b3_5",
+    "b": 3,
+    "k": 5,
+    "adj": [
+     "b3_4"
+    ],
+    "branch": "盗賊",
+    "n": "生理学マスタリー",
+    "sp": 6,
+    "mastery": "physio"
+   }
+  }
+ },
+ "SP_STREAK": [
+  {
+   "n": 5,
+   "sp": 1
+  },
+  {
+   "n": 10,
+   "sp": 2
+  },
+  {
+   "n": 20,
+   "sp": 3
+  },
+  {
+   "n": 30,
+   "sp": 4
+  },
+  {
+   "n": 50,
+   "sp": 6
+  }
+ ],
+ "RENKEI": [
+  {
+   "id": "aseptic",
+   "name": "完全無菌結界",
+   "m": [
+    "hero",
+    "rin"
+   ],
+   "desc": "全員のHPを全回復し、3ターン被ダメージを半減する",
+   "fx": {
+    "healAll": 1,
+    "barrier": {
+     "rate": 0.5,
+     "turns": 3
+    }
+   },
+   "col": "#f8f4ff"
+  },
+  {
+   "id": "stealthcut",
+   "name": "レーザー・ステルス切開",
+   "m": [
+    "salt",
+    "nox"
+   ],
+   "desc": "敵1体に守備無視の光の大ダメージ",
+   "fx": {
+    "dmgOne": {
+     "pw": 5.5,
+     "elem": "light",
+     "pierce": 1
+    }
+   },
+   "col": "#ff60a0"
+  },
+  {
+   "id": "twinscale",
+   "name": "ダブル・スケーリング",
+   "m": [
+    "hero",
+    "ganz"
+   ],
+   "desc": "敵全体に2回の重い斬撃",
+   "fx": {
+    "dmgAll": {
+     "pw": 1.6,
+     "hits": 2
+    }
+   },
+   "col": "#d8e8ff"
+  },
+  {
+   "id": "radiance",
+   "name": "聖光ラジエーション",
+   "m": [
+    "hero",
+    "salt"
+   ],
+   "desc": "敵全体に光ダメージ+まもりを下げる",
+   "fx": {
+    "dmgAll": {
+     "pw": 2.4,
+     "elem": "light"
+    },
+    "debuffAll": {
+     "def": 2
+    }
+   },
+   "col": "#ffffc0"
+  },
+  {
+   "id": "shadowdig",
+   "name": "シャドウ・エキスカベーション",
+   "m": [
+    "hero",
+    "nox"
+   ],
+   "desc": "敵1体に必ず会心の4連撃",
+   "fx": {
+    "dmgOne": {
+     "pw": 1.2,
+     "hits": 4,
+     "crit": 1
+    }
+   },
+   "col": "#c090ff"
+  },
+  {
+   "id": "occlusrehab",
+   "name": "咬合リハビリテーション",
+   "m": [
+    "rin",
+    "ganz"
+   ],
+   "desc": "全員のちから・まもりを2段階上げ、毎ターン再生",
+   "fx": {
+    "buffAll": {
+     "atk": 2,
+     "def": 2
+    },
+    "regen": {
+     "rate": 0.08,
+     "turns": 4
+    }
+   },
+   "col": "#ffd080"
+  },
+  {
+   "id": "microheal",
+   "name": "マイクロスコープ・ヒール",
+   "m": [
+    "rin",
+    "salt"
+   ],
+   "desc": "全員を大回復し、MPを30%回復",
+   "fx": {
+    "healAll": 0.7,
+    "mpAll": 0.3
+   },
+   "col": "#a0f0ff"
+  },
+  {
+   "id": "painless",
+   "name": "無痛麻酔の霧",
+   "m": [
+    "rin",
+    "nox"
+   ],
+   "desc": "敵全体を眠らせ、全員の回避を高める",
+   "fx": {
+    "statusAll": {
+     "st": "sleep",
+     "rate": 0.9
+    },
+    "buffAll": {
+     "def": 1
+    }
+   },
+   "col": "#c8c8ff"
+  },
+  {
+   "id": "castmeteor",
+   "name": "鋳造メテオ",
+   "m": [
+    "ganz",
+    "salt"
+   ],
+   "desc": "敵全体に灼熱の隕石",
+   "fx": {
+    "dmgAll": {
+     "pw": 3,
+     "elem": "fire"
+    }
+   },
+   "col": "#ff8040"
+  },
+  {
+   "id": "instantext",
+   "name": "瞬間抜去",
+   "m": [
+    "ganz",
+    "nox"
+   ],
+   "desc": "敵1体を一撃で倒す(ボスには特大ダメージ)",
+   "fx": {
+    "ko": {
+     "bossPw": 6
+    }
+   },
+   "col": "#ff4040"
+  },
+  {
+   "id": "triplecrown",
+   "name": "トリプル・クラウン",
+   "m": [
+    "hero",
+    "rin",
+    "ganz"
+   ],
+   "desc": "敵全体に聖なる3連撃+全員を回復",
+   "fx": {
+    "dmgAll": {
+     "pw": 1.5,
+     "hits": 3,
+     "elem": "light"
+    },
+    "healAll": 0.5
+   },
+   "col": "#fff0a0"
+  },
+  {
+   "id": "rootcanal",
+   "name": "三位一体・根管穿通",
+   "m": [
+    "hero",
+    "salt",
+    "nox"
+   ],
+   "desc": "敵1体に究極の貫通攻撃",
+   "fx": {
+    "dmgOne": {
+     "pw": 12,
+     "elem": "light",
+     "pierce": 1
+    }
+   },
+   "col": "#e0b0ff"
+  },
+  {
+   "id": "aurora",
+   "name": "オーラル・オーロラ",
+   "m": [
+    "rin",
+    "salt",
+    "nox"
+   ],
+   "desc": "敵全体に光ダメージ+全員の状態異常を治し再生",
+   "fx": {
+    "dmgAll": {
+     "pw": 2.6,
+     "elem": "light"
+    },
+    "cureAll": 1,
+    "regen": {
+     "rate": 0.1,
+     "turns": 3
+    }
+   },
+   "col": "#80ffd0"
+  },
+  {
+   "id": "finalope",
+   "name": "ファイナル・オペ",
+   "m": [
+    "hero",
+    "ganz",
+    "nox"
+   ],
+   "desc": "敵全体に渾身の総攻撃",
+   "fx": {
+    "dmgAll": {
+     "pw": 4.2
+    }
+   },
+   "col": "#ffffff"
+  },
+  {
+   "id": "teamcare",
+   "name": "チーム医療・全人的ケア",
+   "m": [
+    "rin",
+    "ganz",
+    "salt"
+   ],
+   "desc": "全員を全回復+ちから・まもり2段階上昇",
+   "fx": {
+    "healAll": 1,
+    "buffAll": {
+     "atk": 2,
+     "def": 2
+    }
+   },
+   "col": "#a0ffa0"
+  }
+ ],
+ "MATERIALS": {
+  "jellyGel": {
+   "name": "ぷるぷるゼリー",
+   "desc": "ゼリー系の魔物の体液。接着剤の材料になる"
+  },
+  "beastFang": {
+   "name": "けもののキバ",
+   "desc": "鋭い牙。刃物の芯材に使われる"
+  },
+  "softWood": {
+   "name": "精霊樹の小枝",
+   "desc": "しなやかな木材。杖の材料"
+  },
+  "boneShard": {
+   "name": "じょうぶな骨片",
+   "desc": "砂漠の骸骨兵の骨。軽くて硬い"
+  },
+  "sandGlass": {
+   "name": "砂漠のガラス",
+   "desc": "雷が砂を焼いてできたガラス"
+  },
+  "ironOre": {
+   "name": "鉄鉱石",
+   "desc": "カストの坑道で採れる"
+  },
+  "fireCrys": {
+   "name": "炎の結晶",
+   "desc": "火山の魔物の核。熱を蓄える"
+  },
+  "venomSac": {
+   "name": "毒袋",
+   "desc": "湿原の魔物の毒腺。薬にも毒にもなる"
+  },
+  "mistPearl": {
+   "name": "霧の真珠",
+   "desc": "霧の町の沼でとれる、白く光る真珠"
+  },
+  "iceCrys": {
+   "name": "氷の結晶",
+   "desc": "溶けない氷。冷気を宿す"
+  },
+  "silverOre": {
+   "name": "白銀鉱",
+   "desc": "雪原の奥で採れる、輝く鉱石"
+  },
+  "dragonScale": {
+   "name": "竜のうろこ",
+   "desc": "竜族の鱗。炎も氷も通さない"
+  },
+  "ivory": {
+   "name": "象牙のかけら",
+   "desc": "峡谷の迷宮で見つかる白い欠片"
+  },
+  "darkOrb": {
+   "name": "闇の宝珠",
+   "desc": "魔境の魔物が宿す、黒い宝珠"
+  },
+  "mythril": {
+   "name": "ミスリル",
+   "desc": "ミスリルゼリーからとれる貴重な金属"
+  },
+  "starDust": {
+   "name": "星くず",
+   "desc": "夜空から落ちた光の粉。まれに宝箱に入っている"
+  }
+ },
+ "MAT_BY_REGION": [
+  [
+   "jellyGel",
+   "beastFang"
+  ],
+  [
+   "softWood",
+   "beastFang",
+   "jellyGel"
+  ],
+  [
+   "boneShard",
+   "sandGlass"
+  ],
+  [
+   "ironOre",
+   "fireCrys"
+  ],
+  [
+   "venomSac",
+   "mistPearl"
+  ],
+  [
+   "iceCrys",
+   "silverOre"
+  ],
+  [
+   "ivory",
+   "dragonScale",
+   "boneShard"
+  ],
+  [
+   "darkOrb",
+   "dragonScale"
+  ],
+  [
+   "darkOrb",
+   "starDust"
+  ]
+ ],
+ "MAT_DROP_RATE": 0.22,
+ "RECIPES": [
+  {
+   "eq": "scaler",
+   "mats": {
+    "beastFang": 2,
+    "jellyGel": 1
+   },
+   "gold": 60,
+   "reg": 0
+  },
+  {
+   "eq": "curette",
+   "mats": {
+    "softWood": 2,
+    "jellyGel": 1
+   },
+   "gold": 50,
+   "reg": 1
+  },
+  {
+   "eq": "kunai",
+   "mats": {
+    "beastFang": 2
+   },
+   "gold": 40,
+   "reg": 1
+  },
+  {
+   "eq": "scrub",
+   "mats": {
+    "boneShard": 2,
+    "jellyGel": 2
+   },
+   "gold": 120,
+   "reg": 2
+  },
+  {
+   "eq": "robe1",
+   "mats": {
+    "softWood": 1,
+    "sandGlass": 2
+   },
+   "gold": 110,
+   "reg": 2
+  },
+  {
+   "eq": "elevator",
+   "mats": {
+    "ironOre": 3,
+    "beastFang": 1
+   },
+   "gold": 150,
+   "reg": 3
+  },
+  {
+   "eq": "kukri",
+   "mats": {
+    "ironOre": 2,
+    "fireCrys": 1
+   },
+   "gold": 300,
+   "reg": 3
+  },
+  {
+   "eq": "n95",
+   "mats": {
+    "ironOre": 2,
+    "sandGlass": 2
+   },
+   "gold": 220,
+   "reg": 3
+  },
+  {
+   "eq": "forceps",
+   "mats": {
+    "ironOre": 3,
+    "fireCrys": 2
+   },
+   "gold": 320,
+   "reg": 4
+  },
+  {
+   "eq": "isolate",
+   "mats": {
+    "mistPearl": 2,
+    "venomSac": 1
+   },
+   "gold": 900,
+   "reg": 4
+  },
+  {
+   "eq": "micromotor",
+   "mats": {
+    "iceCrys": 3,
+    "silverOre": 2
+   },
+   "gold": 800,
+   "reg": 5
+  },
+  {
+   "eq": "fshield",
+   "mats": {
+    "silverOre": 3,
+    "iceCrys": 1
+   },
+   "gold": 700,
+   "reg": 5
+  },
+  {
+   "eq": "assassinD",
+   "mats": {
+    "ivory": 2,
+    "venomSac": 2
+   },
+   "gold": 1400,
+   "reg": 6
+  },
+  {
+   "eq": "leadApron",
+   "mats": {
+    "dragonScale": 2,
+    "ironOre": 3
+   },
+   "gold": 1200,
+   "reg": 6
+  },
+  {
+   "eq": "cbctRod",
+   "mats": {
+    "ivory": 2,
+    "mythril": 1
+   },
+   "gold": 2400,
+   "reg": 6
+  },
+  {
+   "eq": "laser",
+   "mats": {
+    "darkOrb": 2,
+    "dragonScale": 2,
+    "mythril": 1
+   },
+   "gold": 3000,
+   "reg": 7
+  },
+  {
+   "eq": "masamune",
+   "mats": {
+    "darkOrb": 2,
+    "mythril": 2
+   },
+   "gold": 3400,
+   "reg": 7
+  },
+  {
+   "eq": "microCrown",
+   "mats": {
+    "starDust": 2,
+    "silverOre": 2,
+    "mythril": 1
+   },
+   "gold": 1800,
+   "reg": 7
+  }
+ ],
+ "FORGE": {
+  "max": 3,
+  "gain": [
+   0,
+   0.12,
+   0.25,
+   0.4
+  ]
+ },
+ "TRIVIA": {
+  "プルゼリー": "歯垢(デンタルプラーク)1mgには約1億個もの細菌がいるとされる。ぷるぷるの正体は、細菌と菌体外多糖のかたまり(バイオフィルム)だ。",
+  "ナイトバット": "夜間は唾液の分泌が大きく減る。寝る前の歯みがきが特に大切なのはこのためだ。",
+  "ゴブリン": "ヒトの永久歯は親知らずを含めて32本、乳歯は20本。",
+  "キノコロ": "カンジダ・アルビカンスは口腔カンジダ症の主な原因菌。義歯や免疫の低下が引き金になる。",
+  "ツツキドリ": "くさび状欠損は、歯頸部にできるV字のくぼみ。強すぎる歯みがきや咬合力が関わるとされる。",
+  "ドクゼリー": "ミュータンスレンサ球菌は、スクロースから水に溶けないグルカンを作り、歯面にくっつく。",
+  "グリーンスネーク": "ヘビの毒牙は管状や溝状の構造をもつ。ヒトの歯にも、象牙細管という細い管がびっしり通っている。",
+  "マンイーター": "食虫植物のように糖を栄養にするのが、う蝕の原因菌。糖の摂取回数を減らすことが予防の基本だ。",
+  "フォレストウルフ": "ヒトの犬歯は歯根がもっとも長い歯。歯列の「要」として、側方運動を誘導する。",
+  "モリグモ": "デンタルフロスは、歯ブラシの届かない歯と歯のあいだ(隣接面)の歯垢を落とす。",
+  "ネムリダケ": "静脈内鎮静法でよく使われるミダゾラムには、健忘作用がある。拮抗薬はフルマゼニル。",
+  "ヨルノメダマ": "パノラマエックス線写真では、上下の歯列と顎関節・上顎洞までを1枚で観察できる。",
+  "サンドゼリー": "エナメル質の約96%は無機質。体の中でもっとも硬い組織だ。",
+  "デザートスネーク": "口の乾き(口腔乾燥症)は、薬の副作用やシェーグレン症候群などが原因となる。",
+  "ホネツワモノ": "骨のリモデリングでは、破骨細胞が骨を壊し、骨芽細胞が新しい骨をつくる。",
+  "サソリグモ": "サソリの毒にも使われるのが「イオンチャネルをふさぐ」仕組み。局所麻酔薬も、神経のNa+チャネルを遮断して痛みを止める。",
+  "ハーピー": "歯周病が進むと歯を支える骨(歯槽骨)が吸収され、歯がぐらぐらになる。",
+  "スナノマドウシ": "フッ化物は歯の再石灰化を助け、酸に溶けにくい歯にする。",
+  "ブレイズゴースト": "Nd:YAGレーザーなどの歯科用レーザーは、組織を熱で切開・凝固できる。",
+  "マグマゼリー": "リン酸亜鉛セメントは練るときに発熱する。冷たいガラス練板で少しずつ練るのがコツ。",
+  "ヒートバット": "熱い飲み物で一瞬しみるのは象牙質知覚過敏、温めると痛みが強くなるのは歯髄炎の可能性がある。",
+  "ロックゴーレム": "石膏は水を少なめに練るほど硬く、強くなる。模型づくりの基本だ。",
+  "ヒクイドリ": "ガスバーナーの炎の還元帯で合金を溶かすと、酸化を防げる。",
+  "サラマンダー": "鋳造では、合金が固まるときに縮む。その分を埋没材の膨張で補う。",
+  "ドロニンギョウ": "アルジネート印象材は、とったらすぐに石膏を流すのが鉄則。放っておくと変形する。",
+  "メデューサ": "歯周ポケットの奥は酸素が少なく、嫌気性菌が繁殖しやすい。",
+  "フハイダケ": "P. gingivalis は、ジンジパインという酵素で歯周組織をこわす代表的な歯周病菌。",
+  "スワンプアイ": "歯周ポケットの深さは、20〜25gほどのやさしい力でプロービングして測る。",
+  "ゾンビナイト": "失活歯は時間がたつと変色しやすい。中から漂白するウォーキングブリーチ法がある。",
+  "ドクグモクイーン": "糖尿病と歯周病は互いに悪化させあう「双方向」の関係にある。",
+  "アイスゼリー": "冷たいものが一瞬しみてすぐおさまるのは、可逆性歯髄炎のサインのことがある。",
+  "スノーウルフ": "ホワイトニングで歯が白くなっても、詰め物やかぶせ物の色は変わらない。",
+  "コオリノマドウシ": "クライオ(冷凍)治療は、低温で組織を壊死させる方法。",
+  "フロストゴースト": "エックス線は目に見えない。防護の三原則は「時間・距離・遮蔽」。",
+  "アイスゴーレム": "ジルコニアは、ひびが入りかけると結晶の形が変わって膨らみ、ひびの広がりを止める。",
+  "スノーグリフォン": "全部床義歯では、上下の歯が当たらない「安静空隙」がおよそ2〜3mmある。",
+  "ガイコツケンシ": "抜歯したあとの骨は、外側(頬側)からやせていきやすい。",
+  "シャドウナイト": "ラバーダム防湿は、唾液の侵入や器具の誤飲を防ぐ大切な道具。",
+  "キマイラ": "顎関節症は、筋肉・関節円板・骨など、いくつもの原因が組み合わさって起こる。",
+  "ストーンアイ": "CBCTは、歯や顎の骨を立体的に見られるエックス線撮影。インプラントの計画に欠かせない。",
+  "ワイバーン": "下顎智歯の抜歯では、下歯槽神経と舌神経を傷つけないよう注意する。",
+  "インプ": "アドレナリン入りの局所麻酔は、血管を縮めて麻酔を長持ちさせ、出血を減らす。",
+  "ダークメイジ": "ビスホスホネートなどの骨吸収抑制薬を使っている人では、抜歯後に顎骨壊死が起こることがある。",
+  "デーモンバット": "抗血栓薬を飲んでいる人の抜歯では、多くの場合、薬を続けたまま止血を工夫する。",
+  "ヴァンパイア": "上の犬歯は歯根がいちばん長い歯で、「糸切り歯」とも呼ばれる。",
+  "ミノタウロス": "咬む力は奥歯で体重ほどになることもある。歯ぎしりが強い人はマウスピースで守る。",
+  "ブラックドラゴン": "喫煙は歯周病の最大の危険因子のひとつ。インプラントの失敗率も上げる。",
+  "デスナイト": "インプラント周囲炎は、プロービング時の出血・排膿と、骨の吸収で診断する。",
+  "アークデーモン": "アナフィラキシーには、まずアドレナリンの筋肉内注射。ためらわずに。",
+  "カオスゼリー": "口腔がんで最も多いのは扁平上皮癌。舌の縁にできやすい。",
+  "メイジロード": "ペニシリンにアレルギーがある人には、別系統の抗菌薬を選ぶ。",
+  "ドラゴンロード": "感染性心内膜炎のリスクが高い人には、出血を伴う歯科処置の前に抗菌薬を予防投与する。",
+  "ガーディアン": "スタンダードプリコーション:すべての患者の血液・体液を感染の可能性があるものとして扱う。",
+  "デスアイ": "エックス線写真の「透過像」は黒く、「不透過像」は白く写る。",
+  "ミミック": "口の中の「宝箱」といえば歯髄腔。開けてみたら感染していた――ということがないよう、深いう蝕は早めに治療しよう。",
+  "ミスリルゼリー": "チタンは骨と直接くっつく(オッセオインテグレーション)。インプラントの材料に使われる理由だ。",
+  "ゼリーキング": "プラークは、時間がたつと唾液の成分で石灰化して歯石になる。歯石は歯ブラシでは取れない。",
+  "樹海の番人ドリュアス": "歯の根の先(根尖)には細い穴があり、そこから神経と血管が歯髄に入っている。",
+  "砂の古王セトラ": "古代エジプトのミイラにも、う蝕や歯周病の跡が見つかっている。",
+  "ラーヴァタイタン": "金属焼付陶材冠では、陶材を金属にくっつけるため、金属の表面にわざと酸化膜を作る。",
+  "ヒュドラ": "口の中の細菌が誤って肺に入ると、誤嚥性肺炎の原因になる。高齢者の口腔ケアで予防できる。",
+  "氷竜グレイシア": "ホワイトニングに使う過酸化物は、歯の着色を分解する。知覚過敏が出ることがある。",
+  "魔将アビス": "根尖性歯周炎は、歯の中の感染が根の先の骨に広がった状態。根管治療で治す。",
+  "蝕の魔王カリオス": "う蝕は、細菌・糖・歯の質・時間の4つがそろって起こる(カイスの輪に時間を加えた考え方)。",
+  "蝕神カリオス": "う蝕は「感染症」であり、生活習慣病でもある。だからこそ予防できる。",
+  "虚無の王ゼロ": "学びを忘れること――それこそが、いちばん怖い病かもしれない。",
+  "蝕の魔王カリオストロ": "う蝕は、細菌・糖・歯の質・時間の4つがそろって起こる(カイスの輪に時間を加えた考え方)。",
+  "蝕神カリオストロ": "う蝕は「感染症」であり、生活習慣病でもある。だからこそ予防できる。",
+  "骨竜ボルカース": "下顎骨は、顔の骨の中で唯一動く骨。顎関節でぶら下がっている。"
+ },
+ "RECORD_TITLES": [
+  {
+   "rate": 0.1,
+   "name": "見習い記録係",
+   "reward": {
+    "gold": 200
+   }
+  },
+  {
+   "rate": 0.25,
+   "name": "研修医の手帳",
+   "reward": {
+    "item": "fgel",
+    "n": 3
+   }
+  },
+  {
+   "rate": 0.5,
+   "name": "臨床の探究者",
+   "reward": {
+    "item": "elixir",
+    "n": 2
+   }
+  },
+  {
+   "rate": 0.75,
+   "name": "症例の語り部",
+   "reward": {
+    "equip": "microCrown"
+   }
+  },
+  {
+   "rate": 1,
+   "name": "叡智の継承者",
+   "reward": {
+    "item": "elixir",
+    "n": 5
+   }
+  }
+ ],
+ "BESTIARY_TITLES": [
+  {
+   "rate": 0.25,
+   "name": "魔物観察者"
+  },
+  {
+   "rate": 0.5,
+   "name": "魔物学者"
+  },
+  {
+   "rate": 1,
+   "name": "魔物図鑑の主"
+  }
+ ],
+ "SHIBARI": [
+  {
+   "id": "halfTime",
+   "name": "解答制限時間 1/2",
+   "desc": "クイズの制限時間が半分になる"
+  },
+  {
+   "id": "noShop",
+   "name": "ショップ利用禁止",
+   "desc": "道具屋・武具屋で買い物ができない(宿と神殿は使える)"
+  },
+  {
+   "id": "hardFoes",
+   "name": "すべての敵が強敵化",
+   "desc": "敵のHP・攻撃力が1.5倍になる"
+  },
+  {
+   "id": "noFlee",
+   "name": "逃走禁止",
+   "desc": "戦闘から逃げられない"
+  }
+ ],
+ "DAYPHASE": [
+  {
+   "name": "朝",
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "amb": 1
+  },
+  {
+   "name": "昼",
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "amb": 1.05
+  },
+  {
+   "name": "夕",
+   "tint": [
+    1.12,
+    0.88,
+    0.72
+   ],
+   "amb": 0.9
+  },
+  {
+   "name": "夜",
+   "tint": [
+    0.62,
+    0.7,
+    1
+   ],
+   "amb": 0.62
+  }
+ ],
+ "DAY_MS": 480000,
+ "DIFFS": {
+  "patient": {
+   "name": "患者様",
+   "tag": "問題なしの RPG",
+   "ehp": 0.9,
+   "eatk": 0.88,
+   "bhp": 0.9,
+   "batk": 0.92,
+   "exp": 1.2,
+   "gold": 1.5,
+   "study": 0.04,
+   "qOk": 1.18,
+   "qNg": 1.18,
+   "qFix": 1.18,
+   "esc": 0.1,
+   "lose": 0.5,
+   "noQuiz": true,
+   "desc": [
+    "歯科医師国家試験の 問題を いっさい 出さない、ふつうの RPGとして 遊ぶ モード",
+    "敵の 強さは ノーマルと 同じ",
+    "戦闘:問いの 代わりに 毎ターン 味方の 威力が 約1.2倍(ノーマルの 平均と 同じ)",
+    "学院の 修練・学習記録・試問の扉の 問題も 出ない",
+    "修練が ない ぶん、戦闘の 経験値と お金が 少し 多め",
+    "全滅すると 所持金が半分になる"
+   ]
+  },
+  "easy": {
+   "name": "イージー",
+   "tag": "物語を楽しむ",
+   "ehp": 0.75,
+   "eatk": 0.8,
+   "bhp": 0.8,
+   "batk": 0.85,
+   "exp": 1.4,
+   "gold": 1.6,
+   "study": 0.05,
+   "qOk": 1.5,
+   "qNg": 0.9,
+   "esc": 0.25,
+   "lose": 0,
+   "desc": [
+    "敵のHP・攻撃力が ノーマルより 1割ほど低い",
+    "戦闘の経験値 ノーマルの約1.3倍/お金も多め",
+    "叡智の問い:正解 1.5倍/不正解でも 0.9倍",
+    "全滅しても 所持金は減らない",
+    "学院:1問正解ごとに 次のレベルまでの5%"
+   ]
+  },
+  "normal": {
+   "name": "ノーマル",
+   "tag": "おすすめ",
+   "ehp": 0.9,
+   "eatk": 0.88,
+   "bhp": 0.9,
+   "batk": 0.92,
+   "exp": 1.1,
+   "gold": 1.4,
+   "study": 0.04,
+   "qOk": 1.5,
+   "qNg": 0.7,
+   "esc": 0.1,
+   "lose": 0.5,
+   "desc": [
+    "戦闘と 学院での学びで 無理なく進める 標準の強さ",
+    "叡智の問い:正解 1.5倍/不正解 0.7倍",
+    "全滅すると 所持金が半分になる",
+    "学院:1問正解ごとに 次のレベルまでの4%"
+   ]
+  },
+  "ronin": {
+   "name": "国試浪人",
+   "tag": "学びで強くなる",
+   "ehp": 1.1,
+   "eatk": 1,
+   "bhp": 1.05,
+   "batk": 1,
+   "exp": 0.55,
+   "gold": 1.1,
+   "study": 0.05,
+   "qOk": 1.5,
+   "qNg": 0.5,
+   "esc": -0.1,
+   "lose": 0.5,
+   "desc": [
+    "敵のHPが ノーマルの約1.2倍・攻撃力 約1.1倍",
+    "戦闘の経験値は ノーマルの半分",
+    "叡智の問い:不正解だと 0.5倍",
+    "逃げにくく、全滅で 所持金が半分",
+    "学院:1問正解ごとに 次のレベルまでの5%。学ぶほど強くなる"
+   ]
+  }
+ },
+ "DIFF_ORDER": [
+  "patient",
+  "easy",
+  "normal",
+  "ronin"
+ ],
+ "EXPK": {
+  "a": 0.66,
+  "b": 0.68
+ },
+ "BOSS_FIX": {
+  "砂の古王セトラ": {
+   "hp": 0.78,
+   "atk": 0.8
+  },
+  "ラーヴァタイタン": {
+   "hp": 0.82,
+   "atk": 0.92
+  },
+  "ヒュドラ": {
+   "hp": 0.88,
+   "atk": 0.92
+  },
+  "氷竜グレイシア": {
+   "hp": 0.56,
+   "atk": 0.82
+  },
+  "魔将アビス": {
+   "hp": 0.82,
+   "atk": 0.92
+  },
+  "骨竜ボルカース": {
+   "hp": 0.68,
+   "atk": 0.86
+  }
+ },
+ "REG_FIX": {
+  "2": {
+   "hp": 0.85,
+   "atk": 0.82
+  },
+  "3": {
+   "hp": 0.82,
+   "atk": 0.8
+  },
+  "6": {
+   "atk": 0.92
+  },
+  "8": {
+   "hp": 0.92,
+   "atk": 0.93
+  }
+ },
+ "MEMBER_NAME": {
+  "hero": null,
+  "rin": "リン",
+  "ganz": "ガンツ",
+  "salt": "ソルト",
+  "nox": "ノクス",
+  "masha": "マーシャ",
+  "puru": "プルル",
+  "yata": "ヤタ",
+  "grin": "グリン",
+  "pokkle": "ポックル",
+  "iwao": "イワオ",
+  "kohaku": "コハク",
+  "ciel": "シエル",
+  "lux": "ルクス",
+  "vice": "ヴァイス"
+ },
+ "START_EQ": {
+  "hero": {
+   "w": "explorer",
+   "a": "coat"
+  },
+  "rin": {
+   "w": "tweezer",
+   "a": "casey",
+   "h": "cap"
+  },
+  "ganz": {
+   "w": "elevator",
+   "a": "scrub",
+   "s": "smask",
+   "h": "headlight"
+  },
+  "nox": {
+   "w": "kukri",
+   "a": "dispo",
+   "h": "headlight"
+  },
+  "salt": {
+   "w": "mirrorRod",
+   "a": "robe1",
+   "s": "n95",
+   "h": "loupe"
+  },
+  "masha": {
+   "w": "tweezer",
+   "a": "coat",
+   "h": "cap"
+  },
+  "vice": {
+   "w": "vxSpear",
+   "a": "vxMail"
+  }
+ },
+ "EQ_LETTER": {
+  "hero": "h",
+  "rin": "r",
+  "ganz": "g",
+  "salt": "s",
+  "nox": "n",
+  "masha": "s",
+  "puru": "r",
+  "yata": "n",
+  "grin": "g",
+  "pokkle": "r",
+  "iwao": "g",
+  "kohaku": "g",
+  "ciel": "s",
+  "lux": "h",
+  "vice": "v"
+ },
+ "EXP_TABLE": [
+  0,
+  15,
+  67,
+  178,
+  364,
+  640,
+  1020,
+  1515,
+  2138,
+  2900,
+  3811,
+  4882,
+  6121,
+  7538,
+  9143,
+  10944,
+  12949,
+  15168,
+  17608,
+  20278,
+  23184,
+  26335,
+  29738,
+  33401,
+  37331,
+  41535,
+  46020,
+  50792,
+  55860,
+  61229,
+  66906,
+  72898,
+  79211,
+  85852,
+  92826,
+  100141,
+  107801,
+  115814,
+  124186,
+  132922,
+  142028,
+  151510,
+  161374,
+  171626,
+  182271,
+  193315,
+  204764,
+  216623,
+  228897,
+  241593,
+  254715,
+  268269,
+  282261,
+  296695,
+  311577,
+  326912,
+  342705,
+  358962,
+  375687,
+  392885,
+  410562,
+  428723,
+  447373,
+  466516,
+  486157,
+  506302,
+  526955,
+  548121,
+  569805,
+  592012,
+  614746,
+  638012,
+  661815,
+  686160,
+  711051,
+  736492,
+  762489,
+  789046,
+  816167,
+  843858,
+  872122,
+  900964,
+  930388,
+  960400,
+  991003,
+  1022202,
+  1054001,
+  1086404,
+  1119417,
+  1153043,
+  1187286,
+  1222151,
+  1257642,
+  1293764,
+  1330520,
+  1367915,
+  1405953,
+  1444639,
+  1483976
+ ],
+ "INN_PRICE": [
+  6,
+  12,
+  20,
+  32,
+  45,
+  60,
+  80,
+  100,
+  50,
+  50
+ ],
+ "_fnSource": {
+  "expTotal": "function expTotal(L){ if(L<=1) return 0; return Math.floor(9*Math.pow(L-1,2.62) + 6*(L-1)); }",
+  "classStat": "function classStat(cls, key, L){ const g=CLASSES[cls].g[key]; const n=L-1; return Math.round(g[0]+g[1]*n+g[2]*Math.pow(n,1.5)); }",
+  "monStats": "function monStats(m){\n  const f=FAMILY[m.fam], L=m.ml;\n  if(m.metal){ const ml=m.ml||10; return {hp:5+Math.floor(ml/12),mp:20,atk:Math.round(10+ml*2.2),def:1200,spd:Math.round(40+ml*3),exp:Math.round(12*Math.pow(ml,1.15)+300),gold:Math.round(10+ml*2),ml}; }\n  const hp=Math.round((6+L*2.9+Math.pow(L,1.5)*0.36)*f.hp*(m.hpM||1));\n  const atk=Math.round((4+L*3.5)*f.atk*(m.atkM||(m.boss?1.45:1)));\n  const def=Math.round((2+L*1.55)*f.def*(m.defM||(m.boss?1.1:1)));\n  const spd=Math.round((3+L*1.75)*f.spd);\n  const exp=Math.round((1+3.5*Math.pow(L,0.8))*(m.expM||1));\n  const gold=Math.round((1+0.04*L*L)*(m.goldM||1));\n  const mp=Math.round(10+L*2);\n  return {hp,mp,atk,def,spd,exp,gold,ml:L};\n}",
+  "spForLevel": "function spForLevel(lv){ return lv<10?2 : lv<30?3 : lv<60?4 : 5; }",
+  "PANEL_RESET_GOLD": "lv=>50+lv*20",
+  "SHIBARI_TITLE": "n=> n>=4? '真・叡智の勇者' : n>=2? '試練を背負いし者' : '縛りの証'",
+  "kin_expCurve": "ml => Math.max(1, KIN.EXPK.a * Math.pow(Math.max(1, ml), KIN.EXPK.b))",
+  "innPrice": "function innPrice(r) { return [6, 12, 20, 32, 45, 60, 80, 100][r] || 50; }",
+  "makeTroop": "function (r) {\n    if (!(CUR && CUR.ura)) return _mt.apply(this, arguments);\n    const f = CUR.uraF || 0, pool = POOL[f].map(n => MON[n]);\n    const kinds = shuffle(pool.slice()).slice(0, rint(1, 2));\n    const n = rint(f === 0 ? 1 : 2, f >= 4 ? 3 : 4), list = [];\n    for (let i = 0; i < n; i++) { const d = pick(kinds); list.push(mkEnemy(LVUP[f] ? Object.assign({}, d, { ml: d.ml + LVUP[f] }) : d, 0)); }\n    if (Math.random() < 1 / 24) list[list.length - 1] = mkEnemy(GD.RARE, 0);\n    return list;\n  }",
+  "mkEnemy": "function (def, r) {\n      const e = _mk.apply(this, arguments);\n      try {\n        const d = KIN.D(), fx = (e.boss ? KIN.BOSS_FIX[e.name] : (r != null && KIN.REG_FIX[r])) || {};\n        const hm = (e.boss ? d.bhp : d.ehp) * (fx.hp || 1), am = (e.boss ? d.batk : d.eatk) * (fx.atk || 1);\n        if (!e.metal) { e.hp = e.mhp = Math.max(1, Math.round(e.mhp * hm)); }\n        e.atk = Math.max(1, Math.round(e.atk * am));\n        const ml = e.metal ? (r == null ? 10 : 3 + 6 * Math.min(8, Math.max(0, r))) : (e.ml || 1);\n        e.exp = Math.max(1, Math.round(e.exp * KIN.expCurve(ml) * d.exp));\n        e.gold = Math.round(e.gold * d.gold);\n      } catch (err) { console.warn('[kinri] mkEnemy', err); }\n      return e;\n    }"
+ },
+ "_note": "TK の GD(関数は _fnSource に文字列で)+ KIN.DIFFS/EXPK/BOSS_FIX/REG_FIX(kinri.js)+ MEMBER_NAME/START_EQ/EQ_LETTER(state.js)。名前は ボルカースに 改名済み"
+}

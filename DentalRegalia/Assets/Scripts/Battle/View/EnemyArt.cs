@@ -54,8 +54,8 @@ namespace DentalRegalia.Battle
             if (def == null) return null;
             var p = PathFor(def.Name);
             Texture2D t = null;
-            if (p != null) t = Resources.Load<Texture2D>(p.StartsWith("TK/") ? p : "TK/" + p);
-            if (t == null) t = Resources.Load<Texture2D>("TK/enemies/" + def.Name) ?? Resources.Load<Texture2D>("BattleTest/enemies/" + def.Name);
+            if (p != null) t = TkTexture.Load(p.StartsWith("TK/") ? p : "TK/" + p);
+            if (t == null) t = TkTexture.Load("TK/enemies/" + def.Name) ?? TkTexture.Load("BattleTest/enemies/" + def.Name);
             return t;
         }
     }

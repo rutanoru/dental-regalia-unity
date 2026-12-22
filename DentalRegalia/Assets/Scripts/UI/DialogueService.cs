@@ -240,6 +240,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         }
         m_text.text = KeepAll(body);
         m_text.maxVisibleCharacters = 0;
+        FixWidows(m_text);
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;
         m_shown = 0; m_typing = true; m_tapped = false;
@@ -253,7 +254,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     static string KeepAll(string s)
     {
         var esc = UIKit.Esc(s);
-        if (esc.IndexOf(' ') < 0 && esc.IndexOf('　') < 0) return esc;
+        if (esc.IndexOf(' ') < 0 && esc.IndexOf('　') < 0) return Ruby(esc);
         var sb = new StringBuilder(esc.Length + 64);
         var lines = esc.Split('\n');
         for (int li = 0; li < lines.Length; li++)
@@ -265,10 +266,65 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
                 if (wi > 0) sb.Append(' ');
                 var w = words[wi];
                 if (w.Length > 1 && w.Length <= 16 && w.IndexOf('<') < 0) sb.Append("<nobr>").Append(w).Append("</nobr>");
-                else sb.Append(w);
+                else sb.Append(Ruby(w));
             }
         }
         return sb.ToString();
+    }
+
+    // 「蝕(しょく)」「〈蝕(しょく)〉」のような 読みがなつきの語は 途中で折らない(漢字1〜4字+括弧の読み、外側の〈〉も含める)
+    static readonly System.Text.RegularExpressions.Regex RubyRe = new System.Text.RegularExpressions.Regex(
+        @"[〈《「『]?[\p{IsCJKUnifiedIdeographs}々〆ヶ]{1,4}[(（][ぁ-ゖァ-ヺー・]{1,12}[)）][〉》」』]?");
+    static string Ruby(string w)
+    {
+        if (string.IsNullOrEmpty(w) || (w.IndexOf('(') < 0 && w.IndexOf('（') < 0) || w.IndexOf("<nobr>", StringComparison.Ordinal) >= 0) return w;
+        return RubyRe.Replace(w, mm => "<nobr>" + mm.Value + "</nobr>");
+    }
+
+    const string NoLineStart = "、。，．,.」』）)〉》】!?！？…ーぁぃぅぇぉっゃゅょァィゥェォッャュョ・:;";
+    const string NoLineEnd = "「『（(〈《【";
+
+    /// <summary>
+    /// 段落の最後の行に 1〜3 文字だけ残る折り方を 減らす: 前の行の終わりの数文字を 次の行へ 送る(その位置に 改行を入れる)。
+    /// 禁則(行頭に句読点・閉じ括弧、行末に開き括弧)は 避ける。
+    /// </summary>
+    static void FixWidows(TMP_Text t)
+    {
+        for (int pass = 0; pass < 4; pass++)
+        {
+            t.ForceMeshUpdate();
+            var ti = t.textInfo; string src = t.text; int insertAt = -1;
+            for (int li = 1; li < ti.lineCount && insertAt < 0; li++)
+            {
+                var ln = ti.lineInfo[li]; var prev = ti.lineInfo[li - 1];
+                if (ln.characterCount <= 0 || prev.characterCount <= 0) continue;
+                // この行が 段落の終わり(最後の行か、行末が 改行)
+                int lastIdx = ln.lastCharacterIndex;
+                bool paraEnd = li == ti.lineCount - 1 || ti.characterInfo[lastIdx].character == '\n';
+                if (!paraEnd) continue;
+                // 前の行が 改行で 終わっていれば 折り返しではない
+                if (ti.characterInfo[prev.lastCharacterIndex].character == '\n') continue;
+                int vis = 0;
+                for (int i = ln.firstCharacterIndex; i <= lastIdx; i++) { var ch = ti.characterInfo[i].character; if (ch != '\n' && ch != ' ' && ti.characterInfo[i].isVisible) vis++; }
+                if (vis == 0 || vis > 3) continue;
+                int move = 4 - vis + 1;          // 前の行から 送る 文字数
+                int prevVis = prev.lastCharacterIndex - prev.firstCharacterIndex + 1;
+                if (prevVis <= move + 4) continue;   // 前の行が 短くなりすぎるなら しない
+                int k = ln.firstCharacterIndex - move;
+                // 禁則: k の文字が 行頭に 来てはいけない文字なら 前へ、k-1 が 行末に 来てはいけない文字でも 前へ
+                while (k > prev.firstCharacterIndex + 4 && (NoLineStart.IndexOf(ti.characterInfo[k].character) >= 0 || NoLineEnd.IndexOf(ti.characterInfo[k - 1].character) >= 0)) k--;
+                if (k <= prev.firstCharacterIndex + 4) continue;
+                int si = ti.characterInfo[k].index;
+                if (si <= 0 || si >= src.Length) continue;
+                // タグ <nobr> の 中なら その 語ごと 送る(語の 先頭の前で 改行)
+                int open = src.LastIndexOf("<nobr>", si, StringComparison.Ordinal), close = src.LastIndexOf("</nobr>", si, StringComparison.Ordinal);
+                if (open >= 0 && open > close) si = open;
+                if (si <= ti.characterInfo[prev.firstCharacterIndex].index + 1) continue;   // 行の頭まで 戻るなら しない
+                if (si > 0 && src[si - 1] == ' ') { src = src.Remove(si - 1, 1); si--; }
+                insertAt = si; t.text = src.Insert(si, "\n");
+            }
+            if (insertAt < 0) break;
+        }
     }
 
     public void OnPointerClick(PointerEventData e) { if (m_job != null) m_tapped = true; }

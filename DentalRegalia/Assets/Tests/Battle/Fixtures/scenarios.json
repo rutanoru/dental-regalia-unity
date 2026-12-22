@@ -923,5 +923,332 @@
   ],
   "r": 5,
   "policy": "mixed"
+ },
+ {
+  "name": "vice_1",
+  "seed": 201,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "mixed",
+  "diff": "normal",
+  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+ },
+ {
+  "name": "vice_2",
+  "seed": 202,
+  "party": [
+   [
+    "hero",
+    50
+   ],
+   [
+    "rin",
+    50
+   ],
+   [
+    "ganz",
+    50
+   ],
+   [
+    "salt",
+    50
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "attack",
+  "diff": "normal",
+  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+ },
+ {
+  "name": "vice_3",
+  "seed": 203,
+  "party": [
+   [
+    "hero",
+    46
+   ],
+   [
+    "rin",
+    46
+   ],
+   [
+    "ganz",
+    46
+   ],
+   [
+    "salt",
+    46
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "mixed",
+  "diff": "ronin",
+  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+ },
+ {
+  "name": "vice_4",
+  "seed": 204,
+  "party": [
+   [
+    "hero",
+    32
+   ],
+   [
+    "rin",
+    32
+   ],
+   [
+    "ganz",
+    32
+   ],
+   [
+    "salt",
+    32
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "attack",
+  "diff": "normal",
+  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+ },
+ {
+  "name": "crow_1",
+  "seed": 211,
+  "party": [
+   [
+    "hero",
+    4
+   ],
+   [
+    "ganz",
+    4
+   ]
+  ],
+  "enemies": [
+   "ヤミガラス"
+  ],
+  "r": 0,
+  "boss": true,
+  "policy": "attack",
+  "diff": "normal",
+  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+ },
+ {
+  "name": "crow_2",
+  "seed": 212,
+  "party": [
+   [
+    "hero",
+    6
+   ],
+   [
+    "ganz",
+    6
+   ]
+  ],
+  "enemies": [
+   "ヤミガラス"
+  ],
+  "r": 0,
+  "boss": true,
+  "policy": "attack",
+  "diff": "normal",
+  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+ },
+ {
+  "name": "crow_3",
+  "seed": 213,
+  "party": [
+   [
+    "hero",
+    3
+   ],
+   [
+    "ganz",
+    3
+   ]
+  ],
+  "enemies": [
+   "ヤミガラス"
+  ],
+  "r": 0,
+  "boss": true,
+  "policy": "attack",
+  "diff": "ronin",
+  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+ },
+ {
+  "name": "crow_4",
+  "seed": 214,
+  "party": [
+   [
+    "hero",
+    8
+   ],
+   [
+    "ganz",
+    8
+   ]
+  ],
+  "enemies": [
+   "ヤミガラス"
+  ],
+  "r": 0,
+  "boss": true,
+  "policy": "attack",
+  "diff": "easy",
+  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+ },
+ {
+  "name": "masha_1",
+  "seed": 221,
+  "party": [
+   [
+    "hero",
+    1
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "プルゼリー"
+  ],
+  "r": 0,
+  "policy": "attack",
+  "note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
+ },
+ {
+  "name": "masha_2",
+  "seed": 222,
+  "party": [
+   [
+    "hero",
+    2
+   ]
+  ],
+  "enemies": [
+   "プルゼリー",
+   "プルゼリー"
+  ],
+  "r": 0,
+  "policy": "attack",
+  "note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
+ },
+ {
+  "name": "vice_5",
+  "seed": 205,
+  "party": [
+   [
+    "hero",
+    68
+   ],
+   [
+    "rin",
+    68
+   ],
+   [
+    "ganz",
+    68
+   ],
+   [
+    "salt",
+    68
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "mixed",
+  "diff": "normal"
+ },
+ {
+  "name": "vice_6",
+  "seed": 206,
+  "party": [
+   [
+    "hero",
+    75
+   ],
+   [
+    "rin",
+    75
+   ],
+   [
+    "ganz",
+    75
+   ],
+   [
+    "salt",
+    75
+   ]
+  ],
+  "enemies": [
+   "黒槍のヴァイス"
+  ],
+  "r": 3,
+  "mr": 7,
+  "boss": true,
+  "policy": "attack",
+  "diff": "easy"
+ },
+ {
+  "name": "crow_5",
+  "seed": 215,
+  "party": [
+   [
+    "hero",
+    11
+   ],
+   [
+    "ganz",
+    11
+   ]
+  ],
+  "enemies": [
+   "ヤミガラス"
+  ],
+  "r": 0,
+  "boss": true,
+  "policy": "attack",
+  "diff": "normal"
  }
 ]

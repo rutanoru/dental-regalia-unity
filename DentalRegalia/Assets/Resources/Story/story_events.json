@@ -1,5 +1,5 @@
 {
- "note": "TK(dr_tk)を Playwright で 実行し、say/narrate/選択/加入/段階/旗 を 記録した 台本(Story 担当 Tools: scratchpad の rec_*.js)。文は TK の 表示どおり(fmt 後。{H} は主人公名。カリオス→カリオストロ・ボーンドラゴン→ボルカース の 改名済み)。",
+ "note": "TK(dr_tk)を Playwright で 実行し、say/narrate/選択/加入/段階/旗 を 記録した 台本(Assets/Scripts/Story/Tools~ の rec_*.js・build_story.js)。文は TK の 表示どおり(fmt 後。{H} は主人公名。カリオス→カリオストロ・ボーンドラゴン→ボルカース の 改名済み)。",
  "crownNames": [
   "黎明の聖冠",
   "翠樹の聖冠",
@@ -294,9 +294,21 @@
    "text": "光の魔法陣だ。\nダンジョンの外へ 出ますか?",
    "src": "js/main.js:70"
   },
+  "kinriAsk": {
+   "text": "幼いころの 序章〈禁裏の森〉から 遊びますか?\n(「いいえ」で、本編の 朝から はじめる)",
+   "src": "js/kinri_story.js:878"
+  },
   "barrier": {
    "text": "黒い結界が 道をふさいでいる。\nこの地の聖冠を 取り戻さなければ 先へは進めない。",
    "src": "js/main.js:76"
+  },
+  "kidCarry": {
+   "text": "……森で 過ごした あの日の ことは、今も {H}の 中に 生きている。\f(幼いころの 冒険を 引きついだ:Lv${c.lv}・覚えた わざ・持ち物${c.gold ? `・森で 得た ${c.gold}ゴールド` : ''})",
+   "src": "js/kinri_story.js:902"
+  },
+  "ganzCarry": {
+   "text": "\fガンツ「森で 鍛えた 腕は、なまっちゃ いねえぜ!」\f(ガンツは 幼いころの 経験値 ${c.exp}を 引きついだ${c.up > 0 ? `。Lv${c.lv}に あがった!` : ''})",
+   "src": "js/kinri_story.js:658"
   }
  },
  "triggers": [
@@ -871,12 +883,750 @@
    "script": "ura_exit",
    "on": "event",
    "map": "U5",
-   "x": null,
+   "x": 18,
+   "y": 16,
    "circle": true,
    "flags": [
     "ura_clear"
    ],
-   "src": "nakama.js:2998"
+   "src": "nakama.js:2998 (U5 exitAt 18,16 は TK getMap(\"U5\") の 実行時の 値)"
+  },
+  {
+   "script": "kid_puru",
+   "on": "event",
+   "map": "K1",
+   "x": 18,
+   "y": 14,
+   "flags": [],
+   "notFlags": [
+    "nk_puru"
+   ],
+   "src": "nk_data.js:321"
+  },
+  {
+   "script": "kid_yata",
+   "on": "event",
+   "map": "K1",
+   "x": 6,
+   "y": 6,
+   "flags": [],
+   "notFlags": [
+    "nk_yata"
+   ],
+   "src": "nk_data.js:338"
+  },
+  {
+   "script": "kid_grin",
+   "on": "event",
+   "map": "K2",
+   "x": 7,
+   "y": 19,
+   "flags": [],
+   "notFlags": [
+    "nk_grin"
+   ],
+   "src": "nk_data.js:350"
+  },
+  {
+   "script": "kid_pokkle",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 11,
+   "flags": [
+    "nk_rot_0",
+    "nk_rot_1",
+    "nk_rot_2"
+   ],
+   "notFlags": [
+    "nk_pokkle"
+   ],
+   "src": "nk_data.js:366,383"
+  },
+  {
+   "script": "kid_pokkleTalk",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 11,
+   "flags": [],
+   "notFlags": [
+    "nk_pokkle"
+   ],
+   "src": "nk_data.js:366"
+  },
+  {
+   "script": "kid_rot_look",
+   "on": "event",
+   "map": "K2",
+   "x": 3,
+   "y": 3,
+   "flags": [],
+   "notFlags": [
+    "nk_pokkleAsk"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n1_i0",
+   "on": "event",
+   "map": "K2",
+   "x": 3,
+   "y": 3,
+   "flags": [
+    "nk_pokkleAsk"
+   ],
+   "notFlags": [
+    "nk_rot_0",
+    "nk_rot_1",
+    "nk_rot_2"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i0",
+   "on": "event",
+   "map": "K2",
+   "x": 3,
+   "y": 3,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_1"
+   ],
+   "notFlags": [
+    "nk_rot_0",
+    "nk_rot_2"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i0",
+   "on": "event",
+   "map": "K2",
+   "x": 3,
+   "y": 3,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_2"
+   ],
+   "notFlags": [
+    "nk_rot_0",
+    "nk_rot_1"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n3_i0",
+   "on": "event",
+   "map": "K2",
+   "x": 3,
+   "y": 3,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_1",
+    "nk_rot_2"
+   ],
+   "notFlags": [
+    "nk_rot_0"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_look",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 4,
+   "flags": [],
+   "notFlags": [
+    "nk_pokkleAsk"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n1_i1",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 4,
+   "flags": [
+    "nk_pokkleAsk"
+   ],
+   "notFlags": [
+    "nk_rot_1",
+    "nk_rot_0",
+    "nk_rot_2"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i1",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 4,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_0"
+   ],
+   "notFlags": [
+    "nk_rot_1",
+    "nk_rot_2"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i1",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 4,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_2"
+   ],
+   "notFlags": [
+    "nk_rot_1",
+    "nk_rot_0"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n3_i1",
+   "on": "event",
+   "map": "K2",
+   "x": 18,
+   "y": 4,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_0",
+    "nk_rot_2"
+   ],
+   "notFlags": [
+    "nk_rot_1"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_look",
+   "on": "event",
+   "map": "K2",
+   "x": 5,
+   "y": 14,
+   "flags": [],
+   "notFlags": [
+    "nk_pokkleAsk"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n1_i2",
+   "on": "event",
+   "map": "K2",
+   "x": 5,
+   "y": 14,
+   "flags": [
+    "nk_pokkleAsk"
+   ],
+   "notFlags": [
+    "nk_rot_2",
+    "nk_rot_0",
+    "nk_rot_1"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i2",
+   "on": "event",
+   "map": "K2",
+   "x": 5,
+   "y": 14,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_0"
+   ],
+   "notFlags": [
+    "nk_rot_2",
+    "nk_rot_1"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n2_i2",
+   "on": "event",
+   "map": "K2",
+   "x": 5,
+   "y": 14,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_1"
+   ],
+   "notFlags": [
+    "nk_rot_2",
+    "nk_rot_0"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rot_n3_i2",
+   "on": "event",
+   "map": "K2",
+   "x": 5,
+   "y": 14,
+   "flags": [
+    "nk_pokkleAsk",
+    "nk_rot_0",
+    "nk_rot_1"
+   ],
+   "notFlags": [
+    "nk_rot_2"
+   ],
+   "src": "nk_data.js:374"
+  },
+  {
+   "script": "kid_rune_lit",
+   "on": "event",
+   "map": "K3",
+   "x": 22,
+   "y": 6,
+   "flags": [
+    "nk_rune0"
+   ],
+   "notFlags": [],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n1_i0",
+   "on": "event",
+   "map": "K3",
+   "x": 22,
+   "y": 6,
+   "flags": [],
+   "notFlags": [
+    "nk_rune0",
+    "nk_rune1",
+    "nk_rune2"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i0",
+   "on": "event",
+   "map": "K3",
+   "x": 22,
+   "y": 6,
+   "flags": [
+    "nk_rune1"
+   ],
+   "notFlags": [
+    "nk_rune0",
+    "nk_rune2"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i0",
+   "on": "event",
+   "map": "K3",
+   "x": 22,
+   "y": 6,
+   "flags": [
+    "nk_rune2"
+   ],
+   "notFlags": [
+    "nk_rune0",
+    "nk_rune1"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n3_i0",
+   "on": "event",
+   "map": "K3",
+   "x": 22,
+   "y": 6,
+   "flags": [
+    "nk_rune1",
+    "nk_rune2"
+   ],
+   "notFlags": [
+    "nk_rune0"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_lit",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 20,
+   "flags": [
+    "nk_rune1"
+   ],
+   "notFlags": [],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n1_i1",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 20,
+   "flags": [],
+   "notFlags": [
+    "nk_rune1",
+    "nk_rune0",
+    "nk_rune2"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i1",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 20,
+   "flags": [
+    "nk_rune0"
+   ],
+   "notFlags": [
+    "nk_rune1",
+    "nk_rune2"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i1",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 20,
+   "flags": [
+    "nk_rune2"
+   ],
+   "notFlags": [
+    "nk_rune1",
+    "nk_rune0"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n3_i1",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 20,
+   "flags": [
+    "nk_rune0",
+    "nk_rune2"
+   ],
+   "notFlags": [
+    "nk_rune1"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_lit",
+   "on": "event",
+   "map": "K3",
+   "x": 1,
+   "y": 17,
+   "flags": [
+    "nk_rune2"
+   ],
+   "notFlags": [],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n1_i2",
+   "on": "event",
+   "map": "K3",
+   "x": 1,
+   "y": 17,
+   "flags": [],
+   "notFlags": [
+    "nk_rune2",
+    "nk_rune0",
+    "nk_rune1"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i2",
+   "on": "event",
+   "map": "K3",
+   "x": 1,
+   "y": 17,
+   "flags": [
+    "nk_rune0"
+   ],
+   "notFlags": [
+    "nk_rune2",
+    "nk_rune1"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n2_i2",
+   "on": "event",
+   "map": "K3",
+   "x": 1,
+   "y": 17,
+   "flags": [
+    "nk_rune1"
+   ],
+   "notFlags": [
+    "nk_rune2",
+    "nk_rune0"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_rune_n3_i2",
+   "on": "event",
+   "map": "K3",
+   "x": 1,
+   "y": 17,
+   "flags": [
+    "nk_rune0",
+    "nk_rune1"
+   ],
+   "notFlags": [
+    "nk_rune2"
+   ],
+   "src": "nk_data.js:393"
+  },
+  {
+   "script": "kid_iwao",
+   "on": "event",
+   "map": "K3",
+   "x": 10,
+   "y": 11,
+   "flags": [
+    "nk_rune0",
+    "nk_rune1",
+    "nk_rune2"
+   ],
+   "notFlags": [
+    "nk_iwao"
+   ],
+   "src": "nk_data.js:402"
+  },
+  {
+   "script": "kid_iwao_sleep",
+   "on": "event",
+   "map": "K3",
+   "x": 10,
+   "y": 11,
+   "flags": [],
+   "notFlags": [
+    "nk_iwao"
+   ],
+   "src": "nk_data.js:402"
+  },
+  {
+   "script": "kid_egg",
+   "on": "event",
+   "map": "K3",
+   "x": 4,
+   "y": 19,
+   "flags": [
+    "nk_iwao"
+   ],
+   "notFlags": [
+    "nk_kohaku"
+   ],
+   "src": "nk_data.js:416"
+  },
+  {
+   "script": "kid_egg_cold",
+   "on": "event",
+   "map": "K3",
+   "x": 4,
+   "y": 19,
+   "flags": [],
+   "notFlags": [
+    "nk_iwao"
+   ],
+   "src": "nk_data.js:416"
+  },
+  {
+   "script": "kid_ciel",
+   "on": "event",
+   "map": "K0",
+   "x": 10,
+   "y": 17,
+   "flags": [],
+   "notFlags": [
+    "nk_ciel"
+   ],
+   "src": "nk_data.js:431"
+  },
+  {
+   "script": "kid_lux",
+   "on": "event",
+   "map": "K0",
+   "x": 14,
+   "y": 8,
+   "flags": [
+    "nk_ciel"
+   ],
+   "notFlags": [
+    "nk_lux"
+   ],
+   "src": "nk_data.js:446"
+  },
+  {
+   "script": "kid_lux_wait",
+   "on": "event",
+   "map": "K0",
+   "x": 14,
+   "y": 8,
+   "flags": [],
+   "notFlags": [
+    "nk_ciel"
+   ],
+   "src": "kinri_story.js:448"
+  },
+  {
+   "script": "kid_lux",
+   "on": "event",
+   "map": "K0",
+   "x": 15,
+   "y": 8,
+   "flags": [
+    "nk_ciel"
+   ],
+   "notFlags": [
+    "nk_lux"
+   ],
+   "src": "nk_data.js:446"
+  },
+  {
+   "script": "kid_lux_wait",
+   "on": "event",
+   "map": "K0",
+   "x": 15,
+   "y": 8,
+   "flags": [],
+   "notFlags": [
+    "nk_ciel"
+   ],
+   "src": "kinri_story.js:448"
+  },
+  {
+   "script": "kid_crow",
+   "on": "event",
+   "map": "K0",
+   "x": 12,
+   "y": 5,
+   "flags": [],
+   "notFlags": [
+    "kinCrow"
+   ],
+   "src": "kinri_story.js:715 crowEvent"
+  },
+  {
+   "text": "ガンツ「……なあ、聞こえるか? どこかで だれか 泣いてる。\nほっとけねえよ。さがそうぜ。」",
+   "on": "event",
+   "map": "K1",
+   "x": 2,
+   "y": 3,
+   "notFlags": [
+    "nk_puru"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "text": "ガンツ「待てよ。カラスが どっちに 逃げたか、わかんねえだろ。\nもうちょっと この あたりを さがそう。」",
+   "on": "event",
+   "map": "K1",
+   "x": 2,
+   "y": 3,
+   "notFlags": [
+    "nk_yata"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "script": "kid_arrive_K2",
+   "on": "enter",
+   "map": "K2",
+   "flags": [
+    "kid"
+   ],
+   "notFlags": [
+    "nk_in_K2"
+   ],
+   "src": "kinri_story.js:486 arrive"
+  },
+  {
+   "text": "森の 奥から、だれかに 見られている 気がする……。",
+   "on": "event",
+   "map": "K2",
+   "x": 27,
+   "y": 3,
+   "notFlags": [
+    "nk_grin"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "text": "プルル「あっちの 大きな 木、かなしそうな 声が する……ぷる。」",
+   "on": "event",
+   "map": "K2",
+   "x": 27,
+   "y": 3,
+   "notFlags": [
+    "nk_pokkle"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "script": "kid_arrive_K3",
+   "on": "enter",
+   "map": "K3",
+   "flags": [
+    "kid"
+   ],
+   "notFlags": [
+    "nk_in_K3"
+   ],
+   "src": "kinri_story.js:486 arrive"
+  },
+  {
+   "text": "ヤタ「カァ。遺跡の 光る 石が、まだ 眠ってるぜ。\n三つとも 起こしてやりな。」",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 3,
+   "notFlags": [
+    "nk_iwao"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "text": "イワオ「……タマゴ。……ヒトリ、サムイ。」",
+   "on": "event",
+   "map": "K3",
+   "x": 27,
+   "y": 3,
+   "notFlags": [
+    "nk_kohaku"
+   ],
+   "src": "nk_data.js:277 gateLine / kinri_story.js:497"
+  },
+  {
+   "script": "kid_arrive_K0",
+   "on": "enter",
+   "map": "K0",
+   "flags": [
+    "kid"
+   ],
+   "notFlags": [
+    "nk_in_K0"
+   ],
+   "src": "kinri_story.js:486 arrive"
   }
  ],
  "blocks": [
@@ -1144,7 +1894,7 @@
    "map": "D9_7",
    "x": 20,
    "y": 15,
-   "flag": "towerClear",
+   "flag": "boss9",
    "q": "光の魔法陣だ。\nダンジョンの外へ 出ますか?",
    "to": {
     "map": "F0",
@@ -1313,6 +2063,10 @@
      "d": 40
     },
     {
+     "op": "se",
+     "n": "ok"
+    },
+    {
      "op": "say",
      "t": "{H}は ポーションを3つと 40ゴールドを うけとった!"
     },
@@ -1448,6 +2202,10 @@
      "op": "flag",
      "k": "boss0",
      "v": true
+    },
+    {
+     "op": "se",
+     "n": "lvl"
     },
     {
      "op": "crown",
@@ -1654,6 +2412,10 @@
      "t": "王都の 外れ。\n{H}は、取り戻した 冠を 見つめた。"
     },
     {
+     "op": "se",
+     "n": "magic"
+    },
+    {
      "op": "flag",
      "k": "insSeen",
      "v": 1
@@ -1683,6 +2445,10 @@
     {
      "op": "bgm",
      "n": "03_Otherworldly_Corridor.mp3"
+    },
+    {
+     "op": "se",
+     "n": "ok"
     },
     {
      "op": "narr",
@@ -1863,6 +2629,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 1
     },
@@ -1893,6 +2663,10 @@
     {
      "op": "say",
      "t": "「翠樹の聖冠」を 取り戻した!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -2003,6 +2777,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 2
     },
@@ -2051,6 +2829,10 @@
      "t": "「砂陽の聖冠」を 取り戻した!"
     },
     {
+     "op": "se",
+     "n": "magic"
+    },
+    {
      "op": "say",
      "t": "冠の 内側に、また 一行――。"
     },
@@ -2079,6 +2861,10 @@
     {
      "op": "bgm",
      "n": "03_Otherworldly_Corridor.mp3"
+    },
+    {
+     "op": "se",
+     "n": "ok"
     },
     {
      "op": "narr",
@@ -2256,6 +3042,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 3
     },
@@ -2278,6 +3068,10 @@
     {
      "op": "say",
      "t": "「紅蓮の聖冠」を 取り戻した!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -2312,6 +3106,10 @@
     {
      "op": "bgm",
      "n": "03_Fountain_of_Solace.mp3"
+    },
+    {
+     "op": "se",
+     "n": "ok"
     },
     {
      "op": "narr",
@@ -2477,6 +3275,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 4
     },
@@ -2495,6 +3297,10 @@
     {
      "op": "say",
      "t": "「霧雨の聖冠」を 取り戻した!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -2613,6 +3419,10 @@
     {
      "op": "bgm",
      "n": "03_Fountain_of_Solace.mp3"
+    },
+    {
+     "op": "se",
+     "n": "ok"
     },
     {
      "op": "narr",
@@ -2826,6 +3636,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 5
     },
@@ -2844,6 +3658,10 @@
     {
      "op": "say",
      "t": "「白銀の聖冠」を 取り戻した!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -3375,6 +4193,10 @@
      "n": 3
     },
     {
+     "op": "se",
+     "n": "ok"
+    },
+    {
      "op": "say",
      "t": "{H}は 国王から 王家の盾と テレポストーン3つを さずかった!"
     },
@@ -3585,6 +4407,10 @@
      "col": "#1a0624"
     },
     {
+     "op": "se",
+     "n": "magic"
+    },
+    {
      "op": "say",
      "t": "騎士の 姿は、黒い 霧に ほどけて 消えた。"
     },
@@ -3645,6 +4471,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 6
     },
@@ -3668,6 +4498,10 @@
     {
      "op": "say",
      "t": "「大地の聖冠」を 取り戻した!\n骨の山から グランドアクスを みつけた!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -3718,6 +4552,10 @@
     {
      "op": "bgm",
      "n": "03_Fountain_of_Solace.mp3"
+    },
+    {
+     "op": "se",
+     "n": "ok"
     },
     {
      "op": "narr",
@@ -3918,6 +4756,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "crown",
      "i": 7
     },
@@ -3946,6 +4788,10 @@
      "id": "rin",
      "lv": 40,
      "gotLv": 40
+    },
+    {
+     "op": "se",
+     "n": "lvl"
     },
     {
      "op": "say",
@@ -4027,6 +4873,10 @@
     {
      "op": "say",
      "t": "「宵闇の聖冠」を 取り戻した!\nリンが 仲間に もどった!"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -4129,6 +4979,10 @@
     {
      "op": "say",
      "t": "ガンツ「……ああ。町じゅうの 鉄で、\n親父の 剣を 打つ。\n冠だって 砕いてみせらあ!」"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -4482,6 +5336,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "say",
      "t": "ガンツ「できた……! 聖剣、レガリアだ!」"
     },
@@ -4646,6 +5504,10 @@
      "col": "#ffffff"
     },
     {
+     "op": "se",
+     "n": "holy"
+    },
+    {
      "op": "shake"
     },
     {
@@ -4679,6 +5541,10 @@
     {
      "op": "say",
      "t": "めりめり、と 湿った 音が した。"
+    },
+    {
+     "op": "se",
+     "n": "damage"
     },
     {
      "op": "shake"
@@ -4895,6 +5761,10 @@
      "col": "#ffffff"
     },
     {
+     "op": "se",
+     "n": "magic"
+    },
+    {
      "op": "say",
      "t": "聖剣レガリアを かかげると、刃から放たれた光が 結界を 切り裂いた!"
     }
@@ -5032,6 +5902,10 @@
     {
      "op": "say",
      "t": "研究帳の 頁が、風も ないのに めくれていく。\n書かれた 式が 白く 浮かびあがり、剣と 杖へ 流れこんだ――。"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "flash",
@@ -5236,6 +6110,10 @@
     },
     {
      "op": "heal"
+    },
+    {
+     "op": "se",
+     "n": "heal"
     },
     {
      "op": "battle",
@@ -5443,6 +6321,10 @@
     },
     {
      "op": "shake"
+    },
+    {
+     "op": "se",
+     "n": "quake"
     },
     {
      "op": "say",
@@ -5791,6 +6673,10 @@
     {
      "op": "bgm",
      "n": null
+    },
+    {
+     "op": "se",
+     "n": "holy"
     },
     {
      "op": "shake"
@@ -6299,6 +7185,10 @@
      "n": 2
     },
     {
+     "op": "se",
+     "n": "chest"
+    },
+    {
      "op": "say",
      "t": "{H}は 〈ポーション〉を 受け取った!"
     },
@@ -6388,6 +7278,10 @@
     {
      "op": "say",
      "t": "リン「冠も そうなのかな。何かを 隠すための\n蓋……だとしたら、その下には 何が?」"
+    },
+    {
+     "op": "se",
+     "n": "heal"
     },
     {
      "op": "flash",
@@ -6734,6 +7628,10 @@
      "n": 2
     },
     {
+     "op": "se",
+     "n": "chest"
+    },
+    {
      "op": "say",
      "t": "{H}は 〈エーテル〉を 受け取った!"
     },
@@ -6755,6 +7653,10 @@
     {
      "op": "narr",
      "t": "ティンダル峡谷。乾いた 風が\n骨のような 岩肌を 鳴らしている。"
+    },
+    {
+     "op": "se",
+     "n": "quake"
     },
     {
      "op": "shake"
@@ -6798,6 +7700,10 @@
     {
      "op": "flash",
      "col": "#ffffff"
+    },
+    {
+     "op": "se",
+     "n": "quake"
     },
     {
      "op": "say",
@@ -6908,6 +7814,10 @@
     {
      "op": "say",
      "t": "ガンツ「……ああ。町じゅうの 鉄で、\n親父の 剣を 打つ。\n冠だって 砕いてみせらあ!」"
+    },
+    {
+     "op": "se",
+     "n": "magic"
     },
     {
      "op": "say",
@@ -7026,6 +7936,10 @@
      "op": "item",
      "id": "elixir",
      "n": 1
+    },
+    {
+     "op": "se",
+     "n": "chest"
     },
     {
      "op": "say",
@@ -7168,6 +8082,10 @@
      "col": "#ffffff"
     },
     {
+     "op": "se",
+     "n": "holy"
+    },
+    {
      "op": "shake"
     },
     {
@@ -7201,6 +8119,10 @@
     {
      "op": "say",
      "t": "めりめり、と 湿った 音が した。"
+    },
+    {
+     "op": "se",
+     "n": "damage"
     },
     {
      "op": "shake"
@@ -7431,6 +8353,10 @@
      "v": true
     },
     {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
      "op": "equip",
      "id": "voidShank",
      "n": 1
@@ -7538,6 +8464,10 @@
      "op": "flag",
      "k": "ura_in_U0",
      "v": true
+    },
+    {
+     "op": "se",
+     "n": "quake"
     },
     {
      "op": "shake"
@@ -7743,6 +8673,10 @@
      "n": 1
     },
     {
+     "op": "se",
+     "n": "item"
+    },
+    {
      "op": "say",
      "t": "{H}は「門送りの 大盾」を 手に入れた!"
     },
@@ -7763,6 +8697,10 @@
      "op": "flag",
      "k": "ura_in_U3",
      "v": true
+    },
+    {
+     "op": "se",
+     "n": "quake"
     },
     {
      "op": "shake"
@@ -7994,6 +8932,10 @@
      "t": "王の 胸から、黒い 霧が 噴きだした。\n霧は 王の 体を 呑みこみ、鎖の 音を 立てて 形を 変えていく。"
     },
     {
+     "op": "se",
+     "n": "dark"
+    },
+    {
      "op": "shake"
     },
     {
@@ -8043,6 +8985,10 @@
      "t": "カリエス「冠を 砕いた 子らよ。\nならば この 冠は 砕けまい。……これは 王が 自ら 編んだ 罪の 冠。」"
     },
     {
+     "op": "se",
+     "n": "dark"
+    },
+    {
      "op": "shake"
     },
     {
@@ -8088,10 +9034,18 @@
      "t": "白い 花びらが 舞い、{H}たちの 傷を 包んでいく……。"
     },
     {
+     "op": "se",
+     "n": "dark"
+    },
+    {
      "op": "shake"
     },
     {
      "op": "heal"
+    },
+    {
+     "op": "se",
+     "n": "heal"
     },
     {
      "op": "say",
@@ -8529,6 +9483,10 @@
      "n": 3
     },
     {
+     "op": "se",
+     "n": "ok"
+    },
+    {
      "op": "say",
      "t": "{H}は 国王から 王家の盾と テレポストーン3つを さずかった!"
     },
@@ -8611,6 +9569,2228 @@
     {
      "op": "say",
      "t": "黒い結界が、魔城を 覆っている。\nふつうの武器では、傷ひとつ つけられそうにない……。"
+    }
+   ]
+  },
+  "kid_opening": {
+   "id": "kid_opening",
+   "from": "kinri_story.js:875 prologue(幼いころ)→ sceneCapital → toForest",
+   "ops": [
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "pic",
+     "n": "bg40"
+    },
+    {
+     "op": "narr",
+     "t": "―― 遠い昔。\nこの世界オーラリアは、すべてを内側から喰らう闇〈蝕(しょく)〉に呑まれかけた。"
+    },
+    {
+     "op": "narr",
+     "t": "聖王デンタルは八人の賢者とともに〈蝕神〉を大地の底へ封じ、\n封印の鍵として 八つの〈白き聖冠(デンタルレガリア)〉を 各地の守護者に託した。"
+    },
+    {
+     "op": "narr",
+     "t": "……少なくとも、そう 伝えられている。"
+    },
+    {
+     "op": "pic",
+     "n": "bg37"
+    },
+    {
+     "op": "narr",
+     "t": "それから千年。\nある月食の夜、王都デンティアの城は炎に包まれ、\n王妃セレネと 生まれたばかりの王女は、闇の中に消えた――。"
+    },
+    {
+     "op": "pic",
+     "n": null
+    },
+    {
+     "op": "narr",
+     "t": "――それから 七年。"
+    },
+    {
+     "op": "flag",
+     "k": "kid",
+     "v": true
+    },
+    {
+     "op": "map",
+     "id": "T0",
+     "x": 11,
+     "y": 20,
+     "dir": "up"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「{H}、ほうきは 片づけた? ……ふふ、えらいわね。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「今日は 大事な お客さまが いらっしゃるの。\nカストの 町の 親方さんよ。」"
+    },
+    {
+     "op": "say",
+     "t": "親方「ミラ先生、ごぶさたしております。\n……今年も、お参りに 来させてもらいました。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「ようこそ、親方さん。……ガルドさんの こと、今も 悔やまれます。」"
+    },
+    {
+     "op": "say",
+     "t": "親方「あいつが 王都へ 届けものに 出たまま 戻らなかった あの夜から、七年です。\nせがれも、もう 八つになりました。」"
+    },
+    {
+     "op": "say",
+     "t": "茶色い髪の少年「……なあ。おまえ、学院の 子?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おれ、ガンツ。カストの 鍛冶師の 息子だ。\n……親父は、いないけど。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツは 首から下げた 小さな 銀の 小槌を、ぎゅっと にぎった。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「これ、親父の お守り。\n親父が 自分で 打ったんだって。かっこいいだろ。」"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "se",
+     "n": "damage1"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「あっ! こ、こら、返せ!」"
+    },
+    {
+     "op": "say",
+     "t": "黒い カラスは、銀の 小槌を くわえて 舞い上がった!"
+    },
+    {
+     "op": "say",
+     "t": "親方「待て、ガンツ!」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「いけない……あっちは 城の 裏の 森。\n王家の お許しが なければ 入っては いけない〈禁裏の森〉です!」"
+    },
+    {
+     "op": "say",
+     "t": "……{H}は、気がつくと ガンツの あとを 追って 走りだしていた。"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz"
+     ],
+     "lv": [
+      1,
+      1
+     ]
+    },
+    {
+     "op": "map",
+     "id": "K1",
+     "x": 11,
+     "y": 19,
+     "dir": "up"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "城の 裏手に 広がる、立ち入りを 禁じられた 森――〈禁裏の森〉。\n昼間なのに、木々の 下は 夕暮れのように 暗い。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おまえ、ついてきたのか!?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「……へへ。いいやつだな、おまえ。\nいっしょに カラスを つかまえようぜ!」"
+    },
+    {
+     "op": "say",
+     "t": "(森は 奥へ 奥へと 続いている。\n魔物が 出たら、力を あわせて 戦おう。戦闘では「こどもの問い」が 出る。正解すると 力が 増す!)"
+    },
+    {
+     "op": "flag",
+     "k": "nk_in_K1",
+     "v": true
+    },
+    {
+     "op": "save"
+    }
+   ]
+  },
+  "kid_puru": {
+   "id": "kid_puru",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "水色の スライム「ぷ、ぷるるっ! た、たすけてぇ!」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「スライムが しゃべった!?」"
+    },
+    {
+     "op": "say",
+     "t": "木の 陰から、目を 光らせた 魔物たちが 飛び出してきた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:puruFoes",
+     "enemies": [
+      "ナイトバット",
+      "ナイトバット"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……ぷる。ありがと。\nきみたち、ボクの 言うこと、わかるの?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「わかるも なにも……おまえ、ふつうに しゃべってるじゃねえか。」"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「ふつうの 人には、ボクらの 声は「ぷるぷる」としか 聞こえないんだよ。\n……ふしぎだね。きみたちは、ちゃんと 聞こえるんだ。」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、なんとなく 左手を 見た。\n……少しだけ、あたたかい 気がした。"
+    },
+    {
+     "op": "say",
+     "t": "プルル「ボク、プルル! この かばんは 宝物なんだ。\nいつか 世界じゅうを 旅するのが 夢なの。」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「カラスを 追いかけてるの? ……ボクも 行く! 森の 道なら、ちょっとは わかるよ!」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru"
+     ],
+     "lv": [
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "プルルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_puru",
+     "v": true
+    },
+    {
+     "op": "flag",
+     "k": "nk_nameTip",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(仲間の 魔物の 名前は、メニューの〈なまえ〉で いつでも 変えられる)"
+    },
+    {
+     "op": "say",
+     "t": "(仲間は メニューの『並び替え』で 戦う 順番を 変えられる。\n戦闘に 出るのは 前から 数人。控えの 仲間にも 経験値の 半分が 入る)"
+    }
+   ]
+  },
+  "kid_yata": {
+   "id": "kid_yata",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "青い スカーフの カラス「カァ。……なんだ、ガキどもか。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「あっ! カラス! お守り 返せ!」"
+    },
+    {
+     "op": "say",
+     "t": "青い スカーフの カラス「ちがう ちがう。オレじゃ ねえよ。\nその 小槌を くわえてったのは、ヤミガラスって 名の ろくでなしだ。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「オレは ヤタ。渡りガラスさ。\nあいつとは 昔、同じ 群れに いた。……光る ものが 好きな、ただの ガキだったんだが。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「この 冬、森の 奥の 黒い 霧を 吸ってから、目つきが 変わっちまった。」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「黒い 霧……ボクも 見た。\n森の 奥で、ときどき 地面から 湧いてくるの。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「……カァ。いやな 感じだ。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「あいつの 巣は、森の いちばん 奥。白い 石の ある 庭だ。\n……道案内、してやるよ。あいつを 止めたいのは、オレも 同じだ。」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ヤタが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_yata",
+     "v": true
+    }
+   ]
+  },
+  "kid_grin": {
+   "id": "kid_grin",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "ゴブリンの子「止まれ! これより 先は、オレの なわばりだ!」"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの子「人間の 狩人め! もう だれも 連れていかせないぞ!」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「か、狩人!? ちがう、おれたちは――」"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの子「問答 無用!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "kid:grin",
+     "enemies": [
+      "ゴブリンの子"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの子「……くそっ。つ、強いな……。」"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの子「……おまえら、ほんとに 狩人じゃ ないのか?\n狩人は、子どもと スライムなんか 連れて 歩かない……よな。」"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの子「……オレは グリン。\nこの 冬、黒い 霧が 出た 夜に、群れの みんなが いなくなった。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「人間の しわざだと 思ってた。……でも、ちがうのかも しれない。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。黒い 霧なら、オレの 昔なじみも やられた。\n森の 奥に、なにか いる。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……なら、オレも 行く。みんなを さがすんだ。\n人間、足手まといに なるなよ!」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「へっ、こっちの せりふだ!」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "グリンが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_grin",
+     "v": true
+    }
+   ]
+  },
+  "kid_pokkleTalk": {
+   "id": "kid_pokkleTalk",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "葉っぱ帽子の 子「……だれ? 人間の 子と……魔物さん?」"
+    },
+    {
+     "op": "say",
+     "t": "葉っぱ帽子の 子「ボクは ポックル。この 精霊樹の お世話を しているのです。\n……でも、木が 病気なのです。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「根もとに 黒い しずくが 三つ、しがみついて、\n木の 力を 吸っているのです。ボクの 力じゃ、はがせない……。」"
+    },
+    {
+     "op": "say",
+     "t": "(広場の まわりの 黒い しずくを 三つ 倒そう)"
+    },
+    {
+     "op": "flag",
+     "k": "nk_pokkleAsk",
+     "v": true
+    }
+   ]
+  },
+  "kid_pokkle": {
+   "id": "kid_pokkle",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "ポックル「あ……! 木の 声が 戻ったのです!\n「ありがとう」って、言っているのです!」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「黒い しずくは、この 冬から 森の あちこちに 湧くように なったのです。\n精霊樹が 言うには――」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「「地の 底で、古い 闇が 目を さましかけている」……と。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「古い 闇……。群れの みんなも、それに……。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「……ボクも 行くのです。\n精霊樹が「あの 子たちと 行きなさい」って、言っているのです。」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin",
+      "pokkle"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ポックルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_pokkle",
+     "v": true
+    }
+   ]
+  },
+  "kid_rot_look": {
+   "id": "kid_rot_look",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、木の 根に べったりと はりついている。\n……さわると、手が 冷たく なりそうだ。"
+    }
+   ]
+  },
+  "kid_iwao_sleep": {
+   "id": "kid_iwao_sleep",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔むした 石の 巨人が、ひざを かかえて 眠っている。\n胸の 紋が、かすかに 光っている。"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「……こいつ、遺跡の 番人だな。\nまわりの 光る 石が、こいつの 目ざまし だろうぜ。」"
+    }
+   ]
+  },
+  "kid_iwao": {
+   "id": "kid_iwao",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "shake"
+    },
+    {
+     "op": "se",
+     "n": "boss"
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「……シンニュウシャ。……ハイジョ、スル。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「うわっ、動いた!?」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "kid:iwao",
+     "enemies": [
+      "目覚めの ゴーレム"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「……ム。……オマエタチ、ワルモノ、チガウ。」"
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「……ワレ、イワオ。ヤッツノ カギ、マモル タメ、ツクラレタ。\n……ナガイ アイダ、ネムッテイタ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……モリ、クロイ キリ。……イヤナ ニオイ。\n……ワレモ、イク。……オマエタチ、マモル。」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin",
+      "pokkle",
+      "iwao"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      6
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "イワオが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_iwao",
+     "v": true
+    }
+   ]
+  },
+  "kid_egg_cold": {
+   "id": "kid_egg_cold",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "石の くぼみに、枯れ草を 集めた 巣が ある。\n中に、琥珀色の 大きな たまごが ひとつ。"
+    },
+    {
+     "op": "say",
+     "t": "……さわると、氷のように 冷たい。"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「このままでは、かえれないのです……。」"
+    }
+   ]
+  },
+  "kid_egg": {
+   "id": "kid_egg",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "イワオ「……タマゴ。……サムイ、イッテル。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオは 巣の そばに すわりこみ、胸の 紋を 光らせた。\nじんわりと、あたたかい 光が 広がる。"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "say",
+     "t": "……ぴし。ぴしぴしっ。"
+    },
+    {
+     "op": "say",
+     "t": "たまごに ひびが 入り――"
+    },
+    {
+     "op": "flash",
+     "col": "#fff6d8"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "小さな 竜の 子が、殻を かぶったまま 顔を 出した!"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子「……きゅい?」"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子は、きょろきょろ あたりを 見まわして――\n{H}を 見つけると、よちよち 歩いてきて、足に すりよった。"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子「きゅいー!」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。はじめて 見た ものを 親だと 思う、ってやつだな。\n……がんばれよ、「おかあさん」。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「ぷっ……くくっ。」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、竜の 子を そっと 抱きあげた。\n琥珀色の 目が、ぱちぱち まばたきを した。"
+    },
+    {
+     "op": "say",
+     "t": "プルル「名前、つけてあげようよ! 琥珀の 目だから――」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「コハク! ね、コハク!」"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい!」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin",
+      "pokkle",
+      "iwao",
+      "kohaku"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      6,
+      5
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "コハクが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_kohaku",
+     "v": true
+    }
+   ]
+  },
+  "kid_rune_lit": {
+   "id": "kid_rune_lit",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "石は やわらかく 光っている。"
+    }
+   ]
+  },
+  "kid_ciel": {
+   "id": "kid_ciel",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "bgm",
+     "n": null
+    },
+    {
+     "op": "say",
+     "t": "小さな 墓の 前で、白い 服の 女の子が うずくまっている。\n……体が、うっすらと 透けている。"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「♪ ねむれ ねむれ……白百合の 子……」"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……つづき、どうしても 思い出せないの。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「お、お、おばけ……!」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。……悪い ものじゃ ねえよ。泣いてるだけだ。」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、なぜか その 歌の つづきを 知っていた。\n……気がつくと、小さな 声で 口ずさんでいた。"
+    },
+    {
+     "op": "narr",
+     "t": "♪ ねむれ ねむれ 白百合の子\n  月が 欠けても 泣かないで"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……!」"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「その 歌……どうして 知ってるの?\nだれに、教わったの?」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、首を かしげた。\nだれにも 教わった おぼえは ない。……でも、ずっと 知っていた 気がする。"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……わたし、シエル。名前しか、覚えてないの。\nずっと ここで、だれかを 待っていた 気がするの。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「……あなたの そば、あったかい。\nいっしょに 行っても、いい?」"
+    },
+    {
+     "op": "bgm",
+     "n": "Dungeon1.mp3"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin",
+      "pokkle",
+      "iwao",
+      "kohaku",
+      "ciel"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      6,
+      5,
+      7
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "シエルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_ciel",
+     "v": true
+    }
+   ]
+  },
+  "kid_lux_wait": {
+   "id": "kid_lux_wait",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "古びた 鎧が、門の 前に 立っている。\n兜の すき間で、青い 炎が ゆらめいた。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……ここより 先は 王妃さまの 眠る 庭。\n……去れ。」"
+    },
+    {
+     "op": "say",
+     "t": "……風に まじって、かすかな 歌声が 聞こえる。\n森の どこかに、まだ だれか いるようだ。"
+    }
+   ]
+  },
+  "kid_lux": {
+   "id": "kid_lux",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "奥庭へ 続く 石の 門の 前に、古びた 鎧が 立っている。\n兜の すき間で、青い 炎が ゆらめいた。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「――止まれ。ここより 先は、王妃さまの 眠る 庭。\n何人たりとも、通すわけには いかぬ。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「よ、鎧が しゃべった……!」"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……子どもか。それに、魔物の 子らまで。\n通りたくば、その 覚悟を 剣で 示すがよい!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "kid:lux",
+     "enemies": [
+      "亡霊騎士"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……見事。小さき 者たちよ。」"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士は ゆっくりと 片ひざを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「我が 名は ルクス。王妃セレネさまに 仕えし 近衛騎士――\n……の、成れの 果てだ。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「七年前、月食の 夜。わたしは 王妃さまを お守り できなかった。\nこの 鎧に 残った 魂の 火だけが、いまも 墓を 守っている。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクスの 炎が、{H}の ほうへ ゆらりと 揺れた。"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……そなた。なぜだろう。\n王妃さまと 同じ、やわらかな 光の 匂いが する。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……いや。気の せいであろう。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。この 奥に、ヤミガラスの 巣が ある。\n通して もらうぜ、騎士さま。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……ならば、わたしも 剣と なろう。\n奥庭を けがす 者は、わたしの 敵でもある。」"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero",
+      "ganz",
+      "puru",
+      "yata",
+      "grin",
+      "pokkle",
+      "iwao",
+      "kohaku",
+      "ciel",
+      "lux"
+     ],
+     "lv": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      4,
+      6,
+      5,
+      7,
+      8
+     ]
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ルクスが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nk_lux",
+     "v": true
+    }
+   ]
+  },
+  "kid_crow": {
+   "id": "kid_crow",
+   "from": "nk_data.js SCENE / kinri_story.js kinEvents・crowEvent",
+   "ops": [
+    {
+     "op": "say",
+     "t": "ヤミガラス「カァ――ッ!」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「いた! 親父の お守り、返しやがれ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "kid:crow",
+     "enemies": [
+      "ヤミガラス"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "kinCrow",
+     "v": true
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ヤミガラスは 森の 奥へ 逃げていった。\nあとに、銀の 小槌が 落ちている。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「……あった。親父の お守り……!」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「……ありがとな。おまえが いなかったら、\nおれ、あいつに 負けてた。」"
+    },
+    {
+     "op": "say",
+     "t": "ふと 見ると、広場の 奥に 白い 石の 碑が 立っていた。"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "白い 石の 碑だ。\n『月の 欠けた 夜に 消えし 王妃セレネと、姫に 捧ぐ』"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おうひ……セレネ? 七年前に いなくなった 王妃さまだろ。\n親方が 言ってた。月食の 夜に、お城が 燃えたって。」"
+    },
+    {
+     "op": "bgm",
+     "n": null
+    },
+    {
+     "op": "say",
+     "t": "……そのとき。\n石の 奥から、かすかな 歌声が 聞こえてきた。"
+    },
+    {
+     "op": "narr",
+     "t": "♪ ねむれ ねむれ 白百合の子\n  月が 欠けても 泣かないで"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、知らない はずの その歌を、\n気がつくと いっしょに 口ずさんでいた。"
+    },
+    {
+     "op": "flash",
+     "col": "#f4f6ff"
+    },
+    {
+     "op": "say",
+     "t": "左手の 甲が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「お、おい……{H}! 手が 光って――」"
+    },
+    {
+     "op": "say",
+     "t": "……ざっ、ざっ。\n落ち葉を 踏む 足音が、近づいてくる。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「(だれか 来る……! かくれろ!)」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "黒い 衣の 男が、碑の 前に 立った。\nフードの 下に、ねじれた 角の 影が 見える。"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「…………。」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「……ここに、あなたは いない。」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「七年。……あの 闇の 底で、あなたは まだ 歌っているのですね。」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「あと、十年。\n月が ふたたび 陽を 喰らう 日に、鍵が 聖王の血の もとに 集えば――」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「……もう 誰も、あの 闇の 底で 歌わずに すむ。」"
+    },
+    {
+     "op": "say",
+     "t": "男は、一輪の 白百合を 碑の 根もとに 置いた。"
+    },
+    {
+     "op": "say",
+     "t": "……歌声が、ふっと 途切れた。"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「……今の 光は。」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「そこに いるのは、誰だ。」"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "se",
+     "n": "quake"
+    },
+    {
+     "op": "say",
+     "t": "足もとの 影が、黒く ふくれあがった。\n影は 形を 持ち、赤い 目を ひらく――!"
+    },
+    {
+     "op": "se",
+     "n": "dark"
+    },
+    {
+     "op": "say",
+     "t": "地面の 影が、ひとつ、またひとつ……数えきれないほど 湧きあがった。\n影は 赤い 目を ひらき、魔物たちへ 腕を のばす。"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「子らを 守れ! 下がれ、{H}!」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「くそっ、こいつら きりが ねえ!」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……マモル。……マモル!」"
+    },
+    {
+     "op": "se",
+     "n": "damage1"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "flash",
+     "col": "#200010"
+    },
+    {
+     "op": "say",
+     "t": "プルル「ぷるっ……! なに、これ……体が、冷たい……!」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「いや……くらい……思い出したく ない……!」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァッ! はなせ、この……!」"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅいーっ!」"
+    },
+    {
+     "op": "say",
+     "t": "影は 魔物たちを 呑みこみ、地の 底へ 引きずりこんでいく――!"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「{H}に さわるな!」"
+    },
+    {
+     "op": "se",
+     "n": "damage1"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "flash",
+     "col": "#200010"
+    },
+    {
+     "op": "say",
+     "t": "ガンツは {H}の 前に 飛び出し、影に はじき飛ばされた!"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手が、まぶしく 燃えあがった。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "shake"
+    },
+    {
+     "op": "say",
+     "t": "白い 光が 森を 満たし、影は 悲鳴も なく 消えていった。"
+    },
+    {
+     "op": "say",
+     "t": "……光が おさまったとき、森の 友だちの 姿は、どこにも なかった。\n地面の 上に、小さな 黒い しみが 八つ、残っているだけだった。"
+    },
+    {
+     "op": "say",
+     "t": "……そこで、{H}の 意識は 遠のいた。"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「……白い 光……?」"
+    },
+    {
+     "op": "say",
+     "t": "黒衣の男「……まさか。姉さんが 隠した あの 赤子が――」"
+    },
+    {
+     "op": "say",
+     "t": "遠くの 声「{H}――! ガンツくん――! どこなの!」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「{H}! しっかりして、{H}!」"
+    },
+    {
+     "op": "say",
+     "t": "……目を ひらくと、ミラ先生の 顔が あった。"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「よかった……。けがは ない? ……左手を 見せて。」"
+    },
+    {
+     "op": "say",
+     "t": "左手の 甲に、白い 花のような 紋が、うっすらと 残っていた。"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「……この 印は。」"
+    },
+    {
+     "op": "say",
+     "t": "ミラ先生は 自分の 手袋を はずし、{H}の 左手に はめた。"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「{H}。この 手袋を、決して 外しては いけません。\n……誰の 前でも。約束できますね?」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、こくりと うなずいた。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「いてて……。{H}! 無事か!\n……プルルは!? ヤタは!? みんな、どこ 行った!?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おい! 返事しろよ! おい!!」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「ガンツくん。今夜 見たことは、誰にも 話さないで。\n……この子を 守るためです。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「…………。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「わかった。男の 約束だ。」"
+    },
+    {
+     "op": "say",
+     "t": "ミラ先生は、碑の 根もとの 新しい 白百合に 気づいて、\nしばらく 黙って 見つめていた。"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「……白百合……。」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "kparty",
+     "ids": [
+      "hero"
+     ],
+     "lv": [
+      1
+     ]
+    },
+    {
+     "op": "map",
+     "id": "T0",
+     "x": 11,
+     "y": 20,
+     "dir": "down"
+    },
+    {
+     "op": "bgm",
+     "n": "Town1.mp3"
+    },
+    {
+     "op": "narr",
+     "t": "――あくる朝。"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "{H}は、ミラ先生に 森の 友だちの ことを 話した。\nスライムに、カラス、ゴブリン、森の 子、石の 巨人、竜の 子、白い 女の子、鎧の 騎士――"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「……兵士たちが 森じゅうを さがしたけれど、\nだれも 見つからなかったそうよ。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「でも、{H}。あなたの 話は 信じます。\n……いつか きっと、また 会えますよ。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「プルルたち……どこ 行っちまったんだろうな。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おれ、強く なる。今度は、ちゃんと 守れるくらい。\n……あいつらも、おまえも。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おれ、カストに 帰る。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「……これ、やるよ。おれが 削った 木の剣。\n親方に 教わって、はじめて 最後まで 作れたんだ。」"
+    },
+    {
+     "op": "say",
+     "t": "{H}は、自分の 木の剣を 差しだした。\n学院の 中庭で、毎日 素振りを していた 剣だ。"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「……いいのか? へへ、交換だな。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おれ、いつか すげえ 鍛冶師に なる。\nそしたら、ほんものの 剣を 打ってやる。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「おまえだけの 剣だ! ……約束な!」"
+    },
+    {
+     "op": "say",
+     "t": "親方「おーい、ガンツ。行くぞ。\nカストまでは 三日 かかる。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「じゃあな、{H}! 忘れんなよ!」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "narr",
+     "t": "――それから 十年。"
+    },
+    {
+     "op": "flag",
+     "k": "nkMem",
+     "v": true
+    },
+    {
+     "op": "flag",
+     "k": "kid",
+     "v": false
+    },
+    {
+     "op": "flag",
+     "k": "kinri",
+     "v": true
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "pic",
+     "n": null
+    },
+    {
+     "op": "map",
+     "id": "T0",
+     "x": 11,
+     "y": 20,
+     "dir": "up"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「おはよう、{H}。よく眠れましたか?」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「今日はいよいよ、王立叡智学院(デンタルアカデミー)の卒業試問の日ですね。\n……あなたを拾って育てて、もう十七年になるのね。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「――いけない。感傷にひたっている場合ではありませんね。」"
+    },
+    {
+     "op": "fade",
+     "a": 0.7,
+     "col": "#0a0614"
+    },
+    {
+     "op": "say",
+     "t": "そのとき、空が 急に 暗くなった。\n真昼の太陽を、黒い影が ゆっくりと 覆っていく……。"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「白昼の月食……まさか。\n十七年前の、あの夜と 同じ……。」"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "兵士「た、大変です! はじまりの洞窟の祠が 魔物に襲われ、\n〈黎明の聖冠〉が 奪われました!」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "国王と宰相が、兵を引きつれて 学院の前に あらわれた。"
+    },
+    {
+     "op": "say",
+     "t": "宰相ヴェルム「学院長。聖冠の祠は代々、王家と学院が共に守ってきたもの。」"
+    },
+    {
+     "op": "say",
+     "t": "宰相ヴェルム「卒業試問の代わりに、あなたの自慢の生徒に取り戻させてはいかがです?」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「……この子は まだ学生です。陛下、どうか――」"
+    },
+    {
+     "op": "say",
+     "t": "国王「……宰相の言葉は、余の言葉である。」"
+    },
+    {
+     "op": "say",
+     "t": "宰相ヴェルム「{H}、と言ったかな。その手袋……ずいぶんと大事にしているようだね。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「……行きましょう、{H}。準備をなさい。」"
+    },
+    {
+     "op": "fade",
+     "a": 1,
+     "col": "#000"
+    },
+    {
+     "op": "fade",
+     "a": 0,
+     "col": null
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「聖冠は、世界の封印を支える 八つの柱のひとつ。\n魔物に穢されたままには しておけません。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「学院の魔法陣で〈叡智の試問〉に答えるほど、言霊の力――あなたの強さは増していく。\n迷ったら、いつでも学びに戻っていらっしゃい。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「それと……その手袋は、何があっても 外してはいけませんよ。」"
+    },
+    {
+     "op": "say",
+     "t": "学院長ミラ「洞窟は 王都を出て 東。\n……無事に帰ってくるのですよ。」"
+    },
+    {
+     "op": "item",
+     "id": "gum",
+     "n": 3
+    },
+    {
+     "op": "gold",
+     "d": 40
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "say",
+     "t": "{H}は ポーションを3つと 40ゴールドを うけとった!"
+    },
+    {
+     "op": "say",
+     "t": "(操作:方向キー/画面タップで移動、Z・Enterで調べる、X・Escでメニュー\n戦闘では毎ターン「叡智の問い」が出題され、正解で威力1.5倍!)"
+    },
+    {
+     "op": "flag",
+     "k": "prologue",
+     "v": true
+    },
+    {
+     "op": "step",
+     "n": 0
+    },
+    {
+     "op": "save"
+    },
+    {
+     "op": "kidCarry",
+     "note": "kinri_story.js:902 finishKid の S.kidCarry(Lv・森で 得た お金)"
+    }
+   ]
+  },
+  "kid_rot_n1_i0": {
+   "id": "kid_rot_n1_i0",
+   "from": "nk_data.js:374 S.rot(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 1
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 2つ)"
+    }
+   ]
+  },
+  "kid_rune_n1_i0": {
+   "id": "kid_rune_n1_i0",
+   "from": "nk_data.js:393 S.rune(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:1 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n1_i1": {
+   "id": "kid_rot_n1_i1",
+   "from": "nk_data.js:374 S.rot(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 1
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 2つ)"
+    }
+   ]
+  },
+  "kid_rune_n1_i1": {
+   "id": "kid_rune_n1_i1",
+   "from": "nk_data.js:393 S.rune(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:1 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n1_i2": {
+   "id": "kid_rot_n1_i2",
+   "from": "nk_data.js:374 S.rot(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 1
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 2つ)"
+    }
+   ]
+  },
+  "kid_rune_n1_i2": {
+   "id": "kid_rune_n1_i2",
+   "from": "nk_data.js:393 S.rune(1個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:1 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n2_i0": {
+   "id": "kid_rot_n2_i0",
+   "from": "nk_data.js:374 S.rot(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 2
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 1つ)"
+    }
+   ]
+  },
+  "kid_rune_n2_i0": {
+   "id": "kid_rune_n2_i0",
+   "from": "nk_data.js:393 S.rune(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:2 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n2_i1": {
+   "id": "kid_rot_n2_i1",
+   "from": "nk_data.js:374 S.rot(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 2
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 1つ)"
+    }
+   ]
+  },
+  "kid_rune_n2_i1": {
+   "id": "kid_rune_n2_i1",
+   "from": "nk_data.js:393 S.rune(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:2 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n2_i2": {
+   "id": "kid_rot_n2_i2",
+   "from": "nk_data.js:374 S.rot(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 2
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "黒い しずくは 煙のように 消えた。(のこり 1つ)"
+    }
+   ]
+  },
+  "kid_rune_n2_i2": {
+   "id": "kid_rune_n2_i2",
+   "from": "nk_data.js:393 S.rune(2個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "(光った 石:2 / 3)"
+    }
+   ]
+  },
+  "kid_rot_n3_i0": {
+   "id": "kid_rot_n3_i0",
+   "from": "nk_data.js:374 S.rot(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 3
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "最後の 黒い しずくが、煙のように 消えていった。\n……精霊樹の 葉が、さわさわと 鳴った。"
+    }
+   ]
+  },
+  "kid_rune_n3_i0": {
+   "id": "kid_rune_n3_i0",
+   "from": "nk_data.js:393 S.rune(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "三つめの 石が 光った。\n……遺跡の 奥で、ごごご、と 重い 音が 響いた。"
+    }
+   ]
+  },
+  "kid_rot_n3_i1": {
+   "id": "kid_rot_n3_i1",
+   "from": "nk_data.js:374 S.rot(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 3
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "最後の 黒い しずくが、煙のように 消えていった。\n……精霊樹の 葉が、さわさわと 鳴った。"
+    }
+   ]
+  },
+  "kid_rune_n3_i1": {
+   "id": "kid_rune_n3_i1",
+   "from": "nk_data.js:393 S.rune(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune1",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "三つめの 石が 光った。\n……遺跡の 奥で、ごごご、と 重い 音が 響いた。"
+    }
+   ]
+  },
+  "kid_rot_n3_i2": {
+   "id": "kid_rot_n3_i2",
+   "from": "nk_data.js:374 S.rot(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "黒い しずくが、ぶるりと ふるえて 牙を むいた!"
+    },
+    {
+     "op": "battle",
+     "boss": false,
+     "troopId": "kid:rot",
+     "enemies": [
+      "蝕の しずく",
+      "蝕の しずく"
+     ],
+     "r": 0,
+     "bgm": null
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot",
+     "v": 3
+    },
+    {
+     "op": "flag",
+     "k": "nk_rot_2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "最後の 黒い しずくが、煙のように 消えていった。\n……精霊樹の 葉が、さわさわと 鳴った。"
+    }
+   ]
+  },
+  "kid_rune_n3_i2": {
+   "id": "kid_rune_n3_i2",
+   "from": "nk_data.js:393 S.rune(3個目)",
+   "ops": [
+    {
+     "op": "say",
+     "t": "苔に おおわれた 石の 板だ。\n古い 文字が 刻まれている。"
+    },
+    {
+     "op": "say",
+     "t": "{H}が 手を ふれると、文字が ぼうっと 光った。"
+    },
+    {
+     "op": "se",
+     "n": "ok"
+    },
+    {
+     "op": "flag",
+     "k": "nk_rune2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "三つめの 石が 光った。\n……遺跡の 奥で、ごごご、と 重い 音が 響いた。"
+    }
+   ]
+  },
+  "kid_arrive_K2": {
+   "id": "kid_arrive_K2",
+   "from": "kinri_story.js:486 arrive / nk_data.js NKD.ARRIVE",
+   "ops": [
+    {
+     "op": "save"
+    },
+    {
+     "op": "flag",
+     "k": "nk_in_K2",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "木々が ひらけ、光の 差す 広場に 出た。\n広場の 奥に、ひときわ 大きな 木が そびえている。"
+    },
+    {
+     "op": "say",
+     "t": "プルル「わあ……おっきい 木! ……でも、なんだか 元気が ないね。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。気をつけな。このへんは ゴブリンの なわばりだ。」"
+    },
+    {
+     "op": "heal"
+    }
+   ]
+  },
+  "kid_arrive_K3": {
+   "id": "kid_arrive_K3",
+   "from": "kinri_story.js:486 arrive / nk_data.js NKD.ARRIVE",
+   "ops": [
+    {
+     "op": "save"
+    },
+    {
+     "op": "flag",
+     "k": "nk_in_K3",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "苔むした 石の 柱が、木々の あいだに 並んでいる。\n……ずっと 昔の、遺跡の あとらしい。"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「ここは 森が 生まれる 前から ある 場所なのです。\n石たちが、まだ 眠っているのです。」"
+    },
+    {
+     "op": "heal"
+    }
+   ]
+  },
+  "kid_arrive_K0": {
+   "id": "kid_arrive_K0",
+   "from": "kinri_story.js:486 arrive / nk_data.js NKD.ARRIVE",
+   "ops": [
+    {
+     "op": "save"
+    },
+    {
+     "op": "flag",
+     "k": "nk_in_K0",
+     "v": true
+    },
+    {
+     "op": "say",
+     "t": "空気が ひんやりと 澄んでいる。\n遠くに、白い 石の 影が 見えた。"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「……あの 奥だ。ヤミガラスの 巣は。」"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい……。」"
+    },
+    {
+     "op": "heal"
     }
    ]
   }

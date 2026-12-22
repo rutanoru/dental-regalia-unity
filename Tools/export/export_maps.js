@@ -73,9 +73,12 @@ async function newPage(b, errs) {
 }
 
 (async () => {
-  const want = process.argv.slice(2);
+  // --part=i/n … 全マップを n 個に分けた i 番目だけ(同時に流す用。歩行シートの表は .work/chars_part<i>.json に出し、merge_chars.js でまとめる)
+  const partArg = process.argv.find(a => a.startsWith('--part='));
+  const part = partArg ? partArg.slice(7).split('/').map(Number) : null;
+  const want = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'maps/index.json'), 'utf8'));
-  const maps = idx.maps.filter(m => !m.error && (!want.length || want.includes(m.id)));
+  const maps = idx.maps.filter((m, i) => !m.error && (!want.length || want.includes(m.id)) && (!part || i % part[1] === part[0]));
   const ciPath = path.join(OUT, 'chars/index.json');
   const ci = fs.existsSync(ciPath) ? JSON.parse(fs.readFileSync(ciPath, 'utf8')) : { note: '', chars: {} };
   const crypto = require('crypto');
@@ -104,6 +107,8 @@ async function newPage(b, errs) {
     const events = [];
     r.events.forEach((ev, i) => {
       const byLabel = {}; pl.keys.forEach((k, j) => { byLabel[k.label] = r.recs[i][j]; });
+      // 旗を立てたときだけ出る出来事(ev.cond.flag)は 最後の段階の記録として扱う
+      if (r.flagRecs && r.flagRecs[i] && !Object.values(byLabel).some(Boolean)) byLabel[pl.keys[pl.keys.length - 1].label] = r.flagRecs[i];
       const sh = ev.sheet; delete ev.sheet;
       if (sh) {
         const h = md5(sh.url.split(',')[1]);
@@ -128,7 +133,8 @@ async function newPage(b, errs) {
     if (errs.length) { console.log('  page errors:', errs.slice(0, 3).map(s => s.slice(0, 200)).join(' | ')); errs.length = 0; }
   }
   ci.note = 'TK の歩行シート。1コマ fw×fh、3列(歩行パターン0,1,2)×4行(下・左・右・上)。コマの下端中央 = マスの下端中央(TK の描画位置そのまま)。影は除いてある。';
-  writeJSON('chars/index.json', ci);
+  if (part) fs.writeFileSync(path.join(__dirname, '.work', `chars_part${part[0]}.json`), JSON.stringify(ci));
+  else writeJSON('chars/index.json', ci);
   if (cur) await cur.p.close();
   await b.close();
 })();

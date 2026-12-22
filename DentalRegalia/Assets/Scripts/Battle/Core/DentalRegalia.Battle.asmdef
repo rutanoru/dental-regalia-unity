@@ -1,7 +1,7 @@
 {
     "name": "DentalRegalia.Battle",
     "rootNamespace": "DentalRegalia.Battle",
-    "references": [],
+    "references": ["DentalRegalia.Platform"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

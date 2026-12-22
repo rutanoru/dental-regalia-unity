@@ -582,7 +582,7 @@ namespace DentalRegalia.Battle
                     {
                         var t = LiveTarget(c.TargetEnemy); if (t == null) break;
                         string weak = t.Weak != null && ELEM_JA.TryGetValue(t.Weak, out var w) ? w : "なし";
-                        string res = t.Resist != null ? "　耐性 " + (ELEM_JA.TryGetValue(t.Resist, out var rr) ? rr : "undefined") : "";
+                        string res = t.Resist != null ? "　耐性 " + (ELEM_JA.TryGetValue(t.Resist.Trim('[', ']'), out var rr) ? rr : "undefined") : "";
                         Log($"{t.Name}: HP {t.Hp}/{t.MHp}　弱点 {weak}{res}", 1200);
                         break;
                     }
@@ -777,6 +777,8 @@ namespace DentalRegalia.Battle
                 var it = Boss ? R.Pick(new[] { "xgum", "fgel", "asaliva", "aed" }) : R.Pick(tier >= 4 ? new[] { "xgum", "asaliva", "fgel" } : new[] { "gum", "gum", "gargle", "xgum" });
                 S.AddItem(it); WonItem = it; Log($"{D.ItemName(it)}を 手に入れた!", 700);
             }
+            // nakama.js 338-343 / 1367-1372:絆・交流の 数え(乱数も ログも 使わない)
+            S.CountWin(S.BattleM(), En, Region);
             // nakama.js 176-189:控え(5人目から)にも 経験値の 半分
             long half = exp / 2; var res = S.Members.Skip(4).Where(m => m.Hp > 0).ToList();
             if (half > 0 && res.Count > 0)

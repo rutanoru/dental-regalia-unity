@@ -163,6 +163,8 @@ namespace DentalRegalia.World
         public string bossTroop;
         /// <summary>教会・学院。</summary>
         public bool church, academy;
+        /// <summary>cond.flag: この旗が立っている時だけ出る。hideWhen.flag: この旗が立ったら出ない。</summary>
+        public string condFlag, hideFlag;
         /// <summary>店(shopId)。空なら店ではない。</summary>
         public string shop;
         /// <summary>宿の値段(負なら宿ではない)。</summary>
@@ -231,7 +233,7 @@ namespace DentalRegalia.World
         public string ground;
         public List<MapObjectData> objects = new List<MapObjectData>();
         public List<MapEventData> events = new List<MapEventData>();
-        public string bgm;
+        public string bgm, bgs;
         public int encounterRegion;
         public float encounterRate;
         public int encounterStepsBase;
@@ -285,7 +287,7 @@ namespace DentalRegalia.World
                 h = d.Int("h"),
                 ts = d.Int("ts", 48),
                 ground = d.Str("ground"),
-                bgm = d.Str("bgm"),
+                bgm = d.Str("bgm"), bgs = d.Str("bgs"),
             };
             if (m.ts <= 0) m.ts = 48;
             // pass は 文字列 か 配列(数値/文字列) のどちらでも受ける
@@ -423,6 +425,8 @@ namespace DentalRegalia.World
                     var spr = ed.Obj("spr");
                     if (spr != null) e.sprType = spr.Str("type");
                     e.conditional = ed.Bool("conditional");
+                    e.condFlag = ed.Obj("cond")?.Str("flag");
+                    e.hideFlag = ed.Obj("hideWhen")?.Str("flag");
                     var ch = ed.Obj("chest");
                     if (ch != null)
                     {

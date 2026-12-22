@@ -14,14 +14,10 @@ namespace DentalRegalia.Story
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { s_wm = null; s_dir = null; }
 
+        // World は 同じ Assembly-CSharp に ある(名前で 探すのは、World の 都合で 名前が 変わっても コンパイルを 壊さない ため)
         static Type Find(string n)
         {
-            foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                Type t = null; try { t = a.GetType(n, false); } catch (Exception) { }
-                if (t != null) return t;
-            }
-            return null;
+            try { return typeof(StoryWorldBridge).Assembly.GetType(n, false); } catch (Exception) { return null; }
         }
         static Type WMType => s_wm ?? (s_wm = Find(WM));
         static Type DirType => s_dir ?? (s_dir = Find(DIR));

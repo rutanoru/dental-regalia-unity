@@ -1,0 +1,71 @@
+{
+ "note": "TK/data/bosses.json の extra の 写し(書き出しが 無い時の 予備)",
+ "extra": {
+  "kidCrow": {
+   "file": "kid_crow",
+   "note": "kinri_story.js CROW(禁裏の森のボス)+ NKD の補正",
+   "name": "ヤミガラス",
+   "fam": "bird",
+   "pal": 0,
+   "reg": 0,
+   "ml": 10,
+   "acts": [
+    "atk",
+    "double",
+    "atk",
+    "glare",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 8,
+   "atkM": 1,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5,
+   "image": "enemies/kid_crow",
+   "imageW": 393,
+   "imageH": 360,
+   "procedural": false,
+   "art": [
+    "06_DarkCrow_hi",
+    0
+   ]
+  },
+  "vice": {
+   "file": "b_vice",
+   "note": "nakama.js VX.BOSS(黒槍のヴァイス)",
+   "name": "黒槍のヴァイス",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 7,
+   "ml": 52,
+   "acts": [
+    "atk",
+    "vxThrust",
+    "vxThrust",
+    "double",
+    "vxFlame",
+    "vxMist",
+    "vxStare",
+    "howl"
+   ],
+   "boss": true,
+   "hpM": 9.5,
+   "atkM": 1.18,
+   "expM": 9,
+   "goldM": 5,
+   "size": 5,
+   "resist": [
+    "dark"
+   ],
+   "image": "enemies/b_vice",
+   "imageW": 242,
+   "imageH": 320,
+   "procedural": false,
+   "art": [
+    "07b_BlackKnight",
+    0
+   ]
+  }
+ }
+}

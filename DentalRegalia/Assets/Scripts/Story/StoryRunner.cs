@@ -110,6 +110,8 @@ namespace DentalRegalia.Story
     public static class StoryRunner
     {
         public static IStoryStage Stage = new LiveStage();
+        /// <summary>試験用:Start/StartOps を その場で 最後まで 回す(CoreRunner を 使わない。HeadlessStage と 組で)。</summary>
+        public static bool RunSync;
         public static bool IsRunning { get; private set; }
         public static string CurrentScript { get; private set; }
         /// <summary>直前に 実行した 台本(試験・確認用)。</summary>
@@ -117,7 +119,7 @@ namespace DentalRegalia.Story
         public static event Action<string> ScriptFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Stage = new LiveStage(); IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; }
+        static void ResetStatics() { Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; }
 
         static bool s_aborted, s_curtain, s_fade, s_pic;
 
@@ -126,7 +128,7 @@ namespace DentalRegalia.Story
         {
             var ops = StoryData.Script(scriptId);
             if (ops == null || IsRunning) return false;
-            CoreRunner.Run(RunRoutine(scriptId, ops, onDone, skipUntilBattle));
+            Go(RunRoutine(scriptId, ops, onDone, skipUntilBattle));
             return true;
         }
 
@@ -134,9 +136,11 @@ namespace DentalRegalia.Story
         public static bool StartOps(string id, JArray ops, Action onDone = null)
         {
             if (ops == null || IsRunning) return false;
-            CoreRunner.Run(RunRoutine(id, ops, onDone, 0));
+            Go(RunRoutine(id, ops, onDone, 0));
             return true;
         }
+
+        static void Go(IEnumerator r) { if (RunSync) Drive(r); else CoreRunner.Run(r); }
 
         /// <summary>試験用:その場で 最後まで 回す(HeadlessStage 向け。待ちが あると 打ち切る)。</summary>
         public static bool RunNow(string scriptId)
@@ -171,6 +175,7 @@ namespace DentalRegalia.Story
             }
             yield return RunOps(list.ToList());
             if (s_curtain) { s_curtain = false; yield return Stage.Curtain(false); }
+            StoryAudio.End();
             IsRunning = false; LastScript = id; CurrentScript = null;
             try { onDone?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
             try { ScriptFinished?.Invoke(id); } catch (Exception e) { Debug.LogException(e); }
@@ -190,6 +195,10 @@ namespace DentalRegalia.Story
                             var pages = new List<string>();
                             while (i < ops.Count && (string)ops[i]["op"] == "say") { pages.Add((string)ops[i]["t"]); i++; }
                             i--;
+                            // kinri_story.js:658 PAYOFF:森の 経験を 足した ガンツの 加入の 頁に 一言
+                            if (StoryState.GanzCarryText != null)
+                                for (int k = 0; k < pages.Count; k++)
+                                    if (pages[k] != null && pages[k].StartsWith("ガンツが 仲間に くわわった!")) { pages[k] += StoryState.GanzCarryText; StoryState.GanzCarryText = null; break; }
                             yield return Stage.Say(pages.ToArray());
                             break;
                         }
@@ -246,6 +255,22 @@ namespace DentalRegalia.Story
                             if (want != s_curtain) { s_curtain = want; yield return Stage.Curtain(want); }
                             break;
                         }
+                    case "run":
+                        {
+                            // 別の 台本を その場に 差しこむ(はじめからの 選択など)
+                            var sub = StoryData.Script((string)o["id"]);
+                            if (sub != null) yield return RunOps(sub.ToList());
+                            break;
+                        }
+                    case "kidCarry":
+                        {
+                            var t = StoryState.TakeKidCarryText();
+                            if (t != null) yield return Stage.Say(new[] { t });
+                            break;
+                        }
+                    case "bgm": StoryAudio.Bgm((string)o["n"]); break;
+                    case "me": StoryAudio.Me((string)o["n"]); break;
+                    case "se": StoryAudio.Se((string)o["n"]); break;
                     case "map":
                         yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);
                         break;
@@ -261,7 +286,9 @@ namespace DentalRegalia.Story
                             };
                             if (s_curtain) { s_curtain = false; s_fade = false; s_pic = false; }
                             var r = new bool[1];
+                            StoryAudio.BeforeBattle();
                             yield return Stage.Battle(req, r);
+                            StoryAudio.AfterBattle();
                             if (!r[0]) { s_aborted = true; yield break; }
                             break;
                         }

@@ -25,20 +25,20 @@ namespace DentalRegalia.Battle
         /// <summary>OPT.quiz(turn / half / boss / off)。TK の 初期値は turn</summary>
         public static string Mode
         {
-            get => PlayerPrefs.GetString("DR_OPT_QUIZ", "turn");
-            set { PlayerPrefs.SetString("DR_OPT_QUIZ", value); PlayerPrefs.Save(); }
+            get => SaveStore.GetString("DR_OPT_QUIZ", "turn");
+            set { SaveStore.SetString("DR_OPT_QUIZ", value); SaveStore.Save(); }
         }
         /// <summary>OPT.pool(all / kako / orig)</summary>
         public static string Pool
         {
-            get => PlayerPrefs.GetString("DR_OPT_QPOOL", "all");
-            set { PlayerPrefs.SetString("DR_OPT_QPOOL", value); PlayerPrefs.Save(); }
+            get => SaveStore.GetString("DR_OPT_QPOOL", "all");
+            set { SaveStore.SetString("DR_OPT_QPOOL", value); SaveStore.Save(); }
         }
         /// <summary>OPT.timer(秒。0 で なし)</summary>
         public static int Timer
         {
-            get => PlayerPrefs.GetInt("DR_OPT_QTIMER", 0);
-            set { PlayerPrefs.SetInt("DR_OPT_QTIMER", value); PlayerPrefs.Save(); }
+            get => SaveStore.GetInt("DR_OPT_QTIMER", 0);
+            set { SaveStore.SetInt("DR_OPT_QTIMER", value); SaveStore.Save(); }
         }
         /// <summary>OPT.subj(出題する科目。空なら 全部)</summary>
         public static List<string> Subjects = new List<string>();
@@ -137,7 +137,7 @@ namespace DentalRegalia.Battle
         const string RecKey = "DR_QREC";
         static void LoadRec()
         {
-            try { recFile = JsonConvert.DeserializeObject<RecFile>(PlayerPrefs.GetString(RecKey, "")); } catch { recFile = null; }
+            try { recFile = JsonConvert.DeserializeObject<RecFile>(SaveStore.GetString(RecKey, "")); } catch { recFile = null; }
             if (recFile == null) recFile = new RecFile();
             if (recFile.rec == null) recFile.rec = new Dictionary<string, int[]>();
             if (recFile.days == null) recFile.days = new Dictionary<string, int>();
@@ -151,7 +151,7 @@ namespace DentalRegalia.Battle
             if (ok) r[0]++; else r[1]++; r[2] = ok ? 1 : 0; recFile.rec[q.id] = r;
             recFile.n++; if (ok) recFile.c++;
             var d = DateTime.Now; var key = $"{d.Year}-{d.Month}-{d.Day}"; recFile.days.TryGetValue(key, out var x); recFile.days[key] = x + 1;
-            PlayerPrefs.SetString(RecKey, JsonConvert.SerializeObject(recFile)); PlayerPrefs.Save();
+            SaveStore.SetString(RecKey, JsonConvert.SerializeObject(recFile)); SaveStore.Save();
         }
         /// <summary>state.js 113 wrongIds</summary>
         public static List<string> WrongIds() { Ensure(); return recFile.rec.Where(kv => kv.Value != null && kv.Value.Length >= 3 && kv.Value[2] == 0 && index.ContainsKey(kv.Key)).Select(kv => kv.Key).ToList(); }

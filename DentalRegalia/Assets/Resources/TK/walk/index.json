@@ -1,0 +1,250 @@
+{
+ "_note": "96px 3列×4段(下・左・右・上)。drawSize = 描く大きさ(px、タイル48)、shadowW = 影の楕円の半径。足もとは タイル下端から 2px 上(py+46)",
+ "boss": {
+  "w_abyss": {
+   "file": "walk/w_abyss",
+   "cell": 96,
+   "drawSize": 104,
+   "shadowW": 20
+  },
+  "w_bdrag2": {
+   "file": "walk/w_bdrag2",
+   "cell": 96,
+   "drawSize": 124,
+   "shadowW": 32
+  },
+  "w_egaki": {
+   "file": "walk/w_egaki",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_glacia": {
+   "file": "walk/w_glacia",
+   "cell": 96,
+   "drawSize": 116,
+   "shadowW": 30
+  },
+  "w_hydra": {
+   "file": "walk/w_hydra",
+   "cell": 96,
+   "drawSize": 112,
+   "shadowW": 28
+  },
+  "w_koori": {
+   "file": "walk/w_koori",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_okuri": {
+   "file": "walk/w_okuri",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_rogoku": {
+   "file": "walk/w_rogoku",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_rot": {
+   "file": "walk/w_rot",
+   "cell": 96,
+   "drawSize": 52,
+   "shadowW": 14
+  },
+  "w_setra": {
+   "file": "walk/w_setra",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_shira": {
+   "file": "walk/w_shira",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_titan": {
+   "file": "walk/w_titan",
+   "cell": 96,
+   "drawSize": 112,
+   "shadowW": 26
+  },
+  "w_tsumi": {
+   "file": "walk/w_tsumi",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_yuri": {
+   "file": "walk/w_yuri",
+   "cell": 96,
+   "drawSize": 100,
+   "shadowW": 20
+  },
+  "w_zero": {
+   "file": "walk/w_zero",
+   "cell": 96,
+   "drawSize": 104,
+   "shadowW": 20
+  }
+ },
+ "ura": {
+  "W_k1": {
+   "file": "walk/W_k1",
+   "cell": 96,
+   "drawSize": 116,
+   "shadowW": 22,
+   "aura": true
+  },
+  "W_k2": {
+   "file": "walk/W_k2",
+   "cell": 96,
+   "drawSize": 116,
+   "shadowW": 22,
+   "aura": true
+  },
+  "W_k3": {
+   "file": "walk/W_k3",
+   "cell": 96,
+   "drawSize": 116,
+   "shadowW": 22,
+   "aura": true
+  },
+  "W_jk": {
+   "file": "walk/W_jk",
+   "cell": 96,
+   "drawSize": 92,
+   "shadowW": 26,
+   "aura": false
+  },
+  "W_kr1": {
+   "file": "walk/W_kr1",
+   "cell": 96,
+   "drawSize": 104,
+   "shadowW": 22,
+   "aura": false
+  },
+  "W_kr2": {
+   "file": "walk/W_kr2",
+   "cell": 96,
+   "drawSize": 150,
+   "shadowW": 34,
+   "aura": false
+  },
+  "W_sel": {
+   "file": "walk/W_sel",
+   "cell": 96,
+   "drawSize": 78,
+   "shadowW": 14,
+   "aura": false
+  },
+  "W_selw": {
+   "file": "walk/W_selw",
+   "cell": 96,
+   "drawSize": 78,
+   "shadowW": 14,
+   "aura": false
+  },
+  "W_dr": {
+   "file": "walk/W_dr",
+   "cell": 96,
+   "drawSize": 82,
+   "shadowW": 15,
+   "aura": false
+  },
+  "W_drd": {
+   "file": "walk/W_drd",
+   "cell": 96,
+   "drawSize": 84,
+   "shadowW": 15,
+   "aura": false
+  }
+ },
+ "enemy": {
+  "en_01_Goblin": {
+   "file": "walk/en_01_Goblin",
+   "cell": 64
+  },
+  "en_02_Slime": {
+   "file": "walk/en_02_Slime",
+   "cell": 64
+  },
+  "en_03_Skeleton": {
+   "file": "walk/en_03_Skeleton",
+   "cell": 64
+  },
+  "en_04_Werewolf": {
+   "file": "walk/en_04_Werewolf",
+   "cell": 64
+  },
+  "en_05_Demon": {
+   "file": "walk/en_05_Demon",
+   "cell": 64
+  },
+  "en_06_DarkCrow": {
+   "file": "walk/en_06_DarkCrow",
+   "cell": 64
+  },
+  "en_07b_BlackKnight": {
+   "file": "walk/en_07b_BlackKnight",
+   "cell": 64
+  },
+  "en_07d_BlackKnight_Unmasked": {
+   "file": "walk/en_07d_BlackKnight_Unmasked",
+   "cell": 64
+  },
+  "en_08_Vampire": {
+   "file": "walk/en_08_Vampire",
+   "cell": 64
+  },
+  "en_09_Medusa": {
+   "file": "walk/en_09_Medusa",
+   "cell": 64
+  },
+  "en_10_DarkElf": {
+   "file": "walk/en_10_DarkElf",
+   "cell": 64
+  },
+  "en_11_Minotaur": {
+   "file": "walk/en_11_Minotaur",
+   "cell": 64
+  },
+  "en_12_Necromancer": {
+   "file": "walk/en_12_Necromancer",
+   "cell": 64
+  },
+  "en_13_Dullahan": {
+   "file": "walk/en_13_Dullahan",
+   "cell": 64
+  },
+  "en_14_Harpy": {
+   "file": "walk/en_14_Harpy",
+   "cell": 64
+  },
+  "en_15_Arachne": {
+   "file": "walk/en_15_Arachne",
+   "cell": 64
+  },
+  "en_16_Chimera": {
+   "file": "walk/en_16_Chimera",
+   "cell": 64
+  },
+  "en_17_Wyvern": {
+   "file": "walk/en_17_Wyvern",
+   "cell": 64
+  }
+ },
+ "byDungeon": {
+  "2": "w_setra",
+  "3": "w_titan",
+  "4": "w_hydra",
+  "5": "w_glacia",
+  "6": "w_bdrag2",
+  "7": "w_abyss",
+  "9": "w_zero"
+ }
+}

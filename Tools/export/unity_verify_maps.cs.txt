@@ -1,0 +1,34 @@
+// 176 マップの .drmp を MapPackLoader.Parse で読み、events の行き先(to / linesByStep[].dest)が実在するマップの歩ける座標かを調べる
+var dir = System.IO.Path.Combine(UnityEngine.Application.streamingAssetsPath, "tk/maps");
+var files = System.IO.Directory.GetFiles(dir, "*.drmp");
+var maps = new System.Collections.Generic.Dictionary<string, Newtonsoft.Json.Linq.JObject>();
+int parsed = 0, texBad = 0; var errs = new System.Collections.Generic.List<string>();
+foreach (var f in files) {
+  var id = System.IO.Path.GetFileNameWithoutExtension(f);
+  try {
+    var pk = DentalRegalia.Data.MapPackLoader.Parse(id, System.IO.File.ReadAllBytes(f));
+    var j = Newtonsoft.Json.Linq.JObject.Parse(pk.Json);
+    int w = (int)j["w"], h = (int)j["h"];
+    if (pk.Ground == null || pk.Ground.width != w * 48 || pk.Ground.height != h * 48 || pk.Atlas == null || pk.Ground.filterMode != UnityEngine.FilterMode.Point) { texBad++; errs.Add(id + " tex"); }
+    if ((string)j["id"] != id) errs.Add(id + " id mismatch");
+    maps[id] = j; parsed++;
+    UnityEngine.Object.DestroyImmediate(pk.Ground); UnityEngine.Object.DestroyImmediate(pk.Atlas);
+  } catch (System.Exception e) { errs.Add(id + " " + e.Message); }
+}
+int dests = 0, unknown = 0, unpass = 0, evs = 0;
+foreach (var kv in maps) {
+  foreach (var e in kv.Value["events"]) {
+    evs++;
+    var list = new System.Collections.Generic.List<Newtonsoft.Json.Linq.JToken>();
+    if (e["to"] != null && e["to"].Type == Newtonsoft.Json.Linq.JTokenType.Object) list.Add(e["to"]);
+    if (e["linesByStep"] is Newtonsoft.Json.Linq.JArray lb) foreach (var l in lb) if (l["dest"] != null && l["dest"].Type == Newtonsoft.Json.Linq.JTokenType.Object) list.Add(l["dest"]);
+    foreach (var t in list) {
+      dests++;
+      var mid = (string)t["map"];
+      if (!maps.TryGetValue(mid, out var tm)) { unknown++; errs.Add(kv.Key + " -> unknown " + mid); continue; }
+      int x = (int)t["x"], y = (int)t["y"], tw = (int)tm["w"], th = (int)tm["h"]; var pass = (string)tm["pass"];
+      if (x < 0 || y < 0 || x >= tw || y >= th || pass[y * tw + x] != '1') { unpass++; errs.Add(kv.Key + "(" + e["x"] + "," + e["y"] + ") -> " + mid + "(" + x + "," + y + ") not passable"); }
+    }
+  }
+}
+return "files=" + files.Length + " parsed=" + parsed + " texBad=" + texBad + " events=" + evs + " dests=" + dests + " unknownMap=" + unknown + " unpassable=" + unpass + (errs.Count > 0 ? " | " + string.Join("; ", errs.GetRange(0, System.Math.Min(20, errs.Count))) : "");

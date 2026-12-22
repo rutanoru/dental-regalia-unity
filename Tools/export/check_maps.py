@@ -41,6 +41,12 @@ for mid, m in maps.items():
         if e.get('captureError'): bad.append((mid, e['x'], e['y'], 'captureError', e['captureError'][:120]))
         for k in ('shop', 'inn', 'church', 'academy'):
             if e.get(k) is not None: stat[k] += 1
+SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'DentalRegalia', 'Assets', 'Resources', 'TK', 'data', 'shops.json')
+if os.path.exists(SH):
+    shops = json.load(open(SH))
+    for mid, m in maps.items():
+        for e in m['events']:
+            if e.get('shop') and e['shop'] not in shops: bad.append((mid, e['x'], e['y'], 'shop not in shops.json', e['shop']))
 print(dict(kinds)); print(dict(stat))
 print('problems', len(bad))
 for x in bad[:int(sys.argv[1]) if len(sys.argv) > 1 else 60]: print(' ', x)

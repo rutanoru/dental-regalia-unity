@@ -20,9 +20,10 @@ namespace DentalRegalia.Battle.Tests
         public void Load()
         {
             fx = JObject.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Tests/Battle/Fixtures/tk_expected.json")));
-            var ta = Resources.Load<TextAsset>("BattleTest/gd");
-            Assert.IsNotNull(ta, "Resources/BattleTest/gd.json が ない");
-            data = BattleData.FromJson(ta.text);
+            // 実際に 使う データ(書き出しの Resources/TK/data/gd.json + bosses.json の extra)で 照合する
+            BattleData.ClearCache();
+            data = BattleData.LoadDefault();
+            StringAssert.Contains("TK/data", data.Source, "書き出しの gd.json を 読めていない");
         }
 
         // ---------------- 1. 乱数(core.js srand)----------------
@@ -128,7 +129,8 @@ namespace DentalRegalia.Battle.Tests
             foreach (var pm in (JArray)sc["party"]) p.AddMember((string)pm[0], (int)pm[1]);
             if (sc["items"] is JObject its) foreach (var kv in its.Properties()) p.Items[kv.Name] = (int)kv.Value; else p.Items["gum"] = 3;
             string diff = (string)sc["diff"] ?? "normal"; int r = (int)sc["r"];
-            var troop = ((JArray)sc["enemies"]).Select(n => BattleSystem.MkEnemy(data, data.FindMonster((string)n), r, diff)).ToList();
+            int mr = sc["mr"] != null ? (int)sc["mr"] : r;   // ヴァイス:mkEnemy(VX.BOSS, 7)・戦闘は r:3
+            var troop = ((JArray)sc["enemies"]).Select(n => BattleSystem.MkEnemy(data, data.FindMonster((string)n) ?? throw new Exception("敵が ない: " + n), mr, diff)).ToList();
             var bs = new BattleSystem(data, p, troop, new BattleOptions { Region = r, Boss = (bool?)sc["boss"] ?? false, Diff = diff }, new Mulberry32((uint)(int)sc["seed"]));
             var escape = sc["escape"] is JArray ea ? ea.Select(x => (int)x).ToList() : new List<int>();
             string policy = (string)sc["policy"];

@@ -1,0 +1,47 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+/// <summary>WebGL ビルド。コマンドラインからは -executeMethod WebBuild.Run -outDir &lt;dir&gt; [-fastBuild] で呼ぶ。</summary>
+public static class WebBuild
+{
+    public static readonly string[] Scenes =
+    {
+        "Assets/Scenes/Title.unity",
+        "Assets/Scenes/World.unity",
+        "Assets/Scenes/Battle.unity",
+    };
+
+    [MenuItem("DentalRegalia/Build/Set Build Scenes")]
+    public static void SetScenes()
+    {
+        EditorBuildSettings.scenes = Scenes.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+        AssetDatabase.SaveAssets();
+    }
+
+    public static void Run()
+    {
+        SetScenes();
+        string[] args = Environment.GetCommandLineArgs();
+        int i = Array.IndexOf(args, "-outDir");
+        string outDir = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Build/WebGL";
+        // 途中確認用: コンパイルを速くする(公開用では付けない)
+        if (args.Contains("-fastBuild"))
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.BuildTimes;
+        // 圧縮はしない。公開用の圧縮と分割は Tools/web/pack_web.py が行い、ページ側(WebGLTemplates/DentalRegalia)で戻す
+        PlayerSettings.WebGL.template = "PROJECT:DentalRegalia";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+        PlayerSettings.WebGL.decompressionFallback = false;
+        BuildReport r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = Scenes,
+            locationPathName = outDir,
+            target = BuildTarget.WebGL,
+            options = BuildOptions.None,
+        });
+        Debug.Log($"[WebBuild] {r.summary.result} errors={r.summary.totalErrors} size={r.summary.totalSize} time={r.summary.totalTime}");
+        EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+}

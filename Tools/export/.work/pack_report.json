@@ -1,8 +1,2234 @@
 [
 {
+"id": "D0_0",
+"bytes": 291559,
+"json": 15884,
+"ground": 267164,
+"q": 85,
+"atlas": 8487,
+"atlasMode": "p256",
+"atlasErr": 0.0029,
+"atlasWH": [
+256,
+151
+]
+},
+{
+"id": "D0_1",
+"bytes": 297218,
+"json": 19741,
+"ground": 263580,
+"q": 85,
+"atlas": 13873,
+"atlasMode": "p256",
+"atlasErr": 0.003,
+"atlasWH": [
+256,
+356
+]
+},
+{
+"id": "D1_0",
+"bytes": 468040,
+"json": 11224,
+"ground": 427147,
+"q": 85,
+"atlas": 29645,
+"atlasMode": "rgba",
+"atlasErr": 0.0626,
+"atlasWH": [
+256,
+106
+]
+},
+{
+"id": "D1_1",
+"bytes": 492300,
+"json": 11801,
+"ground": 435334,
+"q": 85,
+"atlas": 45141,
+"atlasMode": "rgba",
+"atlasErr": 0.0585,
+"atlasWH": [
+256,
+143
+]
+},
+{
+"id": "D1_2",
+"bytes": 481528,
+"json": 19202,
+"ground": 445333,
+"q": 85,
+"atlas": 16969,
+"atlasMode": "p256",
+"atlasErr": 0.016,
+"atlasWH": [
+512,
+394
+]
+},
+{
+"id": "D2_0",
+"bytes": 265063,
+"json": 12681,
+"ground": 246314,
+"q": 85,
+"atlas": 6044,
+"atlasMode": "p256",
+"atlasErr": 0.0053,
+"atlasWH": [
+256,
+163
+]
+},
+{
+"id": "D2_1",
+"bytes": 244790,
+"json": 11613,
+"ground": 228841,
+"q": 85,
+"atlas": 4312,
+"atlasMode": "p256",
+"atlasErr": 0.0099,
+"atlasWH": [
+256,
+78
+]
+},
+{
+"id": "D2_2",
+"bytes": 268463,
+"json": 13705,
+"ground": 250697,
+"q": 85,
+"atlas": 4037,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+256,
+160
+]
+},
+{
+"id": "D3_0",
+"bytes": 249642,
+"json": 11503,
+"ground": 228729,
+"q": 85,
+"atlas": 9386,
+"atlasMode": "p256",
+"atlasErr": 0.0053,
+"atlasWH": [
+256,
+130
+]
+},
+{
+"id": "D3_1",
+"bytes": 266843,
+"json": 14371,
+"ground": 244736,
+"q": 85,
+"atlas": 7712,
+"atlasMode": "p256",
+"atlasErr": 0.0044,
+"atlasWH": [
+256,
+130
+]
+},
+{
+"id": "D3_2",
+"bytes": 265929,
+"json": 12319,
+"ground": 244738,
+"q": 85,
+"atlas": 8848,
+"atlasMode": "p256",
+"atlasErr": 0.0063,
+"atlasWH": [
+256,
+130
+]
+},
+{
+"id": "D3_3",
+"bytes": 295657,
+"json": 17899,
+"ground": 268706,
+"q": 85,
+"atlas": 9028,
+"atlasMode": "p256",
+"atlasErr": 0.001,
+"atlasWH": [
+512,
+264
+]
+},
+{
+"id": "D4_0",
+"bytes": 559243,
+"json": 15977,
+"ground": 530014,
+"q": 85,
+"atlas": 13228,
+"atlasMode": "p256",
+"atlasErr": 0.002,
+"atlasWH": [
+512,
+423
+]
+},
+{
+"id": "D4_1",
+"bytes": 441220,
+"json": 12378,
+"ground": 427298,
+"q": 85,
+"atlas": 1520,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+74
+]
+},
+{
+"id": "D4_2",
+"bytes": 409964,
+"json": 11515,
+"ground": 394330,
+"q": 85,
+"atlas": 4095,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+207
+]
+},
+{
+"id": "D4_3",
+"bytes": 495687,
+"json": 17508,
+"ground": 464072,
+"q": 85,
+"atlas": 14083,
+"atlasMode": "p256",
+"atlasErr": 0.0027,
+"atlasWH": [
+512,
+392
+]
+},
+{
+"id": "D5_0",
+"bytes": 276450,
+"json": 19574,
+"ground": 245645,
+"q": 85,
+"atlas": 11207,
+"atlasMode": "p256",
+"atlasErr": 0.0034,
+"atlasWH": [
+512,
+441
+]
+},
+{
+"id": "D5_1",
+"bytes": 286664,
+"json": 21611,
+"ground": 257197,
+"q": 85,
+"atlas": 7832,
+"atlasMode": "p256",
+"atlasErr": 0.0072,
+"atlasWH": [
+512,
+421
+]
+},
+{
+"id": "D5_2",
+"bytes": 349351,
+"json": 13905,
+"ground": 333178,
+"q": 85,
+"atlas": 2244,
+"atlasMode": "p256",
+"atlasErr": 0.0015,
+"atlasWH": [
+256,
+108
+]
+},
+{
+"id": "D5_3",
+"bytes": 244441,
+"json": 13014,
+"ground": 229564,
+"q": 85,
+"atlas": 1839,
+"atlasMode": "p256",
+"atlasErr": 0.0006,
+"atlasWH": [
+256,
+44
+]
+},
+{
+"id": "D5_4",
+"bytes": 200585,
+"json": 15986,
+"ground": 179965,
+"q": 85,
+"atlas": 4610,
+"atlasMode": "p256",
+"atlasErr": 0.0092,
+"atlasWH": [
+512,
+272
+]
+},
+{
+"id": "D6_0",
+"bytes": 388645,
+"json": 9564,
+"ground": 377131,
+"q": 85,
+"atlas": 1926,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+48
+]
+},
+{
+"id": "D6_1",
+"bytes": 376162,
+"json": 9108,
+"ground": 365104,
+"q": 85,
+"atlas": 1926,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+48
+]
+},
+{
+"id": "D6_2",
+"bytes": 412056,
+"json": 13085,
+"ground": 394148,
+"q": 85,
+"atlas": 4799,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+127
+]
+},
+{
+"id": "D6_3",
+"bytes": 391770,
+"json": 9864,
+"ground": 378584,
+"q": 85,
+"atlas": 3298,
+"atlasMode": "p256",
+"atlasErr": 0.0069,
+"atlasWH": [
+256,
+48
+]
+},
+{
+"id": "D6_4",
+"bytes": 450897,
+"json": 9901,
+"ground": 436454,
+"q": 85,
+"atlas": 4518,
+"atlasMode": "p256",
+"atlasErr": 0.0068,
+"atlasWH": [
+256,
+58
+]
+},
+{
+"id": "D7_0",
+"bytes": 295800,
+"json": 10344,
+"ground": 276031,
+"q": 85,
+"atlas": 9401,
+"atlasMode": "rgba",
+"atlasErr": 0.0275,
+"atlasWH": [
+256,
+62
+]
+},
+{
+"id": "D7_1",
+"bytes": 275305,
+"json": 9731,
+"ground": 263066,
+"q": 85,
+"atlas": 2484,
+"atlasMode": "p256",
+"atlasErr": 0.0019,
+"atlasWH": [
+256,
+62
+]
+},
+{
+"id": "D7_2",
+"bytes": 294767,
+"json": 11485,
+"ground": 265036,
+"q": 85,
+"atlas": 18222,
+"atlasMode": "rgba",
+"atlasErr": 0.0364,
+"atlasWH": [
+256,
+62
+]
+},
+{
+"id": "D7_3",
+"bytes": 269424,
+"json": 10260,
+"ground": 249739,
+"q": 85,
+"atlas": 9401,
+"atlasMode": "rgba",
+"atlasErr": 0.0275,
+"atlasWH": [
+256,
+62
+]
+},
+{
+"id": "D7_4",
+"bytes": 294039,
+"json": 11734,
+"ground": 278139,
+"q": 85,
+"atlas": 4142,
+"atlasMode": "p256",
+"atlasErr": 0.0079,
+"atlasWH": [
+256,
+62
+]
+},
+{
+"id": "D7_5",
+"bytes": 261323,
+"json": 13473,
+"ground": 242923,
+"q": 85,
+"atlas": 4903,
+"atlasMode": "p256",
+"atlasErr": 0.0131,
+"atlasWH": [
+256,
+146
+]
+},
+{
+"id": "D8_0",
+"bytes": 344558,
+"json": 16908,
+"ground": 311385,
+"q": 85,
+"atlas": 16241,
+"atlasMode": "p256",
+"atlasErr": 0.0018,
+"atlasWH": [
+512,
+473
+]
+},
+{
+"id": "D8_1",
+"bytes": 251234,
+"json": 15748,
+"ground": 227365,
+"q": 85,
+"atlas": 8097,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+512,
+264
+]
+},
+{
+"id": "D8_2",
+"bytes": 222959,
+"json": 15223,
+"ground": 201230,
+"q": 85,
+"atlas": 6482,
+"atlasMode": "p256",
+"atlasErr": 0.0044,
+"atlasWH": [
+256,
+150
+]
+},
+{
+"id": "D8_3",
+"bytes": 218727,
+"json": 11147,
+"ground": 202717,
+"q": 85,
+"atlas": 4839,
+"atlasMode": "p256",
+"atlasErr": 0.0028,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "D8_4",
+"bytes": 269230,
+"json": 13871,
+"ground": 253014,
+"q": 85,
+"atlas": 2321,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+70
+]
+},
+{
+"id": "D8_5",
+"bytes": 276641,
+"json": 19807,
+"ground": 253723,
+"q": 85,
+"atlas": 3087,
+"atlasMode": "p256",
+"atlasErr": 0.0005,
+"atlasWH": [
+256,
+178
+]
+},
+{
+"id": "D9_0",
+"bytes": 259490,
+"json": 15640,
+"ground": 239440,
+"q": 85,
+"atlas": 4386,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+275
+]
+},
+{
+"id": "D9_1",
+"bytes": 359705,
+"json": 11432,
+"ground": 344146,
+"q": 85,
+"atlas": 4103,
+"atlasMode": "p256",
+"atlasErr": 0.0012,
+"atlasWH": [
+256,
+150
+]
+},
+{
+"id": "D9_2",
+"bytes": 285421,
+"json": 18151,
+"ground": 262916,
+"q": 85,
+"atlas": 4330,
+"atlasMode": "p256",
+"atlasErr": 0.0007,
+"atlasWH": [
+256,
+192
+]
+},
+{
+"id": "D9_3",
+"bytes": 320322,
+"json": 16071,
+"ground": 302623,
+"q": 85,
+"atlas": 1604,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+70
+]
+},
+{
+"id": "D9_4",
+"bytes": 238977,
+"json": 12055,
+"ground": 224202,
+"q": 85,
+"atlas": 2696,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "D9_5",
+"bytes": 299372,
+"json": 12745,
+"ground": 283073,
+"q": 85,
+"atlas": 3530,
+"atlasMode": "p256",
+"atlasErr": 0.0032,
+"atlasWH": [
+256,
+126
+]
+},
+{
+"id": "D9_6",
+"bytes": 221327,
+"json": 16203,
+"ground": 197051,
+"q": 85,
+"atlas": 8049,
+"atlasMode": "p256",
+"atlasErr": 0.0001,
+"atlasWH": [
+512,
+242
+]
+},
+{
+"id": "D9_7",
+"bytes": 272276,
+"json": 14214,
+"ground": 254513,
+"q": 85,
+"atlas": 3525,
+"atlasMode": "p256",
+"atlasErr": 0.0019,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "F0",
+"bytes": 549352,
+"json": 21090,
+"ground": 508194,
+"q": 85,
+"atlas": 20044,
+"atlasMode": "p256",
+"atlasErr": 0.0038,
+"atlasWH": [
+512,
+279
+]
+},
+{
+"id": "F1",
+"bytes": 614723,
+"json": 22693,
+"ground": 581431,
+"q": 85,
+"atlas": 10575,
+"atlasMode": "p256",
+"atlasErr": 0.0084,
+"atlasWH": [
+256,
+216
+]
+},
+{
+"id": "F2",
+"bytes": 665206,
+"json": 25498,
+"ground": 612912,
+"q": 85,
+"atlas": 26772,
+"atlasMode": "rgba",
+"atlasErr": 0.0293,
+"atlasWH": [
+256,
+201
+]
+},
+{
+"id": "F3",
+"bytes": 540574,
+"json": 22060,
+"ground": 508060,
+"q": 85,
+"atlas": 10430,
+"atlasMode": "p256",
+"atlasErr": 0.0122,
+"atlasWH": [
+256,
+174
+]
+},
+{
+"id": "F4",
+"bytes": 665849,
+"json": 21744,
+"ground": 635567,
+"q": 85,
+"atlas": 8514,
+"atlasMode": "p256",
+"atlasErr": 0.0063,
+"atlasWH": [
+256,
+140
+]
+},
+{
+"id": "F5",
+"bytes": 493945,
+"json": 23246,
+"ground": 462603,
+"q": 85,
+"atlas": 8072,
+"atlasMode": "p256",
+"atlasErr": 0.0109,
+"atlasWH": [
+256,
+181
+]
+},
+{
+"id": "F6",
+"bytes": 570687,
+"json": 22848,
+"ground": 539315,
+"q": 85,
+"atlas": 8500,
+"atlasMode": "p256",
+"atlasErr": 0.0173,
+"atlasWH": [
+256,
+160
+]
+},
+{
+"id": "F7",
+"bytes": 518422,
+"json": 17823,
+"ground": 484076,
+"q": 85,
+"atlas": 16499,
+"atlasMode": "p256",
+"atlasErr": 0.0115,
+"atlasWH": [
+256,
+258
+]
+},
+{
+"id": "I0_academy",
+"bytes": 91496,
+"json": 8288,
+"ground": 77247,
+"q": 85,
+"atlas": 5937,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+256,
+146
+]
+},
+{
+"id": "I0_armor",
+"bytes": 59344,
+"json": 5197,
+"ground": 47633,
+"q": 85,
+"atlas": 6490,
+"atlasMode": "p256",
+"atlasErr": 0.0028,
+"atlasWH": [
+256,
+143
+]
+},
+{
+"id": "I0_castle",
+"bytes": 111126,
+"json": 11407,
+"ground": 92483,
+"q": 85,
+"atlas": 7212,
+"atlasMode": "p256",
+"atlasErr": 0.0042,
+"atlasWH": [
+256,
+210
+]
+},
+{
+"id": "I0_church",
+"bytes": 64294,
+"json": 5833,
+"ground": 54520,
+"q": 85,
+"atlas": 3917,
+"atlasMode": "p256",
+"atlasErr": 0.0008,
+"atlasWH": [
+256,
+153
+]
+},
+{
+"id": "I0_dorm",
+"bytes": 57684,
+"json": 7618,
+"ground": 41348,
+"q": 85,
+"atlas": 8694,
+"atlasMode": "p256",
+"atlasErr": 0.0029,
+"atlasWH": [
+256,
+244
+]
+},
+{
+"id": "I0_emma",
+"bytes": 54355,
+"json": 5131,
+"ground": 39327,
+"q": 85,
+"atlas": 9873,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+175
+]
+},
+{
+"id": "I0_house1",
+"bytes": 55900,
+"json": 4656,
+"ground": 40127,
+"q": 85,
+"atlas": 11093,
+"atlasMode": "p256",
+"atlasErr": 0.0019,
+"atlasWH": [
+256,
+192
+]
+},
+{
+"id": "I0_house2",
+"bytes": 52482,
+"json": 4334,
+"ground": 38119,
+"q": 85,
+"atlas": 10005,
+"atlasMode": "p256",
+"atlasErr": 0.0023,
+"atlasWH": [
+256,
+209
+]
+},
+{
+"id": "I0_inn",
+"bytes": 82648,
+"json": 6771,
+"ground": 60786,
+"q": 85,
+"atlas": 15067,
+"atlasMode": "p256",
+"atlasErr": 0.0048,
+"atlasWH": [
+256,
+219
+]
+},
+{
+"id": "I0_item",
+"bytes": 61589,
+"json": 5399,
+"ground": 46866,
+"q": 85,
+"atlas": 9300,
+"atlasMode": "p256",
+"atlasErr": 0.0192,
+"atlasWH": [
+256,
+118
+]
+},
+{
+"id": "I0_noble",
+"bytes": 81886,
+"json": 11342,
+"ground": 52995,
+"q": 85,
+"atlas": 17525,
+"atlasMode": "p256",
+"atlasErr": 0.0035,
+"atlasWH": [
+512,
+198
+]
+},
+{
+"id": "I0_tavern",
+"bytes": 69048,
+"json": 8397,
+"ground": 53033,
+"q": 85,
+"atlas": 7594,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+151
+]
+},
+{
+"id": "I0_weapon",
+"bytes": 61216,
+"json": 5072,
+"ground": 48001,
+"q": 85,
+"atlas": 8119,
+"atlasMode": "p256",
+"atlasErr": 0.0109,
+"atlasWH": [
+256,
+114
+]
+},
+{
+"id": "I1_academy",
+"bytes": 65983,
+"json": 6859,
+"ground": 53426,
+"q": 85,
+"atlas": 5674,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+121
+]
+},
+{
+"id": "I1_armor",
+"bytes": 55806,
+"json": 5195,
+"ground": 43480,
+"q": 85,
+"atlas": 7107,
+"atlasMode": "p256",
+"atlasErr": 0.0041,
+"atlasWH": [
+256,
+143
+]
+},
+{
+"id": "I1_chief",
+"bytes": 52519,
+"json": 5298,
+"ground": 35258,
+"q": 85,
+"atlas": 11939,
+"atlasMode": "p256",
+"atlasErr": 0.01,
+"atlasWH": [
+256,
+232
+]
+},
+{
+"id": "I1_church",
+"bytes": 57979,
+"json": 5790,
+"ground": 47985,
+"q": 85,
+"atlas": 4180,
+"atlasMode": "p256",
+"atlasErr": 0.0006,
+"atlasWH": [
+256,
+153
+]
+},
+{
+"id": "I1_herb",
+"bytes": 55805,
+"json": 5610,
+"ground": 42690,
+"q": 85,
+"atlas": 7481,
+"atlasMode": "p256",
+"atlasErr": 0.0165,
+"atlasWH": [
+256,
+96
+]
+},
+{
+"id": "I1_inn",
+"bytes": 72686,
+"json": 6812,
+"ground": 54073,
+"q": 85,
+"atlas": 11777,
+"atlasMode": "p256",
+"atlasErr": 0.0044,
+"atlasWH": [
+256,
+226
+]
+},
+{
+"id": "I1_item",
+"bytes": 57585,
+"json": 5365,
+"ground": 42862,
+"q": 85,
+"atlas": 9334,
+"atlasMode": "p256",
+"atlasErr": 0.0178,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "I1_kaihome",
+"bytes": 47238,
+"json": 5247,
+"ground": 30031,
+"q": 85,
+"atlas": 11936,
+"atlasMode": "p256",
+"atlasErr": 0.0106,
+"atlasWH": [
+256,
+232
+]
+},
+{
+"id": "I1_weapon",
+"bytes": 58473,
+"json": 5133,
+"ground": 43709,
+"q": 85,
+"atlas": 9607,
+"atlasMode": "p256",
+"atlasErr": 0.0121,
+"atlasWH": [
+256,
+114
+]
+},
+{
+"id": "I1_woodcutter",
+"bytes": 47251,
+"json": 5427,
+"ground": 31382,
+"q": 85,
+"atlas": 10418,
+"atlasMode": "p256",
+"atlasErr": 0.0035,
+"atlasWH": [
+256,
+212
+]
+},
+{
+"id": "I2_academy",
+"bytes": 89331,
+"json": 7688,
+"ground": 76330,
+"q": 85,
+"atlas": 5289,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+123
+]
+},
+{
+"id": "I2_armor",
+"bytes": 61083,
+"json": 5066,
+"ground": 49680,
+"q": 85,
+"atlas": 6313,
+"atlasMode": "p256",
+"atlasErr": 0.0047,
+"atlasWH": [
+256,
+143
+]
+},
+{
+"id": "I2_church",
+"bytes": 74803,
+"json": 5284,
+"ground": 65907,
+"q": 85,
+"atlas": 3588,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+256,
+140
+]
+},
+{
+"id": "I2_hassan",
+"bytes": 53622,
+"json": 4815,
+"ground": 41189,
+"q": 85,
+"atlas": 7594,
+"atlasMode": "p256",
+"atlasErr": 0.0025,
+"atlasWH": [
+256,
+124
+]
+},
+{
+"id": "I2_house1",
+"bytes": 89656,
+"json": 4540,
+"ground": 41057,
+"q": 85,
+"atlas": 44035,
+"atlasMode": "rgba",
+"atlasErr": 0.0411,
+"atlasWH": [
+256,
+191
+]
+},
+{
+"id": "I2_house2",
+"bytes": 75131,
+"json": 4341,
+"ground": 42309,
+"q": 85,
+"atlas": 28457,
+"atlasMode": "rgba",
+"atlasErr": 0.0319,
+"atlasWH": [
+256,
+123
+]
+},
+{
+"id": "I2_inn",
+"bytes": 87345,
+"json": 6999,
+"ground": 71818,
+"q": 85,
+"atlas": 8504,
+"atlasMode": "p256",
+"atlasErr": 0.0123,
+"atlasWH": [
+256,
+146
+]
+},
+{
+"id": "I2_item",
+"bytes": 90498,
+"json": 5417,
+"ground": 48636,
+"q": 85,
+"atlas": 36421,
+"atlasMode": "rgba",
+"atlasErr": 0.0249,
+"atlasWH": [
+256,
+117
+]
+},
+{
+"id": "I2_perihome",
+"bytes": 36477,
+"json": 3485,
+"ground": 28294,
+"q": 85,
+"atlas": 4674,
+"atlasMode": "p256",
+"atlasErr": 0.0051,
+"atlasWH": [
+256,
+107
+]
+},
+{
+"id": "I2_weapon",
+"bytes": 63562,
+"json": 5165,
+"ground": 49437,
+"q": 85,
+"atlas": 8936,
+"atlasMode": "p256",
+"atlasErr": 0.0183,
+"atlasWH": [
+256,
+113
+]
+},
+{
+"id": "I3_academy",
+"bytes": 74942,
+"json": 6628,
+"ground": 60917,
+"q": 85,
+"atlas": 7373,
+"atlasMode": "p256",
+"atlasErr": 0.0046,
+"atlasWH": [
+256,
+177
+]
+},
+{
+"id": "I3_armor",
+"bytes": 52844,
+"json": 5336,
+"ground": 41476,
+"q": 85,
+"atlas": 6008,
+"atlasMode": "p256",
+"atlasErr": 0.0028,
+"atlasWH": [
+256,
+139
+]
+},
+{
+"id": "I3_bolthome",
+"bytes": 49124,
+"json": 4959,
+"ground": 34894,
+"q": 85,
+"atlas": 9247,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I3_church",
+"bytes": 64142,
+"json": 5484,
+"ground": 54775,
+"q": 85,
+"atlas": 3859,
+"atlasMode": "p256",
+"atlasErr": 0.0015,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I3_forge",
+"bytes": 64141,
+"json": 7672,
+"ground": 45540,
+"q": 85,
+"atlas": 10905,
+"atlasMode": "p256",
+"atlasErr": 0.0066,
+"atlasWH": [
+256,
+239
+]
+},
+{
+"id": "I3_house1",
+"bytes": 53956,
+"json": 4403,
+"ground": 39642,
+"q": 85,
+"atlas": 9887,
+"atlasMode": "p256",
+"atlasErr": 0.0124,
+"atlasWH": [
+256,
+163
+]
+},
+{
+"id": "I3_house2",
+"bytes": 50678,
+"json": 4224,
+"ground": 38161,
+"q": 85,
+"atlas": 8269,
+"atlasMode": "p256",
+"atlasErr": 0.0027,
+"atlasWH": [
+256,
+156
+]
+},
+{
+"id": "I3_house3",
+"bytes": 53317,
+"json": 4240,
+"ground": 38445,
+"q": 85,
+"atlas": 10608,
+"atlasMode": "p256",
+"atlasErr": 0.012,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I3_house4",
+"bytes": 55386,
+"json": 4780,
+"ground": 39293,
+"q": 85,
+"atlas": 11289,
+"atlasMode": "p256",
+"atlasErr": 0.012,
+"atlasWH": [
+256,
+198
+]
+},
+{
+"id": "I3_house5",
+"bytes": 50286,
+"json": 4196,
+"ground": 38126,
+"q": 85,
+"atlas": 7940,
+"atlasMode": "p256",
+"atlasErr": 0.0028,
+"atlasWH": [
+256,
+157
+]
+},
+{
+"id": "I3_inn",
+"bytes": 79208,
+"json": 6890,
+"ground": 60063,
+"q": 85,
+"atlas": 12231,
+"atlasMode": "p256",
+"atlasErr": 0.0061,
+"atlasWH": [
+256,
+198
+]
+},
+{
+"id": "I3_item",
+"bytes": 54870,
+"json": 5377,
+"ground": 40812,
+"q": 85,
+"atlas": 8657,
+"atlasMode": "p256",
+"atlasErr": 0.0195,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "I3_manor",
+"bytes": 71930,
+"json": 5587,
+"ground": 51891,
+"q": 85,
+"atlas": 14428,
+"atlasMode": "p256",
+"atlasErr": 0.001,
+"atlasWH": [
+512,
+186
+]
+},
+{
+"id": "I3_office",
+"bytes": 46303,
+"json": 4612,
+"ground": 33609,
+"q": 85,
+"atlas": 8058,
+"atlasMode": "p256",
+"atlasErr": 0.0055,
+"atlasWH": [
+256,
+106
+]
+},
+{
+"id": "I3_tavern",
+"bytes": 68721,
+"json": 8407,
+"ground": 53414,
+"q": 85,
+"atlas": 6876,
+"atlasMode": "p256",
+"atlasErr": 0.0054,
+"atlasWH": [
+256,
+153
+]
+},
+{
+"id": "I3_weapon",
+"bytes": 55882,
+"json": 5356,
+"ground": 41960,
+"q": 85,
+"atlas": 8542,
+"atlasMode": "p256",
+"atlasErr": 0.0118,
+"atlasWH": [
+256,
+113
+]
+},
+{
+"id": "I4_academy",
+"bytes": 63784,
+"json": 6484,
+"ground": 52091,
+"q": 85,
+"atlas": 5185,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+114
+]
+},
+{
+"id": "I4_armor",
+"bytes": 49489,
+"json": 5079,
+"ground": 36294,
+"q": 85,
+"atlas": 8092,
+"atlasMode": "p256",
+"atlasErr": 0.0079,
+"atlasWH": [
+256,
+143
+]
+},
+{
+"id": "I4_church",
+"bytes": 53052,
+"json": 5481,
+"ground": 45326,
+"q": 85,
+"atlas": 2221,
+"atlasMode": "p256",
+"atlasErr": 0.0102,
+"atlasWH": [
+256,
+122
+]
+},
+{
+"id": "I4_clinic",
+"bytes": 57395,
+"json": 11337,
+"ground": 40249,
+"q": 85,
+"atlas": 5785,
+"atlasMode": "p256",
+"atlasErr": 0.0059,
+"atlasWH": [
+256,
+182
+]
+},
+{
+"id": "I4_fisher",
+"bytes": 31587,
+"json": 3840,
+"ground": 21475,
+"q": 85,
+"atlas": 6248,
+"atlasMode": "p256",
+"atlasErr": 0.002,
+"atlasWH": [
+256,
+150
+]
+},
+{
+"id": "I4_gord",
+"bytes": 54873,
+"json": 6240,
+"ground": 35367,
+"q": 85,
+"atlas": 13242,
+"atlasMode": "p256",
+"atlasErr": 0.0157,
+"atlasWH": [
+256,
+195
+]
+},
+{
+"id": "I4_house1",
+"bytes": 48062,
+"json": 4325,
+"ground": 34781,
+"q": 85,
+"atlas": 8932,
+"atlasMode": "p256",
+"atlasErr": 0.0038,
+"atlasWH": [
+256,
+188
+]
+},
+{
+"id": "I4_house2",
+"bytes": 49180,
+"json": 4264,
+"ground": 35095,
+"q": 85,
+"atlas": 9797,
+"atlasMode": "p256",
+"atlasErr": 0.0035,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I4_house3",
+"bytes": 49431,
+"json": 4005,
+"ground": 36533,
+"q": 85,
+"atlas": 8869,
+"atlasMode": "p256",
+"atlasErr": 0.0038,
+"atlasWH": [
+256,
+163
+]
+},
+{
+"id": "I4_house4",
+"bytes": 47944,
+"json": 4232,
+"ground": 34823,
+"q": 85,
+"atlas": 8865,
+"atlasMode": "p256",
+"atlasErr": 0.0036,
+"atlasWH": [
+256,
+156
+]
+},
+{
+"id": "I4_house5",
+"bytes": 48733,
+"json": 4159,
+"ground": 34783,
+"q": 85,
+"atlas": 9767,
+"atlasMode": "p256",
+"atlasErr": 0.0038,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I4_inn",
+"bytes": 72523,
+"json": 6927,
+"ground": 53339,
+"q": 85,
+"atlas": 12233,
+"atlasMode": "p256",
+"atlasErr": 0.007,
+"atlasWH": [
+256,
+198
+]
+},
+{
+"id": "I4_item",
+"bytes": 49741,
+"json": 5224,
+"ground": 35720,
+"q": 85,
+"atlas": 8773,
+"atlasMode": "p256",
+"atlasErr": 0.0162,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "I4_lunahome",
+"bytes": 83814,
+"json": 8267,
+"ground": 34887,
+"q": 85,
+"atlas": 40636,
+"atlasMode": "rgba",
+"atlasErr": 0.0228,
+"atlasWH": [
+256,
+206
+]
+},
+{
+"id": "I4_serahome",
+"bytes": 48284,
+"json": 6977,
+"ground": 34869,
+"q": 85,
+"atlas": 6414,
+"atlasMode": "p256",
+"atlasErr": 0.0014,
+"atlasWH": [
+256,
+153
+]
+},
+{
+"id": "I4_weapon",
+"bytes": 49728,
+"json": 5015,
+"ground": 36570,
+"q": 85,
+"atlas": 8119,
+"atlasMode": "p256",
+"atlasErr": 0.0109,
+"atlasWH": [
+256,
+114
+]
+},
+{
+"id": "I5_academy",
+"bytes": 71045,
+"json": 6605,
+"ground": 58325,
+"q": 85,
+"atlas": 6091,
+"atlasMode": "p256",
+"atlasErr": 0.0026,
+"atlasWH": [
+256,
+121
+]
+},
+{
+"id": "I5_armor",
+"bytes": 52264,
+"json": 5044,
+"ground": 40876,
+"q": 85,
+"atlas": 6320,
+"atlasMode": "p256",
+"atlasErr": 0.0026,
+"atlasWH": [
+256,
+141
+]
+},
+{
+"id": "I5_bakery",
+"bytes": 54360,
+"json": 6470,
+"ground": 38621,
+"q": 85,
+"atlas": 9245,
+"atlasMode": "p256",
+"atlasErr": 0.0051,
+"atlasWH": [
+256,
+176
+]
+},
+{
+"id": "I5_church",
+"bytes": 61334,
+"json": 5472,
+"ground": 51855,
+"q": 85,
+"atlas": 3983,
+"atlasMode": "p256",
+"atlasErr": 0.0013,
+"atlasWH": [
+256,
+153
+]
+},
+{
+"id": "I5_house1",
+"bytes": 46894,
+"json": 4139,
+"ground": 31547,
+"q": 85,
+"atlas": 11184,
+"atlasMode": "p256",
+"atlasErr": 0.004,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I5_house2",
+"bytes": 49298,
+"json": 4238,
+"ground": 34914,
+"q": 85,
+"atlas": 10122,
+"atlasMode": "p256",
+"atlasErr": 0.0026,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I5_house3",
+"bytes": 44622,
+"json": 4031,
+"ground": 31275,
+"q": 85,
+"atlas": 9292,
+"atlasMode": "p256",
+"atlasErr": 0.003,
+"atlasWH": [
+256,
+156
+]
+},
+{
+"id": "I5_house4",
+"bytes": 49126,
+"json": 4222,
+"ground": 33198,
+"q": 85,
+"atlas": 11682,
+"atlasMode": "p256",
+"atlasErr": 0.0044,
+"atlasWH": [
+256,
+164
+]
+},
+{
+"id": "I5_house5",
+"bytes": 45534,
+"json": 4138,
+"ground": 31719,
+"q": 85,
+"atlas": 9653,
+"atlasMode": "p256",
+"atlasErr": 0.0023,
+"atlasWH": [
+256,
+163
+]
+},
+{
+"id": "I5_house6",
+"bytes": 46762,
+"json": 3919,
+"ground": 32984,
+"q": 85,
+"atlas": 9835,
+"atlasMode": "p256",
+"atlasErr": 0.0037,
+"atlasWH": [
+256,
+163
+]
+},
+{
+"id": "I5_inn",
+"bytes": 78422,
+"json": 6591,
+"ground": 54942,
+"q": 85,
+"atlas": 16865,
+"atlasMode": "p256",
+"atlasErr": 0.0046,
+"atlasWH": [
+512,
+161
+]
+},
+{
+"id": "I5_item",
+"bytes": 53235,
+"json": 5228,
+"ground": 39618,
+"q": 85,
+"atlas": 8365,
+"atlasMode": "p256",
+"atlasErr": 0.018,
+"atlasWH": [
+256,
+96
+]
+},
+{
+"id": "I5_library",
+"bytes": 85521,
+"json": 11049,
+"ground": 69060,
+"q": 85,
+"atlas": 5388,
+"atlasMode": "p256",
+"atlasErr": 0.0017,
+"atlasWH": [
+256,
+146
+]
+},
+{
+"id": "I5_palace",
+"bytes": 62421,
+"json": 6887,
+"ground": 47584,
+"q": 85,
+"atlas": 7926,
+"atlasMode": "p256",
+"atlasErr": 0.0077,
+"atlasWH": [
+256,
+212
+]
+},
+{
+"id": "I5_weapon",
+"bytes": 54999,
+"json": 4961,
+"ground": 41156,
+"q": 85,
+"atlas": 8858,
+"atlasMode": "p256",
+"atlasErr": 0.012,
+"atlasWH": [
+256,
+114
+]
+},
+{
+"id": "I6_academy",
+"bytes": 82289,
+"json": 6267,
+"ground": 68796,
+"q": 85,
+"atlas": 7202,
+"atlasMode": "p256",
+"atlasErr": 0.0067,
+"atlasWH": [
+256,
+147
+]
+},
+{
+"id": "I6_armor",
+"bytes": 60194,
+"json": 5318,
+"ground": 47267,
+"q": 85,
+"atlas": 7585,
+"atlasMode": "p256",
+"atlasErr": 0.0042,
+"atlasWH": [
+256,
+161
+]
+},
+{
+"id": "I6_barracks1",
+"bytes": 55064,
+"json": 4398,
+"ground": 43695,
+"q": 85,
+"atlas": 6947,
+"atlasMode": "p256",
+"atlasErr": 0.0031,
+"atlasWH": [
+256,
+228
+]
+},
+{
+"id": "I6_barracks2",
+"bytes": 53863,
+"json": 4303,
+"ground": 43170,
+"q": 85,
+"atlas": 6366,
+"atlasMode": "p256",
+"atlasErr": 0.0027,
+"atlasWH": [
+256,
+228
+]
+},
+{
+"id": "I6_barracks3",
+"bytes": 57699,
+"json": 4741,
+"ground": 43394,
+"q": 85,
+"atlas": 9540,
+"atlasMode": "p256",
+"atlasErr": 0.0074,
+"atlasWH": [
+256,
+274
+]
+},
+{
+"id": "I6_church",
+"bytes": 72977,
+"json": 10106,
+"ground": 57593,
+"q": 85,
+"atlas": 5254,
+"atlasMode": "p256",
+"atlasErr": 0.0046,
+"atlasWH": [
+256,
+182
+]
+},
+{
+"id": "I6_granary",
+"bytes": 64119,
+"json": 6868,
+"ground": 48591,
+"q": 85,
+"atlas": 8636,
+"atlasMode": "p256",
+"atlasErr": 0.004,
+"atlasWH": [
+256,
+102
+]
+},
+{
+"id": "I6_house1",
+"bytes": 56789,
+"json": 4506,
+"ground": 44898,
+"q": 85,
+"atlas": 7361,
+"atlasMode": "p256",
+"atlasErr": 0.005,
+"atlasWH": [
+256,
+172
+]
+},
+{
+"id": "I6_hq",
+"bytes": 104050,
+"json": 9460,
+"ground": 83122,
+"q": 85,
+"atlas": 11444,
+"atlasMode": "p256",
+"atlasErr": 0.0083,
+"atlasWH": [
+256,
+222
+]
+},
+{
+"id": "I6_inn",
+"bytes": 85525,
+"json": 6596,
+"ground": 69946,
+"q": 85,
+"atlas": 8959,
+"atlasMode": "p256",
+"atlasErr": 0.0033,
+"atlasWH": [
+256,
+200
+]
+},
+{
+"id": "I6_item",
+"bytes": 62205,
+"json": 5535,
+"ground": 47346,
+"q": 85,
+"atlas": 9300,
+"atlasMode": "p256",
+"atlasErr": 0.0192,
+"atlasWH": [
+256,
+118
+]
+},
+{
+"id": "I6_tobias",
+"bytes": 51771,
+"json": 5158,
+"ground": 40095,
+"q": 85,
+"atlas": 6494,
+"atlasMode": "p256",
+"atlasErr": 0.0049,
+"atlasWH": [
+256,
+180
+]
+},
+{
+"id": "I6_weapon",
+"bytes": 63300,
+"json": 5343,
+"ground": 47442,
+"q": 85,
+"atlas": 10491,
+"atlasMode": "p256",
+"atlasErr": 0.0125,
+"atlasWH": [
+256,
+115
+]
+},
+{
+"id": "I7_academy",
+"bytes": 64225,
+"json": 7447,
+"ground": 51904,
+"q": 85,
+"atlas": 4850,
+"atlasMode": "p256",
+"atlasErr": 0.002,
+"atlasWH": [
+256,
+123
+]
+},
+{
+"id": "I7_armor",
+"bytes": 45607,
+"json": 5638,
+"ground": 33481,
+"q": 85,
+"atlas": 6464,
+"atlasMode": "p256",
+"atlasErr": 0.002,
+"atlasWH": [
+256,
+167
+]
+},
+{
+"id": "I7_church",
+"bytes": 53491,
+"json": 5476,
+"ground": 42601,
+"q": 85,
+"atlas": 5390,
+"atlasMode": "p256",
+"atlasErr": 0.0016,
+"atlasWH": [
+256,
+173
+]
+},
+{
+"id": "I7_house1",
+"bytes": 39172,
+"json": 4049,
+"ground": 27413,
+"q": 85,
+"atlas": 7686,
+"atlasMode": "p256",
+"atlasErr": 0.0096,
+"atlasWH": [
+256,
+209
+]
+},
+{
+"id": "I7_house2",
+"bytes": 41440,
+"json": 4080,
+"ground": 27730,
+"q": 85,
+"atlas": 9606,
+"atlasMode": "p256",
+"atlasErr": 0.0108,
+"atlasWH": [
+256,
+209
+]
+},
+{
+"id": "I7_house3",
+"bytes": 39930,
+"json": 4221,
+"ground": 28554,
+"q": 85,
+"atlas": 7131,
+"atlasMode": "p256",
+"atlasErr": 0.0098,
+"atlasWH": [
+256,
+185
+]
+},
+{
+"id": "I7_house4",
+"bytes": 40070,
+"json": 4715,
+"ground": 27594,
+"q": 85,
+"atlas": 7737,
+"atlasMode": "p256",
+"atlasErr": 0.0091,
+"atlasWH": [
+256,
+209
+]
+},
+{
+"id": "I7_inn",
+"bytes": 60311,
+"json": 6426,
+"ground": 46355,
+"q": 85,
+"atlas": 7506,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+209
+]
+},
+{
+"id": "I7_item",
+"bytes": 47911,
+"json": 5744,
+"ground": 32474,
+"q": 85,
+"atlas": 9669,
+"atlasMode": "p256",
+"atlasErr": 0.0128,
+"atlasWH": [
+256,
+147
+]
+},
+{
+"id": "I7_johanhome",
+"bytes": 40235,
+"json": 6317,
+"ground": 27391,
+"q": 85,
+"atlas": 6503,
+"atlasMode": "p256",
+"atlasErr": 0.0032,
+"atlasWH": [
+256,
+171
+]
+},
+{
+"id": "I7_weapon",
+"bytes": 48280,
+"json": 5531,
+"ground": 33527,
+"q": 85,
+"atlas": 9198,
+"atlasMode": "p256",
+"atlasErr": 0.0085,
+"atlasWH": [
+256,
+173
+]
+},
+{
+"id": "K0",
+"bytes": 372000,
+"json": 15917,
+"ground": 335903,
+"q": 85,
+"atlas": 20156,
+"atlasMode": "rgba",
+"atlasErr": 0.0668,
+"atlasWH": [
+256,
+64
+]
+},
+{
 "id": "K1",
-"bytes": 323651,
-"json": 10269,
+"bytes": 323648,
+"json": 10266,
 "ground": 289646,
 "q": 85,
 "atlas": 23712,
@@ -29,8 +2255,8 @@
 },
 {
 "id": "K3",
-"bytes": 360767,
-"json": 12082,
+"bytes": 360783,
+"json": 12098,
 "ground": 295177,
 "q": 85,
 "atlas": 53484,
@@ -39,6 +2265,174 @@
 "atlasWH": [
 256,
 263
+]
+},
+{
+"id": "T0",
+"bytes": 1302974,
+"json": 78859,
+"ground": 1126915,
+"q": 85,
+"atlas": 97176,
+"atlasMode": "p256",
+"atlasErr": 0.0143,
+"atlasWH": [
+4096,
+698
+]
+},
+{
+"id": "T1",
+"bytes": 1276717,
+"json": 93466,
+"ground": 1010086,
+"q": 85,
+"atlas": 173141,
+"atlasMode": "p256",
+"atlasErr": 0.0091,
+"atlasWH": [
+2048,
+847
+]
+},
+{
+"id": "T2",
+"bytes": 1169605,
+"json": 58965,
+"ground": 765247,
+"q": 85,
+"atlas": 345369,
+"atlasMode": "rgba",
+"atlasErr": 0.0213,
+"atlasWH": [
+2048,
+689
+]
+},
+{
+"id": "T3",
+"bytes": 954519,
+"json": 107029,
+"ground": 766729,
+"q": 85,
+"atlas": 80737,
+"atlasMode": "p256",
+"atlasErr": 0.0034,
+"atlasWH": [
+2048,
+1041
+]
+},
+{
+"id": "T4",
+"bytes": 1045226,
+"json": 65964,
+"ground": 827663,
+"q": 85,
+"atlas": 151575,
+"atlasMode": "p256",
+"atlasErr": 0.01,
+"atlasWH": [
+2048,
+826
+]
+},
+{
+"id": "T5",
+"bytes": 689767,
+"json": 64158,
+"ground": 494489,
+"q": 85,
+"atlas": 131096,
+"atlasMode": "p256",
+"atlasErr": 0.0072,
+"atlasWH": [
+4096,
+759
+]
+},
+{
+"id": "T6",
+"bytes": 1153135,
+"json": 47804,
+"ground": 1017783,
+"q": 85,
+"atlas": 87524,
+"atlasMode": "p256",
+"atlasErr": 0.004,
+"atlasWH": [
+4096,
+825
+]
+},
+{
+"id": "T7",
+"bytes": 912253,
+"json": 72924,
+"ground": 766236,
+"q": 85,
+"atlas": 73069,
+"atlasMode": "p256",
+"atlasErr": 0.0112,
+"atlasWH": [
+2048,
+738
+]
+},
+{
+"id": "U0",
+"bytes": 240807,
+"json": 13956,
+"ground": 223166,
+"q": 85,
+"atlas": 3661,
+"atlasMode": "p256",
+"atlasErr": 0.0014,
+"atlasWH": [
+256,
+116
+]
+},
+{
+"id": "U1",
+"bytes": 274811,
+"json": 19048,
+"ground": 254449,
+"q": 85,
+"atlas": 1290,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+44
+]
+},
+{
+"id": "U2",
+"bytes": 311429,
+"json": 21980,
+"ground": 287971,
+"q": 85,
+"atlas": 1454,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+70
+]
+},
+{
+"id": "U3",
+"bytes": 269786,
+"json": 14197,
+"ground": 254257,
+"q": 85,
+"atlas": 1308,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+102
 ]
 },
 {
@@ -53,6 +2447,20 @@
 "atlasWH": [
 256,
 88
+]
+},
+{
+"id": "U5",
+"bytes": 170227,
+"json": 12893,
+"ground": 155961,
+"q": 85,
+"atlas": 1349,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+70
 ]
 }
 ]

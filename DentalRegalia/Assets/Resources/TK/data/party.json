@@ -1454,7 +1454,7 @@
    "hero"
   ],
   "heroLevel": 1,
-  "note": "state.js newGame()。仲間の加入時レベル = max(lvMin, round(平均Lv-1))"
+  "note": "state.js newGame()"
  },
  "expTable": [
   0,

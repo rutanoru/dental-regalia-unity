@@ -98,7 +98,10 @@ namespace DentalRegalia.Battle
         public bool Kid, Ura;
         public int UraFloor = -1;
         public BattlebackInfo Back;
+        /// <summary>TK battle() の o.bgm || (boss ? 'boss' : 'battle')。音担当(AudioDirector)向け</summary>
+        public string Bgm = BgmBattle;
         public string Error;
+        public const string BgmBattle = "battle", BgmBoss = "boss", BgmDemon = "03_Battle_Against_the_Demon.mp3";
     }
 
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
@@ -163,16 +166,35 @@ namespace DentalRegalia.Battle
         /// troopId から 群れを 作る。names(EncounterRequest.enemies)が あれば そちらを 優先。
         /// kidFlag は TK の S.flags.kid(序章の間は region でも 森の 群れ)。dungeon は 今の マップが ダンジョンか。
         /// </summary>
-        public static TroopResult Make(BattleData D, BattleParty party, string troopId, string[] names, bool kidFlag, bool dungeon, string diff, IBattleRandom R)
+        /// <param name="fall">TK の S.flags.fall &amp;&amp; !S.flags.clear(世界が 蝕まれている 間。地方0〜6の フィールドは 荒野の 背景)</param>
+        public static TroopResult Make(BattleData D, BattleParty party, string troopId, string[] names, bool kidFlag, bool dungeon, string diff, IBattleRandom R, bool fall = false)
         {
             var res = new TroopResult();
             troopId = (troopId ?? "").Trim();
+            bool named = names != null && names.Any(x => !string.IsNullOrEmpty(x));
             int n;
-            if (troopId.StartsWith("boss") && int.TryParse(troopId.Substring(4), out n))
+            if (troopId == "vice")
+            {
+                // nakama.js 538: battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3, bgm: '03_Battle_Against_the_Demon.mp3' })
+                res.Boss = true; res.Region = 3; res.Bgm = TroopResult.BgmDemon;
+                if (D.Extra.TryGetValue("vice", out var vx)) res.Troop.Add(BattleSystem.MkEnemy(D, vx, 7, diff));
+                else res.Error = "bosses.json の extra.vice が ない";
+                res.Back = BackFor(3, dungeon, fall);
+            }
+            else if (troopId == "kid:crow")
+            {
+                // kinri_story.js 720: battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })。禁裏の森(CUR.kin)なので 背景は forest
+                res.Boss = true; res.Kid = true; res.Region = 0; res.Bgm = TroopResult.BgmBoss;
+                if (D.Extra.TryGetValue("kidCrow", out var cr)) res.Troop.Add(BattleSystem.MkEnemy(D, cr, 0, diff));
+                else res.Error = "bosses.json の extra.kidCrow が ない";
+                res.Back = new BattlebackInfo { Name = "nbb_forest" };
+            }
+            else if (troopId.StartsWith("boss") && int.TryParse(troopId.Substring(4), out n))
             {
                 if (n < 0 || n >= D.Bosses.Count) { res.Error = "ボスの 番号が ない: " + troopId; n = Math.Max(0, Math.Min(D.Bosses.Count - 1, n)); }
                 int r = BossRegion(n);
                 res.Boss = true; res.BossIndex = n; res.Region = r;
+                res.Bgm = n >= 8 ? TroopResult.BgmDemon : TroopResult.BgmBoss;   // main.js 298(r===9)/ 428・432
                 res.Troop.Add(BattleSystem.MkEnemy(D, D.Bosses[n], r, diff));
                 res.Back = n == 9 ? new BattlebackInfo { Name = "nbb_throne", Dark = true }
                          : n == 8 ? new BattlebackInfo { Name = "nbb_throne" }
@@ -192,7 +214,7 @@ namespace DentalRegalia.Battle
                 }
                 else if (U.Boss.TryGetValue(key, out var b))
                 {
-                    res.Boss = true; res.UraFloor = U.BossFloor.TryGetValue(key, out var bf) ? bf : Math.Max(0, U.FloorBg.Count - 1);
+                    res.Boss = true; res.Bgm = TroopResult.BgmDemon; res.UraFloor = U.BossFloor.TryGetValue(key, out var bf) ? bf : Math.Max(0, U.FloorBg.Count - 1);
                     res.Troop.Add(BattleSystem.MkEnemy(D, b, 0, diff));
                 }
                 else { res.Error = "裏の 群れが ない: " + key; res.Troop = BattleSystem.MakeTroop(D, party, 8, R, diff); }
@@ -212,8 +234,9 @@ namespace DentalRegalia.Battle
                 if (troopId.StartsWith("region") && !int.TryParse(troopId.Substring(6), out r)) { res.Error = "地方の 番号が 読めない: " + troopId; r = 0; }
                 else if (!troopId.StartsWith("region") && troopId.Length > 0) res.Error = "知らない troopId: " + troopId;
                 res.Region = r;
-                res.Troop = BattleSystem.MakeTroop(D, party, r, R, diff);
-                res.Back = BackFor(r, dungeon);
+                // 名前だけの 依頼(npc2.js 150 マーシャを 助ける 戦闘など:battle(troop, { r: 0 }))は 群れを 作らない
+                if (!(named && troopId.Length == 0)) res.Troop = BattleSystem.MakeTroop(D, party, r, R, diff);
+                res.Back = BackFor(r, dungeon, fall);
             }
             // 名前で 指定された 敵(EncounterRequest.enemies)
             if (names != null && names.Length > 0)
@@ -224,7 +247,7 @@ namespace DentalRegalia.Battle
                     var def = D.FindMonster(nm) ?? (UraData.Load().Mon.TryGetValue(nm ?? "", out var um) ? um : null);
                     if (def == null) { Debug.LogWarning("[Battle] 敵が 見つからない: " + nm); continue; }
                     list.Add(BattleSystem.MkEnemy(D, def, res.Region, diff));
-                    if (def.Boss) res.Boss = true;
+                    if (def.Boss) { res.Boss = true; if (res.Bgm == TroopResult.BgmBattle) res.Bgm = TroopResult.BgmBoss; }
                 }
                 if (list.Count > 0) res.Troop = list;
             }
@@ -232,13 +255,22 @@ namespace DentalRegalia.Battle
         }
 
         /// <summary>mvassets.js 140-158 nbbKey(ふつうの 戦闘)→ 書き出された 背景の 名前</summary>
-        public static BattlebackInfo BackFor(int r, bool dungeon)
+        public static BattlebackInfo BackFor(int r, bool dungeon, bool fall = false)
         {
             int rr = Math.Max(0, Math.Min(9, r));
+            // mvassets.js 113 / 156:蝕まれた 世界(fall で まだ clear 前)は 地方0〜6の フィールドが 荒野(field_r_fall)
+            if (!dungeon && fall && rr <= 6) return new BattlebackInfo { Name = "field_" + rr + "_fall" };
             return new BattlebackInfo { Name = (dungeon ? "dungeon_" : "field_") + rr };
         }
 
         /// <summary>EncounterRequest.battleback の 解釈("field_3" / "dungeon_8" / "nbb_hall" / "3")。読めなければ null</summary>
+        /// <summary>依頼の 背景名が "field_0".."field_6" で 世界が 蝕まれている 間なら "_fall" を 付ける</summary>
+        public static string FallName(string bb, bool fall)
+        {
+            if (!fall || bb == null || !bb.StartsWith("field_") || bb.EndsWith("_fall")) return bb;
+            return int.TryParse(bb.Substring(6), out int r) && r >= 0 && r <= 6 ? bb + "_fall" : bb;
+        }
+
         public static string ParseBattleback(string s, out bool numeric, out int region)
         {
             numeric = false; region = 0;

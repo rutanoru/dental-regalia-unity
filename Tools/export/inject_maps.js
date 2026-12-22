@@ -156,6 +156,31 @@
         per[k].recs[sk.label] = t.rec;
       }
     }
+    // 旗で出る出来事(cond)の 旗名。TK の cond が「旗が立っていれば」の形のときだけ分かる(仕掛けの dgOn などは null)
+    const condFlag = (e) => { if (!e.cond) return null; const t = e.cond.toString(); let m;
+      if ((m = /FL\(\)\.(\w+)|S\.flags\.(\w+)/.exec(t))) return m[1] || m[2];
+      if (/S\.flags\['boss' \+ r\]/.test(t)) return 'boss' + M.r; return null; };
+    // 最後の段階で cond が偽のため出ていない出来事は、その旗を立てた状態でもう一度記録する(クリア後の出口の魔法陣など)
+    const flagPass = {};
+    { const last = stepKeys[stepKeys.length - 1];
+      useState(last.snap); if (last.step != null) S.step = last.step; setMap(id, 0, 0, 'down');
+      const flags = new Set(); for (const e of EVS) { if (e.gone || e.temp || !e.cond) continue; let ok = false; try { ok = !!e.cond(); } catch (x) { } if (!ok) { const fl = condFlag(e); if (fl) flags.add(fl); } }
+      if (window.EXPM_TRACE) console.warn('flagpass ' + id + ' ' + [...flags].join(','));
+      for (const fl of flags) {
+        useState(last.snap); if (last.step != null) S.step = last.step; S.flags[fl] = true; setMap(id, 0, 0, 'down');
+        const m = CUR, list = EVS.slice(), seen = new Set();
+        for (const e of list) {
+          if (e.gone || e.temp) continue;
+          if (e.cond) { let ok = false; try { ok = !!e.cond(); } catch (x) { } if (!ok) continue; }
+          const k = keyOf(e); seen.add(k);
+          if (per[k] && per[k].recs[last.label]) continue; // 旗が無くても 出ている
+          if (!per[k]) { per[k] = { e, recs: {} }; order.push(k); }
+          per[k].recs['flag:' + fl] = await recordEvent(e); per[k].flag = fl; flagPass[fl] = (flagPass[fl] || 0) + 1;
+          EVS = list; CUR = m;
+        }
+        for (const k of order) if (per[k].recs[last.label] && !per[k].e.tileKind && !seen.has(k)) per[k].hideFlag = fl; // 旗が立つと 消える(倒したボスなど)
+      }
+    }
     const events = order.map(k => {
       const p = per[k], e = p.e, s = e.spr || null;
       const ev = { x: e.x, y: e.y, dir: e.dir || null, block: e.tileKind ? false : e.block !== false };
@@ -163,7 +188,7 @@
       else if (s && s.type === 'chest') ev.kind = 'chest'; else if (s && s.type === 'barrier') ev.kind = 'barrier'; else if (e.boss) ev.kind = 'boss';
       else if (s && s.type === 'glow') ev.kind = 'circle'; else if (e.npc) ev.kind = 'npc'; else if (!s && (e.act || e.touch)) ev.kind = 'examine'; else ev.kind = 'other';
       ev.npc = !!e.npc;
-      if (e.wander) ev.wander = true; if (e.stroll) { ev.stroll = true; ev.range = e.range; } if (e.fixDir) ev.fixDir = true; if (e.qid) ev.qid = e.qid; if (e.cond) ev.conditional = true;
+      if (e.wander) ev.wander = true; if (e.stroll) { ev.stroll = true; ev.range = e.range; } if (e.fixDir) ev.fixDir = true; if (e.qid) ev.qid = e.qid; if (e.cond || p.flag) { ev.conditional = true; const fl = p.flag || condFlag(e); if (fl) ev.cond = { flag: fl }; } if (p.hideFlag) ev.hideWhen = { flag: p.hideFlag };
       if (e.tileKind || (e.touch && !e.act)) ev.onTouch = true; else if (e.touch) ev.alsoOnTouch = true;
       if (e.z != null) ev.z = e.z; if (e.alpha != null) ev.alpha = e.alpha;
       if (s) ev.spr = R.clone(s);
@@ -171,10 +196,11 @@
       return ev;
     });
     const recs = order.map(k => stepKeys.map(sk => per[k].recs[sk.label] || null));
+    const flagRecs = order.map(k => per[k].flag ? per[k].recs['flag:' + per[k].flag] : null);
     return { id: M.id, name: M.name, kind: M.kind, role: M.role || M.type || null, r: M.r, w: M.w, h: M.h, ts: TSZ, pass, bgm: M.bgm || null, bgs: M.bgs || null,
       encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? 22 : 30, formula: 'max(6, round(randInt(base*0.6, base*1.4) / OPT.enc))' } : null,
       tiles: M.t.slice(), objects, lights, err: Rn.err, groundPNG, atlasPNG, atlasW: P.canvas.width, atlasH: P.canvas.height,
-      events, recs,
+      events, recs, flagRecs,
       innFront: M.kind === 'town' ? (() => { const a = TA(M.r, 'innFront', 4, 5 + TOWN_OY(M.r)); return { x: a[0], y: a[1] }; })() : null,
       extra: { town: M.town || null, dun: M.dun || null, tower: M.tower || null, castle: M.castle ? { x: M.castle.x, y: M.castle.y, w: M.castle.w, h: M.castle.h } : null, up: M.up || null, down: M.down || null, bossAt: M.bossAt || null, exitAt: M.exitAt || null, entry: M.entry || null, exit: M.exit || null, floors: M.kind === 'dungeon' && !M.ura && !M.kin ? dunFloors(M.r) : null, f: M.f != null ? M.f : null, ura: !!M.ura, kin: !!M.kin }
     };

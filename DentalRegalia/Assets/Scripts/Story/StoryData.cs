@@ -60,6 +60,16 @@ namespace DentalRegalia.Story
         public static string Goal(int step) => (string)(Root["steps"] as JArray)?[Mathf.Clamp(step, 0, 18)]?["goal"] ?? "";
         public static string Synopsis(int step) => (string)(Root["synopsis"] as JArray)?[Mathf.Clamp(step, 0, 18)] ?? "";
 
+        /// <summary>仲間の 魔物の もとの 名前(id → 名前)。</summary>
+        public static System.Collections.Generic.Dictionary<string, string> NkNames
+        {
+            get
+            {
+                var d = new System.Collections.Generic.Dictionary<string, string>();
+                if (Root["nkNames"] is JObject o) foreach (var q in o.Properties()) d[q.Name] = (string)q.Value;
+                return d;
+            }
+        }
         public static string Text(string key) => (string)Root["texts"]?[key]?["text"];
     }
 }

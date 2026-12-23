@@ -34,6 +34,7 @@ namespace DentalRegalia.World.Tests
             if (p == null) return;
             if (p.Ground != null) UnityEngine.Object.DestroyImmediate(p.Ground);
             if (p.Atlas != null) UnityEngine.Object.DestroyImmediate(p.Atlas);
+            foreach (var t in p.Extra.Values) if (t != null) UnityEngine.Object.DestroyImmediate(t);
         }
 
         [Test]

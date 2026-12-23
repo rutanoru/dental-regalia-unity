@@ -15,8 +15,10 @@ public class ProbeBridge : MonoBehaviour
     static void Boot()
     {
         if (Application.absoluteURL == null || Application.absoluteURL.IndexOf("#probe", StringComparison.Ordinal) < 0) return;
-        var go = new GameObject("Probe"); DontDestroyOnLoad(go); go.AddComponent<ProbeBridge>();
+        var go = new GameObject("Probe"); DontDestroyOnLoad(go); go.AddComponent<ProbeBridge>(); s_auto = go.AddComponent<ProbeAutoplay>();
     }
+
+    static ProbeAutoplay s_auto;
 
     public void Cmd(string line)
     {
@@ -44,11 +46,14 @@ public class ProbeBridge : MonoBehaviour
             case "load": return "load " + GameFlow.ContinueGame(I(a, 1, 0));
             case "enc": if (w != null) w.encountersEnabled = a[1] == "1"; return "enc";
             case "speed": Time.timeScale = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); return "speed " + Time.timeScale;
+            case "go": s_auto.Go(I(a, 1, 0), I(a, 2, 0)); return "go";
+            case "auto": s_auto.Mash = a[1] == "1"; return "auto";
+            case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
             case "tap": WorldInput.PressPadConfirm(); return "tap";
             case "state":
                 var b = new StringBuilder();
                 b.Append("scene=").Append(SceneManager.GetActiveScene().name).Append(" map=").Append(s.mapId).Append(" pos=").Append(s.x).Append(',').Append(s.y)
-                 .Append(" step=").Append(s.step).Append(" busy=").Append(w != null && w.Busy).Append(" trans=").Append(GameFlow.IsTransitioning)
+                 .Append(" step=").Append(s.step).Append(" busy=").Append(w != null && w.Busy).Append(" walk=").Append(s_auto.Walk).Append(" cell=").Append(w != null && w.player != null ? w.player.Cell.x + "," + w.player.Cell.y : "-").Append(" cur=").Append(w != null && w.Current != null ? w.Current.id : "-").Append(" trans=").Append(GameFlow.IsTransitioning)
                  .Append(" beaten=").Append(string.Join(",", s.beatenBosses)).Append(" flags=").Append(string.Join(",", s.flags));
                 return b.ToString();
         }

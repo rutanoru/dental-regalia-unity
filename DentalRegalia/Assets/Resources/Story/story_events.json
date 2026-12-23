@@ -273,6 +273,26 @@
   "蝕神カリオストロ",
   "虚無の王ゼロ"
  ],
+ "nkNames": {
+  "puru": "プルル",
+  "yata": "ヤタ",
+  "grin": "グリン",
+  "pokkle": "ポックル",
+  "iwao": "イワオ",
+  "kohaku": "コハク",
+  "ciel": "シエル",
+  "lux": "ルクス"
+ },
+ "nkRace": {
+  "puru": "スライム",
+  "yata": "渡りガラス",
+  "grin": "ゴブリン",
+  "pokkle": "ポックル族",
+  "iwao": "ゴーレム",
+  "kohaku": "ベビードラゴン",
+  "ciel": "ゴースト",
+  "lux": "亡霊騎士"
+ },
  "texts": {
   "barrier0": {
    "text": "黒い結界が 道をふさいでいる。\n……聖冠を取り戻せば、消えるかもしれない。",
@@ -890,6 +910,366 @@
     "ura_clear"
    ],
    "src": "nakama.js:2998 (U5 exitAt 18,16 は TK getMap(\"U5\") の 実行時の 値)"
+  },
+  {
+   "script": "nk_puru_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_puru",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D0_0",
+   "x": 26,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_puru_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_puru",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D0_0",
+   "x": 26,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_puru_new",
+   "notFlags": [
+    "nkBack_puru",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D0_0",
+   "x": 26,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_yata_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_yata",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D5_3",
+   "x": 29,
+   "y": 22,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_yata_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_yata",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D5_3",
+   "x": 29,
+   "y": 22,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_yata_new",
+   "notFlags": [
+    "nkBack_yata",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D5_3",
+   "x": 29,
+   "y": 22,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_grin_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_grin",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D4_2",
+   "x": 23,
+   "y": 3,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_grin_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_grin",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D4_2",
+   "x": 23,
+   "y": 3,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_grin_new",
+   "notFlags": [
+    "nkBack_grin",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D4_2",
+   "x": 23,
+   "y": 3,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_pokkle_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_pokkle",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D1_1",
+   "x": 6,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_pokkle_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_pokkle",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D1_1",
+   "x": 6,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_pokkle_new",
+   "notFlags": [
+    "nkBack_pokkle",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D1_1",
+   "x": 6,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_iwao_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_iwao",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D6_3",
+   "x": 26,
+   "y": 18,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_iwao_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_iwao",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D6_3",
+   "x": 26,
+   "y": 18,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_iwao_new",
+   "notFlags": [
+    "nkBack_iwao",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D6_3",
+   "x": 26,
+   "y": 18,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_kohaku_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_kohaku",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D3_2",
+   "x": 11,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_kohaku_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_kohaku",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D3_2",
+   "x": 11,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_kohaku_new",
+   "notFlags": [
+    "nkBack_kohaku",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D3_2",
+   "x": 11,
+   "y": 13,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_ciel_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_ciel",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D2_1",
+   "x": 17,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_ciel_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_ciel",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D2_1",
+   "x": 17,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_ciel_new",
+   "notFlags": [
+    "nkBack_ciel",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D2_1",
+   "x": 17,
+   "y": 17,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_lux_memganz",
+   "flags": [
+    "nkMem"
+   ],
+   "party": [
+    "ganz"
+   ],
+   "notFlags": [
+    "nkBack_lux",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D7_4",
+   "x": 29,
+   "y": 19,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_lux_mem",
+   "flags": [
+    "nkMem"
+   ],
+   "notFlags": [
+    "nkBack_lux",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D7_4",
+   "x": 29,
+   "y": 19,
+   "src": "nakama.js:298 / nk_data.js:543"
+  },
+  {
+   "script": "nk_lux_new",
+   "notFlags": [
+    "nkBack_lux",
+    "kid"
+   ],
+   "on": "event",
+   "map": "D7_4",
+   "x": 29,
+   "y": 19,
+   "src": "nakama.js:298 / nk_data.js:543"
   },
   {
    "script": "kid_puru",
@@ -11791,6 +12171,2806 @@
     },
     {
      "op": "heal"
+    }
+   ]
+  },
+  "nk_puru_new": {
+   "id": "nk_puru_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "puru"
+    ],
+    "lv": 5,
+    "eq": {
+     "w": "tweezer",
+     "s": "mask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_puru"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "洞窟の 奥から、ぶよぶよと 黒い かたまりが 這い出してきた。\n……赤い 目が、ふたつ。"
+    },
+    {
+     "op": "say",
+     "t": "闇の スライム「……ぷ……る……。\nくらい……さむい……ぜんぶ、とかして やる……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:puru",
+     "enemies": [
+      "闇の プルル"
+     ],
+     "r": 0,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い もやが 晴れていく。\n中から、水色の 小さな スライムが ころりと 転がり出た。"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……ぷる? ……ここ、どこ……?」"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……きみの 光、あったかいね。\n……なんだか、ずっと 前から 知ってる 気がする。」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「ボク、プルル! ねえ、いっしょに 旅しても いい?」"
+    },
+    {
+     "op": "join",
+     "id": "puru",
+     "lv": 5,
+     "gotLv": 5
+    },
+    {
+     "op": "nkEq",
+     "id": "puru",
+     "eq": {
+      "w": "tweezer",
+      "s": "mask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "プルルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_puru",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_puru_mem": {
+   "id": "nk_puru_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "puru"
+    ],
+    "lv": 5,
+    "eq": {
+     "w": "tweezer",
+     "s": "mask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_puru"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "洞窟の 奥から、ぶよぶよと 黒い かたまりが 這い出してきた。\n……赤い 目が、ふたつ。"
+    },
+    {
+     "op": "say",
+     "t": "闇の スライム「……ぷ……る……。\nくらい……さむい……ぜんぶ、とかして やる……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:puru",
+     "enemies": [
+      "闇の プルル"
+     ],
+     "r": 0,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い もやが 晴れていく。\n中から、水色の 小さな スライムが ころりと 転がり出た。"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……ぷる? ……ここ、どこ……?」"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……その 白い 光……その 金色の 髪……。」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「{H}!? {H}でしょ! ボクだよ、プルル!\nずっと……ずっと、まっくらな ところに いたんだ……!」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「かばん……まだ ある。よかった……。\nねえ、また いっしょに 旅しても いい? 今度こそ、世界じゅう!」"
+    },
+    {
+     "op": "join",
+     "id": "puru",
+     "lv": 5,
+     "gotLv": 5
+    },
+    {
+     "op": "nkEq",
+     "id": "puru",
+     "eq": {
+      "w": "tweezer",
+      "s": "mask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "プルルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_puru",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_puru_memganz": {
+   "id": "nk_puru_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "puru"
+    ],
+    "lv": 8,
+    "eq": {
+     "w": "tweezer",
+     "s": "mask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_puru"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "洞窟の 奥から、ぶよぶよと 黒い かたまりが 這い出してきた。\n……赤い 目が、ふたつ。"
+    },
+    {
+     "op": "say",
+     "t": "闇の スライム「……ぷ……る……。\nくらい……さむい……ぜんぶ、とかして やる……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:puru",
+     "enemies": [
+      "闇の プルル"
+     ],
+     "r": 0,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い もやが 晴れていく。\n中から、水色の 小さな スライムが ころりと 転がり出た。"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……ぷる? ……ここ、どこ……?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「プルル! おまえ、生きてたのか!」"
+    },
+    {
+     "op": "say",
+     "t": "水色の スライム「……その 白い 光……その 金色の 髪……。」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「{H}!? {H}でしょ! ボクだよ、プルル!\nずっと……ずっと、まっくらな ところに いたんだ……!」"
+    },
+    {
+     "op": "say",
+     "t": "プルル「かばん……まだ ある。よかった……。\nねえ、また いっしょに 旅しても いい? 今度こそ、世界じゅう!」"
+    },
+    {
+     "op": "join",
+     "id": "puru",
+     "lv": 5,
+     "gotLv": 8
+    },
+    {
+     "op": "nkEq",
+     "id": "puru",
+     "eq": {
+      "w": "tweezer",
+      "s": "mask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "プルルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_puru",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_yata_new": {
+   "id": "nk_yata_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "yata"
+    ],
+    "lv": 35,
+    "eq": {
+     "w": "assassinD",
+     "s": "fshield",
+     "h": "loupe",
+     "a": "ninjaGarb"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_yata"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "大聖堂の 凍てつく 梁の 上から、黒い 羽が 舞い落ちてきた。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ヤタ「カァ……カァ……。\n……空なんか、もう どこにも ねえ。ぜんぶ 闇だ……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:yata",
+     "enemies": [
+      "闇の ヤタ"
+     ],
+     "r": 5,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 羽が 抜け落ち、青い スカーフが ひらりと のぞいた。"
+    },
+    {
+     "op": "say",
+     "t": "青い スカーフの カラス「……カァ。……ひでえ 夢を 見てたぜ。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「カァ。……助かったぜ。オレは ヤタ。\n借りは 返す 主義でな。しばらく つきあってやるよ。」"
+    },
+    {
+     "op": "join",
+     "id": "yata",
+     "lv": 35,
+     "gotLv": 35
+    },
+    {
+     "op": "nkEq",
+     "id": "yata",
+     "eq": {
+      "w": "assassinD",
+      "s": "fshield",
+      "h": "loupe",
+      "a": "ninjaGarb"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ヤタが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_yata",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_yata_mem": {
+   "id": "nk_yata_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "yata"
+    ],
+    "lv": 35,
+    "eq": {
+     "w": "assassinD",
+     "s": "fshield",
+     "h": "loupe",
+     "a": "ninjaGarb"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_yata"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "大聖堂の 凍てつく 梁の 上から、黒い 羽が 舞い落ちてきた。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ヤタ「カァ……カァ……。\n……空なんか、もう どこにも ねえ。ぜんぶ 闇だ……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:yata",
+     "enemies": [
+      "闇の ヤタ"
+     ],
+     "r": 5,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 羽が 抜け落ち、青い スカーフが ひらりと のぞいた。"
+    },
+    {
+     "op": "say",
+     "t": "青い スカーフの カラス「……カァ。……ひでえ 夢を 見てたぜ。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「……よう、{H}。……でかく なったな。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「闇の 中で、ずっと ヤミガラスの やつを 追ってた。\n……あいつも、まだ どこかで 迷ってる。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「空の 道案内、また してやるよ。\n……今度は、最後まで な。」"
+    },
+    {
+     "op": "join",
+     "id": "yata",
+     "lv": 35,
+     "gotLv": 35
+    },
+    {
+     "op": "nkEq",
+     "id": "yata",
+     "eq": {
+      "w": "assassinD",
+      "s": "fshield",
+      "h": "loupe",
+      "a": "ninjaGarb"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ヤタが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_yata",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_yata_memganz": {
+   "id": "nk_yata_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "yata"
+    ],
+    "lv": 35,
+    "eq": {
+     "w": "assassinD",
+     "s": "fshield",
+     "h": "loupe",
+     "a": "ninjaGarb"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_yata"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "大聖堂の 凍てつく 梁の 上から、黒い 羽が 舞い落ちてきた。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ヤタ「カァ……カァ……。\n……空なんか、もう どこにも ねえ。ぜんぶ 闇だ……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:yata",
+     "enemies": [
+      "闇の ヤタ"
+     ],
+     "r": 5,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 羽が 抜け落ち、青い スカーフが ひらりと のぞいた。"
+    },
+    {
+     "op": "say",
+     "t": "青い スカーフの カラス「……カァ。……ひでえ 夢を 見てたぜ。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「ヤタ! 口の 悪さは 変わってねえな!」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「……よう、{H}。……でかく なったな。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「闇の 中で、ずっと ヤミガラスの やつを 追ってた。\n……あいつも、まだ どこかで 迷ってる。」"
+    },
+    {
+     "op": "say",
+     "t": "ヤタ「空の 道案内、また してやるよ。\n……今度は、最後まで な。」"
+    },
+    {
+     "op": "join",
+     "id": "yata",
+     "lv": 35,
+     "gotLv": 35
+    },
+    {
+     "op": "nkEq",
+     "id": "yata",
+     "eq": {
+      "w": "assassinD",
+      "s": "fshield",
+      "h": "loupe",
+      "a": "ninjaGarb"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ヤタが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_yata",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_grin_new": {
+   "id": "nk_grin_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "grin"
+    ],
+    "lv": 29,
+    "eq": {
+     "w": "micromotor",
+     "s": "n95",
+     "h": "loupe",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_grin"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "沼の 霧の 中、黒い 盾を かまえた 小さな 戦士が 道を ふさいでいる。"
+    },
+    {
+     "op": "say",
+     "t": "闇の グリン「……人間。……オマエたちが、みんなを……!\nゆるさない、ゆるさないぞ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:grin",
+     "enemies": [
+      "闇の グリン"
+     ],
+     "r": 4,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 霧が 盾から 抜けていく。\n戦士は 剣を 取り落とし、ひざを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの 戦士「……はぁ、はぁ……。オレ……なに、してた……?」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……オレ、グリン。……悪かった。\nおまえの 光、なんか なつかしい 匂いが する。……ついてっても いいか?」"
+    },
+    {
+     "op": "join",
+     "id": "grin",
+     "lv": 29,
+     "gotLv": 29
+    },
+    {
+     "op": "nkEq",
+     "id": "grin",
+     "eq": {
+      "w": "micromotor",
+      "s": "n95",
+      "h": "loupe",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "グリンが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_grin",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_grin_mem": {
+   "id": "nk_grin_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "grin"
+    ],
+    "lv": 29,
+    "eq": {
+     "w": "micromotor",
+     "s": "n95",
+     "h": "loupe",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_grin"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "沼の 霧の 中、黒い 盾を かまえた 小さな 戦士が 道を ふさいでいる。"
+    },
+    {
+     "op": "say",
+     "t": "闇の グリン「……人間。……オマエたちが、みんなを……!\nゆるさない、ゆるさないぞ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:grin",
+     "enemies": [
+      "闇の グリン"
+     ],
+     "r": 4,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 霧が 盾から 抜けていく。\n戦士は 剣を 取り落とし、ひざを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの 戦士「……はぁ、はぁ……。オレ……なに、してた……?」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……おまえ……{H}、か?」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「へっ……でかく なりやがって。\nオレ、ずっと 闇の 中で 群れの みんなを 追いかけてた。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……でも、追いかけても 追いかけても、影ばっかりだった。\nもう 一回、おまえらと 行かせろ。今度は、本物の みんなを 見つけるんだ。」"
+    },
+    {
+     "op": "join",
+     "id": "grin",
+     "lv": 29,
+     "gotLv": 29
+    },
+    {
+     "op": "nkEq",
+     "id": "grin",
+     "eq": {
+      "w": "micromotor",
+      "s": "n95",
+      "h": "loupe",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "グリンが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_grin",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_grin_memganz": {
+   "id": "nk_grin_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "grin"
+    ],
+    "lv": 29,
+    "eq": {
+     "w": "micromotor",
+     "s": "n95",
+     "h": "loupe",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_grin"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "沼の 霧の 中、黒い 盾を かまえた 小さな 戦士が 道を ふさいでいる。"
+    },
+    {
+     "op": "say",
+     "t": "闇の グリン「……人間。……オマエたちが、みんなを……!\nゆるさない、ゆるさないぞ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:grin",
+     "enemies": [
+      "闇の グリン"
+     ],
+     "r": 4,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 霧が 盾から 抜けていく。\n戦士は 剣を 取り落とし、ひざを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "ゴブリンの 戦士「……はぁ、はぁ……。オレ……なに、してた……?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「グリン! てめえ、オレの こと 覚えてるか!」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……おまえ……{H}、か?」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「へっ……でかく なりやがって。\nオレ、ずっと 闇の 中で 群れの みんなを 追いかけてた。」"
+    },
+    {
+     "op": "say",
+     "t": "グリン「……でも、追いかけても 追いかけても、影ばっかりだった。\nもう 一回、おまえらと 行かせろ。今度は、本物の みんなを 見つけるんだ。」"
+    },
+    {
+     "op": "join",
+     "id": "grin",
+     "lv": 29,
+     "gotLv": 29
+    },
+    {
+     "op": "nkEq",
+     "id": "grin",
+     "eq": {
+      "w": "micromotor",
+      "s": "n95",
+      "h": "loupe",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "グリンが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_grin",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_pokkle_new": {
+   "id": "nk_pokkle_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "pokkle"
+    ],
+    "lv": 11,
+    "eq": {
+     "w": "curette",
+     "s": "smask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_pokkle"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "塔の 枝の あいだに、黒い 葉を まとった 小さな 影が 立っている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ポックル「……木が……泣いてる……。\nみんな、みんな、枯れて しまえば いいのです……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:pokkle",
+     "enemies": [
+      "闇の ポックル"
+     ],
+     "r": 1,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 葉が はらはらと 散った。\n中から、緑の 葉っぱ帽子が のぞく。"
+    },
+    {
+     "op": "say",
+     "t": "葉っぱ帽子の 子「……あれ? 森の 声が……聞こえる……。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「……あなたの 光が、黒い 根を ほどいてくれたのです。\nお礼に、ボクも お供させてほしいのです。」"
+    },
+    {
+     "op": "join",
+     "id": "pokkle",
+     "lv": 11,
+     "gotLv": 11
+    },
+    {
+     "op": "nkEq",
+     "id": "pokkle",
+     "eq": {
+      "w": "curette",
+      "s": "smask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ポックルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_pokkle",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_pokkle_mem": {
+   "id": "nk_pokkle_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "pokkle"
+    ],
+    "lv": 11,
+    "eq": {
+     "w": "curette",
+     "s": "smask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_pokkle"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "塔の 枝の あいだに、黒い 葉を まとった 小さな 影が 立っている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ポックル「……木が……泣いてる……。\nみんな、みんな、枯れて しまえば いいのです……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:pokkle",
+     "enemies": [
+      "闇の ポックル"
+     ],
+     "r": 1,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 葉が はらはらと 散った。\n中から、緑の 葉っぱ帽子が のぞく。"
+    },
+    {
+     "op": "say",
+     "t": "葉っぱ帽子の 子「……あれ? 森の 声が……聞こえる……。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「{H}……さん? ほんとうに {H}さんなのです?\nずいぶん 大きく なったのです……!」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「ボク、ずっと 黒い 根っこの 中で 眠っていたのです。\nドリュアスさまの 森まで 流されて……。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「もう 一度、いっしょに 行かせてほしいのです。\n今度は ボクが、みんなを 癒やすのです。」"
+    },
+    {
+     "op": "join",
+     "id": "pokkle",
+     "lv": 11,
+     "gotLv": 11
+    },
+    {
+     "op": "nkEq",
+     "id": "pokkle",
+     "eq": {
+      "w": "curette",
+      "s": "smask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ポックルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_pokkle",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_pokkle_memganz": {
+   "id": "nk_pokkle_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "pokkle"
+    ],
+    "lv": 11,
+    "eq": {
+     "w": "curette",
+     "s": "smask",
+     "h": "cap",
+     "a": "casey"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_pokkle"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "塔の 枝の あいだに、黒い 葉を まとった 小さな 影が 立っている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の ポックル「……木が……泣いてる……。\nみんな、みんな、枯れて しまえば いいのです……。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:pokkle",
+     "enemies": [
+      "闇の ポックル"
+     ],
+     "r": 1,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 葉が はらはらと 散った。\n中から、緑の 葉っぱ帽子が のぞく。"
+    },
+    {
+     "op": "say",
+     "t": "葉っぱ帽子の 子「……あれ? 森の 声が……聞こえる……。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「ポックル! おまえも 無事だったか!」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「{H}……さん? ほんとうに {H}さんなのです?\nずいぶん 大きく なったのです……!」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「ボク、ずっと 黒い 根っこの 中で 眠っていたのです。\nドリュアスさまの 森まで 流されて……。」"
+    },
+    {
+     "op": "say",
+     "t": "ポックル「もう 一度、いっしょに 行かせてほしいのです。\n今度は ボクが、みんなを 癒やすのです。」"
+    },
+    {
+     "op": "join",
+     "id": "pokkle",
+     "lv": 11,
+     "gotLv": 11
+    },
+    {
+     "op": "nkEq",
+     "id": "pokkle",
+     "eq": {
+      "w": "curette",
+      "s": "smask",
+      "h": "cap",
+      "a": "casey"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ポックルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_pokkle",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_iwao_new": {
+   "id": "nk_iwao_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "iwao"
+    ],
+    "lv": 41,
+    "eq": {
+     "w": "burner",
+     "s": "fshield",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_iwao"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "象牙色の 回廊を ふさぐように、黒く 染まった 石の 巨人が 立ちはだかった。"
+    },
+    {
+     "op": "say",
+     "t": "闇の イワオ「……マモル。……ナニヲ? ……ワカラナイ。\n……ゼンブ、コワス。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:iwao",
+     "enemies": [
+      "闇の イワオ"
+     ],
+     "r": 6,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "巨人の 胸の 紋が、黒から 金色へ ゆっくりと 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「…………。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……ワレ、イワオ。……オマエノ ヒカリ、ナツカシイ。\n……ツイテ、イク。」"
+    },
+    {
+     "op": "join",
+     "id": "iwao",
+     "lv": 41,
+     "gotLv": 41
+    },
+    {
+     "op": "nkEq",
+     "id": "iwao",
+     "eq": {
+      "w": "burner",
+      "s": "fshield",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "イワオが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_iwao",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_iwao_mem": {
+   "id": "nk_iwao_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "iwao"
+    ],
+    "lv": 41,
+    "eq": {
+     "w": "burner",
+     "s": "fshield",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_iwao"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "象牙色の 回廊を ふさぐように、黒く 染まった 石の 巨人が 立ちはだかった。"
+    },
+    {
+     "op": "say",
+     "t": "闇の イワオ「……マモル。……ナニヲ? ……ワカラナイ。\n……ゼンブ、コワス。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:iwao",
+     "enemies": [
+      "闇の イワオ"
+     ],
+     "r": 6,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "巨人の 胸の 紋が、黒から 金色へ ゆっくりと 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「…………。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……{H}。……オオキク、ナッタ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……ワレ、マモレナカッタ。……ズット、ソレダケ、オボエテイタ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……コンドハ、マモル。……サイゴマデ。」"
+    },
+    {
+     "op": "join",
+     "id": "iwao",
+     "lv": 41,
+     "gotLv": 41
+    },
+    {
+     "op": "nkEq",
+     "id": "iwao",
+     "eq": {
+      "w": "burner",
+      "s": "fshield",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "イワオが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_iwao",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_iwao_memganz": {
+   "id": "nk_iwao_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "iwao"
+    ],
+    "lv": 41,
+    "eq": {
+     "w": "burner",
+     "s": "fshield",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_iwao"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "象牙色の 回廊を ふさぐように、黒く 染まった 石の 巨人が 立ちはだかった。"
+    },
+    {
+     "op": "say",
+     "t": "闇の イワオ「……マモル。……ナニヲ? ……ワカラナイ。\n……ゼンブ、コワス。」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:iwao",
+     "enemies": [
+      "闇の イワオ"
+     ],
+     "r": 6,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "巨人の 胸の 紋が、黒から 金色へ ゆっくりと 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "石の 巨人「…………。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「イワオ……! でっけえ 背中、ちゃんと 覚えてるぜ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……{H}。……オオキク、ナッタ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……ワレ、マモレナカッタ。……ズット、ソレダケ、オボエテイタ。」"
+    },
+    {
+     "op": "say",
+     "t": "イワオ「……コンドハ、マモル。……サイゴマデ。」"
+    },
+    {
+     "op": "join",
+     "id": "iwao",
+     "lv": 41,
+     "gotLv": 41
+    },
+    {
+     "op": "nkEq",
+     "id": "iwao",
+     "eq": {
+      "w": "burner",
+      "s": "fshield",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "イワオが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_iwao",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_kohaku_new": {
+   "id": "nk_kohaku_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "kohaku"
+    ],
+    "lv": 23,
+    "eq": {
+     "w": "forceps",
+     "s": "n95",
+     "h": "headlight",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_kohaku"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "溶岩の 照りかえしの 中、黒い 竜が 翼を 広げた。\n……体は 小さいのに、炎の 熱は すさまじい。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 竜「グルルルル……ッ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:kohaku",
+     "enemies": [
+      "闇の コハク"
+     ],
+     "r": 3,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い うろこが はがれ落ち、琥珀色の 目が ぱちりと ひらいた。"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子「……きゅ……い?」"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子は しばらく {H}を 見つめて……\nよちよち 歩いてきて、足に すりよった。"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい!」"
+    },
+    {
+     "op": "join",
+     "id": "kohaku",
+     "lv": 23,
+     "gotLv": 23
+    },
+    {
+     "op": "nkEq",
+     "id": "kohaku",
+     "eq": {
+      "w": "forceps",
+      "s": "n95",
+      "h": "headlight",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "コハクが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_kohaku",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_kohaku_mem": {
+   "id": "nk_kohaku_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "kohaku"
+    ],
+    "lv": 23,
+    "eq": {
+     "w": "forceps",
+     "s": "n95",
+     "h": "headlight",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_kohaku"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "溶岩の 照りかえしの 中、黒い 竜が 翼を 広げた。\n……体は 小さいのに、炎の 熱は すさまじい。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 竜「グルルルル……ッ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:kohaku",
+     "enemies": [
+      "闇の コハク"
+     ],
+     "r": 3,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い うろこが はがれ落ち、琥珀色の 目が ぱちりと ひらいた。"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子「……きゅ……い?」"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい……? ……きゅいーっ!!」"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子は 一直線に 飛んできて、{H}の 胸に 頭を ぐりぐり 押しつけた。"
+    },
+    {
+     "op": "say",
+     "t": "十年 ぶんの 重さで、{H}は しりもちを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい! きゅいきゅい!」"
+    },
+    {
+     "op": "say",
+     "t": "……どうやら「おかあさん、おそい!」と 怒っているらしい。"
+    },
+    {
+     "op": "join",
+     "id": "kohaku",
+     "lv": 23,
+     "gotLv": 23
+    },
+    {
+     "op": "nkEq",
+     "id": "kohaku",
+     "eq": {
+      "w": "forceps",
+      "s": "n95",
+      "h": "headlight",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "コハクが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_kohaku",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_kohaku_memganz": {
+   "id": "nk_kohaku_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "kohaku"
+    ],
+    "lv": 23,
+    "eq": {
+     "w": "forceps",
+     "s": "n95",
+     "h": "headlight",
+     "a": "surgical"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_kohaku"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "溶岩の 照りかえしの 中、黒い 竜が 翼を 広げた。\n……体は 小さいのに、炎の 熱は すさまじい。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 竜「グルルルル……ッ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:kohaku",
+     "enemies": [
+      "闇の コハク"
+     ],
+     "r": 3,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い うろこが はがれ落ち、琥珀色の 目が ぱちりと ひらいた。"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子「……きゅ……い?」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「コハク! へへっ、相変わらず 甘えんぼだな!」"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい……? ……きゅいーっ!!」"
+    },
+    {
+     "op": "say",
+     "t": "竜の 子は 一直線に 飛んできて、{H}の 胸に 頭を ぐりぐり 押しつけた。"
+    },
+    {
+     "op": "say",
+     "t": "十年 ぶんの 重さで、{H}は しりもちを ついた。"
+    },
+    {
+     "op": "say",
+     "t": "コハク「きゅい! きゅいきゅい!」"
+    },
+    {
+     "op": "say",
+     "t": "……どうやら「おかあさん、おそい!」と 怒っているらしい。"
+    },
+    {
+     "op": "join",
+     "id": "kohaku",
+     "lv": 23,
+     "gotLv": 23
+    },
+    {
+     "op": "nkEq",
+     "id": "kohaku",
+     "eq": {
+      "w": "forceps",
+      "s": "n95",
+      "h": "headlight",
+      "a": "surgical"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "コハクが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_kohaku",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_ciel_new": {
+   "id": "nk_ciel_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ciel"
+    ],
+    "lv": 17,
+    "eq": {
+     "w": "waxknife",
+     "s": "smask",
+     "h": "headlight",
+     "a": "robe1"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_ciel"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "王墓の 闇の 奥で、白い 影が ゆらゆらと 揺れている。\n……鬼火が、赤く 燃えている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の シエル「……来ないで。思い出させないで。\nあの 夜の ことなんか……思い出したく ない……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:ciel",
+     "enemies": [
+      "闇の シエル"
+     ],
+     "r": 2,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "赤い 鬼火が、ひとつずつ 青に 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……♪ ねむれ ねむれ……白百合の 子……」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「……あなたの 光、あったかい。\nわたし、シエル。……あなたと いっしょなら、思い出せる 気がするの。」"
+    },
+    {
+     "op": "join",
+     "id": "ciel",
+     "lv": 17,
+     "gotLv": 17
+    },
+    {
+     "op": "nkEq",
+     "id": "ciel",
+     "eq": {
+      "w": "waxknife",
+      "s": "smask",
+      "h": "headlight",
+      "a": "robe1"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "シエルが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_ciel",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_ciel_mem": {
+   "id": "nk_ciel_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ciel"
+    ],
+    "lv": 17,
+    "eq": {
+     "w": "waxknife",
+     "s": "smask",
+     "h": "headlight",
+     "a": "robe1"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_ciel"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "王墓の 闇の 奥で、白い 影が ゆらゆらと 揺れている。\n……鬼火が、赤く 燃えている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の シエル「……来ないで。思い出させないで。\nあの 夜の ことなんか……思い出したく ない……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:ciel",
+     "enemies": [
+      "闇の シエル"
+     ],
+     "r": 2,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "赤い 鬼火が、ひとつずつ 青に 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……♪ ねむれ ねむれ……白百合の 子……」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「……{H}。あなた、だったのね。\n大きく なっても、光の 匂いは 変わらない。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「闇の 中で、少しだけ 思い出したの。\nわたし、お城に いた。……王妃さまが、赤ちゃんに あの 歌を 歌っていた。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「その 先は、まだ 思い出せない。\n……でも、あなたと いれば、きっと。いっしょに 行かせて。」"
+    },
+    {
+     "op": "join",
+     "id": "ciel",
+     "lv": 17,
+     "gotLv": 17
+    },
+    {
+     "op": "nkEq",
+     "id": "ciel",
+     "eq": {
+      "w": "waxknife",
+      "s": "smask",
+      "h": "headlight",
+      "a": "robe1"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "シエルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_ciel",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_ciel_memganz": {
+   "id": "nk_ciel_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "ciel"
+    ],
+    "lv": 17,
+    "eq": {
+     "w": "waxknife",
+     "s": "smask",
+     "h": "headlight",
+     "a": "robe1"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_ciel"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "王墓の 闇の 奥で、白い 影が ゆらゆらと 揺れている。\n……鬼火が、赤く 燃えている。"
+    },
+    {
+     "op": "say",
+     "t": "闇の シエル「……来ないで。思い出させないで。\nあの 夜の ことなんか……思い出したく ない……!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:ciel",
+     "enemies": [
+      "闇の シエル"
+     ],
+     "r": 2,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "赤い 鬼火が、ひとつずつ 青に 戻っていく。"
+    },
+    {
+     "op": "say",
+     "t": "白い 女の子「……♪ ねむれ ねむれ……白百合の 子……」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「シエル……! おまえ、ずっと こんな ところに……。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「……{H}。あなた、だったのね。\n大きく なっても、光の 匂いは 変わらない。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「闇の 中で、少しだけ 思い出したの。\nわたし、お城に いた。……王妃さまが、赤ちゃんに あの 歌を 歌っていた。」"
+    },
+    {
+     "op": "say",
+     "t": "シエル「その 先は、まだ 思い出せない。\n……でも、あなたと いれば、きっと。いっしょに 行かせて。」"
+    },
+    {
+     "op": "join",
+     "id": "ciel",
+     "lv": 17,
+     "gotLv": 17
+    },
+    {
+     "op": "nkEq",
+     "id": "ciel",
+     "eq": {
+      "w": "waxknife",
+      "s": "smask",
+      "h": "headlight",
+      "a": "robe1"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "シエルが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_ciel",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_lux_new": {
+   "id": "nk_lux_new",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "lux"
+    ],
+    "lv": 47,
+    "eq": {
+     "w": "laser",
+     "s": "leadScreen",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "bondTut",
+     "nkBack_lux"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "奈落の 底へ 続く 道に、黒い 炎を まとった 騎士が 立っていた。\n兜の すき間の 炎は、もう 青くない。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 騎士「……守れなかった。王妃さまを、あの 子らを。\n……ならば すべてを 闇に 還そう。そこを どけ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:lux",
+     "enemies": [
+      "闇の ルクス"
+     ],
+     "r": 7,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 炎が 揺らぎ……ふっと、青に 戻った。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……わたし、は……。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……そなたの 光、王妃さまの ものに よく 似ている。\nわたしは ルクス。この 剣、そなたに 預けよう。」"
+    },
+    {
+     "op": "join",
+     "id": "lux",
+     "lv": 47,
+     "gotLv": 47
+    },
+    {
+     "op": "nkEq",
+     "id": "lux",
+     "eq": {
+      "w": "laser",
+      "s": "leadScreen",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ルクスが 仲間に なった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_lux",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_lux_mem": {
+   "id": "nk_lux_mem",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "lux"
+    ],
+    "lv": 47,
+    "eq": {
+     "w": "laser",
+     "s": "leadScreen",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_lux"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "奈落の 底へ 続く 道に、黒い 炎を まとった 騎士が 立っていた。\n兜の すき間の 炎は、もう 青くない。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 騎士「……守れなかった。王妃さまを、あの 子らを。\n……ならば すべてを 闇に 還そう。そこを どけ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:lux",
+     "enemies": [
+      "闇の ルクス"
+     ],
+     "r": 7,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 炎が 揺らぎ……ふっと、青に 戻った。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……わたし、は……。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……{H}。そなたの 光が、わたしを 呼び戻したのか。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「十年前、そなたから 感じた 光の 匂い――\n……やはり、気の せいでは なかったのだな。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「この 剣、いま 一度 そなたに 捧げよう。\n王妃さまの 願いを、今度こそ 守りぬくために。」"
+    },
+    {
+     "op": "join",
+     "id": "lux",
+     "lv": 47,
+     "gotLv": 47
+    },
+    {
+     "op": "nkEq",
+     "id": "lux",
+     "eq": {
+      "w": "laser",
+      "s": "leadScreen",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ルクスが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_lux",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
+    }
+   ]
+  },
+  "nk_lux_memganz": {
+   "id": "nk_lux_memganz",
+   "from": "nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)",
+   "nkAfter": {
+    "party": [
+     "hero",
+     "ganz",
+     "lux"
+    ],
+    "lv": 47,
+    "eq": {
+     "w": "laser",
+     "s": "leadScreen",
+     "h": "microCrown",
+     "a": "sterile"
+    },
+    "flags": [
+     "kinri",
+     "prologue",
+     "nkMem",
+     "bondTut",
+     "nkBack_lux"
+    ]
+   },
+   "ops": [
+    {
+     "op": "say",
+     "t": "奈落の 底へ 続く 道に、黒い 炎を まとった 騎士が 立っていた。\n兜の すき間の 炎は、もう 青くない。"
+    },
+    {
+     "op": "say",
+     "t": "闇の 騎士「……守れなかった。王妃さまを、あの 子らを。\n……ならば すべてを 闇に 還そう。そこを どけ!」"
+    },
+    {
+     "op": "battle",
+     "boss": true,
+     "troopId": "nk:lux",
+     "enemies": [
+      "闇の ルクス"
+     ],
+     "r": 7,
+     "bgm": "boss"
+    },
+    {
+     "op": "se",
+     "n": "holy"
+    },
+    {
+     "op": "flash",
+     "col": "#ffffff"
+    },
+    {
+     "op": "say",
+     "t": "{H}の 左手の 紋が、白く 光った。"
+    },
+    {
+     "op": "say",
+     "t": "黒い 炎が 揺らぎ……ふっと、青に 戻った。"
+    },
+    {
+     "op": "say",
+     "t": "鎧の 騎士「……わたし、は……。」"
+    },
+    {
+     "op": "say",
+     "t": "ガンツ「ルクス……! あんたまで……。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「……{H}。そなたの 光が、わたしを 呼び戻したのか。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「十年前、そなたから 感じた 光の 匂い――\n……やはり、気の せいでは なかったのだな。」"
+    },
+    {
+     "op": "say",
+     "t": "ルクス「この 剣、いま 一度 そなたに 捧げよう。\n王妃さまの 願いを、今度こそ 守りぬくために。」"
+    },
+    {
+     "op": "join",
+     "id": "lux",
+     "lv": 47,
+     "gotLv": 47
+    },
+    {
+     "op": "nkEq",
+     "id": "lux",
+     "eq": {
+      "w": "laser",
+      "s": "leadScreen",
+      "h": "microCrown",
+      "a": "sterile"
+     },
+     "note": "nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果"
+    },
+    {
+     "op": "se",
+     "n": "lvl"
+    },
+    {
+     "op": "say",
+     "t": "ルクスが 仲間に もどった!"
+    },
+    {
+     "op": "flag",
+     "k": "nkBack_lux",
+     "v": true
+    },
+    {
+     "op": "once",
+     "flag": "bondTut",
+     "ops": [
+      {
+       "op": "say",
+       "t": "(仲間の 魔物とは「絆」を 深められる。メニューの「きずな」で 話を 聞いてみよう。\n望みを かなえると、その 仲間と {H}に 新しい 力が 宿る)"
+      }
+     ],
+     "note": "nk_data.js NKD.reunion 初めての ときだけ"
     }
    ]
   }

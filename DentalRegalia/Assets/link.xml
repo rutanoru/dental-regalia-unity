@@ -1,10 +1,10 @@
 <linker>
-  <!-- IL2CPP のストリップで Newtonsoft.Json が反射で使う型が消えないように(統括が管理) -->
-  <assembly fullname="Newtonsoft.Json" preserve="all"/>
-  <assembly fullname="DentalRegalia.Battle" preserve="all"/>
-  <assembly fullname="Assembly-CSharp">
-    <namespace fullname="DentalRegalia.Battle" preserve="all"/>
-    <namespace fullname="DentalRegalia.Data" preserve="all"/>
-    <namespace fullname="DentalRegalia.Story" preserve="all"/>
+  <!-- Newtonsoft.Json は丸ごと残さない(System.Data / System.Xml まで付いてくる)。必要な型は部品の link.xml と下の指定で足りる -->
+  <assembly fullname="Newtonsoft.Json">
+    <namespace fullname="Newtonsoft.Json.Linq" preserve="all"/>
+    <namespace fullname="Newtonsoft.Json.Serialization" preserve="all"/>
   </assembly>
+  <assembly fullname="DentalRegalia.Battle" preserve="all"/>
+  <!-- Story は World や UI の型を名前で探して呼ぶ。ゲーム本体は丸ごと残す -->
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
 </linker>

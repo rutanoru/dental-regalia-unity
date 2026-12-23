@@ -52,12 +52,24 @@ def pack(mid):
         {'name': 'ground', 'fmt': 'jpg', 'w': g.width, 'h': g.height, 'quality': q},
         {'name': 'atlas', 'fmt': 'png', 'w': at.width, 'h': at.height, 'mode': amode},
     ]
+    # ダンジョンの仕掛け: 仕掛けの絵(mech)と、水が引いた後の地面(flood_<id>)
+    extra = []
+    for f in sorted(os.listdir(d)):
+        if f == 'mech.png' or (f.startswith('flood_') and f.endswith('.png')):
+            im = Image.open(os.path.join(d, f)).convert('RGBA')
+            b = io.BytesIO()
+            if f == 'mech.png':
+                eb, mode, _ = atlas_png(im)
+            else:
+                eb, mode = jpg(im, 85), 'jpg'
+            js['images'].append({'name': f[:-4], 'fmt': 'png' if f == 'mech.png' else 'jpg', 'w': im.width, 'h': im.height, 'mode': mode})
+            extra.append(eb)
     jb = json.dumps(js, ensure_ascii=False, separators=(',', ':')).replace('ボーンドラゴン', 'ボルカース').encode('utf-8')
     out = io.BytesIO()
     out.write(b'DRMP')
     out.write(struct.pack('<II', 1, len(jb)))
     out.write(jb)
-    imgs = [gb, ab]
+    imgs = [gb, ab] + extra
     out.write(struct.pack('<I', len(imgs)))
     for x in imgs:
         out.write(struct.pack('<I', len(x)))
@@ -66,7 +78,7 @@ def pack(mid):
     data = out.getvalue()
     with open(os.path.join(OUT, mid + '.drmp'), 'wb') as f:
         f.write(data)
-    return {'id': mid, 'bytes': len(data), 'json': len(jb), 'ground': len(gb), 'q': q, 'atlas': len(ab), 'atlasMode': amode, 'atlasErr': round(frac, 4), 'atlasWH': [at.width, at.height]}
+    return {'id': mid, 'bytes': len(data), 'json': len(jb), 'ground': len(gb), 'q': q, 'atlas': len(ab), 'atlasMode': amode, 'atlasErr': round(frac, 4), 'atlasWH': [at.width, at.height], 'extra': len(extra)}
 
 
 def main():

@@ -81,6 +81,13 @@ public static partial class GameMenu
             ("アイテム", "item"), ("スキル", "skill"), ("装備", "equip"), ("ステータス", "status"), ("並び替え", "form"),
             ("仲間と話す", "talk"), ("ものがたり", "story"), ("オプション", "opt"), ("セーブ", "save"), ("ゲーム終了", "end") };
         var list = baseCmds.Select(c => new Cmd { label = c.Item1, key = c.Item2 }).ToList();
+        // TK nakama.js: 並び替えの後に なまえ・きずな(仲間に 魔物が いるとき)、仲間と話すの後に 交流、ものがたりの前に クエスト
+        int fi = list.FindIndex(c => c.key == "form") + 1;
+        bool hasMon = MenuBridge.IsMon != null && MenuBridge.GetMonName != null && MenuBridge.SetMonName != null && PartyStore.Current.Members.Any(m => SafeIsMon(m.Id));
+        if (hasMon) list.Insert(fi++, new Cmd { label = "なまえ", key = "nkname" });
+        if (MenuBridge.On(MenuBridge.BondMenuOn, MenuBridge.BondRows)) list.Insert(fi++, new Cmd { label = "きずな", key = "nkbond" });
+        if (MenuBridge.On(MenuBridge.KzMenuOn, MenuBridge.KzRows)) list.Insert(list.FindIndex(c => c.key == "talk") + 1, new Cmd { label = "交流", key = "kzrel" });
+        if (MenuBridge.On(MenuBridge.QuestMenuOn, MenuBridge.QuestRows)) list.Insert(list.FindIndex(c => c.key == "story"), new Cmd { label = "クエスト", key = "quest" });
         foreach (var x in ExtraCommands)
         {
             bool vis; try { vis = x.visible == null || x.visible(); } catch (Exception e) { Debug.LogException(e); vis = false; }
@@ -134,6 +141,10 @@ public static partial class GameMenu
                     }
                 case "form": yield return Formation(members); UIKit.Destroy(st); PartyStore.Commit(); try { PartyOrderChanged?.Invoke(); } catch (Exception e) { Debug.LogException(e); } break;
                 case "talk": UIKit.Destroy(st); s_after = PartyTalk; s_close = true; break;
+                case "nkname": yield return RenameScene(members); UIKit.Destroy(st); break;
+                case "nkbond": UIKit.Destroy(st); yield return BondScene(MenuBridge.BondRows, MenuBridge.BondTalk, 300, "きずな", "絆を 深められる 仲間が いない。"); break;
+                case "kzrel": UIKit.Destroy(st); yield return BondScene(MenuBridge.KzRows, MenuBridge.KzTalk, 330, null, "まだ 交流できる 人が いない。"); break;
+                case "quest": UIKit.Destroy(st); yield return QuestScene(); break;
                 case "story": UIKit.Destroy(st); yield return StoryScene(); break;
                 case "opt": UIKit.Destroy(st); yield return OptionScreen.Run(true); break;
                 case "save": UIKit.Destroy(st); yield return SaveScreen.Run(false, null); break;
@@ -239,15 +250,19 @@ public static partial class GameMenu
     // ---------------- ものがたり(TK storyScene。sidestory の頁があれば選ばせる) ----------------
     static IEnumerator StoryScene()
     {
-        var pages = StoryPages.Where(x => { try { return x.visible == null || x.visible(); } catch { return false; } }).ToList();
-        if (pages.Count == 0) { yield return Synopsis(); yield break; }
         while (true)
         {
-            var opts = new List<string> { "本編の あらすじ" }; opts.AddRange(pages.Select(x => x.label)); opts.Add("とじる");
+            // TK sidestory storyMenu: 本編の あらすじ / 旅の記録 / 手記を読む(頁が あるとき)/ とじる。StoryPages は その後に 足す
+            var acts = new List<KeyValuePair<string, Func<IEnumerator>>> { new KeyValuePair<string, Func<IEnumerator>>("本編の あらすじ", Synopsis) };
+            if (MenuBridge.JournalRows != null) acts.Add(new KeyValuePair<string, Func<IEnumerator>>("旅の記録", JournalScene));
+            if (JournalPages() > 0) acts.Add(new KeyValuePair<string, Func<IEnumerator>>("手記を読む", ReadJournalMenu));
+            foreach (var x in StoryPages.Where(x => { try { return x.visible == null || x.visible(); } catch { return false; } }))
+                acts.Add(new KeyValuePair<string, Func<IEnumerator>>(x.label, x.run));
+            if (acts.Count == 1) { yield return Synopsis(); yield break; }
+            var opts = acts.Select(a => a.Key).ToList(); opts.Add("とじる");
             var c = new Box<int>(-1);
             yield return ChoiceService.AskRoutine("どれを 見ますか?", opts.ToArray(), opts.Count - 1, true, null, c);
-            if (c.v == 0) yield return Synopsis();
-            else if (c.v > 0 && c.v <= pages.Count) yield return pages[c.v - 1].run();
+            if (c.v >= 0 && c.v < acts.Count) { IEnumerator e = null; try { e = acts[c.v].Value(); } catch (Exception ex) { Debug.LogException(ex); } if (e != null) yield return e; }
             else yield break;
         }
     }

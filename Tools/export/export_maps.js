@@ -103,6 +103,11 @@ async function newPage(b, errs) {
     const dir = path.join(WORK, m.id); mkdirp(dir);
     fs.writeFileSync(path.join(dir, 'ground.png'), Buffer.from(r.groundPNG.split(',')[1], 'base64'));
     fs.writeFileSync(path.join(dir, 'atlas.png'), Buffer.from(r.atlasPNG.split(',')[1], 'base64'));
+    // ダンジョンの仕掛け(絵: mech.png、水が引いた後の地面: flood_<id>.png)
+    for (const f of fs.readdirSync(dir)) if (/^(mech|flood_.*)\.png$/.test(f)) fs.unlinkSync(path.join(dir, f));
+    if (r.mechPNG) fs.writeFileSync(path.join(dir, 'mech.png'), Buffer.from(r.mechPNG.split(',')[1], 'base64'));
+    if (r.floodPNG) for (const [k, u] of Object.entries(r.floodPNG)) fs.writeFileSync(path.join(dir, 'flood_' + k + '.png'), Buffer.from(u.split(',')[1], 'base64'));
+    if (r.mechErr) console.log('  MECH_ERR', r.mechErr);
     // イベント(段階ごとにまとめる)と歩行シート
     const events = [];
     r.events.forEach((ev, i) => {
@@ -126,6 +131,16 @@ async function newPage(b, errs) {
       tiles: r.tiles, extra: r.extra, stepsCaptured: pl.kid ? ['kid'] : pl.keys.map(k => k.step), firstStep: pl.kid ? null : pl.first
     };
     if (r.innFront) json.innFront = r.innFront;
+    if (r.mech) {
+      json.mech = r.mech;
+      // 出来事と仕掛けを結ぶ(event.mech = {type, id | cart, end})
+      for (const e of events) {
+        const t = e.spr && e.spr.type;
+        if (t === 'dgGate') { const g = r.mech.gates.find(g => g.x === e.x && g.y === e.y); if (g) e.mech = { type: 'gate', id: g.id }; }
+        else if (t === 'dgLever') { const l = r.mech.levers.find(l => l.x === e.x && l.y === e.y); if (l) e.mech = { type: 'lever', id: l.id }; }
+        else if (t === 'dgCart') { const i = r.mech.carts.findIndex(c => (c.a.x === e.x && c.a.y === e.y) || (c.b.x === e.x && c.b.y === e.y)); if (i >= 0) { const c = r.mech.carts[i]; e.mech = { type: 'cart', cart: i, end: c.a.x === e.x && c.a.y === e.y ? 'a' : 'b' }; } }
+      }
+    }
     if (r.err) json.renderError = r.err;
     fs.writeFileSync(path.join(dir, 'map.json'), JSON.stringify(rnDeep(json)));
     const nl = events.filter(e => e.linesByStep && e.linesByStep.length > 1).length;

@@ -20,6 +20,8 @@ namespace DentalRegalia.Data
         public Texture2D Atlas;
         /// <summary>.drmp の version。</summary>
         public int Version;
+        /// <summary>ground / atlas 以外の画像(ダンジョンの仕掛けの絵 "mech"、水が引いた後の地面 "flood_&lt;id&gt;")。Destroy しない。</summary>
+        public readonly System.Collections.Generic.Dictionary<string, Texture2D> Extra = new System.Collections.Generic.Dictionary<string, Texture2D>();
     }
 
     /// <summary>
@@ -149,7 +151,7 @@ namespace DentalRegalia.Data
             {
                 string nm = i < names.Count ? names[i] : (i == 0 ? "ground" : i == 1 ? "atlas" : "image" + i);
                 var tex = MakeTexture(images[i], id + "_" + nm);
-                if (nm == "ground") pack.Ground = tex; else if (nm == "atlas") pack.Atlas = tex; else Kill(tex);
+                if (nm == "ground") pack.Ground = tex; else if (nm == "atlas") pack.Atlas = tex; else pack.Extra[nm] = tex;
             }
             return pack;
         }
@@ -195,6 +197,15 @@ namespace DentalRegalia.Data
         {
             if (p.Ground != null) Kill(p.Ground);
             if (p.Atlas != null) Kill(p.Atlas);
+            foreach (var t in p.Extra.Values) if (t != null) Kill(t);
+            p.Extra.Clear();
+        }
+
+        /// <summary>キャッシュに今ある MapPack(読み込みはしない。無ければ null)。</summary>
+        public static MapPack Peek(string id)
+        {
+            for (var n = s_cache.First; n != null; n = n.Next) if (n.Value.Id == id) return n.Value;
+            return null;
         }
 
         /// <summary>キャッシュを空にしてテクスチャを破棄する。</summary>

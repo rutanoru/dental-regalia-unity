@@ -47,9 +47,15 @@ namespace DentalRegalia.Battle
             foreach (var kv in UraData.Load().Image) map[kv.Key] = kv.Value;
             // 書き出しが 手続きの 仮の 絵(procedural)だった もの → TK が 実際に 描く 絵(capture_tk_art.js)
             foreach (var kv in Override) map[kv.Key] = kv.Value;
+            // 闇に 堕ちた 仲間(nakama.js foeCanvas の 闇の 姿。TK は 毎コマ 描きなおす。capture_tk_art.js で 1コマ 取った もの)
+            foreach (var kv in BattleData.LoadDefault().DarkFoes) map[kv.Value.Name] = "BattleArt/dark_" + kv.Key;
         }
         /// <summary>名前 → Resources の パス(TK/ の 外)。ガイウスは nakama.js 2650 ensureArt の 絵</summary>
-        public static readonly Dictionary<string, string> Override = new Dictionary<string, string> { { "門送りの祖 ガイウス", "BattleArt/ub_gaius" } };
+        public static readonly Dictionary<string, string> Override = new Dictionary<string, string> {
+            { "門送りの祖 ガイウス", "BattleArt/ub_gaius" },
+            // 序章の 相手(nk_data.js KID_FOES):TK の enemyImage の 結果(grin/iwao/lux = nakama.js foeCanvas、蝕の しずく = 種族の 絵 jelly の 色相 282°)
+            { "ゴブリンの子", "BattleArt/kid_grin" }, { "目覚めの ゴーレム", "BattleArt/kid_iwao" }, { "亡霊騎士", "BattleArt/kid_lux" }, { "蝕の しずく", "BattleArt/kid_rot" },
+        };
         static string Res(string p) => p.StartsWith("TK/") || p.StartsWith("BattleArt/") ? p : "TK/" + p;
 
         /// <summary>Resources/TK/ からの パス(拡張子なし)。分からなければ null</summary>
@@ -58,7 +64,7 @@ namespace DentalRegalia.Battle
         public static Texture2D Load(MonsterDef def)
         {
             if (def == null) return null;
-            if (def.Nk != null)
+            if (def.Nk != null && PathFor(def.Name) == null)
             {
                 // nakama.js 140-165 foeCanvas:仲間モンスターの 歩行シート(3列×4段:下・左・右・上)の 右向き・真ん中の コマ
                 var sh = TkTexture.Load("TK/chars/nk_" + def.Nk);

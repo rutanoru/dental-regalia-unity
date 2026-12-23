@@ -27,6 +27,7 @@ namespace DentalRegalia.World.EditorTools
     public static class WorldPlayProbe
     {
         public static bool Running { get; private set; }
+        static WorldManager s_owner;
         static readonly StringBuilder s_log = new StringBuilder();
         static readonly List<string> s_errors = new List<string>();
 
@@ -52,11 +53,12 @@ namespace DentalRegalia.World.EditorTools
         {
             var w = WorldManager.Instance;
             if (!Application.isPlaying || w == null) return "Play モードで World を開いてから";
-            if (Running) return "already running";
+            if (Running && s_owner != null) return "already running";   // 持ち主(WorldManager)が場面切り替えで消えたら やり直せる
             s_log.Length = 0; s_errors.Clear();
             Running = true;
             Application.logMessageReceived -= OnLog;
             Application.logMessageReceived += OnLog;
+            s_owner = w;
             w.StartCoroutine(Exec(script));
             return "started";
         }
@@ -108,7 +110,7 @@ namespace DentalRegalia.World.EditorTools
                     case "wait": body = Wait(float.Parse(arg)); break;
                     case "shot":
                         Directory.CreateDirectory(Path.GetDirectoryName(arg));
-                        yield return new WaitForEndOfFrame();
+                        yield return null;
                         Shot(arg);
                         break;
                     case "log": break;

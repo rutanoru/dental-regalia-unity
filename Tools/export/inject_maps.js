@@ -104,6 +104,79 @@
     return out;
   }
 
+
+  // ---- ダンジョンの仕掛け(dungeon2.js の m.dg.gim / looks)----
+  // 絵: 仕掛けごとに 4コマ(now = 0,150,300,450ms)を 1枚(mech)に詰める。o = タイル左上から 絵の左上までのずれ(px)
+  function mechExport(M) {
+    const G = M.dg; if (!G || !G.gim || !G.gim.length) return null;
+    const W = M.w, OX = 96, OY = 144, CW = 240, CH = 240;
+    const frames = [], sprites = {};
+    const keepDG = Object.assign({}, DGF());
+    const shot = (name, draw) => {
+      const fr = [];
+      for (const now of [1, 151, 301, 451]) {
+        const c = EXP.nc(CW, CH), g = c.getContext('2d'); try { draw(g, now); } catch (e) { }
+        fr.push(c);
+      }
+      let b = null; for (const c of fr) { const bb = EXP.bbox(c); if (!bb) continue; b = b ? { x: Math.min(b.x, bb.x), y: Math.min(b.y, bb.y), x1: Math.max(b.x1, bb.x + bb.w), y1: Math.max(b.y1, bb.y + bb.h) } : { x: bb.x, y: bb.y, x1: bb.x + bb.w, y1: bb.y + bb.h }; }
+      if (!b) return;
+      const w = b.x1 - b.x, h = b.y1 - b.y, still = fr.every(c => c.toDataURL() === fr[0].toDataURL());
+      const idx = []; for (const c of (still ? [fr[0]] : fr)) { idx.push(frames.length); frames.push(EXP.crop(c, { x: b.x, y: b.y, w, h })); }
+      sprites[name] = { frames: idx, ox: b.x - OX, oy: b.y - OY, w, h, frameMs: 150 };
+    };
+    const gates = [], levers = [], carts = [], floods = [];
+    const sk = (v) => String(v).replace(/[^A-Za-z0-9_]/g, '_');
+    for (const g of G.gim) {
+      if (g.type === 'gate') {
+        const base = 'gate_' + sk(g.k || 'bars') + (g.dir ? '_' + g.dir : '') + '_' + g.x + '_' + g.y;
+        for (const open of [false, true]) shot(base + (open ? '_open' : '_closed'), (c, now) => { const sv = CUR; CUR = M; try { dgGateArt(c, OX, OY, { type: 'dgGate', k: g.k || 'bars', dir: g.dir, open }, now); } finally { CUR = sv; } });
+        gates.push({ id: g.id, x: g.x, y: g.y, k: g.k || 'bars', dir: g.dir || null, msg: g.msg || '格子が 道を ふさいでいる。\nどこかに 開ける 仕掛けが あるはずだ。', sprClosed: base + '_closed', sprOpen: base + '_open' });
+      } else if (g.type === 'lever') {
+        const base = 'lever_' + sk(g.k || 'lever') + '_' + sk(g.id);
+        for (const on of [false, true]) shot(base + (on ? '_on' : '_off'), (c, now) => { const D = DGF(); const kp = D[g.id]; if (on) D[g.id] = 1; else delete D[g.id]; try { dgLeverArt(c, OX, OY, { type: 'dgLever', k: g.k || 'lever', id: g.id }, now); } finally { if (kp) D[g.id] = kp; else delete D[g.id]; } });
+        const o = { id: g.id, x: g.x, y: g.y, k: g.k || 'lever', sprOff: base + '_off', sprOn: base + '_on' };
+        for (const k of ['ask', 'msg', 'done', 'fail', 'qoff', 'qtitle']) if (g[k] != null) o[k] = g[k];
+        o.quiz = !!g.quiz; o.quake = g.quake !== false;
+        // 難易度「患者様」では 問いの代わりに 言葉を読むだけ(TK kinri.js 104-108)
+        if (o.quiz) { o.askPatient = '書見台に、古い 言葉が 記されている。\n読んでみますか?'; o.qoffPatient = '書見台に、古い 言葉が 記されている。\f……{H}は その 言葉を、胸の 中で じっくり かみしめた。\n扉の 紋が、静かに 白く 光った。'; o.qlead = '正解すると、扉が 開く。'; o.qok = '扉の 紋が 白く 光った!'; o.qng = '紋は 沈黙している……'; if (!o.fail) o.fail = 'もう一度 挑めば、別の 問いが 出される。'; if (!o.qtitle) o.qtitle = '試問の扉'; }
+        if (!o.done) o.done = 'レバーは もう 動かない。';
+        o.opens = G.gim.filter(x => x !== g && x.id === g.id).map(x => x.type);
+        levers.push(o);
+      } else if (g.type === 'cart') {
+        for (const d of ['left', 'right', 'up', 'down']) for (const ride of [false, true]) shot('cart_' + d + (ride ? '_ride' : ''), (c, now) => { const r = dgCartArt(c, OX, OY - (ride ? 2 : 0), d, ride, now); r.front(); });
+        const pt = (p) => ({ x: p.x, y: p.y, dir: p.dir, land: { x: p.land.x, y: p.land.y, dir: p.land.dir || 'down' } });
+        carts.push({ a: pt(g.a), b: pt(g.b), path: g.path.map(p => [p[0], p[1]]), ask: g.ask || '古い トロッコだ。レールは 奥へと 続いている。\n乗ってみますか?', stepMs: 97 });
+      } else if (g.type === 'flood') {
+        floods.push({ id: g.id, tiles: g.tiles.map(i => [i % W, (i / W) | 0]) });
+      }
+    }
+    // 水が引いた後の 地面(水盤の まわり 1マスを 含む 範囲だけ)
+    const floodPNG = {};
+    for (const fl of floods) {
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (const [x, y] of fl.tiles) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(M.w - 1, x1 + 1); y1 = Math.min(M.h - 1, y1 + 1);
+      DGF()[fl.id] = 1; dgSync(M);
+      let dry = null; try { dry = EXP.renderMap(M).ground; } catch (e) { }
+      delete DGF()[fl.id]; dgSync(M);
+      if (dry) { const c = EXP.crop(dry, { x: x0 * TSZ, y: y0 * TSZ, w: (x1 - x0 + 1) * TSZ, h: (y1 - y0 + 1) * TSZ }); floodPNG[fl.id] = c.toDataURL('image/png'); }
+      fl.patch = { image: 'flood_' + fl.id, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+      fl.passAfter = 'DFLOOR';
+    }
+    for (const k of Object.keys(DGF())) delete DGF()[k]; Object.assign(DGF(), keepDG);
+    // 仕掛けが動いた後だけ 出る 調べる物(looks の cond が dgOn(id) の形)
+    const looks = [];
+    for (const L of G.looks) {
+      if (!L.cond) continue; const t = L.cond.toString(); const m = /dgOn\('([^']+)'\)|dgOn\("([^"]+)"\)/.exec(t); if (!m) continue;
+      const neg = /!\s*dgOn/.test(t); const D = DGF(); const id = m[1] || m[2]; const kp = D[id]; if (!neg) D[id] = 1;
+      let text = null; try { text = typeof L.text === 'function' ? L.text() : L.text; } catch (e) { }
+      if (kp) D[id] = kp; else delete D[id];
+      looks.push({ x: L.x, y: L.y, block: L.block !== false, dg: id, dgOff: neg, lines: text ? String(text).split('\f') : [] });
+    }
+    const P = frames.length ? pack(frames) : null;
+    if (P) for (const sp of Object.values(sprites)) sp.rects = sp.frames.map(i => P.rect[i]);
+    for (const sp of Object.values(sprites)) delete sp.frames;
+    return { mech: { flagPrefix: 'dg:', gates, levers, carts, floods, looks, sprites, image: P ? 'mech' : null, note: 'TK dungeon2.js の仕掛け。作動の記録は TK S.flags.dg[id](Unity では flags の "dg:"+id)。gate は 同じ id の lever で開く。flood は 同じ id の lever で 水が引き、tiles が 歩けるようになり patch の絵を 地面に重ねる。cart は a/b の どちらかを調べて ask→ path を stepMs ごとに進み、反対側の land に降りる。lever.quiz は 正解で作動(クイズ OFF・難易度「患者様」は qoff を読むだけ)' }, mechPNG: P ? P.canvas.toDataURL('image/png') : null, floodPNG };
+  }
   // ---- 1マップ ----
   // canon: 描画に使う状態(スナップの名前)。stepKeys: [{label, snap, step}]
   async function exportMap(id, canon, stepKeys, opts) {
@@ -130,6 +203,7 @@
     const groundPNG = Rn.ground.toDataURL('image/png');
     const atlasPNG = P.canvas.toDataURL('image/png');
     const lights = Rn.lights;
+    let MX = null; try { if (M.kind === 'dungeon' && M.dg) MX = mechExport(M); } catch (e) { MX = { err: String(e && e.stack || e).slice(0, 300) }; }
     try { prerender(M); } catch (x) { }
 
     const per = {}; const order = [];
@@ -200,7 +274,7 @@
     return { id: M.id, name: M.name, kind: M.kind, role: M.role || M.type || null, r: M.r, w: M.w, h: M.h, ts: TSZ, pass, bgm: M.bgm || null, bgs: M.bgs || null,
       encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? 22 : 30, formula: 'max(6, round(randInt(base*0.6, base*1.4) / OPT.enc))' } : null,
       tiles: M.t.slice(), objects, lights, err: Rn.err, groundPNG, atlasPNG, atlasW: P.canvas.width, atlasH: P.canvas.height,
-      events, recs, flagRecs,
+      events, recs, flagRecs, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
       innFront: M.kind === 'town' ? (() => { const a = TA(M.r, 'innFront', 4, 5 + TOWN_OY(M.r)); return { x: a[0], y: a[1] }; })() : null,
       extra: { town: M.town || null, dun: M.dun || null, tower: M.tower || null, castle: M.castle ? { x: M.castle.x, y: M.castle.y, w: M.castle.w, h: M.castle.h } : null, up: M.up || null, down: M.down || null, bossAt: M.bossAt || null, exitAt: M.exitAt || null, entry: M.entry || null, exit: M.exit || null, floors: M.kind === 'dungeon' && !M.ura && !M.kin ? dunFloors(M.r) : null, f: M.f != null ? M.f : null, ura: !!M.ura, kin: !!M.kin }
     };

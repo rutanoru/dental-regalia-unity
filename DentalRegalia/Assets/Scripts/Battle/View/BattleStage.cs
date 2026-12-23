@@ -166,8 +166,9 @@ namespace DentalRegalia.Battle
             return foot;
         }
 
-        /// <summary>上の 文章窓(BattleHud LogH 136+6、基準高 640)と 下の 窓(BottomH 180+6)の 間</summary>
-        public const float TopFrac = 1f - 142f / 640f, BottomFrac = 186f / 640f, SideFrac = 0.015f;
+        /// <summary>上の 文章窓と 下の 窓(BottomH 180+6)の 間(基準高 640)。文章窓は 行数で 高さが 変わる(1行 6+60、上限 6+136)。
+        /// 戦闘の 文は ほとんど 2行まで なので、2行(6+24+2×36=102)の 下に 収める</summary>
+        public const float TopFrac = 1f - 102f / 640f, BottomFrac = 186f / 640f, SideFrac = 0.015f;
 
         /// <summary>大きな 敵が 上の 文章窓・下の 窓・画面の 左右に かからない よう 縮めて 寄せる(小さい 敵は そのまま)</summary>
         void Fit(Actor a)

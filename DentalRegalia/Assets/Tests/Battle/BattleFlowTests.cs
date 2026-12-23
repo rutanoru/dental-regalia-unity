@@ -135,6 +135,16 @@ namespace DentalRegalia.Battle.Tests
                 Assert.AreEqual(res.Boss ? TroopResult.BgmBoss : TroopResult.BgmBattle, res.Bgm, id);
             }
             Assert.AreEqual("grin", data.KidFoes["grin"].Nk);
+            // 闇に 堕ちた 仲間 nk:<id>(nakama.js 250):8種、r = MON[id].reg、迷宮の 背景、boss の 曲、逃げられない のは 台本の canEscape:false
+            foreach (var id in new[] { "puru", "pokkle", "ciel", "kohaku", "grin", "yata", "iwao", "lux" })
+            {
+                Assert.Contains("nk:" + id, ids);
+                var res = TroopFactory.Make(data, new BattleParty(data), "nk:" + id, null, false, true, "normal", new Mulberry32(3));
+                Assert.IsNull(res.Error, id); Assert.IsTrue(res.Boss); Assert.AreEqual(TroopResult.BgmBoss, res.Bgm);
+                Assert.AreEqual(data.DarkFoes[id].Reg, res.Region); Assert.AreEqual(TroopFactory.BackFor(res.Region, true, false).Name, res.Back.Name);
+                Assert.IsTrue(res.Troop[0].Name.StartsWith("闇の "), res.Troop[0].Name);
+            }
+            foreach (JObject c in (JArray)fx["extra"]) if (((string)c["id"]).StartsWith("nk:")) Assert.AreEqual((int)c["r"], data.DarkFoes[((string)c["id"]).Substring(3)].Reg);
             Assert.IsNull(data.KidFoes["rot"].Nk);
         }
 
@@ -159,26 +169,33 @@ namespace DentalRegalia.Battle.Tests
         public void EnemyArt_NoPlaceholder_ForAllExportedNames()
         {
             // monsters.json・bosses.json(extra 含む)・ura.json・序章の 相手 の 全員に 本物の 絵が ある(代用・手続きの 仮の 絵が 0)
+            // EnemyArt は 表示側(Assembly-CSharp)なので 反射で 呼ぶ
+            var t = Type.GetType("DentalRegalia.Battle.EnemyArt, Assembly-CSharp");
+            Assert.IsNotNull(t, "EnemyArt");
+            var load = t.GetMethod("Load", new[] { typeof(MonsterDef) }); var pathFor = t.GetMethod("PathFor");
+            var ovr = (System.Collections.Generic.IDictionary<string, string>)t.GetField("Override").GetValue(null);
             var names = new List<string>();
             names.AddRange(data.Monsters.Select(m => m.Name)); names.AddRange(data.Bosses.Select(m => m.Name));
-            names.AddRange(data.Extra.Values.Select(m => m.Name)); names.AddRange(data.KidFoes.Values.Select(m => m.Name));
+            names.AddRange(data.Extra.Values.Select(m => m.Name)); names.AddRange(data.KidFoes.Values.Select(m => m.Name)); names.AddRange(data.DarkFoes.Values.Select(m => m.Name));
             var ura = JObject.Parse(Resources.Load<TextAsset>("TK/data/ura").text);
             foreach (var k in new[] { "MON", "BOSS" }) foreach (var p in ((JObject)ura[k]).Properties()) names.Add((string)p.Value["name"]);
+            names = names.Distinct().ToList();
             var bad = new List<string>();
-            foreach (var n in names.Distinct())
+            foreach (var n in names)
             {
                 var def = data.FindMonster(n) ?? new MonsterDef { Name = n };
-                var t = EnemyArt.Load(def);
-                if (t == null) bad.Add(n + "(絵なし)");
-                // 書き出しで procedural:true(手続きの 仮の 絵)の ものは Override で TK の 実際の 絵に 置きかえて いること
+                if (pathFor.Invoke(null, new object[] { n }) == null) bad.Add(n + "(対応なし)");
+                else if (load.Invoke(null, new object[] { def }) == null) bad.Add(n + "(絵が 読めない)");
             }
-            foreach (var k in new[] { "MON", "BOSS" }) foreach (var p in ((JObject)ura[k]).Properties())
-                if ((bool?)p.Value["procedural"] == true && !EnemyArt.Override.ContainsKey((string)p.Value["name"])) bad.Add((string)p.Value["name"] + "(手続きの 絵)");
+            // 書き出しで procedural:true(手続きの 仮の 絵)の ものは、TK が 実際に 描く 絵(BattleArt/)に 置きかえて いること
+            foreach (var file in new[] { "TK/data/monsters", "TK/data/bosses", "TK/data/ura" })
+                foreach (var v in JObject.Parse(Resources.Load<TextAsset>(file).text).Descendants().OfType<JObject>())
+                    if ((bool?)v["procedural"] == true && v["name"] != null && !ovr.ContainsKey((string)v["name"])) bad.Add((string)v["name"] + "(手続きの 仮の 絵)");
             Assert.AreEqual(0, bad.Count, string.Join(", ", bad));
-            Assert.AreEqual("BattleArt/ub_gaius", EnemyArt.PathFor("門送りの祖 ガイウス"));
-            Assert.AreEqual("enemies/b_vice", EnemyArt.PathFor("黒槍のヴァイス"));
-            Assert.AreEqual("enemies/kid_crow", EnemyArt.PathFor("ヤミガラス"));
-            Assert.AreEqual(names.Distinct().Count(), names.Distinct().Count(n => EnemyArt.Load(data.FindMonster(n) ?? new MonsterDef { Name = n }) != null));
+            Assert.Greater(names.Count, 80);
+            Assert.AreEqual("BattleArt/ub_gaius", pathFor.Invoke(null, new object[] { "門送りの祖 ガイウス" }));
+            Assert.AreEqual("enemies/b_vice", pathFor.Invoke(null, new object[] { "黒槍のヴァイス" }));
+            Assert.AreEqual("enemies/kid_crow", pathFor.Invoke(null, new object[] { "ヤミガラス" }));
         }
 
         [Test]

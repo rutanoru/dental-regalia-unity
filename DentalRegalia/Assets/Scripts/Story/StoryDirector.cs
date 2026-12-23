@@ -214,11 +214,18 @@ namespace DentalRegalia.Story
         /// </summary>
         public static bool? IsEventVisible(string eventJson, string mapId)
         {
-            if (string.IsNullOrEmpty(mapId) || !mapId.StartsWith("K")) return null;
+            if (string.IsNullOrEmpty(mapId)) return null;
             JObject e;
             try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception) { return null; }
             var spr = e["spr"] as JObject;
             string type = spr != null ? (string)spr["type"] : null, k = spr != null ? (string)spr["k"] : null;
+            // 本編の 迷宮:闇に 堕ちた 仲間(nakama.js:303 nkBack_<id> か 仲間に いれば 出ない。幼いころは 出ない)
+            if (mapId.StartsWith("D") && type == "nk" && spr["id"] != null)
+            {
+                var id = (string)spr["id"];
+                return !S.HasFlag("nkBack_" + id) && !S.HasFlag("kid") && !StoryState.InParty(id);
+            }
+            if (!mapId.StartsWith("K")) return null;
             int x = e["x"] != null && e["x"].Type == JTokenType.Integer ? (int)e["x"] : -999, y = e["y"] != null && e["y"].Type == JTokenType.Integer ? (int)e["y"] : -999;
             if (type == "nk" && spr["id"] != null) return !S.HasFlag("nk_" + (string)spr["id"]);
             if (k == "crow") return !S.HasFlag("kinCrow");

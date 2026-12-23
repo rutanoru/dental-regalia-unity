@@ -24,6 +24,8 @@ namespace DentalRegalia.Story.Tests
         [SetUp]
         public void SetUp()
         {
+            // Editor で 別の 確かめ(Play など)が 残した 台本の 状態を 消す
+            typeof(StoryRunner).GetMethod("ResetStatics", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
             m_oldState = (SaveData)StateField.GetValue(null);
             StateField.SetValue(null, new SaveData { heroName = "{H}" });
             PartyStore.Clear();
@@ -297,6 +299,61 @@ namespace DentalRegalia.Story.Tests
             // 本編で ガンツが 加わると 森の 経験を 足す(kinri_story.js:640)
             StoryState.Join("ganz", 16);
             if (StoryState.GanzCarryText == null || !StoryState.GanzCarryText.Contains("幼いころの 経験値")) m_bad.Add("ガンツの 引きつぎの 文が ない");
+            Done();
+        }
+
+        // ---------------- 本編:闇に 堕ちた 仲間 ----------------
+
+        static IEnumerable<string> NkScripts() => StoryTkExpect.Nk.Select(r => r.script);
+
+        /// <summary>迷宮の 闇に 堕ちた 仲間に 触れる → 口上 → 戦闘(nk:&lt;id&gt;)→ 加わる。TK の 記録と 仲間の 並び・Lv・装備・旗を 比べる。</summary>
+        [TestCaseSource(nameof(NkScripts))]
+        public void DarkNakama_Reunion_MatchesTk(string script)
+        {
+            var row = StoryTkExpect.Nk.First(r => r.script == script);
+            var id = script.Split('_')[1];
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.SetFlag("bondTut", true);
+            if (!script.EndsWith("_new")) S.SetFlag("nkMem", true);
+            if (script.EndsWith("_memganz")) StoryState.Join("ganz", 16);
+            var json = "{\"kind\":\"other\",\"x\":" + row.x + ",\"y\":" + row.y + ",\"spr\":{\"type\":\"nk\",\"id\":\"" + id + "\",\"dark\":true}}";
+            Assert.AreEqual(true, StoryDirector.IsEventVisible(json, row.map), "加わる 前は 見える");
+            Touch(row.map, json, script);
+            var bt = m_stage.Battles.LastOrDefault();
+            if (bt == null || bt.troopId != "nk:" + id) m_bad.Add($"{script}: 戦闘 nk:{id} が ない(実際 {bt?.troopId})");
+            var p = PartyStore.Current;
+            var party = p.Members.Select(m => m.Id).ToArray();
+            if (!party.SequenceEqual(row.party)) m_bad.Add($"{script}: 仲間 期待 [{string.Join(",", row.party)}] / 実際 [{string.Join(",", party)}]");
+            var mem = p.Members.FirstOrDefault(m => m.Id == id);
+            if (mem == null) m_bad.Add($"{script}: {id} が 加わっていない");
+            else
+            {
+                if (mem.Lv != row.lv) m_bad.Add($"{script}: Lv 期待 {row.lv} / 実際 {mem.Lv}");
+                foreach (var (sl, want) in new[] { ("w", row.eqW), ("s", row.eqS), ("h", row.eqH), ("a", row.eqA) })
+                { mem.Eq.TryGetValue(sl, out var got); if (got != want) m_bad.Add($"{script}: 装備 {sl} 期待 {want} / 実際 {got}"); }
+            }
+            var flags = new HashSet<string>(S.flags);
+            var miss = row.flags.Where(f => !flags.Contains(f)).ToArray(); var extra = flags.Where(f => !row.flags.Contains(f)).ToArray();
+            if (miss.Length > 0) m_bad.Add($"{script}: 旗 足りない [{string.Join(",", miss)}]");
+            if (extra.Length > 0) m_bad.Add($"{script}: 旗 余分 [{string.Join(",", extra)}]");
+            if (StoryDirector.IsEventVisible(json, row.map) != false) m_bad.Add($"{script}: 加わった 後も 見える");
+            Touch(row.map, json, null, false);   // もう 起きない
+            Done();
+        }
+
+        /// <summary>初めて 仲間の 魔物が もどった ときだけ 絆の 手引き。名前を つけていれば 台詞も その 名前に(nk_data.js renameText)。</summary>
+        [Test]
+        public void DarkNakama_BondTutorialOnce_AndRename()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true);
+            S.extraJson = "{\"nkNames\":{\"puru\":\"ぷにお\"}}";
+            Touch("D0_0", "{\"kind\":\"other\",\"x\":26,\"y\":13,\"spr\":{\"type\":\"nk\",\"id\":\"puru\",\"dark\":true}}", "nk_puru_new");
+            int tut = m_stage.Log.Count(l => l.Contains("メニューの「きずな」"));
+            if (tut != 1) m_bad.Add("絆の 手引きが 1回で ない: " + tut);
+            if (!m_stage.Log.Any(l => l.Contains("ぷにおが 仲間に なった!"))) m_bad.Add("つけた 名前に 置きかわっていない");
+            if (m_stage.Log.Any(l => l.Contains("プルルが 仲間に"))) m_bad.Add("もとの 名前が 残っている");
+            Touch("D1_1", "{\"kind\":\"other\",\"x\":6,\"y\":17,\"spr\":{\"type\":\"nk\",\"id\":\"pokkle\",\"dark\":true}}", "nk_pokkle_new");
+            tut = m_stage.Log.Count(l => l.Contains("メニューの「きずな」"));
+            if (tut != 1) m_bad.Add("2体目でも 手引きが 出た: " + tut);
             Done();
         }
 

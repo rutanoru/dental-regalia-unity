@@ -1,5 +1,5 @@
 {
- "note": "TK nk_data.js NKD.KID_FOES(序章で 戦う 相手)。capture_tk_bond.js で 機械的に 取った",
+ "note": "TK nk_data.js NKD.KID_FOES(序章で 戦う 相手)と NKD.darkDef(id)(闇に 堕ちた 仲間)。capture_tk_bond.js で 機械的に 取った",
  "KID_FOES": {
   "grin": {
    "name": "ゴブリンの子",
@@ -79,6 +79,176 @@
    "goldM": 1,
    "size": 4,
    "nkRot": true
+  }
+ },
+ "DARK": {
+  "puru": {
+   "name": "闇の プルル",
+   "nk": "puru",
+   "nkDark": true,
+   "fam": "jelly",
+   "pal": 0,
+   "reg": 0,
+   "ml": 6,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "fusso"
+   ],
+   "boss": true,
+   "hpM": 6,
+   "atkM": 1.08,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "yata": {
+   "name": "闇の ヤタ",
+   "nk": "yata",
+   "nkDark": true,
+   "fam": "bird",
+   "pal": 0,
+   "reg": 5,
+   "ml": 36,
+   "acts": [
+    "double",
+    "atk",
+    "glare",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 10,
+   "atkM": 1.2,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "grin": {
+   "name": "闇の グリン",
+   "nk": "grin",
+   "nkDark": true,
+   "fam": "beast",
+   "pal": 0,
+   "reg": 4,
+   "ml": 30,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "howl"
+   ],
+   "boss": true,
+   "hpM": 9,
+   "atkM": 1.18,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "pokkle": {
+   "name": "闇の ポックル",
+   "nk": "pokkle",
+   "nkDark": true,
+   "fam": "plant",
+   "pal": 0,
+   "reg": 1,
+   "ml": 12,
+   "acts": [
+    "atk",
+    "sleepSpore",
+    "yagra",
+    "fusso"
+   ],
+   "boss": true,
+   "hpM": 4.1,
+   "atkM": 1,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "iwao": {
+   "name": "闇の イワオ",
+   "nk": "iwao",
+   "nkDark": true,
+   "fam": "golem",
+   "pal": 0,
+   "reg": 6,
+   "ml": 42,
+   "acts": [
+    "atk",
+    "power",
+    "defup",
+    "atk"
+   ],
+   "boss": true,
+   "hpM": 7.4,
+   "atkM": 1.18,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "kohaku": {
+   "name": "闇の コハク",
+   "nk": "kohaku",
+   "nkDark": true,
+   "fam": "dragon",
+   "pal": 0,
+   "reg": 3,
+   "ml": 24,
+   "acts": [
+    "atk",
+    "breathFire1",
+    "bite",
+    "breathFire2"
+   ],
+   "boss": true,
+   "hpM": 4,
+   "atkM": 1.05,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "ciel": {
+   "name": "闇の シエル",
+   "nk": "ciel",
+   "nkDark": true,
+   "fam": "ghost",
+   "pal": 0,
+   "reg": 2,
+   "ml": 18,
+   "acts": [
+    "cryo",
+    "silence",
+    "atk",
+    "cryora"
+   ],
+   "boss": true,
+   "hpM": 4.4,
+   "atkM": 0.94,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
+  },
+  "lux": {
+   "name": "闇の ルクス",
+   "nk": "lux",
+   "nkDark": true,
+   "fam": "knight",
+   "pal": 0,
+   "reg": 7,
+   "ml": 48,
+   "acts": [
+    "atk",
+    "power",
+    "double",
+    "defup"
+   ],
+   "boss": true,
+   "hpM": 12,
+   "atkM": 1.22,
+   "expM": 5,
+   "goldM": 0,
+   "size": 5
   }
  }
 }

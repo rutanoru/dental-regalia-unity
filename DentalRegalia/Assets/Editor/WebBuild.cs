@@ -32,6 +32,11 @@ public static class WebBuild
             UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.BuildTimes;
         else   // 公開先は 1 ファイル 32MiB まで。wasm を収めるため大きさを優先する
             UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
+        // 使っていないコードを削る。名前で探して呼ぶ型は Assets/link.xml が守る
+        var web = UnityEditor.Build.NamedBuildTarget.WebGL;
+        PlayerSettings.stripEngineCode = true;
+        PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.High);
+        PlayerSettings.SetIl2CppCodeGeneration(web, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
         PlayerSettings.SplashScreen.show = false;
         // 圧縮はしない。公開用の圧縮と分割は Tools/web/pack_web.py が行い、ページ側(WebGLTemplates/DentalRegalia)で戻す
         PlayerSettings.WebGL.template = "PROJECT:DentalRegalia";

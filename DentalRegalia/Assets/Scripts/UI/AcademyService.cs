@@ -297,7 +297,7 @@ public static class AcademyService
     }
 
     /// <summary>TK .qz の 全画面の窓(見出し・本文・下のボタン)。上下で 本文を 送り、決定/取消/ボタンで 閉じる。</summary>
-    static IEnumerator Sheet(string title, string prog, string body, string button)
+    internal static IEnumerator Sheet(string title, string prog, string body, string button)
     {
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "AcademySheet");
         UIModal.Track(st);

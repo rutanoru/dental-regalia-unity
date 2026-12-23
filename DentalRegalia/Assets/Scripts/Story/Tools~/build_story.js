@@ -7,6 +7,7 @@ const OUT = '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Stor
 const main = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_main.json'), 'utf8'));
 const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_extra.json'), 'utf8'));
 const info = extra.info;
+const nk = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_nk.json'), 'utf8'));
 const kid = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_kid.json'), 'utf8'));
 
 // ---- TK の 文を ソースから そのまま 取り出す(JS の 文字列リテラルを 評価) ----
@@ -155,6 +156,16 @@ for (let n = 1; n <= 3; n++) for (let i = 0; i < 3; i++) {
 // 階に 着いた(下り 階段の 後):移動を 除いた 部分
 for (const f of ['K1', 'K2', 'K3']) { const nx = kid.info.floors[f].next; add('kid_arrive_' + nx, stripMap(KS['kid_' + f + '_down']), { from: 'kinri_story.js:486 arrive / nk_data.js NKD.ARRIVE' }); }
 
+// ---- 本編:闇に 堕ちた 仲間の 魔物(rec_nk.json)----
+for (const [id, sc] of Object.entries(nk.scripts)) {
+  const mon = sc.id.split('_')[1];
+  const ops = clean(sc.ops).map(o => o.op === 'battle' ? Object.assign({}, o, { troopId: 'nk:' + mon }) : o);
+  const j = ops.findIndex(o => o.op === 'join');
+  ops.splice(j + 1, 0, { op: 'nkEq', id: mon, eq: sc.after.eq, note: 'nakama.js:202 bestGear(その 地方までの 店の いちばん 良い 物)の TK での 結果' });
+  ops.push({ op: 'once', flag: 'bondTut', ops: [{ op: 'say', t: nk.info.bondTut }], note: 'nk_data.js NKD.reunion 初めての ときだけ' });
+  add(id, hoist(ops), { from: 'nk_data.js:543 NKD.reunion(nakama.js:298 buildEvents)', nkAfter: sc.after });
+}
+
 // ---- きっかけ(TK の 条件を そのまま 書いた 表) ----
 const TR = [];
 TR.push({ script: 'opening', on: 'newgame', src: 'main.js prologue / shinen.js:708 / kinri_story.js:875(禁裏の森 済み扱い)' });
@@ -176,6 +187,13 @@ TR.push({ script: 'ura_U4_luna', on: 'event', map: 'U4', spr: 'ura', notFlags: [
 TR.push({ script: 'ura_U5_king', on: 'event', map: 'U5', boss: true, notFlags: ['ura_clear'], src: 'nakama.js:3069 kingEvent' });
 TR.push({ script: 'ura_exit', on: 'event', map: 'U5', x: 18, y: 16, circle: true, flags: ['ura_clear'], src: 'nakama.js:2998 (U5 exitAt 18,16 は TK getMap("U5") の 実行時の 値)' });
 
+// 闇に 堕ちた 仲間(迷宮の 最後から 2つ目の 階。nkBack_<id> で 消える)
+for (const id of nk.info.order) {
+  const a = nk.info.at[id], base = { on: 'event', map: a.map, x: a.x, y: a.y, src: 'nakama.js:298 / nk_data.js:543' };
+  TR.push(Object.assign({ script: `nk_${id}_memganz`, flags: ['nkMem'], party: ['ganz'], notFlags: ['nkBack_' + id, 'kid'] }, base));
+  TR.push(Object.assign({ script: `nk_${id}_mem`, flags: ['nkMem'], notFlags: ['nkBack_' + id, 'kid'] }, base));
+  TR.push(Object.assign({ script: `nk_${id}_new`, notFlags: ['nkBack_' + id, 'kid'] }, base));
+}
 // 幼いころの 序章
 {
   const M = kid.info.maps;
@@ -236,6 +254,8 @@ const out = {
   synopsis: STORY.SYNOPSIS,
   partyTalk: STORY.PARTY_TALK,
   bossNames: info.bossNames,
+  nkNames: nk.info.names,
+  nkRace: (() => { const t = src('js/nk_data.js'), o = {}; for (const id of nk.info.order) { const m = new RegExp('\\n    ' + id + ": \\{ name: '([^']*)', race: '([^']*)'").exec(t); if (!m) throw new Error('race ' + id); o[id] = m[2]; } return o; })(),
   texts: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, { text: v.text, src: `${v.file}:${v.line}` }])),
   triggers: TR, blocks, gates, exits,
   scripts: S

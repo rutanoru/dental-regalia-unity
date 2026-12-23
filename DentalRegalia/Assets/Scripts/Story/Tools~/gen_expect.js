@@ -14,7 +14,7 @@ const walk=(ops,id)=>{for(const o of ops){if(o.op==='join')joins.push([id,o.id,o
 for(const id in rec.scripts)walk(rec.scripts[id].ops,id);{const seen=new Set();for(let i=joins.length-1;i>=0;i--){const k=joins[i].join('/');if(seen.has(k))joins.splice(i,1);else seen.add(k);}}
 const q=s=>JSON.stringify(s);
 // 幼いころの 序章(rec_kid.json の log)
-const kid=require('./rec_kid.json');const krows=[];{let c=null;for(const l of kid.log){const m=l.match(/^(\w+): ops=/);if(m)c=m[1];const s2=l.match(/^  -> (.*)$/);if(s2&&c){const o=JSON.parse(s2[1]);krows.push({id:c,party:o.party,lv:o.lv,flags:o.flags.filter(f=>!DROP.has(f)),map:o.map});}}}
+const nkr=require('./rec_nk.json');const kid=require('./rec_kid.json');const krows=[];{let c=null;for(const l of kid.log){const m=l.match(/^(\w+): ops=/);if(m)c=m[1];const s2=l.match(/^  -> (.*)$/);if(s2&&c){const o=JSON.parse(s2[1]);krows.push({id:c,party:o.party,lv:o.lv,flags:o.flags.filter(f=>!DROP.has(f)),map:o.map});}}}
 const arr=a=>'new[]{'+a.map(q).join(',')+'}';
 let cs=`// 自動生成(TK を Playwright で 実際に 動かした 記録から。手で 直さない)
 // 生成: Assets/Scripts/Story/Tools~/gen_expect.js  元: TK rec_main.log / state_ura.json / story_runtime.json
@@ -32,6 +32,11 @@ ${rows.map(r=>`            new Row{ script=${q(r.id)}, step=${r.step}, party=${a
         /// <summary>幼いころの 序章:台本の 後の TK の 状態(仲間と Lv、旗、居場所)。</summary>
         public static readonly KidRow[] AfterKid = {
 ${krows.map(r=>`            new KidRow{ script=${q(r.id)}, map=${q(r.map)}, party=${arr(r.party)}, lv=new int[]{${r.lv.join(',')}}, flags=${arr(r.flags)} },`).join('\n')}
+        };
+        public sealed class NkRow { public string script, map, eqW, eqS, eqH, eqA; public int x, y, lv; public string[] party, flags; }
+        /// <summary>闇に 堕ちた 仲間:TK の 記録(場所、勝って 加わった 後の 仲間の 並び・その 魔物の Lv と 装備・旗)。基の 状態は 新しい ゲーム(kinri・prologue)、ガンツ版は joinParty('ganz',16) の 後。</summary>
+        public static readonly NkRow[] Nk = {
+${Object.values(nkr.scripts).map(r=>`            new NkRow{ script=${q(r.id)}, map=${q(r.map)}, x=${r.x}, y=${r.y}, lv=${r.after.lv}, eqW=${q(r.after.eq.w||null)}, eqS=${q(r.after.eq.s||null)}, eqH=${q(r.after.eq.h||null)}, eqA=${q(r.after.eq.a||null)}, party=${arr(r.after.party)}, flags=${arr(r.after.flags.filter(f=>!DROP.has(f)))} },`).join('\n')}
         };
         /// <summary>TK STORY.STEPS[step].goal(実行時。main.js:9 fixDir の 後)。</summary>
         public static readonly string[] Goals = ${arr(rt.STEPS.map(s=>s.goal))};

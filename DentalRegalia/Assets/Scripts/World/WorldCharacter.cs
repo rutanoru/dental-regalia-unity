@@ -165,6 +165,7 @@ namespace DentalRegalia.World
 
         void ApplyFrame(int col)
         {
+            if (m_renderer == null || m_mpb == null) return;   // Setup 前
             if (m_renderer == null) return;
             int row = m_rows == 4 ? (int)Facing : 0;
             if (m_cols == 1) col = 0;

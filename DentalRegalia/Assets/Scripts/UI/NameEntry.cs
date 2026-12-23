@@ -42,21 +42,29 @@ public static class NameEntry
     static string[] Kata => Hira.Select(h => h.Length == 1 && h[0] >= 'ぁ' && h[0] <= 'ゖ' ? ((char)(h[0] + 0x60)).ToString() : h).ToArray();
 
     /// <summary>r.v に名前(戻るなら null)。</summary>
-    public static IEnumerator Run(string initial, Box<string> r)
+    public static IEnumerator Run(string initial, Box<string> r) => Run(initial, r, "主人公の名前を 入力してください", null, MaxLen, false, null);
+
+    /// <summary>
+    /// 汎用: title(見出し)、note(見出しの下の小さい説明。null 可)、maxLen、allowEmpty(空で決定できる)、
+    /// validate(エラー文を返す。null/"" なら OK)。取消で 空の欄なら r.v は そのまま(null)。
+    /// </summary>
+    public static IEnumerator Run(string initial, Box<string> r, string title, string note, int maxLen, bool allowEmpty, System.Func<string, string> validate)
     {
+        int MaxLen = maxLen;
         r.v = null;
         string name = initial ?? "";
         int page = 1;   // 0=かな 1=カナ 2=英数(初期値 アリア に合わせてカナ)
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "NameEntry"); UIModal.Track(st);
         var w = UIKit.Win(st, UIKit.SW / 2 - 370, 24, 740, 576, "Name");
-        UIKit.Text(w.transform, "主人公の名前を 入力してください", 22, 20, 14, 700, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
+        UIKit.Text(w.transform, UIKit.Esc(title), 22, 20, 14, 700, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
+        var err = UIKit.Text(w.transform, note != null ? UIKit.Dim(UIKit.Esc(note)) : "", 16, 20, 116, 700, 26);
         // 名前の欄(6マス)
         var slots = new TextMeshProUGUI[MaxLen];
         for (int i = 0; i < MaxLen; i++)
         {
             var bg = UIStyle.MakeImage("Slot" + i, w.transform, UIStyle.SelectSprite, new Color(0, 0, 0.1f, 0.6f));
             bg.type = UnityEngine.UI.Image.Type.Sliced;
-            UIKit.PlaceTL(bg.rectTransform, 190 + i * 60, 56, 54, 56);
+            UIKit.PlaceTL(bg.rectTransform, 370 - MaxLen * 30 + i * 60, 56, 54, 56);
             slots[i] = UIStyle.MakeText("Ch", bg.transform, "", 34, TextAlignmentOptions.Center);
             UIStyle.Stretch(slots[i].rectTransform);
         }
@@ -105,7 +113,9 @@ public static class NameEntry
             else if (ctl == "決定")
             {
                 var v = name.Trim();
-                if (v.Length == 0) { UIKit.Se("buzzer"); continue; }
+                if (v.Length == 0 && !allowEmpty) { UIKit.Se("buzzer"); continue; }
+                string e = null; try { e = validate?.Invoke(v); } catch (System.Exception ex) { Debug.LogException(ex); }
+                if (!string.IsNullOrEmpty(e)) { UIKit.Se("buzzer"); err.text = "<color=#ffb0a0>" + UIKit.Esc(e) + "</color>"; continue; }
                 r.v = v; break;
             }
         }

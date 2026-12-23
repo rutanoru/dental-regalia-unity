@@ -193,7 +193,7 @@ namespace DentalRegalia.Story
                     case "say":
                         {
                             var pages = new List<string>();
-                            while (i < ops.Count && (string)ops[i]["op"] == "say") { pages.Add((string)ops[i]["t"]); i++; }
+                            while (i < ops.Count && (string)ops[i]["op"] == "say") { pages.Add(StoryState.NkRename((string)ops[i]["t"])); i++; }
                             i--;
                             // kinri_story.js:658 PAYOFF:森の 経験を 足した ガンツの 加入の 頁に 一言
                             if (StoryState.GanzCarryText != null)
@@ -205,7 +205,7 @@ namespace DentalRegalia.Story
                     case "narr":
                         {
                             var pages = new List<string>();
-                            while (i < ops.Count && (string)ops[i]["op"] == "narr") { pages.Add((string)ops[i]["t"]); i++; }
+                            while (i < ops.Count && (string)ops[i]["op"] == "narr") { pages.Add(StoryState.NkRename((string)ops[i]["t"])); i++; }
                             i--;
                             yield return Stage.Narrate(string.Join("\f", pages));
                             break;
@@ -260,6 +260,13 @@ namespace DentalRegalia.Story
                             // 別の 台本を その場に 差しこむ(はじめからの 選択など)
                             var sub = StoryData.Script((string)o["id"]);
                             if (sub != null) yield return RunOps(sub.ToList());
+                            break;
+                        }
+                    case "once":
+                        {
+                            // 旗が まだなら 立てて 中身を 流す(NKD.reunion の 絆の 手引き)
+                            var f = (string)o["flag"];
+                            if (!StoryState.Flag(f)) { StoryState.SetFlag(f, true); yield return RunOps(((JArray)o["ops"]).ToList()); }
                             break;
                         }
                     case "kidCarry":

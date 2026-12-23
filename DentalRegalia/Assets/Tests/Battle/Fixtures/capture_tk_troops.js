@@ -51,6 +51,8 @@ const OUT = path0.join(__dirname, 'tk_troops.json');
         // 序章の 台本の 戦闘(nakama.js 248-253 adapter.battle)
         for (const k of ['grin', 'iwao', 'lux']) res.extra.push({ diff, id: 'kid:' + k, troop: take([mkEnemy(NKD.KID_FOES[k], 0)]) });
         res.extra.push({ diff, id: 'kid:rot', troop: take([mkEnemy(NKD.KID_FOES.rot, 0), mkEnemy(NKD.KID_FOES.rot, 0)]) });
+        // 闇に 堕ちた 仲間(nakama.js 250 adapter.battle('dark:'+id):mkEnemy(darkDef(id), ctx.r)。r = MON[id].reg)
+        for (const id of NKD.ORDER) if (NKD.MON[id] && NKD.MON[id].dark) res.extra.push({ diff, id: 'nk:' + id, r: NKD.MON[id].reg, troop: take([mkEnemy(NKD.darkDef(id), NKD.MON[id].reg)]) });
         for (const seed of [2, 9, 33, 71]) {
           Math.random = srand(seed); const pool = GD.MONSTERS.filter(m => m.reg === 0 && m.ml >= 1 && m.ml <= 2);
           res.extra.push({ diff, id: 'kid:puruFoes', seed, troop: take([mkEnemy(pick(pool), 0), mkEnemy(pick(pool), 0)]) });

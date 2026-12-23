@@ -115,6 +115,33 @@ namespace DentalRegalia.Story
             }
         }
 
+        /// <summary>nakama.js:202 bestGear の 結果(TK で 記録した 装備)を 仲間の 魔物に 着せる。</summary>
+        static void NkEq(JToken o)
+        {
+            var p = PartyStore.Current;
+            var m = p.Members.FirstOrDefault(x => x.Id == (string)o["id"]); if (m == null) return;
+            if (o["eq"] is JObject eq) foreach (var q in eq.Properties()) if (q.Value.Type == JTokenType.String) m.Eq[q.Name] = (string)q.Value;
+            m.Hp = p.Mhp(m); m.Mp = p.Mmp(m); m.St.Clear();
+            PartyStore.Commit();
+        }
+
+        /// <summary>
+        /// 仲間の 魔物に つけた 名前(GameFlow.State.extraJson の "nkNames" {id:名前}。TK S.nkNames)で 台詞の 名前を 置きかえる。
+        /// nk_data.js:78 renameText と 同じ:カタカナ語の 一部や「〜族」は かえない。
+        /// </summary>
+        public static string NkRename(string t)
+        {
+            if (string.IsNullOrEmpty(t) || S == null || string.IsNullOrEmpty(S.extraJson) || !S.extraJson.Contains("nkNames")) return t;
+            var names = Extra()["nkNames"] as JObject; if (names == null) return t;
+            var orig = StoryData.NkNames;
+            foreach (var q in names.Properties())
+            {
+                var v = (string)q.Value; if (string.IsNullOrEmpty(v) || !orig.TryGetValue(q.Name, out var o) || v == o) continue;
+                t = Regex.Replace(t, "(^|[^ァ-ヶー])" + Regex.Escape(o) + "(?![ァ-ヶー族])", m => m.Groups[1].Value + v);
+            }
+            return t;
+        }
+
         /// <summary>幼いころの 場面で S.party を 直接 書きかえた 所(顔ぶれと 並び。初めての 者は その Lv で)。</summary>
         public static void KParty(JToken o)
         {
@@ -206,6 +233,7 @@ namespace DentalRegalia.Story
                 case "heal": PartyStore.HealAll(); break;
                 case "holyForge": HolyForge(); break;
                 case "kparty": KParty(o); break;
+                case "nkEq": NkEq(o); break;
                 case "save": break;   // StoryRunner が Stage.Save を 呼ぶ
                 // 見た目・音(TK の bgm/me/flash/shake)は ここでは 扱わない
                 case "bgm": case "me": case "flash": case "shake": case "gameover": case "party": break;

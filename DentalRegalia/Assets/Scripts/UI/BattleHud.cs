@@ -227,7 +227,23 @@ public class BattleHud : MonoBehaviour
         while (m_logLines.Count > MaxLogLines) m_logLines.RemoveAt(0);
         m_logText.text = string.Join("\n", m_logLines);
         if (!m_skill.gameObject.activeSelf) m_log.gameObject.SetActive(true);
+        FitLog();
     }
+
+    /// <summary>1行分の 高さ(枠の上下 12+12 と 1行)。Battle の BattleStage.Fit が 使う。</summary>
+    public const float LogMinH = 60f;
+    public float LogHeight => m_log != null ? m_log.rect.height : LogH;
+
+    // 文の行数に 合わせて Log の高さを 変える(1行なら 1行分、最大 LogH)
+    void FitLog()
+    {
+        if (m_log == null) return;
+        float h = Mathf.Clamp(Mathf.Ceil(m_logText.GetPreferredValues(m_logText.text, m_log.rect.width - 44, 0).y) + 24, LogMinH, LogH);
+        m_log.offsetMin = new Vector2(6, -6 - h);
+    }
+
+    // 入力待ち(コマンド・敵・味方を選ぶ間)は Log を 隠す
+    void HideLogForInput() { if (m_log != null) m_log.gameObject.SetActive(false); }
 
     public void ClearLog()
     {
@@ -245,6 +261,7 @@ public class BattleHud : MonoBehaviour
         for (int i = 0; i < items.Length; i++)
             items[i] = new MenuEntry(CommandLabels[i], enabled == null || i >= enabled.Length || enabled[i]);
         m_cmdTitle.text = actorName ?? "";
+        HideLogForInput();
         m_cmd.gameObject.SetActive(true);
         m_cmdList.SetItems(items);
         m_cmdList.Open(r => { onChosen?.Invoke(r); }, allowCancel, startIndex);
@@ -254,6 +271,7 @@ public class BattleHud : MonoBehaviour
     public void ChoosePartyCommand(Action<int> onChosen)
     {
         m_cmdTitle.text = "";
+        HideLogForInput();
         m_cmd.gameObject.SetActive(true);
         m_cmdList.SetItems(new[] { new MenuEntry("戦う"), new MenuEntry("逃げる") });
         m_cmdList.Open(r => { onChosen?.Invoke(r); }, false, 0);
@@ -267,6 +285,7 @@ public class BattleHud : MonoBehaviour
     {
         var items = new List<MenuEntry>();
         if (names != null) foreach (var n in names) items.Add(new MenuEntry(n));
+        HideLogForInput();
         m_enemy.gameObject.SetActive(true);
         m_enemyList.SetItems(items);
         m_enemyList.Open(r =>
@@ -293,7 +312,7 @@ public class BattleHud : MonoBehaviour
         {
             m_skill.gameObject.SetActive(false);
             m_help.gameObject.SetActive(false);
-            if (m_logLines.Count > 0) m_log.gameObject.SetActive(true);
+            // 入力の 途中なので Log は 出さない(次の Log() で 出る)
             onChosen?.Invoke(r);
         }, true, 0, j => { m_helpText.text = (items != null && j >= 0 && j < items.Count ? items[j].help : null) ?? ""; }, false);
     }
@@ -307,6 +326,7 @@ public class BattleHud : MonoBehaviour
         m_allyCursor = 0;
         for (int i = 0; i < m_members.Count; i++) if (canPick == null || canPick(i)) { m_allyCursor = i; break; }
         m_allyCallback = onChosen;
+        HideLogForInput();
         m_allyOpenFrame = Time.frameCount;
         PaintMembers();
     }

@@ -189,6 +189,17 @@ namespace DentalRegalia.Battle
                 else res.Error = "bosses.json の extra.kidCrow が ない";
                 res.Back = new BattlebackInfo { Name = "nbb_forest" };
             }
+            else if (troopId.StartsWith("nk:"))
+            {
+                // nakama.js 250 adapter.battle('dark:'+id):[mkEnemy(darkDef(id), ctx.r)]、boss、bgm 'boss'。r = 迷宮の 地域 = MON[id].reg
+                if (!D.DarkFoes.TryGetValue(troopId.Substring(3), out var dd)) res.Error = "kid_foes.json の DARK に " + troopId + " が ない";
+                else
+                {
+                    res.Region = dd.Reg; res.Boss = true; res.Bgm = TroopResult.BgmBoss;
+                    res.Troop.Add(BattleSystem.MkEnemy(D, dd, dd.Reg, diff));
+                    res.Back = BackFor(dd.Reg, dungeon, fall);
+                }
+            }
             else if (troopId == "kid:puruFoes" || troopId == "kid:rot" || (troopId.StartsWith("kid:") && D.KidFoes.ContainsKey(troopId.Substring(4))))
             {
                 // nakama.js 248-253 adapter.battle(序章の 台本):battle(troop, { r: ctx.r || 0 })。森(CUR.kin)なので 背景は forest

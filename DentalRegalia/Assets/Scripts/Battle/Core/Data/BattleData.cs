@@ -36,6 +36,8 @@ namespace DentalRegalia.Battle
         public HashSet<string> BondSpells = new HashSet<string>();
         /// <summary>nk_data.js 172 NKD.KID_FOES(序章の 台本の 相手 grin / iwao / lux / rot)。BattleData/kid_foes.json</summary>
         public Dictionary<string, MonsterDef> KidFoes = new Dictionary<string, MonsterDef>();
+        /// <summary>nk_data.js 167 NKD.darkDef(id)(闇に 堕ちた 仲間。本編の 迷宮)。kid_foes.json の DARK</summary>
+        public Dictionary<string, MonsterDef> DarkFoes = new Dictionary<string, MonsterDef>();
         public Dictionary<string, EActDef> EActs = new Dictionary<string, EActDef>();
         public Dictionary<string, DiffDef> Diffs = new Dictionary<string, DiffDef>();
         public double ExpKA = 0.66, ExpKB = 0.68;
@@ -102,7 +104,7 @@ namespace DentalRegalia.Battle
 
         public MonsterDef FindMonster(string name) =>
             Monsters.FirstOrDefault(m => m.Name == name) ?? Bosses.FirstOrDefault(m => m.Name == name) ?? (Rare != null && Rare.Name == name ? Rare : null)
-            ?? Extra.Values.FirstOrDefault(m => m.Name == name) ?? KidFoes.Values.FirstOrDefault(m => m.Name == name);
+            ?? Extra.Values.FirstOrDefault(m => m.Name == name) ?? KidFoes.Values.FirstOrDefault(m => m.Name == name) ?? DarkFoes.Values.FirstOrDefault(m => m.Name == name);
 
         public string ItemName(string id) => Items.TryGetValue(id, out var it) ? it.Name : (Equips.TryGetValue(id, out var e) ? e.Name : id);
 
@@ -137,7 +139,8 @@ namespace DentalRegalia.Battle
         {
             var ta = Resources.Load<TextAsset>("BattleData/kid_foes");
             if (ta == null) return;
-            try { var o = JObject.Parse(ta.text); if (o["KID_FOES"] is JObject k) foreach (var p in k.Properties()) d.KidFoes[p.Name] = ParseMonster(p.Value); }
+            try { var o = JObject.Parse(ta.text); if (o["KID_FOES"] is JObject k) foreach (var p in k.Properties()) d.KidFoes[p.Name] = ParseMonster(p.Value);
+                  if (o["DARK"] is JObject dk) foreach (var p in dk.Properties()) d.DarkFoes[p.Name] = ParseMonster(p.Value); }
             catch (Exception e) { Debug.LogWarning("[Battle] kid_foes.json を 読めない: " + e.Message); }
         }
 

@@ -194,7 +194,7 @@ public static partial class GameMenu
             var r = new Box<int>(-1);
             show(Mathf.Min(at, list.Count - 1));
             yield return UIKit.Select(menu, items, r, new UIKit.SelectOpts { index = Mathf.Min(at, Mathf.Max(0, list.Count - 1)), onSel = show, tapOnce = false,
-                lr = (i, d) => { tabMove = d; menu.ForceFinish(-99); } });
+                lr = (d, i) => { tabMove = d; menu.ForceFinish(-99); } });
             UIKit.Destroy(st);
             if (r.v == -99) { tab = (tab + tabMove + 3) % 3; at = 0; UIKit.Se("cursor"); continue; }
             if (r.v < 0) yield break;

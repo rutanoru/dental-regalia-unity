@@ -35,6 +35,10 @@ namespace DentalRegalia.World
                 var col = Color.HSVToRGB((e.index * 0.137f) % 1f, 0.55f, 0.85f);
                 Character.Setup(builder, sheet, builder.Map != null ? builder.Map.ts : 48, tilt, col);
                 Character.Place(e.x, e.y, e.dir);
+                // 足元の丸い影は 人と魔物だけ(TK drawEv: person 13〜14px、mon は絵の幅 × 0.35)
+                bool person = e.npc || e.kind == "npc" || e.sprType == "person";
+                bool mon = e.sprType == "mon" || e.IsBoss;
+                Character.SetFootShadow(person && !IsChest ? 13f : mon && sheet != null ? sheet.width / 3f * 0.35f : 0f, builder, builder.Map != null ? builder.Map.ts : 48);
                 if (IsChest)
                 {
                     Character.SetLift(6f / 48f);   // TK drawMVChest: py - 6
@@ -77,9 +81,19 @@ namespace DentalRegalia.World
             return Data.hasChest && !string.IsNullOrEmpty(Data.chestKey) && st.openedChests != null && st.openedChests.Contains(Data.chestKey);
         }
 
+        WorldMark m_mark;
+        /// <summary>頭の上のしるし(StoryDirector.EventMark)。null で消す。</summary>
+        public void SetMark(string mark, MapBuilder builder)
+        {
+            if (m_mark == null) { if (!WorldMark.Supported(mark)) return; m_mark = gameObject.AddComponent<WorldMark>(); }
+            m_mark.Set(mark, builder);
+            m_mark.SetVisible(Active);
+        }
+
         public void SetActive(bool on)
         {
             Active = on;
+            if (m_mark != null) m_mark.SetVisible(on);
             if (Character != null) Character.SetVisible(on);
             if (m_fx != null) m_fx.enabled = on;
         }

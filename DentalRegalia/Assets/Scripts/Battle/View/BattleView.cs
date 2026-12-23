@@ -162,6 +162,7 @@ namespace DentalRegalia.Battle
             Stage.Init(spriteMaterial, shadowMaterial, overlayMaterial, backdropMaterial, volumeProfile);
             var bbTex = LoadTex("battlebacks/" + back.Name) ?? LoadTex("battlebacks/" + (dungeon ? "dungeon_" : "field_") + Mathf.Clamp(Troop.Region, 0, 9));
             Stage.BuildBackground(bbTex, back.Pale, back.Dark);
+            backName = back.Name;
             Stage.BuildEnemies(Troop.Troop, e => EnemyArt.Load(e.Def));
             Stage.BuildParty(Party.BattleM(), m => LoadTex("chars/party_" + m.Id) ?? LoadTex("chars/" + m.Id));
 
@@ -261,16 +262,26 @@ namespace DentalRegalia.Battle
             if (pages == null || pages.Count == 0) yield break;
             if (UIRoot.Instance == null) { foreach (var t in pages) EmitLog(t.Replace("\\f", "\n").Replace("\f", "\n")); yield return new WaitForSeconds(Sec(1400)); OnLogClear?.Invoke(); yield break; }
             bool done = false;
+            // 会話の 間は 戦闘の 窓(コマンド・HP・文章)を 隠す(会話窓の うしろに 透けて 重ならない よう)
+            var hud = BattleHud.Current; if (hud != null) hud.SetVisible(false);
             DialogueService.Show(pages.ToArray(), () => done = true);
             float t0 = 0;
             while (!done && t0 < 900f) { if (forceAuto) { DialogueService.CloseImmediate(); break; } t0 += Time.unscaledDeltaTime; yield return null; }
+            if (hud != null) hud.SetVisible(true);
         }
+
+        /// <summary>battlebacks/index.json で nbbKey の ない 迷宮の 背景(TK が 簡易な 図形で 描く もの)</summary>
+        string backName;
+        public static bool UsesDungeonSet(string backName) => backName == "dungeon_0" || backName == "dungeon_2" || backName == "dungeon_3" || backName == "dungeon_4" || backName == "dungeon_5" || backName == "dungeon_6" || backName == "dungeon_7";
 
         IEnumerator Run(List<string> pre)
         {
             IsRunning = true;
             OnBattleStart?.Invoke(this);
             PushAllHp();
+            // 専用の 背景絵が ない 迷宮(dungeon_0,2..7)は、その 迷宮の マップの 絵で 立体の 舞台を 組む
+            if (UsesDungeonSet(backName))
+                yield return Stage.BuildDungeonSet(Troop.Region, fromFlow ? GameFlow.State.mapId : null);
             // 遭遇の 演出(battle.js 170:白く 3回 点滅)
             for (int i = 0; i < 3; i++) { Stage.Flash(new Color(1, 1, 1, 0.85f), 0.12f); yield return new WaitForSeconds(0.14f); }
             yield return new WaitForSeconds(0.25f);
@@ -316,6 +327,7 @@ namespace DentalRegalia.Battle
             IsRunning = false;
             var result = System.Result;
             PartyStore.LastDefeated = System.En.Where(e => !e.Alive || e.Hp <= 0).Select(e => e.Def?.Name ?? e.Name).ToList();
+            PartyStore.LastKillFams = System.En.Where(e => (!e.Alive || e.Hp <= 0) && e.Def?.Fam != null).GroupBy(e => e.Def.Fam).ToDictionary(g => g.Key, g => g.Count());
             OnBattleEnd?.Invoke(result);
             if (result == BattleResult.Lose) { yield return GameOver(); yield break; }
             if (fromFlow) PartyStore.Commit();

@@ -8,13 +8,14 @@ using UnityEngine.Rendering;
 namespace DentalRegalia.Battle
 {
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
-    public class BattleStage : MonoBehaviour
+    public partial class BattleStage : MonoBehaviour
     {
         // 画面の TK 座標(816×624)→ 世界座標
         const float PxX = 0.011f;      // 横 1px
         const float PxZ = 0.014f;      // 奥行き(画面の縦 1px)
         const float EnemyPx = 0.012f;  // 敵の絵の 1px の大きさ
-        const float CharPx = 0.034f;   // 歩行キャラの 1px
+        // 歩行キャラの 1px。TK の サイドビュー(mvassets.js 225 drawSV)は 味方の 64px コマを 2倍、敵の 絵は 等倍で 描く → 味方の 1画素 = 敵の 2画素
+        const float CharPx = EnemyPx * 2f;
 
         public Camera Cam { get; private set; }
         Material spriteMat, shadowMat, overlayMat, backdropMat;
@@ -54,8 +55,9 @@ namespace DentalRegalia.Battle
             // カメラ:少し上から 斜めに 見下ろす
             Cam = Camera.main;
             if (Cam == null) { var cg = new GameObject("Main Camera"); cg.tag = "MainCamera"; Cam = cg.AddComponent<Camera>(); }
-            Cam.transform.position = camBase = new Vector3(0.2f, 2.3f, -7.6f);
-            Cam.transform.LookAt(new Vector3(0.2f, 1.0f, 0.6f));
+            // TK の 戦闘画面(背景の 1枚絵を ほぼ 全部 見せる)に 近い 構図:目の 高さを 下げ、ほぼ 水平に 見る
+            Cam.transform.position = camBase = new Vector3(0.2f, 1.75f, -7.6f);
+            Cam.transform.LookAt(new Vector3(0.2f, 1.35f, 0.6f));
             Cam.fieldOfView = 34; Cam.nearClipPlane = 0.1f; Cam.farClipPlane = 60;
             Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = Color.black;
             var cd = Cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
@@ -100,6 +102,7 @@ namespace DentalRegalia.Battle
             q.name = "Battleback"; q.transform.SetParent(root, false);
             float w = 26f, h = w * bb.height / bb.width;
             q.transform.position = new Vector3(0.2f, h * 0.5f - 4.6f, 9f); q.transform.localScale = new Vector3(w, h, 1);
+            back = q.transform; backAspect = bb.width / (float)bb.height; FitBack();
             var r = q.GetComponent<Renderer>(); r.material = new Material(backdropMat); SetTex(r.material, bb); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             if (dark) SetColor(r.material, new Color(0.63f, 0.42f, 0.62f));
             else if (pale) SetColor(r.material, new Color(0.93f, 0.94f, 0.98f));
@@ -199,7 +202,27 @@ namespace DentalRegalia.Battle
             a.quad.localPosition = new Vector3(0, a.h * 0.5f, 0);
             var sh = a.tr.Find("Shadow"); if (sh != null) sh.localScale = new Vector3(w * s * 0.75f, Mathf.Min(0.5f, w * s * 0.28f), 1);
         }
-        void FitAll() { foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) Fit(kv.Value); fitW = Screen.width; fitH = Screen.height; }
+        Transform back; float backAspect = 1.3f;
+        /// <summary>背景の 下から BackFloorFrac(床に 使う 部分)が 地平線(床の 奥の 端)より 下、上端が 画面の 上端に 来る 大きさに する。
+        /// 横が 足りない 横長の 画面では 横に 合わせて 大きくする(上が 切れる)</summary>
+        public const float BackFloorFrac = 0.22f;
+        void FitBack()
+        {
+            if (back == null || Cam == null || Screen.height <= 0) return;
+            float z = back.position.z, d = z - Cam.transform.position.z;
+            // z の 面で 画面の 上端・左右端の 世界座標
+            var topW = Cam.ScreenToWorldPoint(new Vector3(Screen.width * 0.5f, Screen.height, d));
+            var lW = Cam.ScreenToWorldPoint(new Vector3(0, Screen.height * 0.5f, d)); var rW = Cam.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height * 0.5f, d));
+            // ScreenToWorldPoint の z は カメラからの 距離なので、傾きの 分 ずれる。z の 面に 直す
+            var ray = Cam.ScreenPointToRay(new Vector3(Screen.width * 0.5f, Screen.height, 0)); float t = (z - ray.origin.z) / ray.direction.z; topW = ray.origin + ray.direction * t;
+            float visW = Mathf.Abs(rW.x - lW.x) * 1.04f;
+            float top = topW.y + 0.1f;            // 地平線 y=0 から 上端まで
+            float h = top / (1f - BackFloorFrac), w = h * backAspect;
+            if (w < visW) { w = visW; h = w / backAspect; }
+            back.localScale = new Vector3(w, h, 1);
+            back.position = new Vector3(Cam.transform.position.x, -h * BackFloorFrac + h * 0.5f, z);
+        }
+        void FitAll() { FitBack(); foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) Fit(kv.Value); fitW = Screen.width; fitH = Screen.height; }
 
         Vector3 ScreenToWorld(float x, float y) => new Vector3((x - 408) * PxX, 0, (430 - y) * PxZ);
 
@@ -249,6 +272,7 @@ namespace DentalRegalia.Battle
             var rot = Quaternion.LookRotation(fwd);
             foreach (var a in enemies.Values) a.tr.rotation = rot;
             foreach (var a in party) a.tr.rotation = rot;
+            foreach (var b in billboards) if (b != null) b.rotation = rot;
             float t = Time.time;
             if (Screen.width != fitW || Screen.height != fitH) FitAll();
             foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) kv.Value.quad.localPosition = new Vector3(0, kv.Value.h * 0.5f + Mathf.Sin(t * 2.6f + kv.Value.basePos.x) * 0.02f, 0);

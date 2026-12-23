@@ -269,16 +269,8 @@ namespace DentalRegalia.World
 
             m_eventRoot = new GameObject("Events").transform;
             m_eventRoot.SetParent(mapRoot, false);
-            foreach (var e in map.events)
-            {
-                var go = new GameObject("Ev" + e.index + "_" + e.kind);
-                go.transform.SetParent(m_eventRoot, false);
-                var npc = go.AddComponent<WorldNpc>();
-                Texture2D sheet = string.IsNullOrEmpty(e.sprite) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, e.sprite);
-                if (!string.IsNullOrEmpty(e.sprite) && sheet == null) Debug.LogWarning("[World] char sprite not found: " + e.sprite + " (" + map.id + ")");
-                npc.Init(e, builder, sheet, builder.standTilt);
-                Npcs.Add(npc);
-            }
+            foreach (var e in map.events) SpawnEvent(e);
+            m_extraKey = null;
             RefreshEvents();
 
             if (x < 0 || y < 0 || !map.InBounds(x, y))
@@ -304,6 +296,7 @@ namespace DentalRegalia.World
         {
             var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
             player.Character.Setup(builder, tex, map.ts, builder.standTilt, new Color(0.25f, 0.4f, 0.85f), true);
+            player.Character.SetFootShadow(18f, builder, map.ts);   // TK: drawShadow(x+24, y+42, 18)
             if (silhouetteMaterial != null) player.Character.EnableSilhouette(builder, silhouetteMaterial);
             m_playerReady = true;
         }
@@ -388,6 +381,19 @@ namespace DentalRegalia.World
             while (WorldBridge.StoryBusy) yield return null;
         }
 
+        bool m_storyWasBusy;
+
+        /// <summary>
+        /// 物語の途中で戦闘を挟むと、その場面を始めたコルーチンは前の World と一緒に消える。
+        /// 物語が終わったら必ずここで人物の見え方と隊列を今の旗に合わせる(倒した相手が残って見えないように)。
+        /// </summary>
+        void LateUpdate()
+        {
+            bool b = WorldBridge.StoryBusy;
+            if (m_storyWasBusy && !b && Current != null && !m_loading) { RefreshEvents(); GatherFollowers(); }
+            m_storyWasBusy = b;
+        }
+
         // ================= イベントの見え方 =================
 
         static int BossIndexOfRegion(int r) => r == 9 ? 10 : r;
@@ -400,9 +406,54 @@ namespace DentalRegalia.World
         }
 
         /// <summary>倒したボス・ボス後の魔法陣・聖冠で消える結界・宝箱の開閉を今の状態に合わせる。</summary>
+        WorldNpc SpawnEvent(MapEventData e)
+        {
+            var go = new GameObject((e.isExtra ? "Extra" : "Ev") + e.index + "_" + e.kind);
+            go.transform.SetParent(m_eventRoot, false);
+            var npc = go.AddComponent<WorldNpc>();
+            Texture2D sheet = string.IsNullOrEmpty(e.sprite) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, e.sprite);
+            if (!string.IsNullOrEmpty(e.sprite) && sheet == null) Debug.LogWarning("[World] char sprite not found: " + e.sprite + " (" + Current?.id + ")");
+            npc.Init(e, builder, sheet, builder.standTilt);
+            Npcs.Add(npc);
+            return npc;
+        }
+
+        string m_extraKey;
+        /// <summary>
+        /// Story の追加の人(StoryQuest.ExtraPeople: 依頼主・届け先・町を歩く人)を置く。中身が変わった時だけ置き直す
+        /// (話して依頼の状態が変わった後の RefreshEvents から呼ばれる)。触れたら いつもの TryHandle → 断られたら lines。
+        /// </summary>
+        void SyncExtraPeople()
+        {
+            if (Current == null || m_eventRoot == null) return;
+            var list = WorldBridge.ExtraPeople(Current.id);
+            string key = list == null ? "" : string.Join("\n", list);
+            if (key == m_extraKey) return;
+            m_extraKey = key;
+            for (int i = Npcs.Count - 1; i >= 0; i--)
+            {
+                var n = Npcs[i];
+                if (n == null || !n.Data.isExtra) continue;
+                Current.events.Remove(n.Data);
+                Npcs.RemoveAt(i);
+                Destroy(n.gameObject);
+            }
+            if (list == null) return;
+            int k = 0;
+            foreach (var js in list)
+            {
+                if (!(MiniJson.Parse(js) is Dictionary<string, object> d)) { Debug.LogWarning("[World] ExtraPeople の JSON を読めない: " + js); continue; }
+                var e = MapData.ParseEvent(d, 10000 + k++, Current.id);
+                e.isExtra = true;
+                Current.events.Add(e);
+                SpawnEvent(e);
+            }
+        }
+
         public void RefreshEvents()
         {
             if (Current == null) return;
+            SyncExtraPeople();
             var st = GameFlow.State;
             foreach (var n in Npcs)
             {
@@ -429,6 +480,8 @@ namespace DentalRegalia.World
                 }
                 n.SetActive(on);
                 if (n.IsChest) n.SetChestOpen(n.IsOpenedChest(), false);
+                if (on && n.Character != null && (e.npc || e.kind == "npc" || e.sprType == "person")) n.SetMark(WorldBridge.EventMark(e.Json, Current.id), builder);
+                else n.SetMark(null, builder);
             }
         }
 
@@ -467,6 +520,8 @@ namespace DentalRegalia.World
                 var here = EventAt(c.x, c.y);
                 if (here != null && !here.Data.block) e = here;
             }
+            // 踏んで移る階段・出口は、決定では動かない(TK: touch だけで act を持たない)。着いた場所が階段の上でも戻されない
+            if (e != null && e.Data.onTouch && !e.Data.block && e.Data.IsTransfer) return;
             if (e == null) { DungeonMech.TryLook(this, f.x, f.y); return; }   // 仕掛けの後だけ出る 調べ物(Export)
             StartCoroutine(RunEvent(e, false));
         }
@@ -602,7 +657,9 @@ namespace DentalRegalia.World
         IEnumerator MoveEventRoutine(MapEventData e)
         {
             int step = GameFlow.State.step;
-            var sl = e.StepEntry(step);
+            // 森の階段(gated)の台詞は「まだ 通れない」時のもの。通せんぼは Story が TryHandle で済ませているので、ここへ来たら通す
+            bool gated = e.raw != null && e.raw.Bool("gated");
+            var sl = gated ? null : e.StepEntry(step);
             string map; int tx, ty; Dir? td;
             if (sl != null)
             {

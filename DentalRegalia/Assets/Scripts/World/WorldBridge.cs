@@ -40,6 +40,18 @@ namespace DentalRegalia.World
             return e.LinesForStep(GameFlow.State.step);
         }
 
+        /// <summary>Story が マップを読んだ後に 足す人(出来事の JSON)。</summary>
+        public static List<string> ExtraPeople(string mapId)
+        {
+            try { return StoryDirector.ExtraPeople(mapId); } catch (Exception ex) { Debug.LogException(ex); return null; }
+        }
+
+        /// <summary>頭の上のしるし("!" "?" "♥")。無ければ null。</summary>
+        public static string EventMark(string eventJson, string mapId)
+        {
+            try { return StoryDirector.EventMark(eventJson, mapId); } catch (Exception ex) { Debug.LogException(ex); return null; }
+        }
+
         /// <summary>Story が出し消しを決める出来事か(null なら World の決まりのまま)。</summary>
         public static bool? IsEventVisible(string eventJson, string mapId)
         {

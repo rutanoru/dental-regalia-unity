@@ -20,6 +20,8 @@ namespace DentalRegalia.World
         public bool ControlEnabled = true;
         /// <summary>確認用: スクリプトから1歩ずつ歩かせる(押しっぱなしの代わり)。</summary>
         public Dir? ScriptedMove { get; set; }
+        /// <summary>確認用: ScriptedMove を 1 歩ぶんだけ使う(1コマが長くても 曲がり角を 通りすぎない)。</summary>
+        public bool ScriptedOnce { get; set; }
 
         void Awake() { Character = GetComponent<WorldCharacter>(); }
 
@@ -64,7 +66,8 @@ namespace DentalRegalia.World
 
         bool TryGetMove(out Dir d)
         {
-            if (ScriptedMove.HasValue) { d = ScriptedMove.Value; return true; }
+            if (ScriptedMove.HasValue) { d = ScriptedMove.Value; if (ScriptedOnce) ScriptedMove = null; return true; }
+            if (ScriptedOnce) { d = Dir.Down; return false; }
             return WorldGate.TryGetMove(out d);
         }
 

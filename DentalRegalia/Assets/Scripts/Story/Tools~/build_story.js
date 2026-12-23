@@ -105,12 +105,19 @@ function holy(ops) {
   return out;
 }
 
+// sidestory.js:830 epilogue「それぞれの その後」:記録は サイドストーリーが 何も ない 時の 中身なので、TK と 同じく 状態で 決まる 一つの 手順に 置きかえる
+function epi(ops) {
+  const a = ops.findIndex(o => o.op === 'narr' && o.t === '―― それぞれの その後 ――');
+  const b = ops.findIndex((o, i) => i > a && o.op === 'narr' && /^ひとつの 旅が 終わった。/.test(o.t));
+  if (a < 1 || b < 0 || ops[a - 1].op !== 'pic' || ops[b + 1].op !== 'pic') throw new Error('epilogue の 場所が 見つからない');
+  return ops.slice(0, a - 1).concat([{ op: 'sideEpilogue', src: 'sidestory.js:830' }], ops.slice(b + 2));
+}
 const S = {};
 const add = (id, ops, meta) => { S[id] = Object.assign({ id }, meta || {}, { ops }); };
 for (const [id, s] of Object.entries(main.scripts)) {
   let ops = clean(s.ops);
   if (/^enter_|^town/.test(id)) ops = stripMap(ops);
-  if (id === 'boss8') ops = menus(ops);
+  if (id === 'boss8') ops = epi(menus(ops));
   if (id === 'enter_D8_2') ops = holy(ops);
   add(id, hoist(ops), { from: s.trigger });
 }
@@ -187,6 +194,8 @@ TR.push({ script: 'ura_U4_luna', on: 'event', map: 'U4', spr: 'ura', notFlags: [
 TR.push({ script: 'ura_U5_king', on: 'event', map: 'U5', boss: true, notFlags: ['ura_clear'], src: 'nakama.js:3069 kingEvent' });
 TR.push({ script: 'ura_exit', on: 'event', map: 'U5', x: 18, y: 16, circle: true, flags: ['ura_clear'], src: 'nakama.js:2998 (U5 exitAt 18,16 は TK getMap("U5") の 実行時の 値)' });
 
+// 地下 U4 の 下り階段:リリアの 話を 聞くまで 戻す(nakama.js:3169。座標は drmp の gated 階段)
+TR.push({ text: (() => { const t = src('js/nakama.js'), k = "if (CUR.id === 'U4' && !FL().ura_lilia) { await say("; const a = t.indexOf(k) + k.length; let e = a + 1; while (t[e] !== "'") { if (t[e] === '\\') e++; e++; } return eval(t.slice(a, e + 1)); })(), on: 'event', map: 'U4', x: 18, y: 3, notFlags: ['ura_lilia'], src: 'nakama.js:3169' });
 // 闇に 堕ちた 仲間(迷宮の 最後から 2つ目の 階。nkBack_<id> で 消える)
 for (const id of nk.info.order) {
   const a = nk.info.at[id], base = { on: 'event', map: a.map, x: a.x, y: a.y, src: 'nakama.js:298 / nk_data.js:543' };

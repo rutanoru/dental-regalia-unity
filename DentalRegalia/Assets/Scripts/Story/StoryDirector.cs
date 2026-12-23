@@ -82,15 +82,18 @@ namespace DentalRegalia.Story
         {
             if (string.IsNullOrEmpty(mapId)) return;
             // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
+            StoryKz.OnMapEnter(mapId);   // nakama.js:1380(T・I の 地図)
             if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());
             if (IsBusy) return;
             if (IsNewGame) { StartNewGame(); return; }
             if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) { StoryRunner.Start("opening"); return; }
             var id = PickEnter(mapId, out var setFlag);
-            if (id == null) return;
+            // 行ってくる 依頼(nakama.js:4555 QX.onEnter):入った 時の 台本の 後に
+            Action visit = () => { if (StoryQuest.HasVisitFor(mapId)) StoryRunner.StartRoutine("qx_visit", StoryQuest.OnEnter(mapId)); };
+            if (id == null) { visit(); return; }
             if (setFlag != null) S.SetFlag(setFlag, true);
             bool low = setFlag != null;
-            StoryRunner.Start(id, low ? (Action)(() => SafeSave()) : null);
+            StoryRunner.Start(id, () => { if (low) SafeSave(); visit(); });
         }
 
         /// <summary>入った ときに 走る 台本(TK の 順:最初の 物語、普通の 出来事、無ければ DIRECTOR)。</summary>
@@ -144,6 +147,30 @@ namespace DentalRegalia.Story
             string kind = (string)e["kind"] ?? "";
             string spr = e["spr"] is JObject so ? (string)so["type"] : null;
 
+            // 0) サイドストーリーの 人(sidestory.js:496。StorySide.ExtraPeople で 置いた もの)
+            if (e["ss"] != null)
+            {
+                var body = StorySide.Talk((string)e["ss"]);
+                if (body != null) return StoryRunner.StartRoutine("ss_" + (string)e["ss"], body);
+            }
+
+            // 0) 依頼主・届け先(nakama.js:4420 talkGiver / talkRecv。人は StoryQuest.ExtraPeople で 置いた もの)
+            if (e["qid"] != null || e["rq"] != null)
+            {
+                var body = StoryQuest.TalkFor(e);
+                if (body != null) return StoryRunner.StartRoutine("qx_" + (string)(e["qid"] ?? e["rq"]), body);
+            }
+
+            // 0) 交流:仲間でない 人(王・女王・隊長・巫女・ルナ)に 町で 話しかけた(nakama.js:1391)
+            {
+                var cid = StoryKz.NpcOf(e, mapId);
+                if (cid != null && StoryKz.WantsTalk(cid, out var linesFirst))
+                {
+                    var pre = linesFirst ? (LinesFor(eventJson) ?? e["lines"]?.Select(z => (string)z).ToArray()) : null;
+                    return StoryRunner.StartRoutine("kz_" + cid, KzInPerson(pre, cid));
+                }
+            }
+
             // 1) ボス(main.js bossEvent / shinen.js:725 / nakama.js 黒槍・地下)
             if (kind == "boss" && e["boss"] != null && e["boss"].Type == JTokenType.Integer)
             {
@@ -174,14 +201,12 @@ namespace DentalRegalia.Story
                 if ((string)g["map"] != mapId || !Inside(g, x, y)) continue;
                 if (IsBlocked(mapId, x, y)) return ShowText(BlockedMessage(mapId, x, y));
                 var fs = (string)g["firstScript"]; var ff = (string)g["firstFlag"];
-                if (fs != null && ff != null && !S.HasFlag(ff))
-                {
-                    var ops = new JArray(StoryData.Script(fs).Select(o => o.DeepClone()));
-                    var to = g["to"];
-                    ops.Add(new JObject { ["op"] = "map", ["id"] = to["map"], ["x"] = to["x"], ["y"] = to["y"], ["dir"] = to["dir"] });
-                    return StoryRunner.StartOps(fs, ops);
-                }
-                return false;   // World が 普通に 移る
+                bool first = fs != null && ff != null && !S.HasFlag(ff);
+                // 移るのも Story が する(drmp の 段ごとの 台詞「結界を 切り裂いた!」は 初回だけの もの。World に 任せると 毎回 出る)
+                var gops = first ? new JArray(StoryData.Script(fs).Select(o => o.DeepClone())) : new JArray();
+                var gto = g["to"];
+                gops.Add(new JObject { ["op"] = "map", ["id"] = gto["map"], ["x"] = gto["x"], ["y"] = gto["y"], ["dir"] = gto["dir"] });
+                return StoryRunner.StartOps(first ? fs : "gate", gops);
             }
 
             // 4) ダンジョンの 出口の 魔法陣(main.js:70,125 leaveDungeon)
@@ -257,6 +282,38 @@ namespace DentalRegalia.Story
         }
 
         /// <summary>段階に 合う 台詞(linesByStep の S.step を 含む もの)。無ければ null。</summary>
+        static System.Collections.IEnumerator KzInPerson(string[] pre, string cid)
+        {
+            if (pre != null && pre.Length > 0) yield return StoryRunner.Stage.Say(pre);
+            yield return StoryKz.Talk(cid, true);
+        }
+
+        /// <summary>
+        /// マップを 読んだ 後に 足す 人(サイドストーリーの 人・依頼主・届け先・町を 歩く 人)。出来事の JSON(drmp と 同じ 形)。
+        /// TK の 順(sidestory の extraEvents → nakama の 依頼の buildEvents)。話して 顔ぶれが 変わったら PeopleChanged が 鳴る。
+        /// </summary>
+        public static List<string> ExtraPeople(string mapId)
+        {
+            var o = new List<string>();
+            try { o.AddRange(StorySide.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
+            try { o.AddRange(StoryQuest.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
+            return o;
+        }
+        public static event Action PeopleChanged { add { StorySide.PeopleChanged += value; } remove { StorySide.PeopleChanged -= value; } }
+
+        /// <summary>出来事の 頭の 上の しるし(交流で 話せる 人は "♥"。nakama.js:1399)。無ければ null。</summary>
+        public static string EventMark(string eventJson, string mapId)
+        {
+            try
+            {
+                var e = JObject.Parse(eventJson ?? "{}");
+                var qm = StoryQuest.Mark(e); if (qm != null) return qm;
+                var cid = StoryKz.NpcOf(e, mapId);
+                return cid != null && StoryKz.Mark(cid) ? "♥" : null;
+            }
+            catch (Exception) { return null; }
+        }
+
         public static string[] LinesFor(string eventJson)
         {
             JObject e;

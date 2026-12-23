@@ -165,7 +165,10 @@ namespace DentalRegalia.Story.Tests
             Blocked("F7", 32, 8, false);
             Touch("F7", "{\"kind\":\"transfer\",\"x\":32,\"y\":8,\"to\":{\"map\":\"D8_0\",\"x\":20,\"y\":28,\"dir\":\"down\"}}", "castle_gate");
             Assert.AreEqual("D8_0", S.mapId);
-            Touch("F7", "{\"kind\":\"transfer\",\"x\":32,\"y\":8,\"to\":{\"map\":\"D8_0\",\"x\":20,\"y\":28,\"dir\":\"down\"}}", null, false);
+            S.mapId = "F7"; int nGate = m_stage.Log.Count;
+            Touch("F7", "{\"kind\":\"transfer\",\"x\":32,\"y\":8,\"to\":{\"map\":\"D8_0\",\"x\":20,\"y\":28,\"dir\":\"down\"}}", "gate");
+            Assert.AreEqual("D8_0", S.mapId, "2回目も 門を 通れる");
+            if (m_stage.Log.Skip(nGate).Any(l => l.Contains("切り裂いた"))) m_bad.Add("結界を 断つ 文が 2回目にも 出た");
             Enter("D8_0", null);
             Enter("D8_2", "enter_D8_2");
             Assert.IsTrue(PartyStore.Current.Member("hero").Eq["w"] == "granzyme", "聖剣グランザイムを 装備");
@@ -194,7 +197,8 @@ namespace DentalRegalia.Story.Tests
             Touch("I0_castle", "{\"x\":17,\"y\":8}", "castle_stairs_again");
             // 白の塔(step 18 で 開く)
             Blocked("F0", 3, 10, false);
-            Touch("F0", "{\"kind\":\"transfer\",\"x\":3,\"y\":10,\"to\":{\"map\":\"D9_0\",\"x\":20,\"y\":29,\"dir\":\"down\"}}", null, false);
+            Touch("F0", "{\"kind\":\"transfer\",\"x\":3,\"y\":10,\"to\":{\"map\":\"D9_0\",\"x\":20,\"y\":29,\"dir\":\"down\"}}", "gate");
+            Assert.AreEqual("D9_0", S.mapId, "白の塔に 入れる");
             Boss("D9_7", 20, 12, 10, "boss9");
             if (!S.HasFlag("towerClear")) m_bad.Add("虚無の王ゼロの 後に towerClear が ない");
             Touch("D9_7", "{\"kind\":\"circle\",\"x\":20,\"y\":15}", "dunExit");
@@ -209,6 +213,12 @@ namespace DentalRegalia.Story.Tests
         {
             NewGameSkipKid();
             Touch("I0_castle", "{\"x\":17,\"y\":8}", "castle_stairs_locked");
+            // 地下 U4 の 下り階段:リリアの 話を 聞くまでは 戻す(nakama.js:3169)。聞いた 後は World が 通す
+            Touch("U4", "{\"x\":18,\"y\":3,\"kind\":\"stairs\",\"gated\":true}", "text");
+            if (!m_stage.Log.Any(l => l.Contains("先に、話を 聞いて あげよう"))) m_bad.Add("U4 の 階段の 文が ない");
+            S.SetFlag("ura_lilia", true);
+            Touch("U4", "{\"x\":18,\"y\":3,\"kind\":\"stairs\",\"gated\":true}", null, false);
+            S.SetFlag("ura_lilia", false);
             Enter("T0", "dir_ev_t0_morning_lullaby");
             Assert.IsTrue(S.HasFlag("evd_ev_t0_morning_lullaby"));
             Enter("T0", null);
@@ -396,7 +406,7 @@ namespace DentalRegalia.Story.Tests
                 switch (ty)
                 {
                     case "town": for (int t = 0; t < nn; t++) StoryBond.OnTown(t, new[] { id }); break;
-                    case "visit": if (n["boss"] != null) S.SetFlag("boss" + (int)n["boss"], true); S.mapId = "T" + (int)n["town"]; break;
+                    case "visit": if (n["boss"] != null) S.SetFlag("boss" + (int)n["boss"], true); S.mapId = "T" + (int)n["town"]; StoryBond.OnTown((int)n["town"], new[] { id }); break;
                     case "gift": PartyStore.AddItem((string)n["item"], nn); break;
                     case "gold": p.Gold = nn + 5; break;
                     case "wins": case "clean": for (int k = 0; k < nn; k++) StoryBond.OnWin(new[] { id }, null, true); break;
@@ -426,6 +436,218 @@ namespace DentalRegalia.Story.Tests
                 if (StoryBond.Skills(id).Count == 0) m_bad.Add($"{id}: 絆の 技が ない");
             }
             StoryBond.ToastHook = null;
+            Done();
+        }
+
+        // ---------------- 交流(KZ、11人 × 10段)----------------
+
+        static IEnumerable<string> KzIds() => StoryKz.Order.ToList();
+
+        /// <summary>交流を 1〜10段 すべて 進める(仲間でない 人は 町で 話しかけて 頼みを 受け、果たして もう一度)。ほうびの 種・技・品を TK の 表と 比べる。</summary>
+        [TestCaseSource(nameof(KzIds))]
+        public void Kz_AllTenStages(string id)
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true);
+            var c = (Newtonsoft.Json.Linq.JObject)StoryKz.Root["ch"][id];
+            bool npc = (bool?)c["npc"] == true;
+            if (!npc) StoryState.Join(id, 10);
+            if (c["seen"] is Newtonsoft.Json.Linq.JObject sn) { if ((string)sn["c"] == "step") S.step = (int)sn["n"]; else S.SetFlag((string)sn["k"], true); }
+            var p = PartyStore.Current; var kz = p.Kz;
+            var wantHero = new Dictionary<string, int>(); var wantMem = new Dictionary<string, int>();
+            var hero0 = new Dictionary<string, int>(p.Member("hero").Seed); var mem0 = npc ? null : new Dictionary<string, int>(p.Member(id).Seed);
+            var st = (Newtonsoft.Json.Linq.JArray)c["st"];
+            Assert.AreEqual(10, st.Count);
+            for (int lv = 0; lv < 10; lv++)
+            {
+                var sg = st[lv]; var g = sg["g"] as Newtonsoft.Json.Linq.JObject; var n = sg["need"] as Newtonsoft.Json.Linq.JObject;
+                if (g != null)
+                {
+                    if (g["q"] != null) S.step = Math.Max(S.step, (int)g["q"]);
+                    if (g["b"] != null) S.SetFlag("boss" + (int)g["b"], true);
+                    if (g["f"] != null) S.SetFlag((string)g["f"], true);
+                    if (g["with"] is Newtonsoft.Json.Linq.JArray w) foreach (var x in w) if (!StoryState.InParty((string)x)) StoryState.Join((string)x, 10);
+                }
+                if (npc && n != null) { m_stage.Answers.Clear(); StoryRunner.Drive(StoryKz.Talk(id, true)); }   // 頼みを 受ける
+                if (n != null)
+                {
+                    int nn = (int?)n["n"] ?? 0; var t = (string)n["t"];
+                    Newtonsoft.Json.Linq.JObject box(string k) => (Newtonsoft.Json.Linq.JObject)kz[k];
+                    int get(Newtonsoft.Json.Linq.JObject o, string k) => o[k] != null ? (int)o[k] : 0;
+                    if (t == "wins") box("w")[id] = get(box("w"), id) + nn;
+                    if (t == "kill") box("kill")[(string)n["fam"]] = get(box("kill"), (string)n["fam"]) + nn;
+                    if (t == "rk") box("rk")[((int)n["r"]).ToString()] = get(box("rk"), ((int)n["r"]).ToString()) + nn;
+                    if (t == "item") PartyStore.AddItem((string)n["id"], nn);
+                    if (t == "gold") p.Gold += nn;
+                    if (t == "visit") StoryKz.OnMapEnter("T" + (int)n["town"]);
+                }
+                var stt = StoryKz.StatusOf(id);
+                if (stt.state != "ready") { m_bad.Add($"{id} 段{lv + 1}: 満たしたのに {stt.state}:{stt.txt} {stt.prog}"); break; }
+                m_stage.Answers.Clear();
+                StoryRunner.Drive(StoryKz.Talk(id, npc));
+                if (StoryKz.Lv(id) != lv + 1) { m_bad.Add($"{id} 段{lv + 1}: 話しても 進まない"); break; }
+                var rw = sg["rew"];
+                foreach (var q in (rw?["hero"] as Newtonsoft.Json.Linq.JObject)?.Properties() ?? Enumerable.Empty<Newtonsoft.Json.Linq.JProperty>()) { wantHero.TryGetValue(q.Name, out var v); wantHero[q.Name] = v + (int)q.Value; }
+                if (!npc) foreach (var q in (rw?["mem"] as Newtonsoft.Json.Linq.JObject)?.Properties() ?? Enumerable.Empty<Newtonsoft.Json.Linq.JProperty>()) { wantMem.TryGetValue(q.Name, out var v); wantMem[q.Name] = v + (int)q.Value; }
+                if (rw?["sk"] != null && !npc && !p.KzLearned(id).Contains((string)rw["sk"])) m_bad.Add($"{id}: 技 {(string)rw["sk"]} を 覚えていない");
+                if (rw?["eq"] != null && !p.Equips.ContainsKey((string)rw["eq"])) m_bad.Add($"{id}: 品 {(string)rw["eq"]} が 袋に ない");
+            }
+            foreach (var kv in wantHero) { p.Member("hero").Seed.TryGetValue(kv.Key, out var v); hero0.TryGetValue(kv.Key, out var v0); if (v - v0 != kv.Value) m_bad.Add($"{id}: 主人公の 種 {kv.Key} 期待 +{kv.Value} / 実際 +{v - v0}"); }
+            if (!npc) foreach (var kv in wantMem) { p.Member(id).Seed.TryGetValue(kv.Key, out var v); mem0.TryGetValue(kv.Key, out var v0); if (v - v0 != kv.Value) m_bad.Add($"{id}: 種 {kv.Key} 期待 +{kv.Value} / 実際 +{v - v0}"); }
+            if (StoryKz.Lv(id) == 10 && StoryKz.StatusOf(id).state != "done") m_bad.Add($"{id}: 10 で done でない");
+            if (m_stage.Log.Any(l => l == "say: n")) m_bad.Add($"{id}: 「n」が そのまま 出た");
+            Done();
+        }
+
+        /// <summary>女王に 町で 話しかける:段が 来ていれば ♥ が 付き、話すと 頼みを 聞く(TryHandle で 交流に なる)。</summary>
+        [Test]
+        public void Kz_NpcInPerson_ViaTryHandle()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 18;
+            for (int b = 0; b < 10; b++) S.SetFlag("boss" + b, true);
+            var json = "{\"x\":21,\"y\":11,\"kind\":\"npc\",\"npc\":true,\"spr\":{\"type\":\"person\",\"kind\":\"queen\"},\"lines\":[\"女王「……」\"]}";
+            Assert.AreEqual("♥", StoryDirector.EventMark(json, "T5"));
+            Assert.IsNull(StoryDirector.EventMark(json, "T6"), "ほかの 町の 女王の 絵は 交流で ない");
+            Touch("T5", json, "kz_queen");
+            Done();
+        }
+
+        // ---------------- 依頼(QX 24件)----------------
+
+        /// <summary>24件 すべて:町に 人が 置かれ、話して 受け、果たし(倒す・持つ・届ける・行く・答える)、報告して ほうびを 受け取る。</summary>
+        [Test]
+        public void Quests_All24_AcceptFulfillReport()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 18;
+            var p = PartyStore.Current;
+            int n = 0;
+            for (int r = 0; r < 8; r++) S.SetFlag("town:" + r, true);
+            var people = StoryQuest.ExtraPeople("T0").Select(Newtonsoft.Json.Linq.JObject.Parse).ToList();
+            if (!people.Any(e => e["qid"] != null)) m_bad.Add("T0 に 依頼主が 置かれない");
+            if (!people.Any(e => e["stroll"] != null && ((Newtonsoft.Json.Linq.JArray)e["lines"]).Count > 0)) m_bad.Add("T0 に 歩く 人が 置かれない");
+            foreach (var q in StoryQuest.Quests.ToList())
+            {
+                var id = (string)q["id"]; var t = q["target"]; var type = (string)q["type"];
+                if (StoryQuest.Status(q) != "offer") { m_bad.Add($"{id}: 受ける 前が {StoryQuest.Status(q)}"); continue; }
+                var giver = "{\"x\":1,\"y\":1,\"npc\":true,\"qid\":\"" + id + "\"}";
+                if (StoryDirector.EventMark(giver, "T" + (int)q["r"]) != "!") m_bad.Add($"{id}: 受ける 前に「!」が ない");
+                long g0 = p.Gold;
+                m_stage.Answers.Clear();
+                if (type == "quiz") { var ord = ((Newtonsoft.Json.Linq.JArray)q["ord"]).Select(x => (int)x).ToList(); m_stage.Answers.Enqueue(ord.IndexOf((int)t["a"])); }
+                Touch("T" + (int)q["r"], giver, "qx_" + id);
+                if (type != "quiz")
+                {
+                    // 持ち物の 依頼は 初めから 持っていれば すぐ 報告できる(TK も 同じ)
+                    bool have = type == "item" && StoryQuest.Status(q) == "ready";
+                    if (StoryQuest.Status(q) != "active" && !have) { m_bad.Add($"{id}: 受けた 後が {StoryQuest.Status(q)}"); continue; }
+                    if (have) { } else if (type == "kill") StoryQuest.OnWin(Enumerable.Repeat((string)t["mon"], (int)t["n"]));
+                    else if (type == "item") PartyStore.AddItem((string)t["item"], (int)t["n"]);
+                    if (type == "deliver") { if (StoryDirector.EventMark("{\"rq\":\"" + id + "\"}", "T0") != "!") m_bad.Add($"{id}: 届け先に「!」が ない"); Touch("T" + (int)t["toR"], "{\"x\":2,\"y\":2,\"npc\":true,\"rq\":\"" + id + "\"}", "qx_" + id); }
+                    if (type == "visit") StoryRunner.Drive(StoryQuest.OnEnter((string)t["place"] == "dungeon" ? "D" + (int)t["pr"] + "_1" : "F" + (int)t["pr"]));
+                    if (StoryQuest.Status(q) != "ready") { m_bad.Add($"{id}: 果たしたのに {StoryQuest.Status(q)} ({StoryQuest.Prog(q)})"); continue; }
+                    if (StoryDirector.EventMark(giver, "T0") != "?") m_bad.Add($"{id}: 報告 前に「?」が ない");
+                    Touch("T" + (int)q["r"], giver, "qx_" + id);
+                }
+                if (StoryQuest.Status(q) != "done") { m_bad.Add($"{id}: 報告 後が {StoryQuest.Status(q)}"); continue; }
+                int wantG = (int?)q["reward"]?["g"] ?? 0;
+                if (p.Gold - g0 != wantG) m_bad.Add($"{id}: ゴールド 期待 +{wantG} / 実際 +{p.Gold - g0}");
+                if (!m_stage.Log.Any(l => l.Contains("を 受け取った!"))) m_bad.Add($"{id}: ほうびの 文が ない");
+                n++;
+            }
+            Assert.AreEqual(24, StoryQuest.Quests.Count());
+            if (!StoryQuest.Rows().Any(x => x.cat == "依頼" && x.done)) m_bad.Add("メニューに 達成の 依頼が ない");
+            Done();
+        }
+
+        // ---------------- サイドストーリー・手記・夜話・旅の記録 ----------------
+
+        bool Said(string part) => m_stage.Log.Any(l => l.Contains(part));
+        string SidePerson(string map, string key) => StoryDirector.ExtraPeople(map).FirstOrDefault(j => j.Contains("\"ss\":\"" + key + "\""));
+
+        /// <summary>乳歯の小箱(王都のエマ → 峡谷の砦のトビアス → エマ):人が 置かれ、話が 進み、ほうび・旅の記録・その後の 語りが 変わる。</summary>
+        [Test]
+        public void Side_Emma_FullLine_JournalAndEpilogue()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 12;
+            var emma = SidePerson("T0", "emma");
+            if (emma == null) { m_bad.Add("T0 に エマが いない"); Done(); return; }
+            Touch("T0", emma, "ss_emma");
+            if (StorySide.St("emma") != 1) m_bad.Add("引き受けても 進まない");
+            if (!Said("〈乳歯の小箱〉を あずかった")) m_bad.Add("小箱の 文が ない");
+            var tob = SidePerson("T6", "tobias"); if (tob == null) m_bad.Add("T6 に トビアスが いない");
+            else Touch("T6", tob, "ss_tobias");
+            if (StorySide.St("emma") != 2) m_bad.Add("トビアスに わたしても 進まない");
+            Touch("T0", emma, "ss_emma");
+            if (StorySide.St("emma") != 3 || StorySide.End("emma") != "good") m_bad.Add("エマに 手紙を わたしても 結末に ならない");
+            if (!PartyStore.Current.Items.ContainsKey("elixir")) m_bad.Add("エリクサーを もらっていない");
+            if (SidePerson("T6", "tobias") != null) m_bad.Add("終わった 後も トビアスが 砦に いる");
+            var row = StorySide.Journal().FirstOrDefault(r => r.title == "乳歯の小箱");
+            if (row == null || !row.done || !row.lines.Any(l => l.Contains("待つのが 楽しい"))) m_bad.Add("旅の記録に 乳歯の小箱の 結末が ない");
+            if (!StoryQuest.Rows().Any(r => r.cat == "物語" && r.title == "乳歯の小箱" && r.giver == "エマ")) m_bad.Add("クエストの 物語の 行が ない");
+            S.SetFlag("clear", true);
+            m_stage.Log.Clear(); StoryRunner.Drive(StorySide.Epilogue());
+            if (!Said("―― それぞれの その後 ――") || !Said("母と 息子が 窓辺の 花に") || !Said("〈セレネ〉")) m_bad.Add("その後の 語りに エマの 結末が ない");
+            Done();
+        }
+
+        /// <summary>カリオスの手記:灰色の旅人から 頁を 受け取り、読み、手記の 一覧に 出る。</summary>
+        [Test]
+        public void Side_KariosPages_Traveler()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 1;
+            var tr = SidePerson("T1", "traveler");
+            if (tr == null) { m_bad.Add("T1 に 灰色の旅人が いない"); Done(); return; }
+            Touch("T1", tr, "ss_traveler");
+            if (StorySide.PageCount() != 1) m_bad.Add("頁が 増えない");
+            if (!Said("〈カリオスの手記・第一頁 入学の日〉を 受け取った") || !Said("首席だった。")) m_bad.Add("頁の 文が ない");
+            if (StorySide.PageTitle(0) != "第一頁 入学の日") m_bad.Add("頁の 題");
+            if (SidePerson("T1", "traveler") != null) m_bad.Add("頁を 渡した 後も 旅人が 残る");
+            m_stage.Log.Clear(); StoryRunner.Drive(StorySide.ReadPage(0));
+            if (!Said("首席だった。")) m_bad.Add("読み返せない");
+            Done();
+        }
+
+        /// <summary>宿の夜話:その 段階・その 仲間で 一度だけ。</summary>
+        [Test]
+        public void Side_NightTalk_OncePerScene()
+        {
+            S.SetFlag("prologue", true); S.step = 2; StoryState.Join("rin", 5);
+            var n = StorySide.NightTalk();
+            if (n == null) { m_bad.Add("夜話が ない"); Done(); return; }
+            StoryRunner.Drive(n);
+            if (!Said("リン「……起きてる? なんだか、眠れなくて。」")) m_bad.Add("リンの 夜話の 文");
+            if (StorySide.NightTalk() != null) m_bad.Add("同じ 夜話が 2度 出る");
+            Done();
+        }
+
+        /// <summary>サイドストーリーの 人 全員に、いろいろな 段階で 話しかけても 解釈器が 止まらない(TK の 関数を すべて 動かす)。</summary>
+        [Test]
+        public void Side_AllPeople_AllPhases_NoError()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true);
+            foreach (var id in new[] { "rin", "ganz", "salt", "nox" }) StoryState.Join(id, 10);
+            PartyStore.Current.Gold = 5000;
+            int talks = 0;
+            foreach (var step in new[] { 1, 3, 5, 7, 9, 11, 12, 13, 14, 15, 16, 18 })
+            {
+                S.step = step;
+                for (int b = 0; b < 8; b++) S.SetFlag("boss" + b, step > b * 2 + 1);
+                if (step == 18) S.SetFlag("clear", true);
+                if (step == 13) S.SetFlag("fall", true);
+                for (int r = 0; r < 8; r++)
+                    foreach (var j in StorySide.ExtraPeople("T" + r))
+                    {
+                        var key = (string)Newtonsoft.Json.Linq.JObject.Parse(j)["ss"];
+                        if (key == "bolt") { m_stage.Answers.Clear(); for (int k = 0; k < 3; k++) m_stage.Answers.Enqueue(4); }   // 「わからない」で 休む
+                        try { StoryRunner.Drive(StorySide.Talk(key)); talks++; }
+                        catch (Exception ex) { m_bad.Add($"step{step} T{r} {key}: {ex.Message}"); }
+                        m_stage.Answers.Clear();
+                    }
+                try { var n = StorySide.NightTalk(); if (n != null) StoryRunner.Drive(n); } catch (Exception ex) { m_bad.Add($"夜話 step{step}: {ex.Message}"); }
+                try { StorySide.Journal(); StorySide.Keepsakes(); StoryQuest.Rows(); } catch (Exception ex) { m_bad.Add($"記録 step{step}: {ex.Message}"); }
+            }
+            try { StoryRunner.Drive(StorySide.Epilogue()); } catch (Exception ex) { m_bad.Add("その後: " + ex.Message); }
+            if (talks < 40) m_bad.Add($"話しかけた 回数が 少ない({talks})");
+            if (m_stage.Log.Any(l => l.Contains("[side]"))) m_bad.Add("解釈器の 失敗が 出た");
             Done();
         }
 

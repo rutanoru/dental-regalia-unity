@@ -39,7 +39,7 @@ public class ProbeAutoplay : MonoBehaviour
         }
         m_stuck = 0;
         if (face) { p.ScriptedMove = null; p.Character.Face(d); Walk = "done"; w.Interact(); return; }
-        p.ScriptedMove = d;
+        p.ScriptedOnce = true; p.ScriptedMove = d;
     }
 
     static readonly Dir[] Dirs = { Dir.Down, Dir.Left, Dir.Right, Dir.Up };

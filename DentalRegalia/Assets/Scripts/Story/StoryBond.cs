@@ -38,7 +38,8 @@ namespace DentalRegalia.Story
         static JObject NewCount(bool towns) { var o = new JObject { ["wins"] = 0, ["clean"] = 0, ["fam"] = new JObject() }; if (towns) o["towns"] = new JObject(); return o; }
         static JObject Bs(JObject ex, string id)
         {
-            var b = ex["bond"] as JObject ?? new JObject(); ex["bond"] = b;
+            // 親の ある JToken を 代入すると 複製に なるので、新しく 作った ときだけ 入れる
+            if (!(ex["bond"] is JObject b)) { b = new JObject(); ex["bond"] = b; }
             var o = b[id] as JObject;
             if (o == null) { o = new JObject { ["lv"] = 0, ["c"] = NewCount(true), ["b"] = NewCount(false) }; b[id] = o; }
             if (!(o["c"] is JObject)) o["c"] = NewCount(true);

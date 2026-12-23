@@ -140,6 +140,23 @@ namespace DentalRegalia.Story
             return true;
         }
 
+        /// <summary>台本 以外の 流れ(交流の 会話など)を 台本と 同じ 扱いで 動かす(その間 World は 待つ)。</summary>
+        public static bool StartRoutine(string id, IEnumerator body, Action onDone = null)
+        {
+            if (body == null || IsRunning) return false;
+            Go(RoutineWrap(id, body, onDone));
+            return true;
+        }
+        static IEnumerator RoutineWrap(string id, IEnumerator body, Action onDone)
+        {
+            IsRunning = true; CurrentScript = id; s_aborted = false;
+            yield return body;
+            StoryAudio.End();
+            IsRunning = false; LastScript = id; CurrentScript = null;
+            try { onDone?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+            try { ScriptFinished?.Invoke(id); } catch (Exception e) { Debug.LogException(e); }
+        }
+
         static void Go(IEnumerator r) { if (RunSync) Drive(r); else CoreRunner.Run(r); }
 
         /// <summary>試験用:その場で 最後まで 回す(HeadlessStage 向け。待ちが あると 打ち切る)。</summary>
@@ -278,6 +295,9 @@ namespace DentalRegalia.Story
                     case "bgm": StoryAudio.Bgm((string)o["n"]); break;
                     case "me": StoryAudio.Me((string)o["n"]); break;
                     case "se": StoryAudio.Se((string)o["n"]); break;
+                    case "sideEpilogue":   // sidestory.js:830「それぞれの その後」(サイドストーリーの 結末で 変わる)
+                        yield return StorySide.Epilogue();
+                        break;
                     case "map":
                         yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);
                         break;

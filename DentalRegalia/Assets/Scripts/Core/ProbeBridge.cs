@@ -47,6 +47,7 @@ public class ProbeBridge : MonoBehaviour
             case "enc": if (w != null) w.encountersEnabled = a[1] == "1"; return "enc";
             case "speed": Time.timeScale = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); return "speed " + Time.timeScale;
             case "go": s_auto.Go(I(a, 1, 0), I(a, 2, 0)); return "go";
+            case "render": UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = Mathf.Max(1, I(a, 1, 1)); return "render";
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
             case "tap": WorldInput.PressPadConfirm(); return "tap";

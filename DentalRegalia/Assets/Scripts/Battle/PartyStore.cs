@@ -29,6 +29,7 @@ namespace DentalRegalia.Battle
                 if (s_party == null || !ReferenceEquals(st, s_state) || st.partyJson != s_json) Reload();
                 else if (st.gold != s_gold) { s_party.Gold = st.gold; s_gold = st.gold; }
                 s_party.HeroName = string.IsNullOrEmpty(st.heroName) ? "アリア" : st.heroName;
+                s_party.BondSkillSource = id => DentalRegalia.Story.StoryBond.Skills(id);   // 絆の 記録と 数えは Story(extraJson "bond")
                 s_party.Kid = st.HasFlag("kid");   // 序章の 間は 絆・交流の 技を 使わない(nakama.js 335/1386 kidOn)
                 return s_party;
             }
@@ -119,11 +120,13 @@ namespace DentalRegalia.Battle
         public static string PendingWakeMessage { get; set; } = "";
         /// <summary>直前の 戦闘で 倒した 敵の 名前(倒した 数だけ。クエストの 討伐数え nakama.js 4550 用)。勝ち以外でも 倒した 分は 入る</summary>
         public static System.Collections.Generic.List<string> LastDefeated { get; internal set; } = new System.Collections.Generic.List<string>();
+        /// <summary>前の 戦闘で 倒した 敵の 種族ごとの 数(fam → 数)。Story の 絆(「〜の 魔物を n 体 倒す」)が 読む</summary>
+        public static System.Collections.Generic.IDictionary<string, int> LastKillFams { get; internal set; } = new System.Collections.Generic.Dictionary<string, int>();
 
         /// <summary>手元の 状態を 捨てる(テスト用)。</summary>
         public static void Clear() { s_party = null; s_state = null; s_json = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; LastDefeated = new System.Collections.Generic.List<string>(); }
+        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; LastDefeated = new System.Collections.Generic.List<string>(); LastKillFams = new System.Collections.Generic.Dictionary<string, int>(); }
     }
 }

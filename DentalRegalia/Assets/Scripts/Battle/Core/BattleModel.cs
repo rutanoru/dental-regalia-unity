@@ -83,6 +83,9 @@ namespace DentalRegalia.Battle
         public JObject Kz = new JObject();
         /// <summary>S.bond(nk_data.js 781 絆の 記録 {id:{lv,c:{towns,wins,clean,fam},b,met,tell}})。戦闘は c.wins・c.clean・c.fam を 数え、lv で 技を 決める</summary>
         public JObject Bond = new JObject();
+        /// <summary>絆の 技の 出どころ(本編では Story の StoryBond.Skills。記録は Story が extraJson "bond" に 持つ)。
+        /// 置かれて いれば Bond(PartySave 側)は 使わず、勝ちの 絆の 数えも Story に 任せる</summary>
+        public Func<string, IList<string>> BondSkillSource;
 
         public BattleParty(BattleData d) { D = d; }
 
@@ -172,6 +175,12 @@ namespace DentalRegalia.Battle
         public List<string> BondSkills(string memberId, bool spells)
         {
             var r = new List<string>();
+            if (BondSkillSource != null)
+            {
+                foreach (var k in BondSkillSource(memberId) ?? new List<string>())
+                    if (k != null && (spells ? D.Spells.ContainsKey(k) : D.Skills.ContainsKey(k)) && !r.Contains(k)) r.Add(k);
+                return r;
+            }
             void Take(string k) { if (k != null && D.BondSpells.Contains(k) == spells) r.Add(k); }
             if (D.BondTable.TryGetValue(memberId, out var L)) { int lv = BondLv(memberId); for (int i = 0; i < Math.Min(lv, L.Count); i++) Take(L[i].Key); }
             else if (memberId == "hero")
@@ -195,6 +204,7 @@ namespace DentalRegalia.Battle
             foreach (var e in en) if (e.Def?.Fam != null) Inc(kill, e.Def.Fam, 1);
             if (region >= 0) Inc(rk, Math.Min(7, region).ToString(), en.Count);
             bool clean = battleM.All(m => m.Hp > 0);
+            if (BondSkillSource != null) return;   // 絆の 数えは Story(StoryBond.OnWin)
             foreach (var m in battleM)
             {
                 if (!D.BondTable.ContainsKey(m.Id)) continue;

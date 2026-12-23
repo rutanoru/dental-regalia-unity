@@ -140,6 +140,8 @@ namespace DentalRegalia.World
         public bool toHasDir;
         public Dir toDir;
         public bool block;
+        /// <summary>Story の ExtraPeople で 後から置いた人(drmp には無い)。</summary>
+        public bool isExtra;
         /// <summary>wander / stroll の人は家から range マスの範囲を歩く。</summary>
         public bool wander;
         public int wanderRange = 2;
@@ -284,6 +286,119 @@ namespace DentalRegalia.World
             {50,"DFLOOR"},{51,"DWALL"},{52,"STAIRD"},{53,"STAIRU"},{54,"DHAZ"},{55,"DPILLAR"},{56,"DCIRCLE"},{57,"VOID"},
         };
 
+        /// <summary>出来事 1 つ(drmp の events の要素、または Story の ExtraPeople の JSON)を解く。</summary>
+        public static MapEventData ParseEvent(Dictionary<string, object> ed, int index, string mapId)
+        {
+            var e = new MapEventData
+            {
+                raw = ed,
+                index = index,
+                x = ed.Int("x"),
+                y = ed.Int("y"),
+                dir = DirUtil.Parse(ed.Get("dir")),
+                sprite = ed.Str("sprite"),
+                npc = ed.Bool("npc"),
+                kind = ed.Str("kind", ""),
+                wander = ed.Bool("wander") || ed.Bool("stroll"),
+                fixDir = ed.Bool("fixDir"),
+                onTouch = ed.Bool("onTouch"),
+            };
+            e.wanderRange = ed.Has("range") ? Mathf.Max(1, ed.Int("range")) : 2;
+            var lines = ed.Arr("lines");
+            if (lines != null)
+            {
+                var ls = new List<string>();
+                foreach (var l in lines) if (l != null) ls.Add(l.ToString());
+                e.lines = ls.ToArray();
+            }
+            else if (ed.Get("lines") is string one) e.lines = new[] { one };
+
+            var lbs = ed.Arr("linesByStep");
+            if (lbs != null)
+            {
+                e.linesByStep = new List<StepLines>();
+                foreach (var o2 in lbs)
+                {
+                    if (!(o2 is Dictionary<string, object> sd)) continue;
+                    var sl = new StepLines { from = sd.Int("from", 0), to = sd.Has("to") ? sd.Int("to") : 999 };
+                    var la = sd.Arr("lines");
+                    if (la != null) { var ls2 = new List<string>(); foreach (var l in la) if (l != null) ls2.Add(l.ToString()); sl.lines = ls2.ToArray(); }
+                    var dd = sd.Obj("dest");
+                    if (dd != null && !string.IsNullOrEmpty(dd.Str("map")))
+                    {
+                        sl.hasDest = true; sl.destMap = dd.Str("map"); sl.destX = dd.Int("x"); sl.destY = dd.Int("y");
+                        sl.destHasDir = dd.Get("dir") != null; sl.destDir = DirUtil.Parse(dd.Get("dir"));
+                    }
+                    e.linesByStep.Add(sl);
+                }
+            }
+            var spr = ed.Obj("spr");
+            if (spr != null) e.sprType = spr.Str("type");
+            e.conditional = ed.Bool("conditional");
+            e.condFlag = ed.Obj("cond")?.Str("flag");
+            e.hideFlag = ed.Obj("hideWhen")?.Str("flag");
+            var ch = ed.Obj("chest");
+            if (ch != null)
+            {
+                e.hasChest = true;
+                e.chestKey = ch.Str("key"); e.chestItem = ch.Str("item"); e.chestName = ch.Str("name"); e.chestGold = ch.Int("gold");
+                e.chestKind = ch.Str("kind"); e.chestN = ch.Int("n");
+            }
+            var sts = ed.Arr("steps");
+            if (sts != null)
+            {
+                e.steps = new List<StepRange>();
+                foreach (var o2 in sts)
+                    if (o2 is Dictionary<string, object> rd) e.steps.Add(new StepRange { from = rd.Int("from", 0), to = rd.Has("to") ? rd.Int("to") : 999 });
+            }
+            var aks = ed.Arr("asks");
+            if (aks != null)
+            {
+                e.asks = new List<AskData>();
+                foreach (var o2 in aks)
+                {
+                    if (!(o2 is Dictionary<string, object> ad)) continue;
+                    var a = new AskData { text = ad.Str("text", "") };
+                    var cs = ad.Arr("choices"); var cl = new List<string>();
+                    if (cs != null) foreach (var c in cs) if (c != null) cl.Add(c.ToString());
+                    a.choices = cl.ToArray();
+                    e.asks.Add(a);
+                }
+            }
+            // ボス: boss(数値 n → "boss<n>"、文字列はそのまま)、uraBoss(→ "ura:<key>")
+            var bv = ed.Get("boss");
+            if (bv is double bn) e.bossTroop = "boss" + (int)bn;
+            else if (bv is string bs && bs.Length > 0) e.bossTroop = bs.StartsWith("boss") || bs.Contains(":") ? bs : "boss" + bs;
+            var uv = ed.Get("uraBoss");
+            if (uv is string us && us.Length > 0) e.bossTroop = us.StartsWith("ura:") ? us : "ura:" + us;
+            else if (uv is double un) e.bossTroop = "ura:c" + (int)un;
+            if (ed.Get("kidBoss") is string kb && kb.Length > 0) e.bossTroop = "kid:" + mapId;
+            e.church = ed.Get("church") != null && !(ed.Get("church") is bool cb0 && !cb0);
+            e.academy = ed.Get("academy") != null && !(ed.Get("academy") is bool ab0 && !ab0);
+            if (ed.Has("shop")) e.shop = ed.Str("shop");
+            if (ed.Has("inn")) e.inn = ed.Int("inn");
+            var to = ed.Obj("to");
+            if (to != null)
+            {
+                e.hasTo = true;
+                e.toMap = to.Str("map");
+                e.toX = to.Int("x");
+                e.toY = to.Int("y");
+                e.toHasDir = to.Has("dir");
+                e.toDir = DirUtil.Parse(to.Get("dir"));
+            }
+            if (string.IsNullOrEmpty(e.kind)) e.kind = e.IsTransfer ? "transfer" : (e.npc ? "npc" : "");
+            if (e.IsBoss && e.kind != "boss" && (e.kind == "other" || e.kind == "npc" || e.kind == "")) e.kind = "boss";
+            // 通せんぼ: 明示があればそれ、無ければ 人/宝箱/絵のある物は塞ぐ、移動系は塞がない
+            if (ed.Has("block")) e.block = ed.Bool("block");
+            else
+            {
+                bool moveKind = e.onTouch || e.kind == "transfer" || e.kind == "door" || e.kind == "touch" || e.kind == "stair" || e.kind == "stairs";
+                e.block = !moveKind && (e.npc || !string.IsNullOrEmpty(e.sprite));
+            }
+            return e;
+        }
+
         public static MapData FromJson(string json, string root)
         {
             var d = MiniJson.Parse(json) as Dictionary<string, object>;
@@ -410,113 +525,7 @@ namespace DentalRegalia.World
                 foreach (var o in evs)
                 {
                     if (!(o is Dictionary<string, object> ed)) continue;
-                    var e = new MapEventData
-                    {
-                        raw = ed,
-                        index = idx++,
-                        x = ed.Int("x"),
-                        y = ed.Int("y"),
-                        dir = DirUtil.Parse(ed.Get("dir")),
-                        sprite = ed.Str("sprite"),
-                        npc = ed.Bool("npc"),
-                        kind = ed.Str("kind", ""),
-                        wander = ed.Bool("wander") || ed.Bool("stroll"),
-                        fixDir = ed.Bool("fixDir"),
-                        onTouch = ed.Bool("onTouch"),
-                    };
-                    e.wanderRange = ed.Has("range") ? Mathf.Max(1, ed.Int("range")) : 2;
-                    var lines = ed.Arr("lines");
-                    if (lines != null)
-                    {
-                        var ls = new List<string>();
-                        foreach (var l in lines) if (l != null) ls.Add(l.ToString());
-                        e.lines = ls.ToArray();
-                    }
-                    else if (ed.Get("lines") is string one) e.lines = new[] { one };
-
-                    var lbs = ed.Arr("linesByStep");
-                    if (lbs != null)
-                    {
-                        e.linesByStep = new List<StepLines>();
-                        foreach (var o2 in lbs)
-                        {
-                            if (!(o2 is Dictionary<string, object> sd)) continue;
-                            var sl = new StepLines { from = sd.Int("from", 0), to = sd.Has("to") ? sd.Int("to") : 999 };
-                            var la = sd.Arr("lines");
-                            if (la != null) { var ls2 = new List<string>(); foreach (var l in la) if (l != null) ls2.Add(l.ToString()); sl.lines = ls2.ToArray(); }
-                            var dd = sd.Obj("dest");
-                            if (dd != null && !string.IsNullOrEmpty(dd.Str("map")))
-                            {
-                                sl.hasDest = true; sl.destMap = dd.Str("map"); sl.destX = dd.Int("x"); sl.destY = dd.Int("y");
-                                sl.destHasDir = dd.Get("dir") != null; sl.destDir = DirUtil.Parse(dd.Get("dir"));
-                            }
-                            e.linesByStep.Add(sl);
-                        }
-                    }
-                    var spr = ed.Obj("spr");
-                    if (spr != null) e.sprType = spr.Str("type");
-                    e.conditional = ed.Bool("conditional");
-                    e.condFlag = ed.Obj("cond")?.Str("flag");
-                    e.hideFlag = ed.Obj("hideWhen")?.Str("flag");
-                    var ch = ed.Obj("chest");
-                    if (ch != null)
-                    {
-                        e.hasChest = true;
-                        e.chestKey = ch.Str("key"); e.chestItem = ch.Str("item"); e.chestName = ch.Str("name"); e.chestGold = ch.Int("gold");
-                        e.chestKind = ch.Str("kind"); e.chestN = ch.Int("n");
-                    }
-                    var sts = ed.Arr("steps");
-                    if (sts != null)
-                    {
-                        e.steps = new List<StepRange>();
-                        foreach (var o2 in sts)
-                            if (o2 is Dictionary<string, object> rd) e.steps.Add(new StepRange { from = rd.Int("from", 0), to = rd.Has("to") ? rd.Int("to") : 999 });
-                    }
-                    var aks = ed.Arr("asks");
-                    if (aks != null)
-                    {
-                        e.asks = new List<AskData>();
-                        foreach (var o2 in aks)
-                        {
-                            if (!(o2 is Dictionary<string, object> ad)) continue;
-                            var a = new AskData { text = ad.Str("text", "") };
-                            var cs = ad.Arr("choices"); var cl = new List<string>();
-                            if (cs != null) foreach (var c in cs) if (c != null) cl.Add(c.ToString());
-                            a.choices = cl.ToArray();
-                            e.asks.Add(a);
-                        }
-                    }
-                    // ボス: boss(数値 n → "boss<n>"、文字列はそのまま)、uraBoss(→ "ura:<key>")
-                    var bv = ed.Get("boss");
-                    if (bv is double bn) e.bossTroop = "boss" + (int)bn;
-                    else if (bv is string bs && bs.Length > 0) e.bossTroop = bs.StartsWith("boss") || bs.Contains(":") ? bs : "boss" + bs;
-                    var uv = ed.Get("uraBoss");
-                    if (uv is string us && us.Length > 0) e.bossTroop = us.StartsWith("ura:") ? us : "ura:" + us;
-                    else if (uv is double un) e.bossTroop = "ura:c" + (int)un;
-                    if (ed.Get("kidBoss") is string kb && kb.Length > 0) e.bossTroop = "kid:" + m.id;
-                    e.church = ed.Get("church") != null && !(ed.Get("church") is bool cb0 && !cb0);
-                    e.academy = ed.Get("academy") != null && !(ed.Get("academy") is bool ab0 && !ab0);
-                    if (ed.Has("shop")) e.shop = ed.Str("shop");
-                    if (ed.Has("inn")) e.inn = ed.Int("inn");
-                    var to = ed.Obj("to");
-                    if (to != null)
-                    {
-                        e.hasTo = true;
-                        e.toMap = to.Str("map");
-                        e.toX = to.Int("x");
-                        e.toY = to.Int("y");
-                        e.toHasDir = to.Has("dir");
-                        e.toDir = DirUtil.Parse(to.Get("dir"));
-                    }
-                    if (string.IsNullOrEmpty(e.kind)) e.kind = e.IsTransfer ? "transfer" : (e.npc ? "npc" : "");
-                    if (e.IsBoss && e.kind != "boss" && (e.kind == "other" || e.kind == "npc" || e.kind == "")) e.kind = "boss";
-                    // 通せんぼ: 明示があればそれ、無ければ 人/宝箱/絵のある物は塞ぐ、移動系は塞がない
-                    if (ed.Has("block")) e.block = ed.Bool("block");
-                    else
-                    {
-                        bool moveKind = e.onTouch || e.kind == "transfer" || e.kind == "door" || e.kind == "touch" || e.kind == "stair" || e.kind == "stairs";
-                        e.block = !moveKind && (e.npc || !string.IsNullOrEmpty(e.sprite));
-                    }
+                    var e = ParseEvent(ed, idx++, m.id);
                     m.events.Add(e);
                 }
             }

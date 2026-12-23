@@ -20,7 +20,7 @@ namespace DentalRegalia.World
         public void Gather(MapBuilder builder, WorldCharacter leader, List<string> party)
         {
             var want = new List<string>();
-            for (int i = 1; i < party.Count; i++) want.Add(party[i]);
+            for (int i = 1; i < party.Count && want.Count < 3; i++) want.Add(party[i]);   // TK: 後ろを歩くのは 3 人まで(nakama.js:192)
             bool same = want.Count == m_ids.Count;
             for (int i = 0; same && i < want.Count; i++) same = want[i] == m_ids[i];
             if (!same)
@@ -35,6 +35,7 @@ namespace DentalRegalia.World
                     var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_" + id) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + id);
                     if (tex == null) Debug.LogWarning("[World] 仲間の歩行シートが無い: chars/party_" + id);
                     ch.Setup(builder, tex, builder.Map != null ? builder.Map.ts : 48, builder.standTilt, new Color(0.6f, 0.5f, 0.8f), true);
+                    ch.SetFootShadow(15f, builder, builder.Map != null ? builder.Map.ts : 48);
                     Members.Add(ch); m_ids.Add(id);
                 }
             }

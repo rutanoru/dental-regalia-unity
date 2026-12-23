@@ -24,6 +24,11 @@ namespace DentalRegalia.Story
             MenuBridge.BondMenuOn = StoryBond.MenuOn;
             MenuBridge.BondRows = StoryBond.Rows;
             MenuBridge.BondTalk = StoryBond.Talk;
+            MenuBridge.KzMenuOn = StoryKz.MenuOn;
+            MenuBridge.KzRows = StoryKz.Rows;
+            MenuBridge.KzTalk = StoryKz.MenuTalk;
+            MenuBridge.QuestMenuOn = StoryQuest.MenuOn;
+            MenuBridge.QuestRows = StoryQuest.Rows;
         }
 
         static string Str(string key, string id) => id == null ? null : (string)(StoryData.Root[key] as JObject)?[id];

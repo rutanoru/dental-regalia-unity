@@ -2946,6 +2946,300 @@
     "U2"
    ],
    "hash": "d6fa9274c0807a62db95e3a2f94a2746"
+  },
+  "verum": {
+   "file": "chars/verum",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "verum"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "karios": {
+   "file": "chars/karios",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "karios"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "elder": {
+   "file": "chars/elder",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "elder"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "oldwoman": {
+   "file": "chars/oldwoman",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "oldwoman"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "woman2": {
+   "file": "chars/woman2",
+   "fw": 48,
+   "fh": 51,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "woman2"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "npc3": {
+   "file": "chars/npc3",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc3"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "m_boy": {
+   "file": "chars/m_boy",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_boy"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "m_oldwoman": {
+   "file": "chars/m_oldwoman",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_oldwoman"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "m_guard": {
+   "file": "chars/m_guard",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_guard"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "m_poorG": {
+   "file": "chars/m_poorG",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_poorG"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "m_smith": {
+   "file": "chars/m_smith",
+   "fw": 48,
+   "fh": 61,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "m_smith"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s_spear": {
+   "file": "chars/s_spear",
+   "fw": 64,
+   "fh": 69,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "s_spear"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s_knight": {
+   "file": "chars/s_knight",
+   "fw": 64,
+   "fh": 72,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "s_knight"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s_gknight": {
+   "file": "chars/s_gknight",
+   "fw": 68,
+   "fh": 72,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "s_gknight"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "d_spear": {
+   "file": "chars/d_spear",
+   "fw": 64,
+   "fh": 67,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "d_spear"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "d_sword": {
+   "file": "chars/d_sword",
+   "fw": 60,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "d_sword"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "d_officer": {
+   "file": "chars/d_officer",
+   "fw": 60,
+   "fh": 73,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "d_officer"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "d_general": {
+   "file": "chars/d_general",
+   "fw": 64,
+   "fh": 73,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "d_general"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "j_samurai": {
+   "file": "chars/j_samurai",
+   "fw": 60,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "j_samurai"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "j_banner": {
+   "file": "chars/j_banner",
+   "fw": 60,
+   "fh": 70,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "j_banner"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "j_general": {
+   "file": "chars/j_general",
+   "fw": 68,
+   "fh": 71,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "j_general"
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

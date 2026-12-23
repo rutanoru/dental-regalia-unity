@@ -125,4 +125,27 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 - 台本の中の戦闘は逃げられない(マーシャを助ける戦闘も同じ。TK にある「逃げる」分岐は無い)。負けたときは TK の gameOver(お金を半分にして宿へ)ではなく、Battle と GameFlow の負けの処理に任せている。
 - 章が変わるときの幕は出さない(TK にも無い。章はメニューのあらすじで見る)。
 - 戦闘の中の会話(グランザイムの膜など)は Battle 担当の受け持ち。
-- クエスト(QX)、夜の会話(sidestory)、NK の再会の出来事は移していない。
+- 闇に堕ちた仲間(nk 8体)・魔物のきずな(bond.json)・交流(kz.json)・依頼(qx.json)・サイドストーリー/手記/夜話/旅の記録/その後(side.json)は 移した(下)。
+
+## 追加の 仕組み(TK nakama.js / nk_data.js / sidestory.js)
+
+| 仕組み | コード | データ | 作り方(Tools~) |
+|---|---|---|---|
+| 闇に堕ちた仲間 | StoryDirector(spr nk)・台本 nk_<id>_* | story_events.json | rec_nk.js → build_story.js |
+| 魔物のきずな 10段 | StoryBond.cs | bond.json | dump_bond.js → build_bond.js |
+| 交流 11人×10段 | StoryKz.cs(記録は PartyStore.Current.Kz) | kz.json | dump_kz.js → build_kz.js |
+| 依頼 24件・町を歩く人 | StoryQuest.cs(記録 extraJson "qx") | qx.json | dump_qx.js → build_qx.js |
+| サイドストーリー・手記・夜話・旅の記録・その後 | StorySide.cs(小さな解釈器。記録 extraJson "ss") | side.json | ss_compile.js(TK の関数を機械で文の木に)+ dump_ss.js → build_ss.js |
+| なまえ | StoryMenus.cs(extraJson "nkNames") | ― | ― |
+
+- World へ: `StoryDirector.ExtraPeople(map)`(マップを読んだ後に置く人)、`StoryDirector.EventMark(json,map)`(! ? ♥)。触れたら TryHandle。
+- UI へ: MenuBridge の Bond*/Kz*/Quest*/Journal*/Keepsakes、InnService.NightTalk。
+- 終章の「それぞれの その後」は 台本 op `sideEpilogue`(記録の中身を、状態で決まる TK の epilogue に置きかえた)。
+- F7 の魔城の門・F0 の白の塔は Story が移る(drmp の段ごとの台詞「結界を 切り裂いた!」が毎回出ないように)。U4 の下り階段は ura_lilia まで止める。
+
+### TK との 違い
+- 交流の台本で、列の頭に置いた 'n' を TK はそのまま「n」と表示する(書きもれ)。ここでは次の文を語りにしている。
+- 一枚絵(pic)は出さない(台本と同じ)。
+- 人の立ち位置は TK を一人ずつ動かした結果。同時に何人も出ると、TK では少しずれることがある。
+- 絵の無い人(s_spear, m_boy, m_guard, m_oldwoman, m_poorG, oldwoman, woman2, npc3, elder)は chars/npc1。
+- 刀匠ボルトの色の並びは TK と同じく毎回ばらばら(乱数は Unity のもの)。

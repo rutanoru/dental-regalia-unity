@@ -31,6 +31,7 @@ namespace DentalRegalia.World
         public void Setup(MapBuilder builder, Texture2D sheet, int tileSize, float tilt, Color placeholderColor, bool persistent = false)
         {
             bool placeholder = sheet == null;
+            m_persistentOwn = persistent;
             if (placeholder)
             {
                 var ph = WorldAssets.PlaceholderSheet(placeholderColor);
@@ -66,6 +67,7 @@ namespace DentalRegalia.World
             m_mpb = new MaterialPropertyBlock();
             m_lastFrame = -1;
             ApplyFrame(1);
+            SetFootShadow(m_footPx > 0f ? m_footPx : 14f, builder, tileSize);
         }
 
         /// <summary>板の高さのずらし(マス単位。宝箱の絵を TK と同じく 6px 上げる等)。</summary>
@@ -88,7 +90,79 @@ namespace DentalRegalia.World
         /// <summary>同じマスに重なる仲間をわずかに奥へずらす(TK の隊列の描画順)。</summary>
         public void SetDepthOffset(float dz) { if (m_board != null) { var p = m_board.localPosition; p.z = dz; m_board.localPosition = p; } }
 
-        public void SetVisible(bool on) { if (m_renderer != null) m_renderer.enabled = on; }
+        public void SetVisible(bool on) { if (m_renderer != null) m_renderer.enabled = on; m_visible = on; if (m_footShadow != null) m_footShadow.enabled = on && m_footPx > 0f; }
+        bool m_visible = true, m_persistentOwn;
+
+        /// <summary>頭の上(絵の枠の上端の中央。板の傾きと足元の余白を入れた、この物の原点からの位置)。</summary>
+        public Vector3 HeadTopLocal => m_board == null ? new Vector3(0f, 1f, 0f) : m_board.localPosition + m_board.localRotation * new Vector3(0f, m_board.localScale.y, 0f);
+        /// <summary>見えている人物の高さ(マス。枠の高さ − 足元の余白)。</summary>
+        public float FigureHeight => m_board == null ? 1f : Mathf.Max(0.3f, m_board.localScale.y - m_footDrop);
+
+        // ---------------- 足元の丸い影(TK scene_map.js drawShadow: 黒 0.28、横の半径 w px、縦 w*0.32) ----------------
+        /// <summary>足元の影の濃さ(TK と同じ)。</summary>
+        public const float FootShadowAlpha = 0.28f;
+        /// <summary>TK の画面は真上から(地面の縦横が同じ)。こちらはカメラが 40° なので、地面の奥行きを 1/sin(40°) 倍して 画面での形を合わせる。</summary>
+        public const float FootShadowDepthScale = 0.32f / 0.6428f;
+        static Material s_footMat;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetFootStatics() { s_footMat = null; }
+        Renderer m_footShadow;
+        float m_footPx;
+        /// <summary>足元の影の横の半径(TK の px。主人公 18、町の人 13、仲間 15)。0 で消す。</summary>
+        public float FootShadowPx => m_footPx;
+        public Renderer FootShadow => m_footShadow;
+
+        public void SetFootShadow(float radiusPx, MapBuilder builder, int tileSize = 48)
+        {
+            m_footPx = radiusPx;
+            if (radiusPx <= 0f) { if (m_footShadow != null) m_footShadow.enabled = false; return; }
+            var mat = FootMaterial();
+            if (mat == null) return;
+            if (m_footShadow == null)
+            {
+                var mesh = new Mesh { name = "FootShadow" };
+                if (builder != null) { if (m_persistentOwn) builder.OwnPersistent(mesh); else builder.Own(mesh); }
+                mesh.vertices = new[] { new Vector3(-1, 0, -1), new Vector3(-1, 0, 1), new Vector3(1, 0, 1), new Vector3(1, 0, -1) };
+                mesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+                mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+                mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+                mesh.RecalculateBounds();
+                var go = MapBuilder.MakeRenderer("FootShadow", mesh, mat, ShadowCastingMode.Off);
+                go.transform.SetParent(transform, false);
+                m_footShadow = go.GetComponent<Renderer>();
+                m_footShadow.receiveShadows = false;
+            }
+            float rx = radiusPx / Mathf.Max(1, tileSize);
+            // 中心は足元(この物の原点 = 足の下端)。地面のすぐ上(y 0.012)に置き、地面と重ならないように
+            m_footShadow.transform.localPosition = new Vector3(0f, 0.012f, 0f);
+            m_footShadow.transform.localScale = new Vector3(rx, 1f, rx * FootShadowDepthScale);
+            m_footShadow.enabled = m_visible;
+        }
+
+        static Material FootMaterial()
+        {
+            if (s_footMat != null) return s_footMat;
+            if (WorldAssets.EffectMaterial == null) return null;
+            const int N = 32;
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01((1f - d) * N * 0.5f);   // 縁だけ 1 点ぶん なめらかに
+                    px[y * N + x] = new Color32(0, 0, 0, (byte)(a * 255));
+                }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "FootShadow", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_footMat = new Material(WorldAssets.EffectMaterial) { name = "FootShadow", renderQueue = 2995 };
+            s_footMat.mainTexture = tex;
+            if (s_footMat.HasProperty("_BaseMap")) s_footMat.SetTexture("_BaseMap", tex);
+            var c = new Color(0f, 0f, 0f, FootShadowAlpha);
+            if (s_footMat.HasProperty("_BaseColor")) s_footMat.SetColor("_BaseColor", c);
+            if (s_footMat.HasProperty("_Color")) s_footMat.SetColor("_Color", c);
+            return s_footMat;
+        }
 
         public void Place(int x, int y, Dir dir)
         {

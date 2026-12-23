@@ -350,6 +350,197 @@ namespace DentalRegalia.World.Tests
             Assert.That(worst, Is.LessThan(0.06f), worstId);
         }
 
+        /// <summary>
+        /// 町 T0〜T7・フィールド F0〜F9 で Apply を呼び、日なたの床(太陽 + 環境光)と日かげ(環境光のみ)の明るさ(元の絵に対する sRGB の倍率)を出す。
+        /// 日なたが 1.1 倍を超えないこと(シェーダの頭打ちとは別に、光の合計でも収まっていること)。
+        /// </summary>
+        [Test]
+        public void OutdoorSunlitWithinCap()
+        {
+            var go = new GameObject("WorldMapPackTests_Sun");
+            var sunGo = new GameObject("Sun"); var sun = sunGo.AddComponent<Light>(); sun.type = LightType.Directional;
+            var pl = new GameObject("P").transform;
+            var report = new StringBuilder("[WorldMapPackTests] 日なた: id 空気 | 日なた / 日かげ(元の絵の倍率) 太陽 環境光の倍率(調整)\n");
+            float worst = 0f; string worstId = "";
+            var prevSky = RenderSettings.ambientSkyColor; var prevEq = RenderSettings.ambientEquatorColor; var prevGr = RenderSettings.ambientGroundColor; var prevFog = RenderSettings.fog;
+            try
+            {
+                var lit = go.AddComponent<WorldLighting>(); lit.sun = sun;
+                foreach (var id in AllPackIds())
+                {
+                    if (!(id.Length == 2 && (id[0] == 'T' || id[0] == 'F'))) continue;
+                    MapPack pack = null;
+                    try
+                    {
+                        pack = ParsePack(id);
+                        var m = MapData.FromJson(pack.Json, WorldAssets.TkRoot);
+                        lit.Apply(m, pl, null);
+                        var a = RenderSettings.ambientSkyColor.linear; float amb = 0.2126f * a.r + 0.7152f * a.g + 0.0722f * a.b;
+                        var sc = sun.color.linear; float sl = (0.2126f * sc.r + 0.7152f * sc.g + 0.0722f * sc.b) * sun.intensity * Mathf.Max(0f, Vector3.Dot(-sun.transform.forward, Vector3.up));
+                        float lit1 = Mathf.Pow(amb + sl, 1f / 2.2f), shade = Mathf.Pow(amb, 1f / 2.2f);
+                        if (lit1 > worst) { worst = lit1; worstId = id; }
+                        report.Append(id).Append(' ').Append(lit.MoodName).Append(" | ").Append(lit1.ToString("0.00")).Append(" / ").Append(shade.ToString("0.00"))
+                            .Append(" 太陽 ").Append(sun.intensity.ToString("0.00")).Append(" 調整 ").Append(lit.SunlitFit.x.ToString("0.00")).Append(',').Append(lit.SunlitFit.y.ToString("0.00")).Append('\n');
+                    }
+                    finally { Free(pack); }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(sunGo); UnityEngine.Object.DestroyImmediate(pl.gameObject);
+                RenderSettings.ambientSkyColor = prevSky; RenderSettings.ambientEquatorColor = prevEq; RenderSettings.ambientGroundColor = prevGr; RenderSettings.fog = prevFog;
+            }
+            report.Append("最大 ").Append(worst.ToString("0.000")).Append(" (").Append(worstId).Append(')');
+            Debug.Log(report.ToString());
+            Assert.That(worst, Is.LessThanOrEqualTo(WorldLighting.OutdoorMaxLit + 0.005f), worstId);
+        }
+
+        /// <summary>
+        /// 影が足元から始まること: T0 の太陽の向きで、足の下端(feet.json の余白を引いた板の点)の影の位置を計算し、
+        /// URP の深さのずらし(PC_RPAsset: 影の距離・解像度・Depth/Normal Bias、ソフト影なら 2.5 倍)で足が地面へ押される分も足して、
+        /// 足元からの距離が 0.05 マス以内であること。足元の丸い影(TK drawShadow)が足元の真下にあることも確かめる。
+        /// </summary>
+        [Test]
+        public void ShadowStartsAtFeet()
+        {
+            var go = new GameObject("WorldMapPackTests_Feet");
+            var sunGo = new GameObject("Sun"); var sun = sunGo.AddComponent<Light>(); sun.type = LightType.Directional;
+            var report = new StringBuilder("[WorldMapPackTests] 足元の影: ");
+            var prevEff = WorldAssets.EffectMaterial;
+            var prevSky = RenderSettings.ambientSkyColor; var prevEq = RenderSettings.ambientEquatorColor; var prevGr = RenderSettings.ambientGroundColor; var prevFog = RenderSettings.fog;
+            float worst = 0f; string worstId = "";
+            try
+            {
+                var builder = go.AddComponent<MapBuilder>();
+                var pack = ParsePack("T0");
+                MapData m;
+                try { m = MapData.FromJson(pack.Json, WorldAssets.TkRoot); builder.Build(new LoadedMap { Map = m, Ground = pack.Ground, Atlas = pack.Atlas }); }
+                finally { Free(pack); }
+                var lit = go.AddComponent<WorldLighting>(); lit.sun = sun;
+                lit.Apply(m, null, null);
+                if (WorldAssets.EffectMaterial == null)
+                    WorldAssets.EffectMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/World_Particle.mat");
+                var L = -sun.transform.forward;   // 光の来る向き
+                float elev = Mathf.Asin(Mathf.Clamp01(L.y));
+                var rp = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
+                float texel = 2f * rp.shadowDistance / rp.mainLightShadowmapResolution;   // 大きめの見積もり
+                float soft = rp.supportsSoftShadows ? 2.5f : 1f;
+                float depthPush = rp.shadowDepthBias * texel * soft;                           // 光と逆向きへ
+                float normalPush = rp.shadowNormalBias * texel * soft * 1.4142f * (1f - Mathf.Clamp01(L.y));   // 板の法線(上)の逆へ
+                float sink = depthPush * Mathf.Sin(elev) + normalPush;                         // 足が地面へ沈む高さ → その分の脚は影を落とさない
+                report.Append("太陽の高さ ").Append((elev * Mathf.Rad2Deg).ToString("0")).Append("° 影の 1 点 ").Append(texel.ToString("0.000")).Append(" 沈み ").Append(sink.ToString("0.0000")).Append(" | ");
+                foreach (var sheetName in new[] { "chars/party_hero", "chars/npc1", "chars/guard", "chars/king", "chars/party_ganz" })
+                {
+                    var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, sheetName);
+                    if (tex == null) { report.Append(sheetName).Append(" 無し; "); continue; }
+                    var cgo = new GameObject("C_" + sheetName); cgo.transform.SetParent(go.transform, false);
+                    var ch = cgo.AddComponent<WorldCharacter>();
+                    ch.Setup(builder, tex, m.ts, builder.standTilt, Color.white);
+                    ch.Place(10, 10, Dir.Down);
+                    var board = cgo.transform.Find("Board");
+                    Assert.That(board, Is.Not.Null);
+                    float pad = WorldAssets.FeetPad(tex.name) / (float)m.ts;
+                    float fh = board.localScale.y;
+                    var feet = board.TransformPoint(new Vector3(0f, fh > 0f ? pad / fh : 0f, 0f));   // 足の下端(絵の不透明な一番下)
+                    var foot = cgo.transform.position;                                               // 足元(地面)
+                    // 足の下端の影: 光の向きの逆へたどって地面(y=0)に当たる所。沈んだ分(sink)より上の脚から影が始まる
+                    float hStart = Mathf.Max(0f, sink - feet.y);
+                    var p0 = new Vector3(feet.x, feet.y + hStart, feet.z);
+                    var shadowStart = p0 - L * (p0.y / Mathf.Max(0.05f, L.y));
+                    float dist = new Vector2(shadowStart.x - foot.x, shadowStart.z - foot.z).magnitude;
+                    float blob = ch.FootShadow != null ? new Vector2(ch.FootShadow.transform.position.x - foot.x, ch.FootShadow.transform.position.z - foot.z).magnitude : -1f;
+                    report.Append(sheetName.Substring(6)).Append(" 足の下端 y=").Append(feet.y.ToString("0.000")).Append(" 影の始まり ").Append(dist.ToString("0.000")).Append("マス 丸い影 ").Append(blob.ToString("0.000")).Append("; ");
+                    Assert.That(ch.FootShadow, Is.Not.Null, sheetName + " 足元の丸い影");
+                    Assert.That(blob, Is.LessThan(0.01f), sheetName + " 丸い影は足元に");
+                    if (dist > worst) { worst = dist; worstId = sheetName; }
+                }
+            }
+            finally
+            {
+                WorldAssets.EffectMaterial = prevEff;
+                UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(sunGo);
+                RenderSettings.ambientSkyColor = prevSky; RenderSettings.ambientEquatorColor = prevEq; RenderSettings.ambientGroundColor = prevGr; RenderSettings.fog = prevFog;
+            }
+            report.Append("最大 ").Append(worst.ToString("0.000")).Append(" (").Append(worstId).Append(')');
+            Debug.Log(report.ToString());
+            Assert.That(worst, Is.LessThan(0.05f), worstId);
+        }
+
+        static float SceneFloat(string yaml, string key, float def)
+        {
+            var mm = System.Text.RegularExpressions.Regex.Match(yaml, "\\n  " + key + ": ([-0-9.eE]+)");
+            return mm.Success && float.TryParse(mm.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : def;
+        }
+
+        /// <summary>
+        /// 全マップで、歩ける端のマス(端から 2 マス以内)と、移動先(出来事の to と段階の dest)すべてに主人公を立たせ、
+        /// WorldCamera.ComputeFocus(World.unity の値)で注視点を決めて、主人公のマスの中心が 画面の左右の端から 1.5 マス以上、
+        /// 上下の端から 1.5 マス(画面では sin(pitch) 倍)以上 内側にあることを 960x540・844x390・640x480 で確かめる。会話中(talkScreenY)も確かめる。
+        /// </summary>
+        [Test]
+        public void PlayerAlwaysOnScreen()
+        {
+            var yaml = File.ReadAllText("Assets/Scenes/World.unity");
+            int at = yaml.IndexOf("  pitch: ", StringComparison.Ordinal);
+            var cy = at >= 0 ? yaml.Substring(at - 1, Math.Min(2000, yaml.Length - at + 1)) : "";
+            float pitch = SceneFloat(cy, "pitch", 40f), fov = SceneFloat(cy, "fieldOfView", 24f), dist = SceneFloat(cy, "distance", 18f), edge = SceneFloat(cy, "edgeMargin", 1f);
+            float talkY = SceneFloat(cy, "talkScreenY", 0.4f), margin = SceneFloat(cy, "playerMargin", 1.5f);
+            var look = new Vector3(0f, 0.6f, 0f);
+            var lm = System.Text.RegularExpressions.Regex.Match(cy, "lookOffset: \\{x: ([-0-9.]+), y: ([-0-9.]+), z: ([-0-9.]+)\\}");
+            if (lm.Success) look = new Vector3(float.Parse(lm.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), float.Parse(lm.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), float.Parse(lm.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture));
+            var screens = new[] { new Vector2(960, 540), new Vector2(844, 390), new Vector2(640, 480) };
+            var maps = new Dictionary<string, MapData>();
+            foreach (var id in AllPackIds())
+            {
+                var pack = ParsePack(id);
+                try { maps[id] = MapData.FromJson(pack.Json, WorldAssets.TkRoot); } finally { Free(pack); }
+            }
+            var points = new Dictionary<string, HashSet<(int, int)>>();
+            foreach (var kv in maps)
+            {
+                var m = kv.Value; var set = new HashSet<(int, int)>(); points[kv.Key] = set;
+                for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++)
+                    if ((x <= 1 || y <= 1 || x >= m.w - 2 || y >= m.h - 2) && m.IsPassable(x, y)) set.Add((x, y));
+            }
+            int dests = 0;
+            foreach (var m in maps.Values)
+                foreach (var e in m.events)
+                {
+                    if (!string.IsNullOrEmpty(e.toMap) && points.TryGetValue(e.toMap, out var s1)) { s1.Add((e.toX, e.toY)); dests++; }
+                    if (e.steps != null) foreach (var st in e.steps) if (st.hasDest && st.destMap != null && points.TryGetValue(st.destMap, out var s2)) { s2.Add((st.destX, st.destY)); dests++; }
+                }
+            float p = pitch * Mathf.Deg2Rad, half = fov * 0.5f * Mathf.Deg2Rad;
+            var rot = Quaternion.Euler(pitch, 0f, 0f); Vector3 fwd = rot * Vector3.forward, up = rot * Vector3.up;
+            long checks = 0; int bad = 0; float worst = 99f; string worstAt = ""; var badList = new StringBuilder();
+            foreach (var kv in points)
+            {
+                var m = maps[kv.Key];
+                foreach (var (x, y) in kv.Value)
+                {
+                    if (!m.InBounds(x, y)) continue;
+                    var foot = MapBuilder.CellFoot(x, y);
+                    var cc = WorldCamera.PlayerCellCenter(foot);
+                    foreach (var scr in screens)
+                        foreach (float talk in new[] { 0.5f, talkY })
+                        {
+                            float aspect = scr.x / scr.y;
+                            var f = WorldCamera.ComputeFocus(foot, cc, true, m.w, m.h, aspect, pitch, fov, dist, look, edge, margin, talk);
+                            var cam = f - fwd * dist; var d = cc - cam;
+                            float D = Vector3.Dot(d, fwd), lx = d.x, ly = Vector3.Dot(d, up);
+                            float pxPerUnit = scr.y / (2f * D * Mathf.Tan(half));
+                            float sx = scr.x * 0.5f + lx * pxPerUnit, sy = scr.y * 0.5f - ly * pxPerUnit;
+                            float mx = margin * pxPerUnit, my = margin * Mathf.Sin(p) * pxPerUnit;
+                            float room = Mathf.Min(Mathf.Min(sx - mx, scr.x - mx - sx), Mathf.Min(sy - my, scr.y - my - sy)) / pxPerUnit;   // マス
+                            checks++;
+                            if (room < worst) { worst = room; worstAt = kv.Key + "(" + x + "," + y + ") " + scr.x + "x" + scr.y + (talk < 0.5f ? " 会話" : ""); }
+                            if (room < -0.01f) { bad++; if (bad <= 10) badList.Append(kv.Key).Append('(').Append(x).Append(',').Append(y).Append(") ").Append(scr.x).Append('x').Append(scr.y).Append(talk < 0.5f ? " 会話" : "").Append(" 画面 ").Append(sx.ToString("0")).Append(',').Append(sy.ToString("0")).Append("; "); }
+                        }
+                }
+            }
+            Debug.Log("[WorldMapPackTests] 主人公は画面内: 確認 " + checks + " (移動先 " + dests + ") 外れ " + bad + " 余り最小 " + worst.ToString("0.00") + " マス @" + worstAt + "\n" + badList);
+            Assert.That(bad, Is.EqualTo(0), badList.ToString());
+        }
+
         static bool RayTri(Vector3 o, Vector3 d, Tri t, out float tt, out float u, out float v)
         {
             tt = u = v = 0;

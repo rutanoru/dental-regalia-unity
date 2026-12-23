@@ -14,6 +14,8 @@ using UnityEngine;
 public static partial class GameMenu
 {
     static string F(string s) => UIKit.Esc(UIData.Fmt(s ?? ""));
+    /// <summary>本文の 行: TK の keep-all(空白で だけ 折る)。</summary>
+    static string K(string s) => DialogueWindow.KeepAll(UIData.Fmt(s ?? ""));
 
     /// <summary>TK KZ.heartsHTML: ♥ を 色で 塗りわける(満ちた分 #ff7a95、残り #4b5680)。</summary>
     static string Hearts(int lv, int max)
@@ -57,11 +59,11 @@ public static partial class GameMenu
                 for (int i = 0; i < ls.Count; i++)
                 {
                     if (string.IsNullOrEmpty(ls[i])) continue;
-                    var l = RecolorHearts(F(ls[i]));
+                    var l = RecolorHearts(i == 0 ? F(ls[i]) : K(ls[i]));
                     sb.Append(i == 0 ? "<color=#ffe08a>" + l + "</color>" : l).Append('\n');
                 }
-                info.text = sb.ToString();
-                foot.text = F(x.foot);
+                info.text = sb.ToString(); DialogueWindow.FixWidows(info);
+                foot.text = K(x.foot); DialogueWindow.FixWidows(foot);
             };
             var items = rows.Select(x => new MenuEntry((x.star ? "<color=#ffd24a>★</color>" : "") + F(x.name), true, "<size=15>" + Hearts(x.lv, x.max) + "</size>")).ToList();
             var r = new Box<int>(-1);
@@ -180,9 +182,9 @@ public static partial class GameMenu
                 void Row(string k, string v) => sb.Append("<color=#ffe08a>").Append(k).Append("</color><pos=72>").Append(F(v)).Append('\n');
                 Row("依頼主", x.giver); Row("場所", x.where); Row("報酬", x.reward); Row("状況", x.prog);
                 sb.Append("<color=#5a6488>――――――――――――――――――――</color>\n<size=16>");
-                foreach (var l in (x.lines ?? new List<string>()).Where(l => !string.IsNullOrEmpty(l))) sb.Append(F(l)).Append('\n');
+                foreach (var l in (x.lines ?? new List<string>()).Where(l => !string.IsNullOrEmpty(l))) sb.Append(K(l)).Append('\n');
                 sb.Append("</size>");
-                info.text = sb.ToString();
+                info.text = sb.ToString(); DialogueWindow.FixWidows(info);
             };
             var items = list.Select(x =>
             {
@@ -214,7 +216,7 @@ public static partial class GameMenu
             sb.Append('\n');
             foreach (var l in (r.lines ?? new List<string>()).Where(l => !string.IsNullOrEmpty(l)))
             {
-                var t = F(l);
+                var t = K(l);
                 sb.Append("<indent=1.2em>").Append(t.StartsWith("→") ? "<color=#9fd0ff>" + t + "</color>" : t).Append("</indent>\n");
             }
             sb.Append("<size=8>\n</size>");
@@ -222,7 +224,7 @@ public static partial class GameMenu
         if (ks.Count > 0)
         {
             sb.Append("<b><color=#e8c8ff>形見と 思い出</color></b>\n");
-            foreach (var k in ks) sb.Append("<indent=1.2em><b>").Append(F(k.Key)).Append("</b> ― ").Append(F(k.Value)).Append("</indent>\n");
+            foreach (var k in ks) sb.Append("<indent=1.2em><b>").Append(F(k.Key)).Append("</b> ― ").Append(K(k.Value)).Append("</indent>\n");
         }
         yield return AcademyService.Sheet("旅の記録", "↑↓:スクロール　決定/キャンセル:とじる", sb.ToString(), "とじる");
     }

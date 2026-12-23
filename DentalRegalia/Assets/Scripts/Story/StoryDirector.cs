@@ -80,7 +80,10 @@ namespace DentalRegalia.Story
         /// <summary>マップに 入った(読み込み 後)。TK の onMapEnter / townArrival / 地下の arrive / DIRECTOR.check。</summary>
         public static void OnMapEnter(string mapId)
         {
-            if (IsBusy || string.IsNullOrEmpty(mapId)) return;
+            if (string.IsNullOrEmpty(mapId)) return;
+            // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
+            if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());
+            if (IsBusy) return;
             if (IsNewGame) { StartNewGame(); return; }
             if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) { StoryRunner.Start("opening"); return; }
             var id = PickEnter(mapId, out var setFlag);

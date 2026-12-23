@@ -1,8 +1,98 @@
 [
 {
+"id": "D0_0",
+"bytes": 291611,
+"json": 15936,
+"ground": 267164,
+"q": 85,
+"atlas": 8487,
+"atlasMode": "p256",
+"atlasErr": 0.0029,
+"atlasWH": [
+256,
+151
+],
+"extra": 0
+},
+{
+"id": "D0_1",
+"bytes": 297270,
+"json": 19793,
+"ground": 263580,
+"q": 85,
+"atlas": 13873,
+"atlasMode": "p256",
+"atlasErr": 0.003,
+"atlasWH": [
+256,
+356
+],
+"extra": 0
+},
+{
+"id": "D1_0",
+"bytes": 468093,
+"json": 11277,
+"ground": 427147,
+"q": 85,
+"atlas": 29645,
+"atlasMode": "rgba",
+"atlasErr": 0.0626,
+"atlasWH": [
+256,
+106
+],
+"extra": 0
+},
+{
+"id": "D1_1",
+"bytes": 492353,
+"json": 11854,
+"ground": 435334,
+"q": 85,
+"atlas": 45141,
+"atlasMode": "rgba",
+"atlasErr": 0.0585,
+"atlasWH": [
+256,
+143
+],
+"extra": 0
+},
+{
+"id": "D1_2",
+"bytes": 481581,
+"json": 19255,
+"ground": 445333,
+"q": 85,
+"atlas": 16969,
+"atlasMode": "p256",
+"atlasErr": 0.016,
+"atlasWH": [
+512,
+394
+],
+"extra": 0
+},
+{
+"id": "D2_0",
+"bytes": 265117,
+"json": 12735,
+"ground": 246314,
+"q": 85,
+"atlas": 6044,
+"atlasMode": "p256",
+"atlasErr": 0.0053,
+"atlasWH": [
+256,
+163
+],
+"extra": 0
+},
+{
 "id": "D2_1",
-"bytes": 248636,
-"json": 13396,
+"bytes": 248690,
+"json": 13450,
 "ground": 228841,
 "q": 85,
 "atlas": 4312,
@@ -15,9 +105,39 @@
 "extra": 1
 },
 {
+"id": "D2_2",
+"bytes": 268517,
+"json": 13759,
+"ground": 250697,
+"q": 85,
+"atlas": 4037,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+256,
+160
+],
+"extra": 0
+},
+{
+"id": "D3_0",
+"bytes": 249696,
+"json": 11557,
+"ground": 228729,
+"q": 85,
+"atlas": 9386,
+"atlasMode": "p256",
+"atlasErr": 0.0053,
+"atlasWH": [
+256,
+130
+],
+"extra": 0
+},
+{
 "id": "D3_1",
-"bytes": 270550,
-"json": 16306,
+"bytes": 270604,
+"json": 16360,
 "ground": 244736,
 "q": 85,
 "atlas": 7712,
@@ -30,9 +150,54 @@
 "extra": 1
 },
 {
+"id": "D3_2",
+"bytes": 265983,
+"json": 12373,
+"ground": 244738,
+"q": 85,
+"atlas": 8848,
+"atlasMode": "p256",
+"atlasErr": 0.0063,
+"atlasWH": [
+256,
+130
+],
+"extra": 0
+},
+{
+"id": "D3_3",
+"bytes": 295711,
+"json": 17953,
+"ground": 268706,
+"q": 85,
+"atlas": 9028,
+"atlasMode": "p256",
+"atlasErr": 0.001,
+"atlasWH": [
+512,
+264
+],
+"extra": 0
+},
+{
+"id": "D4_0",
+"bytes": 559298,
+"json": 16032,
+"ground": 530014,
+"q": 85,
+"atlas": 13228,
+"atlasMode": "p256",
+"atlasErr": 0.002,
+"atlasWH": [
+512,
+423
+],
+"extra": 0
+},
+{
 "id": "D4_1",
-"bytes": 633321,
-"json": 16920,
+"bytes": 633376,
+"json": 16975,
 "ground": 427298,
 "q": 85,
 "atlas": 1520,
@@ -45,9 +210,84 @@
 "extra": 2
 },
 {
+"id": "D4_2",
+"bytes": 410019,
+"json": 11570,
+"ground": 394330,
+"q": 85,
+"atlas": 4095,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+207
+],
+"extra": 0
+},
+{
+"id": "D4_3",
+"bytes": 495742,
+"json": 17563,
+"ground": 464072,
+"q": 85,
+"atlas": 14083,
+"atlasMode": "p256",
+"atlasErr": 0.0027,
+"atlasWH": [
+512,
+392
+],
+"extra": 0
+},
+{
+"id": "D5_0",
+"bytes": 276504,
+"json": 19628,
+"ground": 245645,
+"q": 85,
+"atlas": 11207,
+"atlasMode": "p256",
+"atlasErr": 0.0034,
+"atlasWH": [
+512,
+441
+],
+"extra": 0
+},
+{
+"id": "D5_1",
+"bytes": 286718,
+"json": 21665,
+"ground": 257197,
+"q": 85,
+"atlas": 7832,
+"atlasMode": "p256",
+"atlasErr": 0.0072,
+"atlasWH": [
+512,
+421
+],
+"extra": 0
+},
+{
+"id": "D5_2",
+"bytes": 349405,
+"json": 13959,
+"ground": 333178,
+"q": 85,
+"atlas": 2244,
+"atlasMode": "p256",
+"atlasErr": 0.0015,
+"atlasWH": [
+256,
+108
+],
+"extra": 0
+},
+{
 "id": "D5_3",
-"bytes": 248443,
-"json": 15045,
+"bytes": 248496,
+"json": 15098,
 "ground": 229564,
 "q": 85,
 "atlas": 1839,
@@ -60,9 +300,189 @@
 "extra": 1
 },
 {
+"id": "D5_4",
+"bytes": 200639,
+"json": 16040,
+"ground": 179965,
+"q": 85,
+"atlas": 4610,
+"atlasMode": "p256",
+"atlasErr": 0.0092,
+"atlasWH": [
+512,
+272
+],
+"extra": 0
+},
+{
+"id": "D6_0",
+"bytes": 388701,
+"json": 9620,
+"ground": 377131,
+"q": 85,
+"atlas": 1926,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+48
+],
+"extra": 0
+},
+{
+"id": "D6_1",
+"bytes": 376218,
+"json": 9164,
+"ground": 365104,
+"q": 85,
+"atlas": 1926,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+48
+],
+"extra": 0
+},
+{
+"id": "D6_2",
+"bytes": 412112,
+"json": 13141,
+"ground": 394148,
+"q": 85,
+"atlas": 4799,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+127
+],
+"extra": 0
+},
+{
+"id": "D6_3",
+"bytes": 391825,
+"json": 9919,
+"ground": 378584,
+"q": 85,
+"atlas": 3298,
+"atlasMode": "p256",
+"atlasErr": 0.0069,
+"atlasWH": [
+256,
+48
+],
+"extra": 0
+},
+{
+"id": "D6_4",
+"bytes": 450953,
+"json": 9957,
+"ground": 436454,
+"q": 85,
+"atlas": 4518,
+"atlasMode": "p256",
+"atlasErr": 0.0068,
+"atlasWH": [
+256,
+58
+],
+"extra": 0
+},
+{
+"id": "D7_0",
+"bytes": 295854,
+"json": 10398,
+"ground": 276031,
+"q": 85,
+"atlas": 9401,
+"atlasMode": "rgba",
+"atlasErr": 0.0275,
+"atlasWH": [
+256,
+62
+],
+"extra": 0
+},
+{
+"id": "D7_1",
+"bytes": 275359,
+"json": 9785,
+"ground": 263066,
+"q": 85,
+"atlas": 2484,
+"atlasMode": "p256",
+"atlasErr": 0.0019,
+"atlasWH": [
+256,
+62
+],
+"extra": 0
+},
+{
+"id": "D7_2",
+"bytes": 294821,
+"json": 11539,
+"ground": 265036,
+"q": 85,
+"atlas": 18222,
+"atlasMode": "rgba",
+"atlasErr": 0.0364,
+"atlasWH": [
+256,
+62
+],
+"extra": 0
+},
+{
+"id": "D7_3",
+"bytes": 269478,
+"json": 10314,
+"ground": 249739,
+"q": 85,
+"atlas": 9401,
+"atlasMode": "rgba",
+"atlasErr": 0.0275,
+"atlasWH": [
+256,
+62
+],
+"extra": 0
+},
+{
+"id": "D7_4",
+"bytes": 294093,
+"json": 11788,
+"ground": 278139,
+"q": 85,
+"atlas": 4142,
+"atlasMode": "p256",
+"atlasErr": 0.0079,
+"atlasWH": [
+256,
+62
+],
+"extra": 0
+},
+{
+"id": "D7_5",
+"bytes": 261377,
+"json": 13527,
+"ground": 242923,
+"q": 85,
+"atlas": 4903,
+"atlasMode": "p256",
+"atlasErr": 0.0131,
+"atlasWH": [
+256,
+146
+],
+"extra": 0
+},
+{
 "id": "D8_0",
-"bytes": 348642,
-"json": 18858,
+"bytes": 348697,
+"json": 18913,
 "ground": 311385,
 "q": 85,
 "atlas": 16241,
@@ -75,9 +495,39 @@
 "extra": 1
 },
 {
+"id": "D8_1",
+"bytes": 251289,
+"json": 15803,
+"ground": 227365,
+"q": 85,
+"atlas": 8097,
+"atlasMode": "p256",
+"atlasErr": 0.0011,
+"atlasWH": [
+512,
+264
+],
+"extra": 0
+},
+{
+"id": "D8_2",
+"bytes": 223014,
+"json": 15278,
+"ground": 201230,
+"q": 85,
+"atlas": 6482,
+"atlasMode": "p256",
+"atlasErr": 0.0044,
+"atlasWH": [
+256,
+150
+],
+"extra": 0
+},
+{
 "id": "D8_3",
-"bytes": 222648,
-"json": 12985,
+"bytes": 222703,
+"json": 13040,
 "ground": 202717,
 "q": 85,
 "atlas": 4839,
@@ -90,9 +540,84 @@
 "extra": 1
 },
 {
+"id": "D8_4",
+"bytes": 269285,
+"json": 13926,
+"ground": 253014,
+"q": 85,
+"atlas": 2321,
+"atlasMode": "p256",
+"atlasErr": 0.0022,
+"atlasWH": [
+256,
+70
+],
+"extra": 0
+},
+{
+"id": "D8_5",
+"bytes": 276696,
+"json": 19862,
+"ground": 253723,
+"q": 85,
+"atlas": 3087,
+"atlasMode": "p256",
+"atlasErr": 0.0005,
+"atlasWH": [
+256,
+178
+],
+"extra": 0
+},
+{
+"id": "D9_0",
+"bytes": 259547,
+"json": 15697,
+"ground": 239440,
+"q": 85,
+"atlas": 4386,
+"atlasMode": "p256",
+"atlasErr": 0.0024,
+"atlasWH": [
+256,
+275
+],
+"extra": 0
+},
+{
+"id": "D9_1",
+"bytes": 359762,
+"json": 11489,
+"ground": 344146,
+"q": 85,
+"atlas": 4103,
+"atlasMode": "p256",
+"atlasErr": 0.0012,
+"atlasWH": [
+256,
+150
+],
+"extra": 0
+},
+{
+"id": "D9_2",
+"bytes": 285478,
+"json": 18208,
+"ground": 262916,
+"q": 85,
+"atlas": 4330,
+"atlasMode": "p256",
+"atlasErr": 0.0007,
+"atlasWH": [
+256,
+192
+],
+"extra": 0
+},
+{
 "id": "D9_3",
-"bytes": 325315,
-"json": 18802,
+"bytes": 325372,
+"json": 18859,
 "ground": 302623,
 "q": 85,
 "atlas": 1604,
@@ -106,8 +631,8 @@
 },
 {
 "id": "D9_4",
-"bytes": 246023,
-"json": 16115,
+"bytes": 246080,
+"json": 16172,
 "ground": 224202,
 "q": 85,
 "atlas": 2696,
@@ -121,8 +646,8 @@
 },
 {
 "id": "D9_5",
-"bytes": 304347,
-"json": 15458,
+"bytes": 304404,
+"json": 15515,
 "ground": 283073,
 "q": 85,
 "atlas": 3530,
@@ -135,9 +660,99 @@
 "extra": 1
 },
 {
+"id": "D9_6",
+"bytes": 221383,
+"json": 16259,
+"ground": 197051,
+"q": 85,
+"atlas": 8049,
+"atlasMode": "p256",
+"atlasErr": 0.0001,
+"atlasWH": [
+512,
+242
+],
+"extra": 0
+},
+{
+"id": "D9_7",
+"bytes": 272333,
+"json": 14271,
+"ground": 254513,
+"q": 85,
+"atlas": 3525,
+"atlasMode": "p256",
+"atlasErr": 0.0019,
+"atlasWH": [
+256,
+116
+],
+"extra": 0
+},
+{
+"id": "K0",
+"bytes": 372054,
+"json": 15971,
+"ground": 335903,
+"q": 85,
+"atlas": 20156,
+"atlasMode": "rgba",
+"atlasErr": 0.0668,
+"atlasWH": [
+256,
+64
+],
+"extra": 0
+},
+{
+"id": "K1",
+"bytes": 323701,
+"json": 10319,
+"ground": 289646,
+"q": 85,
+"atlas": 23712,
+"atlasMode": "rgba",
+"atlasErr": 0.063,
+"atlasWH": [
+256,
+64
+],
+"extra": 0
+},
+{
+"id": "K2",
+"bytes": 323398,
+"json": 14122,
+"ground": 295180,
+"q": 85,
+"atlas": 14072,
+"atlasMode": "p256",
+"atlasErr": 0.0087,
+"atlasWH": [
+512,
+394
+],
+"extra": 0
+},
+{
+"id": "K3",
+"bytes": 360836,
+"json": 12151,
+"ground": 295177,
+"q": 85,
+"atlas": 53484,
+"atlasMode": "rgba",
+"atlasErr": 0.0396,
+"atlasWH": [
+256,
+263
+],
+"extra": 0
+},
+{
 "id": "U0",
-"bytes": 244723,
-"json": 15789,
+"bytes": 244778,
+"json": 15844,
 "ground": 223166,
 "q": 85,
 "atlas": 3661,
@@ -150,9 +765,39 @@
 "extra": 1
 },
 {
+"id": "U1",
+"bytes": 274865,
+"json": 19102,
+"ground": 254449,
+"q": 85,
+"atlas": 1290,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+44
+],
+"extra": 0
+},
+{
+"id": "U2",
+"bytes": 311483,
+"json": 22034,
+"ground": 287971,
+"q": 85,
+"atlas": 1454,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+70
+],
+"extra": 0
+},
+{
 "id": "U3",
-"bytes": 276922,
-"json": 18768,
+"bytes": 276978,
+"json": 18824,
 "ground": 254257,
 "q": 85,
 "atlas": 1308,
@@ -163,5 +808,35 @@
 102
 ],
 "extra": 1
+},
+{
+"id": "U4",
+"bytes": 518177,
+"json": 19207,
+"ground": 496533,
+"q": 85,
+"atlas": 2413,
+"atlasMode": "p256",
+"atlasErr": 0.0014,
+"atlasWH": [
+256,
+88
+],
+"extra": 0
+},
+{
+"id": "U5",
+"bytes": 170284,
+"json": 12950,
+"ground": 155961,
+"q": 85,
+"atlas": 1349,
+"atlasMode": "p256",
+"atlasErr": 0.0,
+"atlasWH": [
+256,
+70
+],
+"extra": 0
 }
 ]

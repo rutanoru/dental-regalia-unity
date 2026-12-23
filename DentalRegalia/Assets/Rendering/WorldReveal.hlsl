@@ -5,6 +5,7 @@
 
 float4 _DRRevealPosWS;   // xyz = 主人公の胸のあたり(ワールド), w = 1 で有効
 float4 _DRRevealParams;  // x = 半径(ワールド), y = 残す割合(0.35 なら 35% 残る), z = 手前とみなす奥行きの差, w = 縁のぼかし(0..1)
+float _DRMaxLit;         // > 0 なら 光を受けた色を 元の絵 × この値 で頭打ちにする(WorldLighting が迷宮で 1 を入れる)
 float4 _DRRevealShape;   // x = 画面の下(手前)へ伸ばす長さ(半径の倍数。手前の家の屋根で足もとの道が隠れないように)
 
 // 4x4 Bayer

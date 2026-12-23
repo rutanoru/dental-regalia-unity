@@ -131,6 +131,7 @@ async function newPage(b, errs) {
       tiles: r.tiles, extra: r.extra, stepsCaptured: pl.kid ? ['kid'] : pl.keys.map(k => k.step), firstStep: pl.kid ? null : pl.first
     };
     if (r.innFront) json.innFront = r.innFront;
+    if (r.dgAmb) json.dg = r.dgAmb;
     if (r.mech) {
       json.mech = r.mech;
       // 出来事と仕掛けを結ぶ(event.mech = {type, id | cart, end})

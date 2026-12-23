@@ -241,6 +241,11 @@ namespace DentalRegalia.World
         /// <summary>町の宿屋の前(全滅して目を覚ます所)。</summary>
         public bool hasInnFront;
         public int innFrontX, innFrontY;
+        /// <summary>TK dgAmbient の暗さ(書き出しの "dg")。dgDark &lt; 0 なら書き出しに無い(地方の表で代わり)。</summary>
+        public float dgDark = -1f, dgPr;
+        public Color dgDc = Color.black;
+        public bool hasDgDc;
+        public string dgTheme;
         /// <summary>TK のタイル番号(w*h)。無ければ null。</summary>
         public int[] tiles;
         /// <summary>タイル番号 → 名前(COUNTER など)。</summary>
@@ -319,6 +324,21 @@ namespace DentalRegalia.World
                 m.encounterRegion = enc.Int("region");
                 m.encounterRate = (float)enc.Num("rate");
                 m.encounterStepsBase = enc.Int("stepsBase");
+            }
+
+            var dg = d.Obj("dg");
+            if (dg != null)
+            {
+                if (dg.Has("dark")) m.dgDark = (float)dg.Num("dark");
+                if (dg.Has("pr")) m.dgPr = (float)dg.Num("pr");
+                m.dgTheme = dg.Str("th");
+                var dcs = dg.Str("dc");
+                if (!string.IsNullOrEmpty(dcs))
+                {
+                    var pr = dcs.Split(',');
+                    if (pr.Length >= 3 && float.TryParse(pr[0], out float cr) && float.TryParse(pr[1], out float cg) && float.TryParse(pr[2], out float cb))
+                    { m.dgDc = new Color(cr / 255f, cg / 255f, cb / 255f); m.hasDgDc = true; }
+                }
             }
 
             var inf = d.Obj("innFront");

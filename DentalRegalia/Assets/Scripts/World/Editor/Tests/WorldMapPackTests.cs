@@ -267,6 +267,89 @@ namespace DentalRegalia.World.Tests
             Assert.That(cut.shader.name, Is.EqualTo("DentalRegalia/WorldReveal"), "物の板は透かしのシェーダーであること");
         }
 
+        // ---------------- 暗さの検査 ----------------
+
+        static float TkHole(float x, float r, float dark)
+        {
+            float g = x < 0.18f * r ? 1f : Mathf.Max(0f, 1f - (x - 0.18f * r) / (0.82f * r));
+            return 1f - dark + 0.95f * dark * g;
+        }
+
+        /// <summary>
+        /// 迷宮(kind=dungeon。D・K・U)すべてで WorldLighting.Apply を実際に呼び、床の明るさ(元の絵に対する割合、sRGB)を
+        /// 環境光 + 主人公の灯り(URP の点光源の式)から計算して、TK(dc を dark の濃さで重ね、主人公の所を穴で抜く)と比べる。
+        /// 灯りから 0〜4 マス(横と手前の平均)で差が 0.06 以内であること。霧なし・空と横の環境光が同じことも確かめる。
+        /// </summary>
+        [Test]
+        public void DungeonBrightnessMatchesTk()
+        {
+            var go = new GameObject("WorldMapPackTests_Light");
+            var pl = new GameObject("P").transform;
+            var report = new StringBuilder("[WorldMapPackTests] 暗さ: id dark pr | 灯りの外 / 中心 / 2マス / 4マス(Unity 予想←TK)\n");
+            float worst = 0f; string worstId = ""; int n = 0, withDg = 0;
+            var prevSky = RenderSettings.ambientSkyColor; var prevEq = RenderSettings.ambientEquatorColor; var prevGr = RenderSettings.ambientGroundColor; var prevFog = RenderSettings.fog;
+            try
+            {
+                var lit = go.AddComponent<WorldLighting>();
+                foreach (var id in AllPackIds())
+                {
+                    MapPack pack = null;
+                    try
+                    {
+                        pack = ParsePack(id);
+                        var m = MapData.FromJson(pack.Json, WorldAssets.TkRoot);
+                        bool dun = m.kind == "dungeon";
+                        if (!dun && id != "T7") continue;
+                        pl.position = MapBuilder.CellFoot(m.w / 2, m.h / 2);
+                        lit.Apply(m, pl, null);
+                        var amb = RenderSettings.ambientSkyColor.linear;
+                        float ambY = 0.2126f * amb.r + 0.7152f * amb.g + 0.0722f * amb.b;
+                        if (!dun)
+                        {
+                            report.Append(id).Append(" (町) 環境光(線形) ").Append(ambY.ToString("0.000")).Append(" 空気=").Append(lit.MoodName).Append('\n');
+                            continue;
+                        }
+                        n++; if (m.dgDark >= 0f) withDg++;
+                        Assert.That(RenderSettings.ambientSkyColor, Is.EqualTo(RenderSettings.ambientEquatorColor), id + " 空と横の環境光は同じ");
+                        Assert.That(RenderSettings.fog, Is.False, id + " 霧なし");
+                        var L = pl.GetComponentInChildren<Light>();
+                        Assert.That(L, Is.Not.Null, id + " 主人公の灯り");
+                        var lc = L.color.linear * L.intensity;
+                        float lY = 0.2126f * lc.r + 0.7152f * lc.g + 0.0722f * lc.b;
+                        float dark = m.dgDark >= 0f ? m.dgDark : 1f - Mathf.Pow(ambY, 1f / 2.2f);
+                        float prT = L.range / WorldLighting.FlatRangeK; prT = Mathf.Sqrt(Mathf.Max(0f, prT * prT - WorldLighting.FlatLightHeight * WorldLighting.FlatLightHeight));
+                        var lp = L.transform.position;
+                        report.Append(id).Append(' ').Append(dark.ToString("0.00")).Append(' ').Append((prT * 48f).ToString("0")).Append(" |");
+                        foreach (float x in new[] { 30f, 0f, 2f, 4f })
+                        {
+                            float u = 0f, t = 0f;
+                            for (int side = 0; side < 2; side++)
+                            {
+                                var q = pl.position + (side == 0 ? new Vector3(x, 0, 0) : new Vector3(0, 0, -x));
+                                var v = lp - q; float d2 = v.sqrMagnitude; float ndl = Mathf.Max(0f, v.y / Mathf.Sqrt(d2));
+                                float f = d2 / (L.range * L.range); float sm = Mathf.Clamp01(1f - f * f); sm *= sm;
+                                u += 0.5f * Mathf.Pow(ambY + lY * ndl / d2 * sm, 1f / 2.2f);
+                                t += 0.5f * TkHole(x, prT, dark);
+                            }
+                            float diff = Mathf.Abs(u - t);
+                            if (diff > worst) { worst = diff; worstId = id + " x=" + x; }
+                            report.Append(' ').Append(u.ToString("0.00")).Append('←').Append(t.ToString("0.00"));
+                        }
+                        report.Append('\n');
+                    }
+                    finally { Free(pack); }
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(pl.gameObject);
+                RenderSettings.ambientSkyColor = prevSky; RenderSettings.ambientEquatorColor = prevEq; RenderSettings.ambientGroundColor = prevGr; RenderSettings.fog = prevFog;
+            }
+            report.Append("迷宮 ").Append(n).Append(" (dg あり ").Append(withDg).Append(") 最大の差 ").Append(worst.ToString("0.000")).Append(" (").Append(worstId).Append(')');
+            Debug.Log(report.ToString());
+            Assert.That(worst, Is.LessThan(0.06f), worstId);
+        }
+
         static bool RayTri(Vector3 o, Vector3 d, Tri t, out float tt, out float u, out float v)
         {
             tt = u = v = 0;

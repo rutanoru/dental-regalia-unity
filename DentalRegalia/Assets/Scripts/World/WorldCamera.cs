@@ -19,6 +19,8 @@ namespace DentalRegalia.World
         [Tooltip("注視点を足元より少し上へ(人物の胸あたり)")]
         public Vector3 lookOffset = new Vector3(0f, 0.6f, 0f);
         public float smoothTime = 0.12f;
+        [Tooltip("会話中、主人公を画面の上から何割の位置に置くか(0.5 = 真ん中)。会話窓と手前の屋根に挟まれないように")]
+        [Range(0.25f, 0.5f)] public float talkScreenY = 0.4f;
         [Tooltip("マップの外が画面に入りすぎないよう注視点を寄せる")]
         public bool clampToMap = true;
         [Tooltip("寄せる時にマップの外を何マスまで見せるか")]
@@ -74,6 +76,13 @@ namespace DentalRegalia.World
         Vector3 Desired()
         {
             var f = target.position + lookOffset;
+            if (DialogueService.IsOpen && talkScreenY < 0.5f)
+            {
+                // 注視点を手前(南)へずらし、主人公を画面の上側へ: 地面で s 北の点が 画面中心から k(NDC の半分の割合)上に来る
+                float pp = pitch * Mathf.Deg2Rad, hh = fieldOfView * 0.5f * Mathf.Deg2Rad;
+                float k = (0.5f - talkScreenY) * 2f * Mathf.Tan(hh);
+                f.z -= k * distance / Mathf.Max(0.1f, Mathf.Sin(pp) - k * Mathf.Cos(pp));
+            }
             if (!clampToMap || !m_hasBounds) return f;
             float p = pitch * Mathf.Deg2Rad, half = fieldOfView * 0.5f * Mathf.Deg2Rad;
             float aspect = m_cam != null ? m_cam.aspect : 16f / 9f;

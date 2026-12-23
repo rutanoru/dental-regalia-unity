@@ -32,6 +32,7 @@ public sealed class JournalRow
 /// <summary>
 /// メニューの 交流・きずな・なまえ・クエスト・旅の記録 の 受け渡し口。Story が 関数を 入れる。
 /// 口が null の 間(や 例外を 投げたとき)は、その 項目を 出さない。
+/// 口は 状態を 持たない 関数なので、Play の 出入りで 消さない(Domain Reload を 切っていても Story が 入れた 口が 残る)。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class MenuBridge
@@ -81,15 +82,5 @@ public static class MenuBridge
         if (GetMonName == null || IsMon == null) return fallback;
         try { if (IsMon(id)) { var n = GetMonName(id); if (!string.IsNullOrEmpty(n)) return n; } } catch (Exception e) { Debug.LogException(e); }
         return fallback;
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics()
-    {
-        // Story が AfterAssembliesLoaded 以降に 入れ直す
-        KzMenuOn = null; KzRows = null; KzTalk = null; BondMenuOn = null; BondRows = null; BondTalk = null;
-        IsMon = null; MonRace = null; MonBaseName = null; GetMonName = null; SetMonName = null; MonNameErr = null; MonNameMax = 6;
-        QuestMenuOn = null; QuestRows = null;
-        JournalRows = null; Keepsakes = null; JournalPageCount = null; JournalPageTitle = null; ReadJournalPage = null;
     }
 }

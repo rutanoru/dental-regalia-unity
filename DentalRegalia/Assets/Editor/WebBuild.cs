@@ -38,6 +38,8 @@ public static class WebBuild
         PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.High);
         PlayerSettings.SetIl2CppCodeGeneration(web, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
         PlayerSettings.SplashScreen.show = false;
+        // 読むのは自分のファイルだけ。http の検査環境でも動くようにする(公開先は https)
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
         // 圧縮はしない。公開用の圧縮と分割は Tools/web/pack_web.py が行い、ページ側(WebGLTemplates/DentalRegalia)で戻す
         PlayerSettings.WebGL.template = "PROJECT:DentalRegalia";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;

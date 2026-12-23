@@ -21,6 +21,9 @@ namespace DentalRegalia.Story
             MenuBridge.SetMonName = SetMonName;
             MenuBridge.MonNameErr = (id, v) => NameErr(id, v);
             MenuBridge.MonNameMax = NameMax;
+            MenuBridge.BondMenuOn = StoryBond.MenuOn;
+            MenuBridge.BondRows = StoryBond.Rows;
+            MenuBridge.BondTalk = StoryBond.Talk;
         }
 
         static string Str(string key, string id) => id == null ? null : (string)(StoryData.Root[key] as JObject)?[id];

@@ -203,6 +203,9 @@
     const groundPNG = Rn.ground.toDataURL('image/png');
     const atlasPNG = P.canvas.toDataURL('image/png');
     const lights = Rn.lights;
+    // 迷宮の暗さ(TK dgAmbient と同じ: dark = m.dg.dark ?? テーマの dark、pr = m.dg.pr || P.pr || 230、dc = P.dc || '0,0,0')
+    let DGA = null;
+    try { if (M.kind === 'dungeon') { const th = M.D && DGT[M.D.name] ? M.D.name : 'cave', P = DGT[th] || {}, G0 = M.dg || {}; DGA = { dark: G0.dark != null ? G0.dark : (P.dark || 0), dc: P.dc || '0,0,0', pr: G0.pr || P.pr || 230, th }; } } catch (e) { DGA = null; }
     let MX = null; try { if (M.kind === 'dungeon' && M.dg) MX = mechExport(M); } catch (e) { MX = { err: String(e && e.stack || e).slice(0, 300) }; }
     try { prerender(M); } catch (x) { }
 
@@ -274,7 +277,7 @@
     return { id: M.id, name: M.name, kind: M.kind, role: M.role || M.type || null, r: M.r, w: M.w, h: M.h, ts: TSZ, pass, bgm: M.bgm || null, bgs: M.bgs || null,
       encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? 22 : 30, formula: 'max(6, round(randInt(base*0.6, base*1.4) / OPT.enc))' } : null,
       tiles: M.t.slice(), objects, lights, err: Rn.err, groundPNG, atlasPNG, atlasW: P.canvas.width, atlasH: P.canvas.height,
-      events, recs, flagRecs, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
+      events, recs, flagRecs, dgAmb: DGA, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
       innFront: M.kind === 'town' ? (() => { const a = TA(M.r, 'innFront', 4, 5 + TOWN_OY(M.r)); return { x: a[0], y: a[1] }; })() : null,
       extra: { town: M.town || null, dun: M.dun || null, tower: M.tower || null, castle: M.castle ? { x: M.castle.x, y: M.castle.y, w: M.castle.w, h: M.castle.h } : null, up: M.up || null, down: M.down || null, bossAt: M.bossAt || null, exitAt: M.exitAt || null, entry: M.entry || null, exit: M.exit || null, floors: M.kind === 'dungeon' && !M.ura && !M.kin ? dunFloors(M.r) : null, f: M.f != null ? M.f : null, ura: !!M.ura, kin: !!M.kin }
     };

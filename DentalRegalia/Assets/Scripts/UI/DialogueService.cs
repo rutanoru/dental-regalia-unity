@@ -252,7 +252,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     /// TK の word-break:keep-all(空白の所でだけ折り返す)に合わせ、空白で区切った語を &lt;nobr&gt; で包む。
     /// 1語が長すぎる時は TK の overflow-wrap:anywhere と同じくどこでも折り返す(包まない)。
     /// </summary>
-    static string KeepAll(string s)
+    internal static string KeepAll(string s)
     {
         var esc = UIKit.Esc(s);
         if (esc.IndexOf(' ') < 0 && esc.IndexOf('　') < 0) return Ruby(esc);
@@ -291,7 +291,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     /// </summary>
     static bool IsAlnum(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.';
 
-    static void FixWidows(TMP_Text t)
+    internal static void FixWidows(TMP_Text t)
     {
         for (int pass = 0; pass < 4; pass++)
         {

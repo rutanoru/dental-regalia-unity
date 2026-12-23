@@ -40,14 +40,16 @@ namespace DentalRegalia.World
 
             if (Character.IsMoving)
             {
-                if (Character.Tick(Time.deltaTime, out float left))
+                // 1コマが長いと、続けて踏んだ次の一歩まで同じコマで終わる。着いた処理(階段・仕掛け・遭遇)は1歩ごとに必ず行う
+                float dt = Time.deltaTime;
+                for (int guard = 0; guard < 16 && Character.Tick(dt, out float left); guard++)
                 {
                     int ver = wm.MapVersion;
                     wm.OnPlayerArrived(Character.Cell.x, Character.Cell.y);
                     if (ver != wm.MapVersion) return; // 場所移動した
                     // 押しっぱなしなら止まらず次の一歩へ
-                    if (CanControl(wm) && TryGetMove(out var d2) && TryStep(wm, d2))
-                        Character.Tick(left, out _);
+                    if (!CanControl(wm) || !TryGetMove(out var d2) || !TryStep(wm, d2)) break;
+                    dt = left;
                 }
                 return;
             }

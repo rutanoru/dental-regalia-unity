@@ -467,7 +467,7 @@ namespace DentalRegalia.World
                 var here = EventAt(c.x, c.y);
                 if (here != null && !here.Data.block) e = here;
             }
-            if (e == null) return;
+            if (e == null) { DungeonMech.TryLook(this, f.x, f.y); return; }   // 仕掛けの後だけ出る 調べ物(Export)
             StartCoroutine(RunEvent(e, false));
         }
 
@@ -579,7 +579,8 @@ namespace DentalRegalia.World
             }
             int ver = MapVersion;
             IEnumerator body = null;
-            if (e.hasChest || npc.IsChest) body = ChestRoutine(npc);
+            if (DungeonMech.Owns(e)) body = DungeonMech.Run(this, npc);   // ダンジョンの仕掛け(Export)
+            else if (e.hasChest || npc.IsChest) body = ChestRoutine(npc);
             else if (!string.IsNullOrEmpty(e.shop)) body = ShopRoutine(e);
             else if (e.inn >= 0) body = InnRoutine(e);
             else if (e.church || e.kind == "church") body = ChurchRoutine(e);

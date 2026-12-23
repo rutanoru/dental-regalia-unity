@@ -172,6 +172,12 @@ Shader "DentalRegalia/WorldReveal"
                     , outRenderingLayers
             #endif
                 );
+                // 暗い所(TK と同じ計算の迷宮)では、明かりを受けても 元の絵の色を超えない(TK は暗さを抜くだけで 明るくはしない)
+                if (_DRMaxLit > 0.0)
+                {
+                    half4 alb = SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)) * _BaseColor;
+                    outColor.rgb = min(outColor.rgb, alb.rgb * _DRMaxLit);
+                }
             }
             ENDHLSL
         }

@@ -357,6 +357,78 @@ namespace DentalRegalia.Story.Tests
             Done();
         }
 
+        // ---------------- 仲間の 魔物の 絆(10段階)----------------
+
+        static IEnumerable<string> NkIds() => new[] { "puru", "yata", "grin", "pokkle", "iwao", "kohaku", "ciel", "lux" };
+
+        /// <summary>
+        /// 絆を 1〜10段階 すべて 進める。段階ごとに 条件を 満たす 前は 進まない(望みの 文だけ)こと、
+        /// 満たして 話すと Lv が 1 上がり、ほうびの 種・技・形見が TK の 表どおり 付くことを 確かめる。
+        /// </summary>
+        [TestCaseSource(nameof(NkIds))]
+        public void MonsterBond_AllTenStages(string id)
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true);
+            StoryState.Join(id, 10);
+            var toasts = new List<string>(); StoryBond.ToastHook = t => toasts.Add(t);
+            var stages = (Newtonsoft.Json.Linq.JArray)StoryBond.Root["bond"][id];
+            Assert.AreEqual(10, stages.Count, "10段階");
+            Assert.IsTrue(StoryBond.MenuOn());
+            var p = PartyStore.Current;
+            var seed0 = new Dictionary<string, int>(p.Member(id).Seed); var hseed0 = new Dictionary<string, int>(p.Member("hero").Seed);
+            var want = new Dictionary<string, int>(); var hwant = new Dictionary<string, int>();
+            for (int lv = 0; lv < 10; lv++)
+            {
+                var st = (Newtonsoft.Json.Linq.JObject)stages[lv]; var n = st["need"]; var ty = (string)n["type"];
+                Assert.AreEqual(lv, StoryBond.Lv(id));
+                // 満たす 前(talk 以外)は 進まない
+                if (ty != "talk" && st["after"] == null && !(ty == "visit" && n["boss"] == null))
+                {
+                    m_stage.Answers.Clear(); m_stage.Answers.Enqueue(1);
+                    StoryRunner.Drive(StoryBond.Talk(id));
+                    if (StoryBond.Lv(id) != lv && ty != "gold" && ty != "gift") m_bad.Add($"{id} 段階{lv + 1}({ty}): 満たす 前に 進んだ");
+                }
+                // 満たす
+                if (st["after"] != null) S.SetFlag("boss" + (int)st["after"], true);
+                if (st["step"] != null) S.step = Math.Max(S.step, (int)st["step"]);
+                if (st["with"] != null && !StoryState.InParty((string)st["with"])) StoryState.Join((string)st["with"], 10);
+                int nn = (int?)n["n"] ?? 0;
+                switch (ty)
+                {
+                    case "town": for (int t = 0; t < nn; t++) StoryBond.OnTown(t, new[] { id }); break;
+                    case "visit": if (n["boss"] != null) S.SetFlag("boss" + (int)n["boss"], true); S.mapId = "T" + (int)n["town"]; break;
+                    case "gift": PartyStore.AddItem((string)n["item"], nn); break;
+                    case "gold": p.Gold = nn + 5; break;
+                    case "wins": case "clean": for (int k = 0; k < nn; k++) StoryBond.OnWin(new[] { id }, null, true); break;
+                    case "fam": StoryBond.OnWin(new[] { id }, new Dictionary<string, int> { [(string)n["fam"]] = nn }, true); break;
+                    case "boss": S.SetFlag("boss" + (int)n["r"], true); break;
+                    case "lv": PartyStore.Current.SetLevel(p.Member(id), nn); break;
+                }
+                var nd = StoryBond.NeedOf(id);
+                if (!nd.met) { m_bad.Add($"{id} 段階{lv + 1}({ty}): 満たしたのに met でない:{nd.txt} {nd.prog}"); break; }
+                // 話す(gift/gold は「わたす」、問いは ok の 答え)
+                m_stage.Answers.Clear();
+                if (ty == "gift" || ty == "gold") m_stage.Answers.Enqueue(0);
+                if (st["ch"] is Newtonsoft.Json.Linq.JArray ch) m_stage.Answers.Enqueue(ch.ToList().FindIndex(c => (bool?)c["ok"] == true));
+                StoryRunner.Drive(StoryBond.Talk(id));
+                if (StoryBond.Lv(id) != lv + 1) { m_bad.Add($"{id} 段階{lv + 1}({ty}): 話しても 進まない"); break; }
+                var rw = st["rew"];
+                foreach (var q in (rw?["mon"] as Newtonsoft.Json.Linq.JObject)?.Properties() ?? Enumerable.Empty<Newtonsoft.Json.Linq.JProperty>()) { want.TryGetValue(q.Name, out var x); want[q.Name] = x + (int)q.Value; }
+                foreach (var q in (rw?["hero"] as Newtonsoft.Json.Linq.JObject)?.Properties() ?? Enumerable.Empty<Newtonsoft.Json.Linq.JProperty>()) { hwant.TryGetValue(q.Name, out var x); hwant[q.Name] = x + (int)q.Value; }
+                if (rw?["eq"] != null && !p.Equips.ContainsKey((string)rw["eq"])) m_bad.Add($"{id}: 形見 {(string)rw["eq"]} が 袋に ない");
+            }
+            foreach (var kv in want) { p.Member(id).Seed.TryGetValue(kv.Key, out var v); seed0.TryGetValue(kv.Key, out var v0); if (v - v0 != kv.Value) m_bad.Add($"{id}: 種 {kv.Key} 期待 +{kv.Value} / 実際 +{v - v0}"); }
+            foreach (var kv in hwant) { p.Member("hero").Seed.TryGetValue(kv.Key, out var v); hseed0.TryGetValue(kv.Key, out var v0); if (v - v0 != kv.Value) m_bad.Add($"{id}: 主人公の 種 {kv.Key} 期待 +{kv.Value} / 実際 +{v - v0}"); }
+            if (StoryBond.Lv(id) == 10)
+            {
+                if (!StoryBond.NeedOf(id).done) m_bad.Add($"{id}: 10 で done でない");
+                if (!m_stage.Log.Any(l => l.Contains("絆が いちばん 深く なった"))) m_bad.Add($"{id}: 最後の 文が ない");
+                if (StoryBond.Skills(id).Count == 0) m_bad.Add($"{id}: 絆の 技が ない");
+            }
+            StoryBond.ToastHook = null;
+            Done();
+        }
+
         /// <summary>step 11 の まま 保存して 続きから 始めた とき(boss5 の 途中の save):王都に 入れば 再会の 場面。</summary>
         [Test]
         public void Step11Resume_KingReunion()

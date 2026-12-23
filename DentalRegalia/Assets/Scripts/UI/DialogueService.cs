@@ -239,8 +239,9 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(100, size.x + 46), 50);
         }
         m_text.text = KeepAll(body);
+        m_text.maxVisibleCharacters = 99999;
+        FixWidows(m_text);   // 字が 見えている 状態で 測る
         m_text.maxVisibleCharacters = 0;
-        FixWidows(m_text);
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;
         m_shown = 0; m_typing = true; m_tapped = false;
@@ -285,9 +286,11 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     const string NoLineEnd = "「『（(〈《【";
 
     /// <summary>
-    /// 段落の最後の行に 1〜3 文字だけ残る折り方を 減らす: 前の行の終わりの数文字を 次の行へ 送る(その位置に 改行を入れる)。
+    /// 段落の最後の行に 1〜5 文字だけ残る折り方を 減らす: 前の行の終わりの数文字を 次の行へ 送る(その位置に 改行を入れる)。
     /// 禁則(行頭に句読点・閉じ括弧、行末に開き括弧)は 避ける。
     /// </summary>
+    static bool IsAlnum(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.';
+
     static void FixWidows(TMP_Text t)
     {
         for (int pass = 0; pass < 4; pass++)
@@ -306,13 +309,14 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
                 if (ti.characterInfo[prev.lastCharacterIndex].character == '\n') continue;
                 int vis = 0;
                 for (int i = ln.firstCharacterIndex; i <= lastIdx; i++) { var ch = ti.characterInfo[i].character; if (ch != '\n' && ch != ' ' && ti.characterInfo[i].isVisible) vis++; }
-                if (vis == 0 || vis > 3) continue;
-                int move = 4 - vis + 1;          // 前の行から 送る 文字数
+                if (vis == 0 || vis > 5) continue;
+                int move = Mathf.Max(2, 7 - vis);   // 最後の行が 7字ほどに なるよう 前の行から 送る
                 int prevVis = prev.lastCharacterIndex - prev.firstCharacterIndex + 1;
                 if (prevVis <= move + 4) continue;   // 前の行が 短くなりすぎるなら しない
                 int k = ln.firstCharacterIndex - move;
                 // 禁則: k の文字が 行頭に 来てはいけない文字なら 前へ、k-1 が 行末に 来てはいけない文字でも 前へ
-                while (k > prev.firstCharacterIndex + 4 && (NoLineStart.IndexOf(ti.characterInfo[k].character) >= 0 || NoLineEnd.IndexOf(ti.characterInfo[k - 1].character) >= 0)) k--;
+                while (k > prev.firstCharacterIndex + 4 && (NoLineStart.IndexOf(ti.characterInfo[k].character) >= 0 || NoLineEnd.IndexOf(ti.characterInfo[k - 1].character) >= 0
+                       || (IsAlnum(ti.characterInfo[k].character) && (IsAlnum(ti.characterInfo[k - 1].character) || ti.characterInfo[k - 1].character == '・')))) k--;
                 if (k <= prev.firstCharacterIndex + 4) continue;
                 int si = ti.characterInfo[k].index;
                 if (si <= 0 || si >= src.Length) continue;

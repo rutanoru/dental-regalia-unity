@@ -255,7 +255,7 @@ public static class AcademyService
         var rec = new Dictionary<string, int[]>(); int tot = QuizBank.Answered, cor = QuizBank.Correct, days = 0;
         try
         {
-            var o = JObject.Parse(PlayerPrefs.GetString("DR_QREC", "{}"));
+            var o = JObject.Parse(SaveStore.GetString("DR_QREC", "{}"));
             if (o["rec"] is JObject ro) foreach (var kv in ro) { var a = kv.Value?.ToObject<int[]>(); if (a != null && a.Length >= 3) rec[kv.Key] = a; }
             if (o["days"] is JObject dd) days = dd.Count;
         }

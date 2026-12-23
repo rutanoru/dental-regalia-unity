@@ -31,7 +31,7 @@ namespace DentalRegalia.Story
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { PersistKinriSeen = true; GanzCarryText = null; }
         const string KinriSeenKey = "dr_kinri_seen";
-        public static bool KinriSeen => PlayerPrefs.GetInt(KinriSeenKey, 0) == 1;
+        public static bool KinriSeen => SaveStore.GetInt(KinriSeenKey, 0) == 1;
 
         static JObject Extra()
         {
@@ -78,7 +78,7 @@ namespace DentalRegalia.Story
             foreach (var id in new[] { "ganz" }.Concat(NkIds)) { p.Members.RemoveAll(m => m.Id == id); p.Benched.Remove(id); }
             if (hero != null) { hero.Hp = p.Mhp(hero); hero.Mp = p.Mmp(hero); hero.St.Clear(); }
             SaveExtra(j); PartyStore.Commit();
-            if (PersistKinriSeen) { PlayerPrefs.SetInt(KinriSeenKey, 1); PlayerPrefs.Save(); }
+            if (PersistKinriSeen) { SaveStore.SetInt(KinriSeenKey, 1); SaveStore.Save(); }
         }
 
         /// <summary>kinri_story.js:902 の 引きつぎの 文(無ければ null)。読んだら 消す。</summary>

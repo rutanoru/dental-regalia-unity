@@ -578,6 +578,8 @@ MonoBehaviour:
   lighting: {fileID: 2126778565}
   hud: {fileID: 2126778567}
   followers: {fileID: 180953730}
+  silhouetteMaterial: {fileID: 2100000, guid: 5e3e7e633d753af02b53f9af66716c63, type: 2}
+  reveal: {fileID: 0}
 --- !u!114 &2126778565
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -756,6 +758,8 @@ MonoBehaviour:
   standTilt: 8
   flatShadeBoards: 1
   minShadowHeight: 0.6
+  outdoorSkirt: 16
+  edgeFadeTemplate: {fileID: 0}
 --- !u!4 &2137024236
 Transform:
   m_ObjectHideFlags: 0

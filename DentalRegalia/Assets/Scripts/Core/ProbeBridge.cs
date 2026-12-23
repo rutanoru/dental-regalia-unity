@@ -3,6 +3,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DentalRegalia.World;
+using DentalRegalia.Battle;
 
 /// <summary>
 /// 動作確認用の入口。ページの URL に #probe が付いている時だけ作られ、ふだんの遊びには一切出てこない。

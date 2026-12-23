@@ -87,7 +87,7 @@ namespace DentalRegalia.World
                     ambientSky = new Color(0.5f, 0.42f, 0.34f), ambientEquator = new Color(0.45f, 0.37f, 0.3f), ambientGround = new Color(0.25f, 0.2f, 0.16f),
                     playerLightIntensity = 1.2f, playerLightRange = 5f, mapLightIntensity = 2.2f },
                 new Preset { kind = "dungeon", sunColor = new Color(0.55f, 0.62f, 0.85f), sunIntensity = 0.22f, shadowStrength = 0.8f,
-                    ambientSky = new Color(0.1f, 0.11f, 0.16f), ambientEquator = new Color(0.08f, 0.08f, 0.11f), ambientGround = new Color(0.04f, 0.04f, 0.05f),
+                    ambientSky = new Color(0.2f, 0.22f, 0.32f), ambientEquator = new Color(0.17f, 0.17f, 0.22f), ambientGround = new Color(0.09f, 0.09f, 0.11f),
                     playerLightIntensity = 3.2f, playerLightRange = 7f, eventLightIntensity = 2.5f, mapLightIntensity = 3f,
                     fog = true, fogColor = new Color(0.02f, 0.02f, 0.04f), fogStart = 18f, fogEnd = 34f },
             };
@@ -142,10 +142,10 @@ namespace DentalRegalia.World
             {
                 float dark = DunDark[r];
                 md.name = "dungeon" + r;
-                md.ambMul = Mathf.Clamp(1.9f - dark * 2.6f, 0.45f, 2.2f);
+                md.ambMul = Mathf.Clamp(1.9f - dark * 2.6f, 0.8f, 2.2f);   // 明かりの外でも壁と道の形が分かる程度
                 md.ambTint = Color.Lerp(Color.white, DunDc[r] * 6f + new Color(0.35f, 0.35f, 0.35f), 0.5f);
                 md.fog = true; md.fogColor = DunDc[r]; md.fogStart = 16f + (1f - dark) * 10f; md.fogEnd = 30f + (1f - dark) * 20f;
-                md.playerLightRange = DunPr[r] / 48f * 1.45f;
+                md.playerLightRange = DunPr[r] / 48f * 1.9f;   // 床まで届くよう広めに(灯りは高め y=2)
                 md.sunMul = 1f + (0.5f - dark) * 3f;
                 switch (r)
                 {
@@ -167,15 +167,15 @@ namespace DentalRegalia.World
                 {
                     case 0: md.name = "sunny"; md.part = kind == "field" ? Part.Motes : Part.None; break;
                     case 1: md.name = "forest"; md.sunTint = new Color(0.9f, 1f, 0.82f); md.ambTint = new Color(0.86f, 1f, 0.86f); md.filter = new Color(0.94f, 1f, 0.92f); md.part = Part.Leaves; md.sunMul = 0.95f; break;
-                    case 2: md.name = "desert"; md.sunTint = new Color(1f, 0.92f, 0.75f); md.sunMul = 1.18f; md.ambTint = new Color(1.05f, 0.98f, 0.86f); md.filter = new Color(1f, 0.96f, 0.86f); md.part = Part.Sand; md.sunEuler = new Vector2(68f, 150f); break;
+                    case 2: md.name = "desert"; md.sunTint = new Color(1f, 0.92f, 0.75f); md.sunMul = 1.18f; md.ambTint = new Color(1.05f, 0.98f, 0.86f); md.filter = new Color(1f, 0.96f, 0.86f); md.part = Part.Sand; md.sunEuler = new Vector2(68f, 150f); md.ambMul = 1.15f; md.postExposure += 0.1f; break;
                     case 3: md.name = "volcano"; md.sunTint = new Color(1f, 0.76f, 0.6f); md.sunMul = 0.95f; md.ambTint = new Color(1f, 0.82f, 0.74f); md.filter = new Color(1f, 0.9f, 0.84f); md.part = Part.Embers; break;
                     case 4: md.name = "swamp"; md.sunTint = new Color(0.88f, 0.95f, 0.9f); md.sunMul = 0.8f; md.ambTint = new Color(0.9f, 1f, 0.95f); md.filter = new Color(0.92f, 0.98f, 0.95f); md.part = Part.Fog; md.saturation = -6f;
                         md.fog = true; md.fogColor = new Color(0.72f, 0.78f, 0.74f); md.fogStart = 16f; md.fogEnd = 46f; break;
                     case 5: md.name = "snow"; md.sunTint = new Color(0.9f, 0.95f, 1.05f); md.sunMul = 1.05f; md.ambTint = new Color(0.95f, 1f, 1.12f); md.filter = new Color(0.94f, 0.98f, 1.05f); md.part = Part.Snow; md.postExposure = 0.2f;
                         md.fog = true; md.fogColor = new Color(0.82f, 0.88f, 0.96f); md.fogStart = 24f; md.fogEnd = 60f; break;
                     case 6: md.name = "canyon"; md.sunTint = new Color(1f, 0.82f, 0.62f); md.sunMul = 1.05f; md.ambTint = new Color(1f, 0.9f, 0.8f); md.filter = new Color(1f, 0.93f, 0.84f); md.part = Part.Wind; md.sunEuler = new Vector2(38f, 120f); break;
-                    case 7: md.name = "dusk"; md.sunTint = new Color(0.78f, 0.6f, 0.95f); md.sunMul = 0.6f; md.ambTint = new Color(0.62f, 0.52f, 0.8f); md.filter = new Color(0.86f, 0.8f, 0.98f); md.part = Part.Wisps; md.saturation = -4f; md.sunEuler = new Vector2(30f, 110f);
-                        md.fog = true; md.fogColor = new Color(0.1f, 0.04f, 0.16f); md.fogStart = 22f; md.fogEnd = 55f; break;
+                    case 7: md.name = "dusk"; md.sunTint = new Color(0.82f, 0.66f, 0.98f); md.sunMul = 0.85f; md.ambTint = new Color(0.86f, 0.76f, 1.02f); md.ambMul = 1.2f; md.filter = new Color(0.9f, 0.85f, 1f); md.part = Part.Wisps; md.saturation = -4f; md.sunEuler = new Vector2(34f, 110f);
+                        md.fog = true; md.fogColor = new Color(0.24f, 0.15f, 0.34f); md.fogStart = 26f; md.fogEnd = 64f; break;
                     default: md.name = "region" + r; break;
                 }
             }
@@ -244,7 +244,7 @@ namespace DentalRegalia.World
                     m_playerLight.shadows = LightShadows.None;
                 }
                 m_playerLight.transform.SetParent(player, false);
-                m_playerLight.transform.localPosition = new Vector3(0f, 1.6f, -0.4f);
+                m_playerLight.transform.localPosition = new Vector3(0f, 2.0f, -0.4f);   // 高めに置いて人物の白とびを抑える
                 m_playerLight.color = md.playerLightRange > 0f ? md.playerLightColor : p.playerLightColor;
                 m_playerLight.intensity = p.playerLightIntensity;
                 m_playerLight.range = md.playerLightRange > 0f ? md.playerLightRange : p.playerLightRange;

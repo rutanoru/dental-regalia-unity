@@ -233,7 +233,7 @@ public class MenuList : MonoBehaviour
         var click = hit.gameObject.AddComponent<RowClick>(); click.menu = this; click.index = index;
         var label = UIStyle.MakeText("Label", rt, "", FontSize, TextAlignmentOptions.Left);
         label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
-        UIStyle.Stretch(label.rectTransform, 10, 0, 8, 0);
+        UIStyle.Stretch(label.rectTransform, 10, -8, 8, -8);   // 上下に 余裕(行の高さより 低いと Ellipsis で 字が 消える)
         var right = UIStyle.MakeText("Right", rt, "", FontSize, TextAlignmentOptions.Right);
         right.textWrappingMode = TextWrappingModes.NoWrap;
         UIStyle.Stretch(right.rectTransform, 10, 0, 10, 0);

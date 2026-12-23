@@ -19,6 +19,23 @@ namespace DentalRegalia.World
         /// <summary>光の板(結界・魔法陣)用の半透明マテリアル(WorldManager が WorldLighting.particleMaterial から作る)。</summary>
         public static Material EffectMaterial;
 
+        static Dictionary<string, int> s_feet;
+        /// <summary>歩行シートの下の余白(px)。Resources/TK/data/feet.json(シート名 → px)。無ければ 0。</summary>
+        public static int FeetPad(string sheetName)
+        {
+            if (s_feet == null)
+            {
+                s_feet = new Dictionary<string, int>();
+                var ta = Resources.Load<TextAsset>("TK/data/feet");
+                if (ta != null && MiniJson.Parse(ta.text) is Dictionary<string, object> d)
+                    foreach (var kv in d) if (kv.Value is double v) s_feet[kv.Key] = (int)v;
+            }
+            if (string.IsNullOrEmpty(sheetName)) return 0;
+            int sl = sheetName.LastIndexOf('/');
+            if (sl >= 0) sheetName = sheetName.Substring(sl + 1);
+            return s_feet.TryGetValue(sheetName, out var px) ? px : 0;
+        }
+
         /// <summary>root/rel を読み、無ければ TK/rel → WorldTest/rel の順で探す。Point フィルタにする。</summary>
         public static Texture2D LoadTexture(string root, string rel)
         {

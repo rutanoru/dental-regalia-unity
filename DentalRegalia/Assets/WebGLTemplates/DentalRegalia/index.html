@@ -34,28 +34,22 @@ html,body{margin:0;height:100%;background:#0b1024;color:#f4efdf;overflow:hidden;
 {
   const $ = id => document.getElementById(id), canvas = $("game");
   const fail = m => { $("load").classList.remove("off"); $("msg").textContent = "始められませんでした"; $("err").style.display = "block"; $("err").textContent = m; };
-  // pack_web.py が作る parts.js(window.DR_PARTS)があれば、分けて縮めたファイルをつなぎ、広げながら渡す
+  // Unity の data は独自の形式で配れないため、pack_web.py が base64 の JSON に分ける。parts.js(window.DR_PARTS)があれば、つないで渡す
   const parts = window.DR_PARTS || {}, realFetch = window.fetch.bind(window);
+  const unbase64 = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   if (window.DR_PARTS) window.fetch = async (input, init) => {
-    const url = typeof input === "string" ? input : input.url, name = url.split("?")[0].split("/").pop(), e = parts[name];
+    const url = typeof input === "string" ? input : input.url, e = parts[url.split("?")[0].split("/").pop()];
     if (!e || !url.includes("Build/")) return realFetch(input, init);
-    let i = 0, reader = null;
+    let i = 0;
     const body = new ReadableStream({
       async pull(c) {
-        for (;;) {
-          if (!reader) {
-            if (i >= e.files.length) return c.close();
-            const r = await realFetch("Build/" + e.files[i++]);
-            if (!r.ok) throw new Error(r.status + " " + e.files[i - 1]);
-            reader = r.body.getReader();
-          }
-          const { done, value } = await reader.read();
-          if (done) { reader = null; continue; }
-          return c.enqueue(value);
-        }
+        if (i >= e.files.length) return c.close();
+        const r = await realFetch("Build/" + e.files[i++]);
+        if (!r.ok) throw new Error(r.status + " " + e.files[i - 1]);
+        c.enqueue(unbase64((await r.json()).data));
       }
-    }).pipeThrough(new DecompressionStream("gzip"));
-    return new Response(body, { headers: { "Content-Type": e.type, "Content-Length": String(e.size) } });
+    }, { highWaterMark: 1 });
+    return new Response(body, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(e.size) } });
   };
   const hasGL = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } };
   const config = {
@@ -73,7 +67,6 @@ html,body{margin:0;height:100%;background:#0b1024;color:#f4efdf;overflow:hidden;
     showBanner: (m, type) => { if (type === "error") fail(m); else console.warn(m); }
   };
   if (!hasGL()) fail("このブラウザでは 3D 表示(WebGL 2)が使えません。\nChrome、Edge、Safari の新しい版で開いてください。");
-  else if (window.DR_PARTS && typeof DecompressionStream !== "function") fail("このブラウザは古いため動きません。新しい版で開いてください。");
   else if (typeof createUnityInstance !== "function") fail("プログラムを読みこめませんでした。ページを開き直してください。");
   else createUnityInstance(canvas, config, p => {
     const v = Math.round(p * 100); $("fill").style.width = v + "%"; $("pct").textContent = v + "%";

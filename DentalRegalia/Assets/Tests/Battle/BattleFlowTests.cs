@@ -100,10 +100,12 @@ namespace DentalRegalia.Battle.Tests
             foreach (JObject c in (JArray)fx["extra"])
             {
                 string id = (string)c["id"], diff = (string)c["diff"];
-                var res = TroopFactory.Make(data, new BattleParty(data), id, null, false, false, diff, new FixedBattleRandom(0.5));
+                IBattleRandom rr = c["seed"] != null ? new Mulberry32((uint)(int)c["seed"]) : (IBattleRandom)new FixedBattleRandom(0.5);
+                var res = TroopFactory.Make(data, new BattleParty(data), id, null, id.StartsWith("kid:"), true, diff, rr);
                 Assert.IsNull(res.Error, id);
-                SameTroop((JArray)c["troop"], res.Troop, id + " " + diff);
-                Assert.IsTrue(res.Boss, id);
+                SameTroop((JArray)c["troop"], res.Troop, id + " " + diff + " seed" + c["seed"]);
+                // nakama.js 253:群れ(puruFoes / rot)以外は boss
+                Assert.AreEqual(id != "kid:puruFoes" && id != "kid:rot", res.Boss, id);
             }
             var vice = TroopFactory.Make(data, new BattleParty(data), "vice", null, false, false, "normal", new FixedBattleRandom(0.5));
             Assert.AreEqual(3, vice.Region, "nakama.js 538 battle(..., { r: 3 })");
@@ -118,6 +120,65 @@ namespace DentalRegalia.Battle.Tests
             Assert.AreEqual(TroopResult.BgmDemon, TroopFactory.Make(data, new BattleParty(data), "boss9", null, false, true, "normal", new FixedBattleRandom(0.5)).Bgm);
             Assert.AreEqual(TroopResult.BgmBoss, TroopFactory.Make(data, new BattleParty(data), "boss3", null, false, true, "normal", new FixedBattleRandom(0.5)).Bgm);
             Assert.AreEqual(TroopResult.BgmBattle, TroopFactory.Make(data, new BattleParty(data), "region3", null, false, false, "normal", new FixedBattleRandom(0.5)).Bgm);
+        }
+
+        [Test]
+        public void KidScriptBattles_MatchTk()
+        {
+            // 序章の 台本の 戦闘(nakama.js 248-253):6種 全部が fixture に あり、森の 背景・kid 扱い
+            var ids = ((JArray)fx["extra"]).Select(c => (string)c["id"]).Distinct().ToList();
+            foreach (var id in new[] { "kid:puruFoes", "kid:grin", "kid:rot", "kid:iwao", "kid:lux", "kid:crow" })
+            {
+                Assert.Contains(id, ids, "TK から 取った 群れ");
+                var res = TroopFactory.Make(data, new BattleParty(data), id, null, true, true, "normal", new Mulberry32(3));
+                Assert.IsNull(res.Error, id); Assert.IsTrue(res.Kid, id); Assert.AreEqual("nbb_forest", res.Back.Name, id); Assert.AreEqual(0, res.Region, id);
+                Assert.AreEqual(res.Boss ? TroopResult.BgmBoss : TroopResult.BgmBattle, res.Bgm, id);
+            }
+            Assert.AreEqual("grin", data.KidFoes["grin"].Nk);
+            Assert.IsNull(data.KidFoes["rot"].Nk);
+        }
+
+        [Test]
+        public void KidQuiz_MatchesTk()
+        {
+            // kinri_story.js 564 KQ(capture_tk_bond.js → tk_kidquiz.json)と QuizBank.Kid(kid.json)が 同じ
+            var tk = JArray.Parse(System.IO.File.ReadAllText("Assets/Tests/Battle/Fixtures/tk_kidquiz.json"));
+            Assert.AreEqual(tk.Count, QuizBank.Kid.Count);
+            for (int i = 0; i < tk.Count; i++)
+            {
+                var a = tk[i]; var b = QuizBank.Kid[i];
+                Assert.AreEqual((string)a["id"], b.id); Assert.AreEqual((string)a["q"], b.q); Assert.AreEqual((string)a["e"], b.e);
+                CollectionAssert.AreEqual(a["c"].Select(x => (string)x).ToArray(), b.c, b.id);
+                CollectionAssert.AreEqual(a["a"].Select(x => (int)x).ToArray(), b.a, b.id);
+            }
+            for (int i = 0; i < 30; i++) Assert.IsTrue(QuizBank.PickQuestion(true).id.StartsWith("KID-"));
+            Assert.AreEqual("序章", QuizBank.Tag(QuizBank.Kid[0]));
+        }
+
+        [Test]
+        public void EnemyArt_NoPlaceholder_ForAllExportedNames()
+        {
+            // monsters.json・bosses.json(extra 含む)・ura.json・序章の 相手 の 全員に 本物の 絵が ある(代用・手続きの 仮の 絵が 0)
+            var names = new List<string>();
+            names.AddRange(data.Monsters.Select(m => m.Name)); names.AddRange(data.Bosses.Select(m => m.Name));
+            names.AddRange(data.Extra.Values.Select(m => m.Name)); names.AddRange(data.KidFoes.Values.Select(m => m.Name));
+            var ura = JObject.Parse(Resources.Load<TextAsset>("TK/data/ura").text);
+            foreach (var k in new[] { "MON", "BOSS" }) foreach (var p in ((JObject)ura[k]).Properties()) names.Add((string)p.Value["name"]);
+            var bad = new List<string>();
+            foreach (var n in names.Distinct())
+            {
+                var def = data.FindMonster(n) ?? new MonsterDef { Name = n };
+                var t = EnemyArt.Load(def);
+                if (t == null) bad.Add(n + "(絵なし)");
+                // 書き出しで procedural:true(手続きの 仮の 絵)の ものは Override で TK の 実際の 絵に 置きかえて いること
+            }
+            foreach (var k in new[] { "MON", "BOSS" }) foreach (var p in ((JObject)ura[k]).Properties())
+                if ((bool?)p.Value["procedural"] == true && !EnemyArt.Override.ContainsKey((string)p.Value["name"])) bad.Add((string)p.Value["name"] + "(手続きの 絵)");
+            Assert.AreEqual(0, bad.Count, string.Join(", ", bad));
+            Assert.AreEqual("BattleArt/ub_gaius", EnemyArt.PathFor("門送りの祖 ガイウス"));
+            Assert.AreEqual("enemies/b_vice", EnemyArt.PathFor("黒槍のヴァイス"));
+            Assert.AreEqual("enemies/kid_crow", EnemyArt.PathFor("ヤミガラス"));
+            Assert.AreEqual(names.Distinct().Count(), names.Distinct().Count(n => EnemyArt.Load(data.FindMonster(n) ?? new MonsterDef { Name = n }) != null));
         }
 
         [Test]

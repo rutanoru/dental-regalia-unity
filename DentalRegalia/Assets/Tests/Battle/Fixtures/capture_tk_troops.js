@@ -48,6 +48,13 @@ const OUT = path0.join(__dirname, 'tk_troops.json');
         // 物語の ボス:ヴァイス(nakama.js 538 mkEnemy(VX.BOSS, 7))・ヤミガラス(kinri_story.js 720 mkEnemy(CROW, 0))
         res.extra.push({ diff, id: 'vice', troop: take([mkEnemy(VX.BOSS, 7)]) });
         res.extra.push({ diff, id: 'kid:crow', troop: take([mkEnemy(KINRI.CROW, 0)]) });
+        // 序章の 台本の 戦闘(nakama.js 248-253 adapter.battle)
+        for (const k of ['grin', 'iwao', 'lux']) res.extra.push({ diff, id: 'kid:' + k, troop: take([mkEnemy(NKD.KID_FOES[k], 0)]) });
+        res.extra.push({ diff, id: 'kid:rot', troop: take([mkEnemy(NKD.KID_FOES.rot, 0), mkEnemy(NKD.KID_FOES.rot, 0)]) });
+        for (const seed of [2, 9, 33, 71]) {
+          Math.random = srand(seed); const pool = GD.MONSTERS.filter(m => m.reg === 0 && m.ml >= 1 && m.ml <= 2);
+          res.extra.push({ diff, id: 'kid:puruFoes', seed, troop: take([mkEnemy(pick(pool), 0), mkEnemy(pick(pool), 0)]) });
+        }
       }
     } finally { Math.random = R0; window.se = se0; CUR = CUR0; S.diff = 'normal'; }
     return res;

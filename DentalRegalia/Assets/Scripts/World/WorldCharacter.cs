@@ -58,6 +58,10 @@ namespace DentalRegalia.World
             m_board.SetParent(transform, false);
             m_board.localRotation = Quaternion.Euler(-tilt, 0, 0); // 上端を奥(+Z)へ倒す
             m_board.localScale = new Vector3(fw, fh, 1);
+            // 歩行シートの下の余白(feet.json、px)の分だけ板を下げ、足を地面につける
+            m_footDrop = placeholder ? 0f : WorldAssets.FeetPad(sheet.name) / (float)tileSize;
+            m_lift = 0f;
+            ApplyBoardY();
             m_renderer = go.GetComponent<Renderer>();
             m_mpb = new MaterialPropertyBlock();
             m_lastFrame = -1;
@@ -65,7 +69,21 @@ namespace DentalRegalia.World
         }
 
         /// <summary>板の高さのずらし(マス単位。宝箱の絵を TK と同じく 6px 上げる等)。</summary>
-        public void SetLift(float lift) { if (m_board != null) { var p = m_board.localPosition; p.y = lift; m_board.localPosition = p; } }
+        /// <summary>手前の物に隠れた部分を薄い影絵で重ねる(主人公用。同じ板に 2 つ目のマテリアルとして足す)。</summary>
+        public void EnableSilhouette(MapBuilder builder, Material template)
+        {
+            if (m_renderer == null || template == null || m_sheet == null) return;
+            var m = builder.OwnPersistent(new Material(template) { name = "Silhouette_" + m_sheet.name });
+            m.mainTexture = m_sheet;
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", m_sheet);
+            var mats = m_renderer.sharedMaterials;
+            m_renderer.sharedMaterials = new[] { mats[0], m };
+        }
+
+        public void SetLift(float lift) { m_lift = lift; ApplyBoardY(); }
+
+        float m_footDrop, m_lift;
+        void ApplyBoardY() { if (m_board != null) { var p = m_board.localPosition; p.y = m_lift - m_footDrop; m_board.localPosition = p; } }
 
         /// <summary>同じマスに重なる仲間をわずかに奥へずらす(TK の隊列の描画順)。</summary>
         public void SetDepthOffset(float dz) { if (m_board != null) { var p = m_board.localPosition; p.z = dz; m_board.localPosition = p; } }

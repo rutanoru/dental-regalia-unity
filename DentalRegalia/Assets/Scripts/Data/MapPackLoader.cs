@@ -54,11 +54,18 @@ namespace DentalRegalia.Data
             return s_ids.Contains(id);
         }
 
+        // 公開先は独自の形式(.drmp)を配らないので、WebGL では Tools/web/pack_web.py が作る .json(中身は同じ)を読む
+#if UNITY_WEBGL && !UNITY_EDITOR
+        const string Ext = ".json";
+#else
+        const string Ext = ".drmp";
+#endif
+
         /// <summary>.drmp の URL(Editor/スタンドアロンは file://、WebGL は http(s))。</summary>
         public static string UrlFor(string id)
         {
             string root = Application.streamingAssetsPath;
-            string url = root.TrimEnd('/') + "/tk/maps/" + Uri.EscapeDataString(id) + ".drmp";
+            string url = root.TrimEnd('/') + "/tk/maps/" + Uri.EscapeDataString(id) + Ext;
             if (!url.Contains("://")) url = "file://" + (url.StartsWith("/") ? "" : "/") + url.Replace('\\', '/');
             return url;
         }
@@ -80,7 +87,7 @@ namespace DentalRegalia.Data
                     Debug.LogWarning("[MapPack] " + id + " を読めない: " + req.error + " (" + req.url + ")");
                 else
                 {
-                    try { pack = Parse(id, req.downloadHandler.data); }
+                    try { pack = Ext == ".json" ? ParseWeb(id, req.downloadHandler.text) : Parse(id, req.downloadHandler.data); }
                     catch (Exception ex) { Debug.LogError("[MapPack] " + id + " を解けない: " + ex.Message); pack = null; }
                 }
             }
@@ -109,6 +116,30 @@ namespace DentalRegalia.Data
                 if (len < 0 || p + len > data.Length) throw new Exception("画像 " + i + " の長さが不正");
                 var b = new byte[len]; Buffer.BlockCopy(data, p, b, 0, len); p += len; images.Add(b);
             }
+            return Build(id, version, json, images);
+        }
+
+        /// <summary>WebGL 用の .json を解く。形は固定: {"images":["data:image/jpeg;base64,…","data:image/png;base64,…"],"map":{…}}</summary>
+        public static MapPack ParseWeb(string id, string text)
+        {
+            const string head = "{\"images\":[", mid = "],\"map\":";
+            int m = text.IndexOf(mid, StringComparison.Ordinal);
+            if (!text.StartsWith(head, StringComparison.Ordinal) || m < 0) throw new Exception("形が違う");
+            var images = new List<byte[]>();
+            int p = head.Length;
+            while (p < m)
+            {
+                int q = text.IndexOf('"', p); if (q < 0 || q >= m) break;
+                int e = text.IndexOf('"', q + 1), c = text.IndexOf(',', q + 1);
+                images.Add(Convert.FromBase64String(text.Substring(c + 1, e - c - 1)));
+                p = e + 1;
+            }
+            int j = m + mid.Length, end = text.LastIndexOf('}');
+            return Build(id, 1, text.Substring(j, end - j), images);
+        }
+
+        static MapPack Build(string id, int version, string json, List<byte[]> images)
+        {
             // json の images の並び(name)に合わせる。無ければ 0=ground, 1=atlas
             var names = new List<string>();
             var im = Regex.Match(json, "\"images\"\\s*:\\s*\\[(.*?)\\]", RegexOptions.Singleline);

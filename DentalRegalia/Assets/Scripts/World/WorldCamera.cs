@@ -80,7 +80,9 @@ namespace DentalRegalia.World
             float camH = distance * Mathf.Sin(p), back = distance * Mathf.Cos(p);
             float below = back - camH / Mathf.Tan(p + half);   // 注視点から画面下端までの奥行き
             float above = camH / Mathf.Tan(Mathf.Max(0.05f, p - half)) - back; // 画面上端まで
-            float halfW = distance * Mathf.Tan(half) * aspect;
+            // 画面の上端(奥)ほど横に広く写るので、上端の地面の位置での半幅で寄せる(端の外が見えにくいように)
+            float topDepth = camH / Mathf.Sin(Mathf.Max(0.05f, p - half)) * Mathf.Cos(half);
+            float halfW = Mathf.Max(distance, topDepth) * Mathf.Tan(half) * aspect;
             f.x = ClampAxis(f.x, halfW - edgeMargin, m_mapW - halfW + edgeMargin, m_mapW * 0.5f);
             // z は北が +。マップは z ∈ [-H, 0]
             float zMin = -m_mapH + below - edgeMargin, zMax = -above + edgeMargin;

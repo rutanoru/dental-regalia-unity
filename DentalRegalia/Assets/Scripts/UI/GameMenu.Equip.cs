@@ -194,7 +194,7 @@ public static partial class GameMenu
             {
                 m.Eq.TryGetValue(s, out var id);
                 UIKit.Text(area, UIKit.Sys(UIData.SlotName[s]), 21, x2, y, 70, 32);
-                var t = UIKit.Text(area, id != null ? UIKit.Esc(p.ItemName(id)) : "-", 21, x2 + 50, y, 174, 32, TextAlignmentOptions.TopRight);
+                var t = UIKit.Text(area, id != null ? UIKit.Esc(p.ItemName(id)) : "-", 21, x2 + 50, y, 174, 34, TextAlignmentOptions.TopRight);
                 t.textWrappingMode = TextWrappingModes.NoWrap; t.overflowMode = TextOverflowModes.Ellipsis;
                 y += 32;
             }

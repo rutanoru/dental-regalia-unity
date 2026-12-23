@@ -59,6 +59,8 @@ namespace DentalRegalia.Battle
     public sealed class MonsterDef
     {
         public string Name, Fam, Weak, Resist;
+        /// <summary>nk_data.js の 仲間モンスターの id(序章の 相手 grin/iwao/lux。絵は その 仲間の 歩行シートの 右向き)</summary>
+        public string Nk;
         public int Pal, Reg;
         public double Ml;
         public string[] Acts = new string[0];

@@ -30,6 +30,9 @@ public static class WebBuild
         // 途中確認用: コンパイルを速くする(公開用では付けない)
         if (args.Contains("-fastBuild"))
             UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.BuildTimes;
+        else   // 公開先は 1 ファイル 32MiB まで。wasm を収めるため大きさを優先する
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
+        PlayerSettings.SplashScreen.show = false;
         // 圧縮はしない。公開用の圧縮と分割は Tools/web/pack_web.py が行い、ページ側(WebGLTemplates/DentalRegalia)で戻す
         PlayerSettings.WebGL.template = "PROJECT:DentalRegalia";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;

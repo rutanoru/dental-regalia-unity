@@ -108,8 +108,8 @@ namespace DentalRegalia.World.EditorTools
                     case "wait": body = Wait(float.Parse(arg)); break;
                     case "shot":
                         Directory.CreateDirectory(Path.GetDirectoryName(arg));
-                        ScreenCapture.CaptureScreenshot(arg);
-                        yield return null; yield return null;
+                        yield return new WaitForEndOfFrame();
+                        Shot(arg);
                         break;
                     case "log": break;
                     default: s_log.Append("? ").Append(cmd).Append('\n'); break;
@@ -119,6 +119,26 @@ namespace DentalRegalia.World.EditorTools
             }
             Running = false;
             Application.logMessageReceived -= OnLog;
+        }
+
+        /// <summary>主カメラを 960x540 の RenderTexture に描いて PNG にする(画面の UI は写らない)。</summary>
+        public static string Shot(string path)
+        {
+            var cam = Camera.main;
+            if (cam == null) return "no camera";
+            var rt = RenderTexture.GetTemporary(960, 540, 24, RenderTextureFormat.ARGB32);
+            var prev = cam.targetTexture; var prevActive = RenderTexture.active;
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+            tex.Apply();
+            cam.targetTexture = prev; RenderTexture.active = prevActive;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.Destroy(tex);
+            return path;
         }
 
         static IEnumerator Go(string arg)

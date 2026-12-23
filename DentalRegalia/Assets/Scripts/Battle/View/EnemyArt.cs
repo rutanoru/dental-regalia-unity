@@ -2,6 +2,7 @@
 //  対応は Resources/TK/data/monsters.json / bosses.json(/ ura.json)の name → image。
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using System.Linq;
 using UnityEngine;
 
 namespace DentalRegalia.Battle
@@ -41,10 +42,15 @@ namespace DentalRegalia.Battle
             if (map != null) return;
             map = new Dictionary<string, string>();
             AddFile("TK/data/monsters", "monsters", "rare", "MONSTERS", "RARE");
-            AddFile("TK/data/bosses", "bosses", "BOSSES");
+            AddFile("TK/data/bosses", "bosses", "BOSSES", "extra");
             AddFile("TK/data/ura", "MON", "BOSS", "monsters", "bosses");
             foreach (var kv in UraData.Load().Image) map[kv.Key] = kv.Value;
+            // 書き出しが 手続きの 仮の 絵(procedural)だった もの → TK が 実際に 描く 絵(capture_tk_art.js)
+            foreach (var kv in Override) map[kv.Key] = kv.Value;
         }
+        /// <summary>名前 → Resources の パス(TK/ の 外)。ガイウスは nakama.js 2650 ensureArt の 絵</summary>
+        public static readonly Dictionary<string, string> Override = new Dictionary<string, string> { { "門送りの祖 ガイウス", "BattleArt/ub_gaius" } };
+        static string Res(string p) => p.StartsWith("TK/") || p.StartsWith("BattleArt/") ? p : "TK/" + p;
 
         /// <summary>Resources/TK/ からの パス(拡張子なし)。分からなければ null</summary>
         public static string PathFor(string name) { Ensure(); return name != null && map.TryGetValue(name, out var p) ? p : null; }
@@ -52,10 +58,32 @@ namespace DentalRegalia.Battle
         public static Texture2D Load(MonsterDef def)
         {
             if (def == null) return null;
+            if (def.Nk != null)
+            {
+                // nakama.js 140-165 foeCanvas:仲間モンスターの 歩行シート(3列×4段:下・左・右・上)の 右向き・真ん中の コマ
+                var sh = TkTexture.Load("TK/chars/nk_" + def.Nk);
+                if (sh != null)
+                {
+                    try
+                    {
+                        int fw = sh.width / 3, fh = sh.height / 4;
+                        var px = sh.GetPixels(fw, sh.height - fh * 3, fw, fh);
+                        var t2 = new Texture2D(fw, fh, TextureFormat.RGBA32, false) { name = "nk_" + def.Nk + "_R" }; t2.SetPixels(px); t2.Apply();
+                        return t2;
+                    }
+                    catch (System.Exception) { return sh; }
+                }
+            }
             var p = PathFor(def.Name);
             Texture2D t = null;
-            if (p != null) t = TkTexture.Load(p.StartsWith("TK/") ? p : "TK/" + p);
+            if (p != null) t = TkTexture.Load(Res(p));
             if (t == null) t = TkTexture.Load("TK/enemies/" + def.Name) ?? TkTexture.Load("BattleTest/enemies/" + def.Name);
+            // 絵の ない 敵(序章の 蝕の しずく):TK は 種族の 絵(FAM_IMG)を 色相 pal*47° で 使う。ここでは 同じ 種族の いちばん 弱い 魔物の 絵で 代える
+            if (t == null && def.Fam != null)
+            {
+                var same = BattleData.LoadDefault().Monsters.Where(m => m.Fam == def.Fam).OrderBy(m => m.Ml).FirstOrDefault(m => PathFor(m.Name) != null);
+                if (same != null) t = TkTexture.Load(Res(PathFor(same.Name)));
+            }
             return t;
         }
     }

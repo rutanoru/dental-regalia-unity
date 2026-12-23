@@ -34,6 +34,8 @@ namespace DentalRegalia.Battle
         public List<string> BondOrder = new List<string>();
         /// <summary>NKD.BOND_SPELLS(絆の 技の うち じゅもん 扱いの もの)</summary>
         public HashSet<string> BondSpells = new HashSet<string>();
+        /// <summary>nk_data.js 172 NKD.KID_FOES(序章の 台本の 相手 grin / iwao / lux / rot)。BattleData/kid_foes.json</summary>
+        public Dictionary<string, MonsterDef> KidFoes = new Dictionary<string, MonsterDef>();
         public Dictionary<string, EActDef> EActs = new Dictionary<string, EActDef>();
         public Dictionary<string, DiffDef> Diffs = new Dictionary<string, DiffDef>();
         public double ExpKA = 0.66, ExpKB = 0.68;
@@ -100,7 +102,7 @@ namespace DentalRegalia.Battle
 
         public MonsterDef FindMonster(string name) =>
             Monsters.FirstOrDefault(m => m.Name == name) ?? Bosses.FirstOrDefault(m => m.Name == name) ?? (Rare != null && Rare.Name == name ? Rare : null)
-            ?? Extra.Values.FirstOrDefault(m => m.Name == name);
+            ?? Extra.Values.FirstOrDefault(m => m.Name == name) ?? KidFoes.Values.FirstOrDefault(m => m.Name == name);
 
         public string ItemName(string id) => Items.TryGetValue(id, out var it) ? it.Name : (Equips.TryGetValue(id, out var e) ? e.Name : id);
 
@@ -123,12 +125,21 @@ namespace DentalRegalia.Battle
             AugmentFromTkParty(tk);
             LoadExtraBosses(tk);
             LoadBondTable(tk);
+            LoadKidFoes(tk);
             tk.ApplyRenames();
             return cached = tk;
         }
         public static void ClearCache() { cached = null; }
 
         static readonly string[] TkFiles = { "monsters", "bosses", "party", "items", "skills", "spells", "equips", "classes", "learn", "family", "eacts", "rare", "diffs", "battle", "gd" };
+
+        public static void LoadKidFoes(BattleData d)
+        {
+            var ta = Resources.Load<TextAsset>("BattleData/kid_foes");
+            if (ta == null) return;
+            try { var o = JObject.Parse(ta.text); if (o["KID_FOES"] is JObject k) foreach (var p in k.Properties()) d.KidFoes[p.Name] = ParseMonster(p.Value); }
+            catch (Exception e) { Debug.LogWarning("[Battle] kid_foes.json を 読めない: " + e.Message); }
+        }
 
         /// <summary>BattleData/bond_skills.json(capture_tk_bond.js で TK から 取った 絆の 技の 表)</summary>
         public static void LoadBondTable(BattleData d)
@@ -370,7 +381,7 @@ namespace DentalRegalia.Battle
         public static MonsterDef ParseMonsterToken(JToken v) => ParseMonster(v);
         static MonsterDef ParseMonster(JToken v) => new MonsterDef
         {
-            Name = S(v, "name"), Fam = S(v, "fam"), Weak = SE(v, "weak"), Resist = SE(v, "resist"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),
+            Name = S(v, "name"), Fam = S(v, "fam"), Weak = SE(v, "weak"), Resist = SE(v, "resist"), Nk = S(v, "nk"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),
             Acts = SA(v, "acts") ?? new string[0], Boss = B(v, "boss"), Metal = B(v, "metal"),
             HpM = Dn(v, "hpM"), AtkM = Dn(v, "atkM"), DefM = Dn(v, "defM"), ExpM = Dn(v, "expM"), GoldM = Dn(v, "goldM"), Size = Dn(v, "size")
         };

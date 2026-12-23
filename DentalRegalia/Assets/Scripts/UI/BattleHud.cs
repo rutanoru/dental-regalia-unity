@@ -180,7 +180,7 @@ public class BattleHud : MonoBehaviour
 
         v.name = UIStyle.MakeText("Name", rt, "", 22);
         v.name.textWrappingMode = TextWrappingModes.NoWrap; v.name.overflowMode = TextOverflowModes.Ellipsis;
-        TopBand(v.name.rectTransform, 6, 32, 8, 8);
+        TopBand(v.name.rectTransform, 5, 35, 8, 8);   // 22pt の行の高さ 32.7 より 高く(低いと Ellipsis で 名前が 消える)
         v.status = UIStyle.MakeText("Status", rt, "", 16, TextAlignmentOptions.TopRight, UIStyle.CrisisColor);
         TopBand(v.status.rectTransform, 40, 20, 8, 8);
         MakeGauge(rt, "HP", 66, UIStyle.HpColor, out v.hpVal, out v.hpFill);

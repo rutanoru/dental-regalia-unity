@@ -189,6 +189,20 @@ namespace DentalRegalia.Battle
                 else res.Error = "bosses.json の extra.kidCrow が ない";
                 res.Back = new BattlebackInfo { Name = "nbb_forest" };
             }
+            else if (troopId == "kid:puruFoes" || troopId == "kid:rot" || (troopId.StartsWith("kid:") && D.KidFoes.ContainsKey(troopId.Substring(4))))
+            {
+                // nakama.js 248-253 adapter.battle(序章の 台本):battle(troop, { r: ctx.r || 0 })。森(CUR.kin)なので 背景は forest
+                string key = troopId.Substring(4);
+                res.Kid = true; res.Region = 0; res.Back = new BattlebackInfo { Name = "nbb_forest" };
+                if (key == "puruFoes")
+                {
+                    var pool = D.Monsters.Where(m => m.Reg == 0 && m.Ml >= 1 && m.Ml <= 2).ToList();
+                    res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff)); res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff));
+                }
+                else if (!D.KidFoes.TryGetValue(key, out var kf)) res.Error = "kid_foes.json に " + key + " が ない";
+                else if (key == "rot") { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); }
+                else { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); res.Boss = true; res.Bgm = TroopResult.BgmBoss; }
+            }
             else if (troopId.StartsWith("boss") && int.TryParse(troopId.Substring(4), out n))
             {
                 if (n < 0 || n >= D.Bosses.Count) { res.Error = "ボスの 番号が ない: " + troopId; n = Math.Max(0, Math.Min(D.Bosses.Count - 1, n)); }

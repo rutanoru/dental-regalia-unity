@@ -34,7 +34,11 @@ namespace DentalRegalia.Battle
             public Coroutine co;
             public Texture2D sheet;       // 歩行シート(味方)
             public int frame;
+            public float foot;            // 歩行シートの 下の 余白(世界)。feet.json。この分 板を 下げる
+            public float w0, h0;          // 作った ときの 大きさ(画面に 合わせて 縮める 前)
+            public Vector3 foot0;
         }
+        int fitW, fitH;
         readonly Dictionary<Enemy, Actor> enemies = new Dictionary<Enemy, Actor>();
         readonly List<Actor> party = new List<Actor>();
 
@@ -124,9 +128,10 @@ namespace DentalRegalia.Battle
                 float y = per == 1 ? 400 : 300 + rr * (120f / Mathf.Max(1, per - 1));
                 var tex = img(e) ?? PlaceholderTex(e);
                 float sc = EnemyPx * (e.Boss ? 1.1f : 1f);
-                var a = MakeSprite("Enemy_" + e.Name, tex, new Rect(0, 0, 1, 1), tex.width * sc, tex.height * sc, ScreenToWorld(x, y), false);
+                var a = MakeSprite("Enemy_" + e.Name, tex, new Rect(0, 0, 1, 1), tex.width * sc, tex.height * sc, Lift(ScreenToWorld(x, y)), false);
                 a.mat.SetColor("_EmissionColor", Color.black);
                 enemies[e] = a;
+                Fit(a);
             }
         }
 
@@ -139,7 +144,8 @@ namespace DentalRegalia.Battle
                 float fw, fh; Rect uv;
                 if (tex != null) { fw = tex.width / 3f; fh = tex.height / 4f; uv = FrameUV(tex, 1, 1); }
                 else { tex = PlaceholderTex(null); fw = 48; fh = 48; uv = new Rect(0, 0, 1, 1); }
-                var a = MakeSprite("Actor_" + list[i].Id, tex, uv, fw * CharPx, fh * CharPx, ScreenToWorld(610 + i * 34, 200 + i * 58 + 64), true);
+                footOff = FeetPx(tex) * CharPx;
+                var a = MakeSprite("Actor_" + list[i].Id, tex, uv, fw * CharPx, fh * CharPx, Lift(ScreenToWorld(610 + i * 34, 200 + i * 58 + 64)), true);
                 a.sheet = tex; a.frame = 1;
                 party.Add(a);
             }
@@ -151,14 +157,73 @@ namespace DentalRegalia.Battle
             return new Rect(col / 3f, 1f - (row + 1) / 4f, 1 / 3f, 1 / 4f);
         }
 
+        /// <summary>下の コマンド窓・ステータス窓(画面の 下 約3割)に 足もとが 隠れないよう、足が 画面の 下から FeetMinFrac より 上に 来るまで 奥へ 下げる</summary>
+        public const float FeetMinFrac = 0.34f;
+        Vector3 Lift(Vector3 foot)
+        {
+            if (Cam == null || Screen.height <= 0) return foot;
+            for (int k = 0; k < 80 && Cam.WorldToScreenPoint(foot).y < Screen.height * FeetMinFrac; k++) foot.z += 0.05f;
+            return foot;
+        }
+
+        /// <summary>上の 文章窓(BattleHud LogH 136+6、基準高 640)と 下の 窓(BottomH 180+6)の 間</summary>
+        public const float TopFrac = 1f - 142f / 640f, BottomFrac = 186f / 640f, SideFrac = 0.015f;
+
+        /// <summary>大きな 敵が 上の 文章窓・下の 窓・画面の 左右に かからない よう 縮めて 寄せる(小さい 敵は そのまま)</summary>
+        void Fit(Actor a)
+        {
+            if (Cam == null || Screen.height <= 0) return;
+            fitW = Screen.width; fitH = Screen.height;
+            float H = Screen.height, W = Screen.width;
+            a.h = a.h0; a.tr.position = a.foot0;
+            float w = a.w0, s = 1;
+            var right = Cam.transform.right; right.y = 0; right.Normalize();
+            for (int k = 0; k < 120; k++)
+            {
+                var f = a.tr.position; float ww = w * s, hh = a.h0 * s;
+                var top = Cam.WorldToScreenPoint(f + Vector3.up * hh);
+                var lo = Cam.WorldToScreenPoint(f);
+                var l = Cam.WorldToScreenPoint(f - right * ww * 0.5f + Vector3.up * hh * 0.5f);
+                var r = Cam.WorldToScreenPoint(f + right * ww * 0.5f + Vector3.up * hh * 0.5f);
+                bool tooTall = top.y > H * TopFrac, low = lo.y < H * BottomFrac;
+                bool offL = l.x < W * SideFrac, offR = r.x > W * (1 - SideFrac);
+                if (!tooTall && !low && !offL && !offR) break;
+                if (low) { a.tr.position = f + new Vector3(0, 0, 0.05f); continue; }
+                if (offL && !offR) { a.tr.position = f + right * 0.05f; if ((r.x - l.x) < W * (1 - 2 * SideFrac)) continue; }
+                else if (offR && !offL) { a.tr.position = f - right * 0.05f; if ((r.x - l.x) < W * (1 - 2 * SideFrac)) continue; }
+                s *= 0.97f;
+            }
+            a.h = a.h0 * s; a.basePos = a.tr.position;
+            a.quad.localScale = new Vector3(w * s, a.h, 1);
+            a.quad.localPosition = new Vector3(0, a.h * 0.5f, 0);
+            var sh = a.tr.Find("Shadow"); if (sh != null) sh.localScale = new Vector3(w * s * 0.75f, Mathf.Min(0.5f, w * s * 0.28f), 1);
+        }
+        void FitAll() { foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) Fit(kv.Value); fitW = Screen.width; fitH = Screen.height; }
+
         Vector3 ScreenToWorld(float x, float y) => new Vector3((x - 408) * PxX, 0, (430 - y) * PxZ);
+
+        float footOff;
+        static Dictionary<string, int> s_feet;
+        /// <summary>Resources/TK/data/feet.json(シート名 → 下の 余白 px)</summary>
+        static int FeetPx(Texture2D sheet)
+        {
+            if (sheet == null) return 0;
+            if (s_feet == null)
+            {
+                s_feet = new Dictionary<string, int>();
+                var ta = Resources.Load<TextAsset>("TK/data/feet");
+                if (ta != null) try { foreach (var p in Newtonsoft.Json.Linq.JObject.Parse(ta.text).Properties()) s_feet[p.Name] = (int)p.Value; } catch (System.Exception) { }
+            }
+            string n = sheet.name ?? ""; int k = n.LastIndexOf('/'); if (k >= 0) n = n.Substring(k + 1);
+            return s_feet.TryGetValue(n, out var v) ? v : 0;
+        }
 
         Actor MakeSprite(string name, Texture2D tex, Rect uv, float w, float h, Vector3 foot, bool isParty)
         {
             tex.filterMode = FilterMode.Point; tex.wrapMode = TextureWrapMode.Clamp;
             var go = new GameObject(name); go.transform.SetParent(root, false); go.transform.position = foot;
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>());
-            q.transform.SetParent(go.transform, false); q.transform.localPosition = new Vector3(0, h * 0.5f, 0); q.transform.localScale = new Vector3(w, h, 1);
+            q.transform.SetParent(go.transform, false); q.transform.localPosition = new Vector3(0, h * 0.5f - footOff, 0); q.transform.localScale = new Vector3(w, h, 1);
             var r = q.GetComponent<Renderer>(); var m = new Material(spriteMat); SetTex(m, tex);
             m.SetTextureScale("_BaseMap", uv.size); m.SetTextureOffset("_BaseMap", uv.position);
             m.SetTexture("_EmissionMap", tex); m.SetTextureScale("_EmissionMap", uv.size); m.SetTextureOffset("_EmissionMap", uv.position);
@@ -170,7 +235,8 @@ namespace DentalRegalia.Battle
             s.transform.localRotation = Quaternion.Euler(90, 0, 0); s.transform.localScale = new Vector3(w * 0.75f, Mathf.Min(0.5f, w * 0.28f), 1);
             var sr = s.GetComponent<Renderer>(); sr.material = new Material(shadowMat); SetTex(sr.material, BlobTex()); SetColor(sr.material, new Color(0, 0, 0, 0.55f));
             sr.shadowCastingMode = ShadowCastingMode.Off; sr.receiveShadows = false;
-            return new Actor { tr = go.transform, quad = q.transform, rend = r, mat = m, h = h, basePos = foot };
+            var act = new Actor { tr = go.transform, quad = q.transform, rend = r, mat = m, h = h, basePos = foot, foot = footOff, w0 = w, h0 = h, foot0 = foot };
+            footOff = 0; return act;
         }
 
         void LateUpdate()
@@ -183,6 +249,7 @@ namespace DentalRegalia.Battle
             foreach (var a in enemies.Values) a.tr.rotation = rot;
             foreach (var a in party) a.tr.rotation = rot;
             float t = Time.time;
+            if (Screen.width != fitW || Screen.height != fitH) FitAll();
             foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) kv.Value.quad.localPosition = new Vector3(0, kv.Value.h * 0.5f + Mathf.Sin(t * 2.6f + kv.Value.basePos.x) * 0.02f, 0);
         }
 
@@ -239,7 +306,7 @@ namespace DentalRegalia.Battle
             if (i < 0 || i >= party.Count) return;
             var a = party[i];
             a.quad.localRotation = down ? Quaternion.Euler(0, 0, 90) : Quaternion.identity;
-            a.quad.localPosition = new Vector3(0, down ? a.h * 0.25f : a.h * 0.5f, 0);
+            a.quad.localPosition = new Vector3(0, down ? a.h * 0.25f : a.h * 0.5f - a.foot, 0);
             a.mat.SetColor("_BaseColor", down ? new Color(0.6f, 0.55f, 0.6f) : Color.white);
         }
 

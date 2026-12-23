@@ -25,7 +25,7 @@ public static class MemberRow
         string cls = d.Classes.TryGetValue(m.Id, out var c) && c.Name != null ? c.Name : "";
         float cx = 122, cw = compact ? width - 122 - gw - 22 : 210;
         var name = UIKit.Text(area, UIKit.Esc(p.Name(m)) + (compact || cls == "" ? "" : "<size=18><color=#c8d0e8>  " + UIKit.Esc(cls) + "</color></size>"),
-            24, cx, top + 10, cw + (compact ? 0 : 60), 32);
+            24, cx, top + 6, cw + (compact ? 0 : 60), 40);   // 行の高さ(MPLUS は 1.485em)より 低いと Ellipsis で 消える
         name.textWrappingMode = TextWrappingModes.NoWrap; name.overflowMode = TextOverflowModes.Ellipsis;
 
         string lv = UIKit.Sys("Lv") + " " + m.Lv;

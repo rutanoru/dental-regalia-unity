@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DentalRegalia.Battle;
+using DentalRegalia.Story;
 using UnityEngine;
 
 namespace DentalRegalia.World
@@ -37,6 +38,9 @@ namespace DentalRegalia.World
         public WorldLighting lighting;
         public WorldHud hud;
         public WorldFollowers followers;
+        [Tooltip("建物の裏に隠れた主人公を重ねて見せる影絵(WorldSilhouette.shader)")]
+        public Material silhouetteMaterial;
+        public WorldReveal reveal;
 
         // ---- 公開イベント ----
         public static event Action<MapData> MapLoaded;
@@ -72,10 +76,28 @@ namespace DentalRegalia.World
             if (Instance != null && Instance != this) Debug.LogWarning("[World] WorldManager が 2 つある");
             Instance = this;
             EnsureParts();
+            InstallStoryStage();
         }
+
+        WorldStoryStage m_stage;
+        void InstallStoryStage()
+        {
+            if (StoryRunner.Stage is WorldStoryStage) return;
+            m_stage = new WorldStoryStage(StoryRunner.Stage, this);
+            StoryRunner.Stage = m_stage;
+            StoryRunner.ScriptFinished += OnScriptFinished;
+        }
+        void OnScriptFinished(string id) { m_stage?.ClearActors(); }
 
         void OnDestroy()
         {
+            if (m_stage != null)
+            {
+                StoryRunner.ScriptFinished -= OnScriptFinished;
+                if (StoryRunner.Stage == m_stage) StoryRunner.Stage = m_stage.Inner;
+                m_stage.ClearActors();
+                m_stage = null;
+            }
             if (Instance == this) Instance = null;
             GameMenu.WarpTargets = null; GameMenu.WarpTo = null; GameMenu.InDungeon = null; GameMenu.EscapeDungeon = null; GameMenu.PartyOrderChanged = null;
         }
@@ -153,6 +175,10 @@ namespace DentalRegalia.World
             if (followers == null) followers = GetComponentInChildren<WorldFollowers>();
             if (followers == null) followers = new GameObject("Followers").AddComponent<WorldFollowers>();
             followers.transform.SetParent(transform, false);
+            if (builder.edgeFadeTemplate == null) builder.edgeFadeTemplate = lighting.particleMaterial;
+            if (reveal == null) reveal = GetComponent<WorldReveal>();
+            if (reveal == null) reveal = gameObject.AddComponent<WorldReveal>();
+            reveal.world = this;
         }
 
         // ================= 開始 =================
@@ -278,6 +304,7 @@ namespace DentalRegalia.World
         {
             var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
             player.Character.Setup(builder, tex, map.ts, builder.standTilt, new Color(0.25f, 0.4f, 0.85f), true);
+            if (silhouetteMaterial != null) player.Character.EnableSilhouette(builder, silhouetteMaterial);
             m_playerReady = true;
         }
 
@@ -393,6 +420,13 @@ namespace DentalRegalia.World
                 }
                 else if (e.kind == "barrier") on = !BossBeaten(Current.region);           // TK: r<7 && !S.flags['boss'+r]
                 else if (e.kind == "circle" && e.conditional) on = BossBeaten(Current.region);  // TK: cond: S.flags['boss'+r]
+                // 幼いころの序章(K*): kidOnly は旗 kid の間だけ。Story が消す出来事(仲間になった魔物・ヤミガラス等)は Story に従う
+                if (on && e.raw != null && e.raw.Bool("kidOnly") && !st.HasFlag("kid")) on = false;
+                if (Current.id.StartsWith("K"))
+                {
+                    bool? sv = WorldBridge.IsEventVisible(e.Json, Current.id);
+                    if (sv.HasValue) on = on && sv.Value;
+                }
                 n.SetActive(on);
                 if (n.IsChest) n.SetChestOpen(n.IsOpenedChest(), false);
             }

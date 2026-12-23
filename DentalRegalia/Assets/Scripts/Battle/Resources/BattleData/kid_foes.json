@@ -1,0 +1,84 @@
+{
+ "note": "TK nk_data.js NKD.KID_FOES(序章で 戦う 相手)。capture_tk_bond.js で 機械的に 取った",
+ "KID_FOES": {
+  "grin": {
+   "name": "ゴブリンの子",
+   "nk": "grin",
+   "fam": "beast",
+   "pal": 0,
+   "reg": 0,
+   "ml": 5,
+   "acts": [
+    "atk",
+    "atk",
+    "power",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 7.6,
+   "atkM": 1,
+   "expM": 3,
+   "goldM": 0,
+   "size": 5
+  },
+  "iwao": {
+   "name": "目覚めの ゴーレム",
+   "nk": "iwao",
+   "fam": "golem",
+   "pal": 0,
+   "reg": 0,
+   "ml": 7,
+   "acts": [
+    "atk",
+    "defup",
+    "atk",
+    "power"
+   ],
+   "boss": true,
+   "hpM": 5,
+   "atkM": 1,
+   "expM": 3,
+   "goldM": 0,
+   "size": 5
+  },
+  "lux": {
+   "name": "亡霊騎士",
+   "nk": "lux",
+   "fam": "knight",
+   "pal": 0,
+   "reg": 0,
+   "ml": 9,
+   "acts": [
+    "atk",
+    "power",
+    "defup",
+    "atk",
+    "double"
+   ],
+   "boss": true,
+   "hpM": 6.4,
+   "atkM": 1,
+   "expM": 4,
+   "goldM": 0,
+   "size": 5
+  },
+  "rot": {
+   "name": "蝕の しずく",
+   "fam": "jelly",
+   "pal": 6,
+   "reg": 0,
+   "ml": 5,
+   "acts": [
+    "atk",
+    "poisonAtk",
+    "atk"
+   ],
+   "hpM": 1.8,
+   "atkM": 0.95,
+   "expM": 1.6,
+   "goldM": 1,
+   "size": 4,
+   "nkRot": true
+  }
+ }
+}

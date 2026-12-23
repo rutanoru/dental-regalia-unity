@@ -102,22 +102,86 @@ namespace DentalRegalia.World
         }
 
         // ---------------- 地面 ----------------
+        /// <summary>屋外(町・フィールド)で、マップの外を地面の鏡写しで何マス続けるか。</summary>
+        public float outdoorSkirt = 16f;
+        /// <summary>鏡写しの地面を環境色へ溶かす帯(Particles/Unlit 系の半透明マテリアル。WorldManager が入れる)。</summary>
+        public Material edgeFadeTemplate;
+        Material m_edgeFade;
+
+        static bool Outdoor(MapData m) => m.kind == "town" || m.kind == "field";
+
         void BuildGround(MapData m, Texture2D tex)
         {
             float W = m.w, H = m.h;
+            // 屋外は外側へ鏡写しで続ける(マップの端の外が黒く見えないように)。ダンジョン・室内は外が闇なのでそのまま
+            float M = Outdoor(m) && tex != null ? outdoorSkirt : 0f;
             var mesh = Own(new Mesh { name = "Ground_" + m.id });
-            mesh.vertices = new[] { new Vector3(0, 0, 0), new Vector3(W, 0, 0), new Vector3(W, 0, -H), new Vector3(0, 0, -H) };
-            mesh.uv = new[] { new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0) };
+            mesh.vertices = new[] { new Vector3(-M, 0, M), new Vector3(W + M, 0, M), new Vector3(W + M, 0, -H - M), new Vector3(-M, 0, -H - M) };
+            float u0 = -M / W, u1 = 1 + M / W, v0 = -M / H, v1 = 1 + M / H;
+            mesh.uv = new[] { new Vector2(u0, v1), new Vector2(u1, v1), new Vector2(u1, v0), new Vector2(u0, v0) };
             mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.RecalculateBounds();
             if (tex == null) Debug.LogWarning("[World] ground texture not found: " + m.id);
-            else { tex.filterMode = FilterMode.Point; tex.wrapMode = TextureWrapMode.Clamp; }
+            else { tex.filterMode = FilterMode.Point; tex.wrapMode = M > 0 ? TextureWrapMode.Mirror : TextureWrapMode.Clamp; }
             var mat = Own(WorldAssets.MakeGround(groundTemplate, tex != null ? tex : Texture2D.grayTexture));
             var go = MakeRenderer("Ground", mesh, mat, ShadowCastingMode.Off);
             go.transform.SetParent(Root, false);
             RendererCount++;
+            if (M > 0) BuildEdgeFade(W, H, M);
         }
+
+        /// <summary>マップの縁から外へ、透明 → 環境色(霧の色)へ溶かす帯。</summary>
+        void BuildEdgeFade(float W, float H, float M)
+        {
+            if (edgeFadeTemplate == null) return;
+            if (m_edgeFade == null)
+            {
+                m_edgeFade = OwnPersistent(new Material(edgeFadeTemplate) { name = "WorldEdgeFade" });
+                var white = Texture2D.whiteTexture;
+                m_edgeFade.mainTexture = white;
+                if (m_edgeFade.HasProperty("_BaseMap")) m_edgeFade.SetTexture("_BaseMap", white);
+                m_edgeFade.renderQueue = 2990;   // 透明物の中で最初(人・粒より先)
+            }
+            // 3 本の輪: 縁(α0) → 0.5 マス外(α0.15) → 6 マス外(α0.85) → M マス外(α1)
+            float[] off = { 0f, 0.5f, 6f, M };
+            float[] al = { 0f, 0.15f, 0.85f, 1f };
+            var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+            for (int r = 0; r < off.Length; r++)
+            {
+                float o = off[r];
+                // 北西 → 北東 → 南東 → 南西
+                v.Add(new Vector3(-o, 0.004f, o)); v.Add(new Vector3(W + o, 0.004f, o)); v.Add(new Vector3(W + o, 0.004f, -H - o)); v.Add(new Vector3(-o, 0.004f, -H - o));
+                for (int k = 0; k < 4; k++) c.Add(new Color(1, 1, 1, al[r]));
+            }
+            for (int r = 0; r < off.Length - 1; r++)
+                for (int k = 0; k < 4; k++)
+                {
+                    int a0 = r * 4 + k, a1 = r * 4 + (k + 1) % 4, b0 = a0 + 4, b1 = a1 + 4;
+                    t.Add(a0); t.Add(b0); t.Add(b1); t.Add(a0); t.Add(b1); t.Add(a1);
+                }
+            var mesh = Own(new Mesh { name = "EdgeFade" });
+            mesh.SetVertices(v); mesh.SetColors(c); mesh.SetTriangles(t, 0);
+            var n = new Vector3[v.Count]; for (int i = 0; i < n.Length; i++) n[i] = Vector3.up; mesh.normals = n;
+            mesh.RecalculateBounds();
+            var go = MakeRenderer("EdgeFade", mesh, m_edgeFade, ShadowCastingMode.Off);
+            go.GetComponent<Renderer>().receiveShadows = false;
+            go.transform.SetParent(Root, false);
+            RendererCount++;
+            UpdateEdgeColor();
+        }
+
+        /// <summary>帯の色 = 今の霧の色(無ければ環境光の色)。WorldLighting が光を替えた後にも呼ぶ。</summary>
+        public void UpdateEdgeColor()
+        {
+            if (m_edgeFade == null) return;
+            var col = RenderSettings.fog ? RenderSettings.fogColor : RenderSettings.ambientLight;
+            col.a = 1f;
+            if (m_edgeFade.HasProperty("_BaseColor")) m_edgeFade.SetColor("_BaseColor", col);
+            if (m_edgeFade.HasProperty("_Color")) m_edgeFade.SetColor("_Color", col);
+        }
+
+        void LateUpdate() { if (m_edgeFade != null && Root != null) UpdateEdgeColor(); }
 
         // ---------------- 物(四角を積んでメッシュにする) ----------------
         sealed class Quads

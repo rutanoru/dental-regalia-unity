@@ -40,6 +40,12 @@ namespace DentalRegalia.World
             return e.LinesForStep(GameFlow.State.step);
         }
 
+        /// <summary>Story が出し消しを決める出来事か(null なら World の決まりのまま)。</summary>
+        public static bool? IsEventVisible(string eventJson, string mapId)
+        {
+            try { return StoryDirector.IsEventVisible(eventJson, mapId); } catch (Exception ex) { Debug.LogException(ex); return null; }
+        }
+
         public static bool IsBlocked(string mapId, int x, int y)
         {
             try { return StoryDirector.IsBlocked(mapId, x, y); } catch (Exception ex) { Debug.LogException(ex); return false; }

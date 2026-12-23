@@ -270,6 +270,15 @@ namespace DentalRegalia.World
             return pass[i] == '1';
         }
 
+        /// <summary>TK tiles.js の T(タイル番号 → 名前)。</summary>
+        static readonly Dictionary<int, string> TkTiles = new Dictionary<int, string>
+        {
+            {0,"GROUND"},{1,"GROUND2"},{2,"ROAD"},{3,"TREE"},{4,"WATER"},{5,"MOUNT"},{6,"BRIDGE"},{7,"ROCK"},{8,"FLOWER"},{9,"EDGE"},
+            {10,"PAVE"},{11,"TGRASS"},{12,"TWALL"},{13,"BLD"},{14,"DOOR"},{15,"FOUNT"},{16,"TTREE"},{17,"TFLOWER"},{18,"TEXIT"},{19,"WELL"},
+            {30,"FLOOR"},{31,"IWALL"},{32,"COUNTER"},{33,"CARPET"},{34,"OBJ"},{35,"MAT"},{36,"CIRCLE"},
+            {50,"DFLOOR"},{51,"DWALL"},{52,"STAIRD"},{53,"STAIRU"},{54,"DHAZ"},{55,"DPILLAR"},{56,"DCIRCLE"},{57,"VOID"},
+        };
+
         public static MapData FromJson(string json, string root)
         {
             var d = MiniJson.Parse(json) as Dictionary<string, object>;
@@ -344,6 +353,8 @@ namespace DentalRegalia.World
             if (tn2 != null)
                 foreach (var kv in tn2)
                     if (int.TryParse(kv.Key, out var tid) && kv.Value is string tname) m.tileNames[tid] = tname;
+            if (m.tileNames.Count == 0)   // 書き出しに無ければ TK tiles.js の T 表
+                foreach (var kv in TkTiles) m.tileNames[kv.Key] = kv.Value;
 
             var objs = d.Arr("objects");
             if (objs != null)

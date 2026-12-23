@@ -1460,7 +1460,7 @@
     "dir": "left",
     "range": 15,
     "spd": 460,
-    "sprite": "chars/npc1"
+    "sprite": "chars/s_spear"
    },
    {
     "k": "walker",
@@ -1490,7 +1490,7 @@
     "dir": "left",
     "range": 15,
     "spd": 460,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    }
   ],
   "T1": [
@@ -1516,7 +1516,7 @@
     "x": 2,
     "y": 32,
     "look": "m_boy",
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "recv",
@@ -1544,7 +1544,7 @@
     "dir": "left",
     "range": 12,
     "spd": 400,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "walker",
@@ -1564,7 +1564,7 @@
     "dir": "left",
     "range": 9,
     "spd": 340,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_guard"
    },
    {
     "k": "walker",
@@ -1574,7 +1574,7 @@
     "dir": "right",
     "range": 12,
     "spd": 400,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "walker",
@@ -1610,7 +1610,7 @@
     "x": 33,
     "y": 2,
     "look": "m_oldwoman",
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "recv",
@@ -1628,7 +1628,7 @@
     "dir": "right",
     "range": 9,
     "spd": 340,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_poorG"
    },
    {
     "k": "walker",
@@ -1658,7 +1658,7 @@
     "dir": "right",
     "range": 9,
     "spd": 340,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "walker",
@@ -1688,7 +1688,7 @@
     "x": 22,
     "y": 8,
     "look": "m_boy",
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "giver",
@@ -1704,7 +1704,7 @@
     "x": 6,
     "y": 29,
     "look": "m_oldwoman",
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "walker",
@@ -1734,7 +1734,7 @@
     "dir": "right",
     "range": 15,
     "spd": 460,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "walker",
@@ -1828,7 +1828,7 @@
     "dir": "left",
     "range": 15,
     "spd": 460,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "walker",
@@ -1838,7 +1838,7 @@
     "dir": "right",
     "range": 9,
     "spd": 340,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "walker",
@@ -1996,7 +1996,7 @@
     "dir": "up",
     "range": 9,
     "spd": 340,
-    "sprite": "chars/npc1"
+    "sprite": "chars/s_spear"
    },
    {
     "k": "walker",
@@ -2036,7 +2036,7 @@
     "dir": "left",
     "range": 12,
     "spd": 400,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_guard"
    },
    {
     "k": "walker",
@@ -2056,7 +2056,7 @@
     "x": 9,
     "y": 16,
     "look": "m_oldwoman",
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "giver",
@@ -2092,7 +2092,7 @@
     "dir": "down",
     "range": 12,
     "spd": 400,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_boy"
    },
    {
     "k": "walker",
@@ -2102,7 +2102,7 @@
     "dir": "up",
     "range": 15,
     "spd": 460,
-    "sprite": "chars/npc1"
+    "sprite": "chars/m_oldwoman"
    },
    {
     "k": "walker",
@@ -2239,13 +2239,7 @@
    "賢者のローブ・署名のない卒業証書"
   ]
  },
- "noSheet": [
-  "s_spear",
-  "m_boy",
-  "m_guard",
-  "m_oldwoman",
-  "m_poorG"
- ],
+ "noSheet": [],
  "goals": [
   "王都の東「はじまりの洞窟」で、奪われた黎明の聖冠を取り戻す",
   "ミラの言葉に従い、東の橋を渡って森の村フロッシュへ",

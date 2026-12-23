@@ -39,6 +39,7 @@ public class ProbeBridge : MonoBehaviour
                 GameFlow.StartBattle(new EncounterRequest { troopId = a[1], isBoss = a[1].StartsWith("boss") || a[1] == "vice", returnMap = s.mapId, returnX = s.x, returnY = s.y });
                 return "battle " + a[1];
             case "flag": for (int i = 1; i < a.Length; i++) if (!s.flags.Contains(a[i])) s.flags.Add(a[i]); return "flags " + string.Join(",", s.flags);
+            case "unflag": for (int i = 1; i < a.Length; i++) DentalRegalia.Story.StoryState.SetFlag(a[i], false); return "flags " + string.Join(",", s.flags);
             case "beat": for (int i = 1; i < a.Length; i++) if (!s.beatenBosses.Contains(a[i])) s.beatenBosses.Add(a[i]); return "beaten " + string.Join(",", s.beatenBosses);
             case "step": s.step = I(a, 1, s.step); return "step " + s.step;
             case "gold": PartyStore.AddGold(I(a, 1, 0)); return "gold";
@@ -48,6 +49,9 @@ public class ProbeBridge : MonoBehaviour
             case "speed": Time.timeScale = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); return "speed " + Time.timeScale;
             case "go": s_auto.Go(I(a, 1, 0), I(a, 2, 0)); return "go";
             case "render": UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = Mathf.Max(1, I(a, 1, 1)); return "render";
+            case "join": for (int i = 2; i < a.Length; i++) DentalRegalia.Story.StoryState.Join(a[i], I(a, 1, 1)); return "join x" + PartyStore.Current.Members.Count;
+            case "gear": return GameMenu.ProbeGear(I(a, 1, 0));
+            case "party": { var t = ""; foreach (var m in PartyStore.Current.Members) t += m.Id + ":" + m.Lv + ":" + m.Hp + " "; return "party " + t + "G" + PartyStore.Current.Gold; }
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
             case "tap": WorldInput.PressPadConfirm(); return "tap";

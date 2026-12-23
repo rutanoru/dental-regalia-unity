@@ -14,6 +14,7 @@ python3 pack_drmp.py > /dev/null
 node export_index.js                 # exported(drmp がある)を反映
 node export_data.js                  # gd/shops/ura/monsters/bosses/party/items/skills/regions・enemies・faces・walk・battlebacks・pic/deco
 node export_story.js
+node export_extra_chars.js           # 町に出ない 物語・追加の人物・クエスト用の歩行シート(verum, s_spear など)
 python3 check_maps.py
 python3 -I pack_textures.py          # Resources/TK の新しい png/jpg を .bytes に(元の絵は art/TK へ)
 export PATH=$HOME/.local/bin:$PATH

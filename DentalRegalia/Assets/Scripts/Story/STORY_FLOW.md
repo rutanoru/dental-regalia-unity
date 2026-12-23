@@ -147,5 +147,4 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 - 交流の台本で、列の頭に置いた 'n' を TK はそのまま「n」と表示する(書きもれ)。ここでは次の文を語りにしている。
 - 一枚絵(pic)は出さない(台本と同じ)。
 - 人の立ち位置は TK を一人ずつ動かした結果。同時に何人も出ると、TK では少しずれることがある。
-- 絵の無い人(s_spear, m_boy, m_guard, m_oldwoman, m_poorG, oldwoman, woman2, npc3, elder)は chars/npc1。
 - 刀匠ボルトの色の並びは TK と同じく毎回ばらばら(乱数は Unity のもの)。

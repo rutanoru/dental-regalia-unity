@@ -507,7 +507,7 @@ namespace DentalRegalia.World.Tests
                 foreach (var e in m.events)
                 {
                     if (!string.IsNullOrEmpty(e.toMap) && points.TryGetValue(e.toMap, out var s1)) { s1.Add((e.toX, e.toY)); dests++; }
-                    if (e.steps != null) foreach (var st in e.steps) if (st.hasDest && st.destMap != null && points.TryGetValue(st.destMap, out var s2)) { s2.Add((st.destX, st.destY)); dests++; }
+                    if (e.linesByStep != null) foreach (var st in e.linesByStep) if (st.hasDest && st.destMap != null && points.TryGetValue(st.destMap, out var s2)) { s2.Add((st.destX, st.destY)); dests++; }
                 }
             float p = pitch * Mathf.Deg2Rad, half = fov * 0.5f * Mathf.Deg2Rad;
             var rot = Quaternion.Euler(pitch, 0f, 0f); Vector3 fwd = rot * Vector3.forward, up = rot * Vector3.up;

@@ -32,6 +32,22 @@ public static partial class GameMenu
         return best;
     }
 
+    /// <summary>確認用(ProbeBridge): その地方までの店の品を人数分そろえ、全員に最強装備をさせる。</summary>
+    public static string ProbeGear(int region)
+    {
+        var p = PartyStore.Current;
+        for (int r = 0; r <= region; r++)
+            foreach (var k in new[] { "weapon:", "armor:" })
+            {
+                var d = UIData.Shop(k + r); if (d == null) continue;
+                foreach (var id in d.ids) if (p.D.Equips.ContainsKey(id)) p.AddEquip(id, p.Members.Count);
+            }
+        foreach (var m in p.Members)
+            foreach (var s in UIData.Slots) { var b = BestFor(p, m, s); m.Eq.TryGetValue(s, out var cur); if (b != cur) p.SetEquip(m, s, b); }
+        PartyStore.Commit();
+        return "gear " + region;
+    }
+
     static string SlotRow(BattleParty p, PartyMember m, string s)
     {
         m.Eq.TryGetValue(s, out var id);

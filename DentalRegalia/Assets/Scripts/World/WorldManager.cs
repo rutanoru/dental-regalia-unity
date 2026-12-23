@@ -308,7 +308,7 @@ namespace DentalRegalia.World
 
         /// <summary>
         /// 全滅して目を覚ます位置: 町なら宿屋の前(TK TA(r,'innFront') = 宿屋の扉の 1 つ下、下向き)、
-        /// 序章の森(K)なら上り階段の 1 つ下(上向き)。
+        /// 序章の森(K)なら入ってきた階段の 1 つ上(上向き)。
         /// </summary>
         bool WakePoint(MapData m, out int x, out int y, out Dir dir)
         {
@@ -326,7 +326,13 @@ namespace DentalRegalia.World
             if (m.id.StartsWith("K"))
             {
                 var up = m.raw?.Obj("extra")?.Obj("up");
-                if (up != null && m.InBounds(up.Int("x"), up.Int("y") + 1)) { x = up.Int("x"); y = up.Int("y") + 1; dir = Dir.Up; return true; }
+                if (up != null)
+                {
+                    // TK kinri_story.js 532: 階段の 1 つ上(通れなければ 階段の上)
+                    x = up.Int("x"); y = up.Int("y") - 1; dir = Dir.Up;
+                    if (!m.IsPassable(x, y)) y = up.Int("y");
+                    return true;
+                }
             }
             return false;
         }

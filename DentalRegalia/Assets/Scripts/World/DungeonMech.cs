@@ -715,7 +715,7 @@ namespace DentalRegalia.World
             var tri = new List<int>();
             for (int i = 0; i < p.depth.Count; i++)
             {
-                if (p.depth[i] > k + 1e-4f) continue;
+                if (k <= 0f || p.depth[i] > k + 1e-4f) continue;   // 0 = まだ水の中(縁の升も 水の絵のまま)
                 int b = i * 4;
                 tri.Add(b); tri.Add(b + 1); tri.Add(b + 2); tri.Add(b); tri.Add(b + 2); tri.Add(b + 3);
             }

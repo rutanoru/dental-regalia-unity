@@ -14,7 +14,7 @@ using System.Linq;
 
 namespace DentalRegalia.Battle
 {
-    public enum BattleCommandType { Attack, Skill, Spell, Defend, Item, None }
+    public enum BattleCommandType { Attack, Skill, Spell, Defend, Item, None, Auto }   // Auto = 作戦(battle.js 258 {type:'auto'})。順番が 来たら TacDecide で 決める
 
     /// <summary>1人分のコマンド(battle.js 232-250 の cmd)。</summary>
     public sealed class BattleCommand
@@ -32,6 +32,7 @@ namespace DentalRegalia.Battle
 
         public static BattleCommand Attack(PartyMember m, Enemy t) => new BattleCommand { Type = BattleCommandType.Attack, Actor = m, TargetEnemy = t };
         public static BattleCommand Defend(PartyMember m) => new BattleCommand { Type = BattleCommandType.Defend, Actor = m };
+        public static BattleCommand Auto(PartyMember m) => new BattleCommand { Type = BattleCommandType.Auto, Actor = m };
     }
 
     /// <summary>コマンド窓に出す1行(battle.js 224-227)。</summary>
@@ -55,7 +56,7 @@ namespace DentalRegalia.Battle
     }
 
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // 読み込み済みの データの キャッシュ等。再生を またいで 残ってよい
-    public sealed class BattleSystem
+    public sealed partial class BattleSystem
     {
         public readonly BattleData D;
         public readonly BattleParty S;
@@ -199,6 +200,7 @@ namespace DentalRegalia.Battle
         {
             var s = Begin();
             Turn = 0; EscTry = 0; Result = BattleResult.None;
+            MaxHit = 0; Resv.Clear();                                              // 166
             foreach (var m in S.Members) { m.BufAtk = 0; m.BufDef = 0; m.Defend = false; }
             NameEnemies();
             var names = new List<string>(); var seen = new Dictionary<string, int>();
@@ -262,7 +264,7 @@ namespace DentalRegalia.Battle
         public List<BattleCommand> AutoCommands()
         {
             var t = AliveE().FirstOrDefault();
-            return CommandableMembers().Select(m => BattleCommand.Attack(m, t)).ToList();
+            return ManualMembers().Select(m => BattleCommand.Attack(m, t)).ToList();   // 作戦の 人は WithAutos で 足す
         }
 
         // ------------------------------------------------------------------
@@ -272,6 +274,7 @@ namespace DentalRegalia.Battle
         public BattleStep RunTurn(List<BattleCommand> cmds, double? quizMul = null)
         {
             if (Result != BattleResult.None) return new BattleStep { Result = Result };
+            cmds = WithAutos(cmds);                                                // 257-258(済みなら そのまま)
             var s = Begin();
             Turn++; ClearLog();
             foreach (var m in BattleM()) m.Defend = false;                         // 221
@@ -470,6 +473,9 @@ namespace DentalRegalia.Battle
         void PartyActInner(BattleCommand c)
         {
             var m = c.Actor; double mul = Mul; string nm = Nm(m);
+            // 343-344 作戦:順番が 来た ときに 決める / 道具の 取り置きを 返す
+            if (c.Type == BattleCommandType.Auto) { if (m.St.Has("sleep") || m.St.Has("paralyze")) { StatusSkip(m); return; } c = TacDecide(m); }
+            else if (c.Type == BattleCommandType.Item && c.Id != null && Resv.TryGetValue(c.Id, out var rv) && rv != 0) Resv[c.Id] = rv - 1;
             if (m.St.Has("sleep") || m.St.Has("paralyze")) { StatusSkip(m); return; }
             EvActor(BattleEventKind.ActorAct, m, text: c.Type.ToString().ToLowerInvariant());
             if (c.Type == BattleCommandType.Defend) { m.Defend = true; Log($"{nm}は 身を守っている。", 360); return; }
@@ -663,6 +669,7 @@ namespace DentalRegalia.Battle
             if (!string.IsNullOrEmpty(el)) d *= 1 - S.ResOf(m, el);
             if (m.Defend) d /= 2;
             int di = Math.Max(0, JsMath.RoundI(d));
+            MaxHit = Math.Max(MaxHit, di);                                         // 424 BT.maxHit
             m.Hp = Math.Max(0, m.Hp - di);
             EvActor(BattleEventKind.ActorHit, m, di, el);
             Ev(new BattleEvent { Kind = BattleEventKind.Shake, Ms = 220 }); Ev(new BattleEvent { Kind = BattleEventKind.Flash, Color = "rgba(255,40,40,0.35)", Ms = 160 });

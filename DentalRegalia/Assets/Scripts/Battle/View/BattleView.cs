@@ -24,13 +24,16 @@ namespace DentalRegalia.Battle
     public sealed class CommandRequest
     {
         public BattleSystem System { get; }
-        /// <summary>行動できる人(battle.js 219 canAct)。この順に 選ばせる</summary>
-        public List<PartyMember> Members { get; }
+        /// <summary>コマンドを 選ばせる 人(battle.js 222:行動できて 作戦が めいれいさせろ)。この順に 選ばせる。
+        /// 作戦画面で 変わるので 毎回 読みなおす。0人なら「戦う」で そのまま Submit(空) してよい(作戦の 人は 自動で 足す)</summary>
+        public List<PartyMember> Members => System.ManualMembers();
+        /// <summary>作戦で 動く 人(バッジ「ガンガン」等は Party.TacOf と BattleTactics.Get(k).S)</summary>
+        public List<PartyMember> AutoMembers => System.AutoMembers();
         public bool Done { get; private set; }
         public bool IsEscape { get; private set; }
         public List<BattleCommand> Commands { get; private set; }
         public double? QuizMul { get; private set; }
-        public CommandRequest(BattleSystem s) { System = s; Members = s.CommandableMembers(); }
+        public CommandRequest(BattleSystem s) { System = s; }
         /// <summary>全員分の コマンド。quizMul を 渡すと 叡智の問いを 出さずに その倍率を 使う(ふつうは null)</summary>
         public void Submit(List<BattleCommand> cmds, double? quizMul = null) { if (Done) return; Commands = cmds ?? new List<BattleCommand>(); QuizMul = quizMul; Done = true; }
         public void Escape() { if (Done) return; IsEscape = true; Done = true; }
@@ -302,20 +305,21 @@ namespace DentalRegalia.Battle
                     else
                     {
                         double? mul = r.QuizMul;
-                        if (mul == null && System.NeedsQuiz(r.Commands, QuizBank.Mode))
+                        var cmds = System.WithAutos(r.Commands);   // battle.js 257-258 作戦の 人を 足してから 問いの 要否を 見る
+                        if (mul == null && System.NeedsQuiz(cmds, QuizBank.Mode))
                         {
                             bool? res = null;
                             yield return AskQuiz(v => res = v);
                             mul = System.QuizMul(res == true);
                             PushAllHp();
                         }
-                        step = System.RunTurn(r.Commands, mul);
+                        step = System.RunTurn(cmds, mul);
                     }
                 }
                 else
                 {
                     yield return new WaitForSeconds(0.25f);
-                    var cmds = System.AutoCommands();
+                    var cmds = System.WithAutos(System.AutoCommands());
                     double? mul = null;
                     if (autoQuizAnswer >= 0 && System.NeedsQuiz(cmds, QuizBank.Mode)) { bool? res = null; yield return AskQuiz(v => res = v); mul = System.QuizMul(res == true); }
                     step = System.RunTurn(cmds, mul);

@@ -24,6 +24,15 @@ namespace DentalRegalia.Story
         void Save();
     }
 
+    /// <summary>
+    /// 舞台に 人物を 立たせる 口(TK の actor/walk/faceTo/exitActor/emote。World が 実装する)。
+    /// 台本の 操作 actor / move / face / exit / emote / heroAt / heroHide を そのまま 渡す。実装の 無い 舞台では 読み飛ばす。
+    /// </summary>
+    public interface IStoryActorStage
+    {
+        IEnumerator Act(JToken op);
+    }
+
     /// <summary>本番の 舞台(DialogueService / ChoiceService / StoryScreen / World / GameFlow.StartBattle)。</summary>
     public sealed class LiveStage : IStoryStage
     {
@@ -297,6 +306,9 @@ namespace DentalRegalia.Story
                     case "se": StoryAudio.Se((string)o["n"]); break;
                     case "sideEpilogue":   // sidestory.js:830「それぞれの その後」(サイドストーリーの 結末で 変わる)
                         yield return StorySide.Epilogue();
+                        break;
+                    case "actor": case "move": case "face": case "exit": case "emote": case "heroAt": case "heroHide":
+                        if (Stage is IStoryActorStage act) yield return act.Act(o);
                         break;
                     case "map":
                         yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);

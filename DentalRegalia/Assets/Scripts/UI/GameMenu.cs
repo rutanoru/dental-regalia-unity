@@ -78,7 +78,7 @@ public static partial class GameMenu
     static List<Cmd> Commands()
     {
         var baseCmds = new[] {
-            ("アイテム", "item"), ("スキル", "skill"), ("装備", "equip"), ("ステータス", "status"), ("並び替え", "form"),
+            ("アイテム", "item"), ("スキル", "skill"), ("装備", "equip"), ("ステータス", "status"), ("作戦", "tactic"), ("並び替え", "form"),
             ("仲間と話す", "talk"), ("ものがたり", "story"), ("オプション", "opt"), ("セーブ", "save"), ("ゲーム終了", "end") };
         var list = baseCmds.Select(c => new Cmd { label = c.Item1, key = c.Item2 }).ToList();
         // TK nakama.js: 並び替えの後に なまえ・きずな(仲間に 魔物が いるとき)、仲間と話すの後に 交流、ものがたりの前に クエスト
@@ -137,6 +137,17 @@ public static partial class GameMenu
                         if (cmd.key == "skill") yield return SkillScene(mi.v);
                         else if (cmd.key == "equip") yield return EquipScene(mi.v);
                         else yield return StatusScene(mi.v);
+                        break;
+                    }
+                case "tactic":
+                    {
+                        // TK menu.js: tacticScene(false)。上に 説明窓 72、下に 一覧(partyM 全員)
+                        UIKit.Destroy(st);
+                        var ts = UIKit.MenuStage("Tactic");
+                        var hw = UIKit.Win(ts, 0, 0, UIKit.SW, 72, "TacHelp");
+                        var lw = UIKit.Win(ts, 0, 72, UIKit.SW, UIKit.SH - 72, "TacList");
+                        yield return TacticScene.Run(PartyStore.Current, PartyStore.Current.Members, hw.rectTransform, lw.rectTransform, PartyStore.Commit);
+                        UIKit.Destroy(ts);
                         break;
                     }
                 case "form": yield return Formation(members); UIKit.Destroy(st); PartyStore.Commit(); try { PartyOrderChanged?.Invoke(); } catch (Exception e) { Debug.LogException(e); } break;

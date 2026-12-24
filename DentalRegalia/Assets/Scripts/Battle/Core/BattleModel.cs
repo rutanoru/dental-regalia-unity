@@ -89,6 +89,13 @@ namespace DentalRegalia.Battle
 
         public BattleParty(BattleData d) { D = d; }
 
+        /// <summary>S.tac(作戦。仲間の id → TAC の キー)。'man'(めいれいさせろ)は 持たない</summary>
+        public Dictionary<string, string> Tac = new Dictionary<string, string>();
+        /// <summary>battle.js 499 tacOf</summary>
+        public string TacOf(PartyMember m) => m != null && m.Id != null && Tac.TryGetValue(m.Id, out var k) && BattleTactics.Get(k) != null ? k : BattleTactics.Man;
+        /// <summary>battle.js 500 setTac</summary>
+        public void SetTac(string id, string k) { if (id == null) return; if (k == BattleTactics.Man || BattleTactics.Get(k) == null) Tac.Remove(id); else Tac[id] = k; }
+
         static readonly string[] SLOTS = { "w", "s", "h", "a" };   // state.js 8
 
         // state.js 21-35 newGame / mkMember

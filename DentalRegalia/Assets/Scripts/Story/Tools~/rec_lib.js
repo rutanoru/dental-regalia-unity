@@ -23,21 +23,77 @@ function installRecorder() {
   const R = window.__SREC = { ops: null, answers: [], ai: 0, depth: 0, choices: [] };
   // 仲間の 顔ぶれの 変化(S.party を 直接 書きかえる 場面:幼いころの 序章 など)。R.trackParty の ときだけ
   R.partyCheck = function () { if (!R.ops || !R.trackParty) return; try { const ids = S.party.slice(), j = ids.join(','); if (j !== R.lastParty) { R.lastParty = j; R.ops.push({ op: 'party', ids, lv: ids.map(id => S.mem[id] ? S.mem[id].lv : null) }); } } catch (e) { } };
-  const push = (o) => { R.partyCheck(); if (R.ops && R.depth === 0) { R.ops.push(o); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); } };
+  const push = (o) => { R.partyCheck(); if (R.ops && R.depth === 0 && R.sync) R.sync(); if (R.ops && R.depth === 0) { R.ops.push(o); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); } };
   const deep = (f) => function () { R.depth++; try { return f.apply(this, arguments); } finally { R.depth--; } };
+  // ---- 舞台の 人物(actor)。World が 同じ 人物を 立たせる ため ----
+  //   {op:'actor', a, spr, x, y, dir, rx, ry, near?:{fn,min,max,avoid}, how}   rx,ry = 主人公からの ずれ
+  //   {op:'move', a, d, ms}  1歩(a = 'hero' は 主人公)  {op:'face', a, dir}  {op:'exit', a}  {op:'emote', a, m}
+  R.act = null;   // run ごとに { n, list:[{id,e,op,dir,gone}], plDir }
+  R.lastNear = null;
+  R.idOf = (e) => e === PL ? 'hero' : (e && e.__aid && R.act && R.act.byE.get(e)) || null;
+  R.sync = function () {
+    if (!R.ops || R.depth !== 0 || !R.act) return;
+    const A = R.act;
+    if (PL && (PL.x !== A.plX || PL.y !== A.plY)) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); }
+    if (PL && !!PL.hidden !== A.plHid) { A.plHid = !!PL.hidden; R.ops.push({ op: 'heroHide', v: A.plHid }); }
+    if (PL && PL.dir !== A.plDir) { A.plDir = PL.dir; R.ops.push({ op: 'face', a: 'hero', dir: PL.dir }); }
+    for (const it of A.list) {
+      if (it.gone) continue;
+      const e = it.e;
+      if (e.gone || !EVS.includes(e)) { it.gone = true; R.ops.push({ op: 'exit', a: it.id }); continue; }
+      if (e.dir !== it.dir) { it.dir = e.dir; R.ops.push({ op: 'face', a: it.id, dir: e.dir }); }
+    }
+  };
+  {
+    const nf0 = nearFree;
+    nearFree = window.nearFree = function (minD, maxD, avoid) {
+      const r = nf0.apply(this, arguments);
+      R.lastNear = { x: r.x, y: r.y, min: minD, max: maxD, avoid: (avoid || []).map(a => R.idOf(a)).filter(Boolean) };
+      return r;
+    };
+    const a0 = actor;
+    actor = window.actor = function (spr, x, y, dir) {
+      const e = a0.apply(this, arguments);
+      if (R.ops && R.depth === 0 && R.act) {
+        R.sync();
+        const A = R.act; const id = 'a' + (++A.n); e.__aid = id; A.byE.set(e, id);
+        const st = String(new Error().stack || '');
+        const how = /runScript/.test(st) ? 'script' : /nearPass/.test(st) ? 'pass' : 'fixed';
+        const o = { op: 'actor', a: id, spr: null, x, y, dir: dir || 'down', rx: x - PL.x, ry: y - PL.y, how, m: CUR ? CUR.id : null };
+        if (R.lastNear && R.lastNear.x === x && R.lastNear.y === y) { o.near = { min: R.lastNear.min, max: R.lastNear.max, avoid: R.lastNear.avoid }; o.how = 'near'; }
+        R.lastNear = null;
+        R.ops.push(o); A.list.push({ id, e, op: o, dir: e.dir, gone: false });
+      }
+      return e;
+    };
+    const sm0 = startMove;
+    startMove = window.startMove = function (o, dir, dur) {
+      const id = R.ops && R.depth === 0 && R.act ? R.idOf(o) : null;
+      if (id) { R.sync(); }
+      const r = sm0.apply(this, arguments);
+      if (id) { R.ops.push({ op: 'move', a: id, d: dir, ms: dur || 260 }); const it = R.act.list.find(i => i.id === id); if (it) it.dir = o.dir; if (o === PL) { R.act.plDir = PL.dir; R.act.plX = PL.x; R.act.plY = PL.y; } }
+      return r;
+    };
+    const em0 = emote;
+    emote = window.emote = function (e, mark) {
+      const id = R.ops && R.depth === 0 && R.act ? R.idOf(e) : null;
+      if (id) { R.sync(); R.ops.push({ op: 'emote', a: id, m: mark }); }
+      R.depth++; try { return em0.apply(this, arguments); } finally { R.depth--; }
+    };
+  }
   // 速く: 待ち時間を 0 に
   const st0 = window.setTimeout.bind(window);
   window.setTimeout = (f, ms, ...a) => st0(f, 0, ...a);
   // 表示
   msgPage = window.msgPage = function (text, o) {
     o = o || {};
-    R.partyCheck();
+    R.partyCheck(); if (R.sync) R.sync();
     if (R.ops) { R.ops.push(o.dim ? { op: 'narr', t: String(text) } : { op: 'say', t: (o.name ? o.name : '') + String(text) }); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); }
     return Promise.resolve();
   };
   closeMsg = function () { };
   ask = window.ask = async function (text, choices, o) {
-    o = o || {};
+    o = o || {}; if (R.sync) R.sync();
     const pages = fmt(text).split('\f');
     for (let i = 0; i < pages.length - 1; i++) push({ op: 'say', t: pages[i] });
     const q = pages[pages.length - 1];
@@ -74,7 +130,7 @@ function installRecorder() {
   };
   // 場所
   const sm0 = setMap;
-  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; try { return sm0.apply(this, arguments); } finally { R.depth--; } };
+  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; try { return sm0.apply(this, arguments); } finally { R.depth--; if (R.act && PL) { R.act.plX = PL.x; R.act.plY = PL.y; R.act.plDir = PL.dir; } } };
   transfer = window.transfer = async function (id, x, y, dir) { setMap(id, x, y, dir); };
   // 状態の変化
   const wrapG = (name, mk) => { const f0 = window[name]; window[name] = function () { const o = mk.apply(this, arguments); push(o); R.depth++; try { return f0.apply(this, arguments); } finally { R.depth--; } }; try { eval(name + ' = window["' + name + '"]'); } catch (e) { } };
@@ -110,16 +166,24 @@ function installRecorder() {
     S = sp;
   };
   R.unwrapState = function () { if (S && S.__rec) S = JSON.parse(JSON.stringify(S)); };
-  R.snap = function () { return JSON.stringify(S); };
-  R.restore = function (j) { S = JSON.parse(j); };
+  // 状態と 場所(選択の 枝を たどり直す ときに 地図と 主人公の 位置も 戻す。人物の 記録の 地図・位置が 前の 枝の 終わりに ならないよう)
+  R.snap = function () { return JSON.stringify({ S, at: CUR && PL ? { id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir } : null }); };
+  R.restore = function (j, stateOnly) {
+    const o = JSON.parse(j); S = o.S; if (stateOnly) return;
+    if (o.at && (CUR.id !== o.at.id || PL.x !== o.at.x || PL.y !== o.at.y)) { const ops = R.ops; R.ops = null; try { setMap(o.at.id, o.at.x, o.at.y, o.at.dir); } finally { R.ops = ops; } }
+    if (o.at && PL) { PL.dir = o.at.dir; PL.hidden = false; }
+  };
   // 1回の 実行(answers の通りに選ぶ)
   R.run = async function (code, answers, menu) {
     R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = []; R.depth = 0;
+    R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden) }; R.lastNear = null;
     R.wrapState();
     try { R.lastParty = S.party.join(','); } catch (e) { }
     let err = null;
     try { await (0, eval)('(async()=>{' + code + '})()'); } catch (e) { err = String(e && e.stack || e); }
-    R.partyCheck();
+    R.partyCheck(); R.sync();
+    for (const it of R.act.list) { it.op.spr = JSON.parse(JSON.stringify(it.e.spr || null)); if (it.e.alpha != null) it.op.alpha = it.e.alpha; }
+    R.act = null;
     const ops = R.ops; R.ops = null;
     R.unwrapState();
     return { ops, err };
@@ -173,7 +237,7 @@ async function record(p, code, opts) {
   if (opts.before) await p.evaluate(opts.before);
   const fin = await p.evaluate(([c, m]) => __SREC.run(c, [], m), [code, opts.menu || null]);
   if (fin.err) throw new Error(fin.err);
-  if (opts.keep === false) await p.evaluate((j) => __SREC.restore(j), snap);
+  if (opts.keep === false) await p.evaluate((j) => __SREC.restore(j, true), snap);
   return { ops: tree, runs: runs.length };
 }
 

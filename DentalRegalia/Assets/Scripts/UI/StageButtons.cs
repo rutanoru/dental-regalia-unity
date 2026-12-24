@@ -1,3 +1,4 @@
+using DentalRegalia.Story;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -45,7 +46,7 @@ public class StageButtons : MonoBehaviour
         string sc = UIRoot.Instance.CurrentScene;
         bool inGame = sc == GameFlow.WorldScene;
         bool back = UIModal.MenuOpen && !ChoiceService.IsOpen && !DialogueService.IsOpen;
-        bool menu = inGame && !UIModal.AnyOpen && !GameFlow.IsTransitioning && ScreenFader.Alpha < 0.05f;
+        bool menu = inGame && !StoryDirector.IsBusy && !UIModal.AnyOpen && !GameFlow.IsTransitioning && ScreenFader.Alpha < 0.05f;
         if (m_back.activeSelf != back) m_back.SetActive(back);
         if (m_menu.activeSelf != menu) m_menu.SetActive(menu);
     }

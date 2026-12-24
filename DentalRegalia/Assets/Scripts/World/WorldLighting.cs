@@ -537,7 +537,11 @@ namespace DentalRegalia.World
             var em = ps.emission;
             var sh = ps.shape;
             sh.shapeType = ParticleSystemShapeType.Box;
-            sh.scale = new Vector3(26f, 6f, 20f);
+            // 霧の大きな板(半径 4 マス)は、床に刺さると下の端が一直線に切れて見える。床に届かない高さの薄い層にだけ出し、
+            // 高くなった分(カメラの見下ろし 40 度)だけ手前へ寄せて、画面の中央を通るようにする
+            bool high = part == Part.Fog;
+            sh.scale = high ? new Vector3(28f, 0.8f, 20f) : new Vector3(26f, 6f, 20f);
+            sh.position = high ? new Vector3(0f, 1.6f, -4.5f) : Vector3.zero;
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             var col = ps.colorOverLifetime; col.enabled = true;
             var noise = ps.noise; noise.enabled = false;

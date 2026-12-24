@@ -210,6 +210,20 @@ namespace DentalRegalia.World
             if (!fromBattle) yield return EnterRoutine();
         }
 
+        /// <summary>
+        /// ボスに勝ったことを記録する。boss&lt;n&gt; の旗は地方の番号(ゼロ=boss10 は地方 9)。
+        /// 魔王(boss8)と蝕神(boss9)は続けて戦う 1 つの戦い: TK finalBoss() と同じく、2 戦目に勝って初めて倒したことにする。
+        /// 1 戦目だけで記録すると、2 戦目に負けて戻った時に魔王がいなくなり、物語が進まなくなる。
+        /// </summary>
+        public static void RecordBossWin(SaveData st, int n, string troop)
+        {
+            if (n == 8) return;
+            void Add(string k) { if (!st.beatenBosses.Contains(k)) st.beatenBosses.Add(k); }
+            if (n == 9) { Add("8"); Add("9"); st.SetFlag("boss8"); return; }
+            Add(n >= 0 ? n.ToString() : troop);
+            if (n >= 0) st.SetFlag("boss" + (n == 10 ? 9 : n));
+        }
+
         /// <summary>戦闘から戻った: ボスに勝ったなら撃破を記録して Story へ。</summary>
         IEnumerator AfterBattle()
         {
@@ -221,10 +235,7 @@ namespace DentalRegalia.World
             s_bossBattle = null;
             if (outcome != BattleOutcome.Win || !boss) yield break;
             var st = GameFlow.State;
-            string key = n >= 0 ? n.ToString() : troop;
-            if (!st.beatenBosses.Contains(key)) st.beatenBosses.Add(key);
-            // boss<n> の旗は地方の番号(ゼロ=boss10 は地方 9)。boss9(蝕神カリオストロ)は boss8 の 2 戦目なので旗を立てない
-            if (n >= 0 && n != 9) st.SetFlag("boss" + (n == 10 ? 9 : n));
+            RecordBossWin(st, n, troop);
             RefreshEvents();
             m_busy++;
             try { WorldBridge.OnBossBeaten(troop); } catch (Exception ex) { Debug.LogException(ex); }

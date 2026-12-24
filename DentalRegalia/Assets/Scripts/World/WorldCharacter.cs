@@ -15,6 +15,9 @@ namespace DentalRegalia.World
         public Vector2Int OccupiedCell => Cell;
 
         Texture2D m_sheet;
+        /// <summary>歩行シートが 読めたか(無ければ 代用の 人形)。</summary>
+        public bool HasSheet => m_sheet != null;
+        public bool Visible => m_visible;
         int m_cols = 3, m_rows = 4;
         Transform m_board;
         Renderer m_renderer;

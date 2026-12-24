@@ -3240,6 +3240,82 @@
    "usedIn": [
     "story"
    ]
+  },
+  "mon_jelly": {
+   "file": "chars/mon_jelly",
+   "fw": 56,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "mon",
+    "fam": "jelly",
+    "pal": 0,
+    "scale": 4
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "vx_kneel": {
+   "file": "chars/vx_kneel",
+   "fw": 64,
+   "fh": 57,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "vx",
+    "helm": false,
+    "mist": false,
+    "kneel": true
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "npc2": {
+   "file": "chars/npc2",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "npc2"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "vx_helm": {
+   "file": "chars/vx_helm",
+   "fw": 64,
+   "fh": 67,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "vx",
+    "helm": true,
+    "mist": false
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "ura_king": {
+   "file": "chars/ura_king",
+   "fw": 48,
+   "fh": 63,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "ura",
+    "kind": "king",
+    "ghost": 2
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

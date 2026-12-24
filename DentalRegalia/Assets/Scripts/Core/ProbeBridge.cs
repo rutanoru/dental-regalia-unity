@@ -51,6 +51,7 @@ public class ProbeBridge : MonoBehaviour
             case "render": UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = Mathf.Max(1, I(a, 1, 1)); return "render";
             case "join": for (int i = 2; i < a.Length; i++) DentalRegalia.Story.StoryState.Join(a[i], I(a, 1, 1)); return "join x" + PartyStore.Current.Members.Count;
             case "gear": return GameMenu.ProbeGear(I(a, 1, 0));
+            case "boost": foreach (var m in PartyStore.Current.Members) foreach (var k in new[] { "atk", "def", "int", "spd" }) m.Seed[k] = I(a, 1, 0); PartyStore.HealAll(); PartyStore.Commit(); return "boost";
             case "party": { var t = ""; foreach (var m in PartyStore.Current.Members) t += m.Id + ":" + m.Lv + ":" + m.Hp + " "; return "party " + t + "G" + PartyStore.Current.Gold; }
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));

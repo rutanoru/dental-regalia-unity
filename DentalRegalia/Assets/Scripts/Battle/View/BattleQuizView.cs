@@ -40,7 +40,9 @@ namespace DentalRegalia.Battle
         public static BattleQuizView Create(Transform parent)
         {
             var go = new GameObject("BattleQuiz");
-            if (parent != null) go.transform.SetParent(parent, false);
+            // 別の Canvas(UIRoot の層)の中に入れると、入れ子の Canvas は画面の大きさを受け取れず 100×100 に潰れる。
+            // その時は独立した最上位の Canvas として作る(学院の問題演習・叡智の塔の書見台)。
+            if (parent != null && parent.GetComponentInParent<Canvas>(true) == null) go.transform.SetParent(parent, false);
             var v = go.AddComponent<BattleQuizView>();
             v.Build();
             return v;

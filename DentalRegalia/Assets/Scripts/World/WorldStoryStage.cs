@@ -1,66 +1,83 @@
 using System.Collections;
 using System.Collections.Generic;
 using DentalRegalia.Story;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace DentalRegalia.World
 {
     /// <summary>
-    /// 物語の台本(Story)には人物を立たせる命令が無いので、TK で actor() が立つ場面の姿を World が出す。
-    /// StoryRunner.Stage を包み、決まった台詞が出る直前に人物を置く・歩かせる・消す。
-    /// 今あるのは序章の学院前(main.js:272-285 prologue: 兵士・国王・宰相ヴェルム・兵 2 人)。
-    /// 位置は towndef.js の anchors(pro_sol / pro_king / pro_verum / pro_g1 / pro_g2)。
+    /// 物語の場面で人物を舞台に立たせる(TK main.js:12-23 の actor / walk / exitActor / emote / faceTo / nearFree)。
+    /// StoryRunner.Stage を包み、台本の操作 actor / move / face / exit / emote / heroAt / heroHide を実行する
+    /// (story_events.json の人物の命令は、TK を Playwright で動かして記録したもの。Story/Tools~/rec_lib.js)。
+    /// 置き方(how):
+    ///   near   … TK nearFree(minD, maxD, avoid)。主人公から歩数 minD..maxD の通れる空きマス(仲間の居るマスと avoid を除く)。近い順、同じなら上から
+    ///   script … TK runScript の freeNear(nakama.js:4786)。記録した位置(主人公からのずれ)から、扉・出口・主人公・人の居ないマスを近い順に
+    ///   rel    … 先に立った人物からのずれ(npc2.js:144 マーシャを囲む魔物)
+    ///   fixed / pass … TK の決まった位置(towndef の anchors・町の着く所・ボスの位置)。そこが塞がっていれば freeNear で近くへ
+    /// 置いた人物は exit・台本の終わり・場所移り・戦闘で消える。
     /// </summary>
-    public sealed class WorldStoryStage : IStoryStage
+    public sealed class WorldStoryStage : IStoryStage, IStoryActorStage
     {
-        public readonly IStoryStage Inner;
+        /// <summary>包んでいる舞台(試験では差しかえる)。</summary>
+        public IStoryStage Inner { get; set; }
         readonly WorldManager m_world;
         readonly Dictionary<string, WorldCharacter> m_actors = new Dictionary<string, WorldCharacter>();
+        readonly Dictionary<string, string> m_sheets = new Dictionary<string, string>();
+        bool m_folHidden, m_heroHidden;
+        WorldMark m_heroMark;
+
+        /// <summary>試験用: 人物を置いた記録(台本 id, key, シート, x, y, 主人公の x, y, 置き方)。</summary>
+        public static readonly List<string> PlaceLog = new List<string>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { PlaceLog.Clear(); ForceInstant = false; }
 
         public WorldStoryStage(IStoryStage inner, WorldManager world) { Inner = inner; m_world = world; }
 
         /// <summary>今 StoryRunner.Stage に入っている World の舞台(World シーンの外では null)。</summary>
         public static WorldStoryStage Active => StoryRunner.Stage as WorldStoryStage;
 
-        // ---------------- Story から人物を置く口 ----------------
-        // 使い方(Story 側): var st = WorldStoryStage.Active; if (st != null) { st.PlaceActor("king", "chars/king", 9, 19, "right"); yield return st.WalkActor("king", new[]{"right"}, 0.3f); }
-        // 置いた人物は 台本の終わり・場所移り・戦闘で自動で消える。key は台本の中で一意な名前。
+        /// <summary>待たずに進める(試験の同期実行・エディタの非再生)。</summary>
+        static bool Instant => ForceInstant || StoryRunner.RunSync || !Application.isPlaying;
+        /// <summary>試験用: 歩く・しるしの 待ちを 飛ばす(早送り)。</summary>
+        public static bool ForceInstant;
 
-        /// <summary>人物を置く(同じ key があれば置き直す)。sheet は "chars/king" のような TK のシート名。無ければ代用の人形。dir = up/down/left/right。</summary>
+        // ---------------- 外から人物を置く口 ----------------
+
+        /// <summary>人物を置く(同じ key があれば置き直す)。sheet は "chars/king" のような TK のシート名。</summary>
         public bool PlaceActor(string key, string sheet, int x, int y, string dir = "down")
             => Spawn(key, sheet, x, y, DirUtil.Parse(dir)) != null;
 
         /// <summary>人物を順に歩かせる(通行判定はしない。TK の walk と同じ)。stepSec は 1 歩の秒。</summary>
-        public IEnumerator WalkActor(string key, string[] dirs, float stepSec = 0.2f)
+        public IEnumerator WalkActor(string key, string[] dirs, float stepSec = 0.26f)
         {
             if (dirs == null || !m_actors.TryGetValue(key, out var c) || c == null) yield break;
-            foreach (var d in dirs) { if (c == null) yield break; c.StepTo(DirUtil.Parse(d), stepSec); yield return WalkWait(c); }
+            foreach (var d in dirs) { if (c == null) yield break; yield return Step(c, DirUtil.Parse(d), stepSec); }
         }
 
         /// <summary>人物の向き。dir に "player" を渡すと主人公の方を向く。</summary>
         public void FaceActor(string key, string dir)
         {
             if (!m_actors.TryGetValue(key, out var c) || c == null) return;
-            if (dir == "player" && m_world != null && m_world.player != null) c.Face(FaceTo(c.Cell, m_world.player.Cell));
+            if (dir == "player" && Player != null) c.Face(FaceTo(c.Cell, Player.Cell));
             else c.Face(DirUtil.Parse(dir));
         }
 
-        /// <summary>主人公の向き。</summary>
-        public void FacePlayer(string dir) { if (m_world != null && m_world.player != null) m_world.player.Character.Face(DirUtil.Parse(dir)); }
-
-        /// <summary>人物を消す(TK の exitActor)。</summary>
+        public void FacePlayer(string dir) { if (Player != null) Player.Face(DirUtil.Parse(dir)); }
         public void RemoveActor(string key) => Remove(key);
-
-        /// <summary>置いてある人物か。</summary>
         public bool HasActor(string key) => m_actors.TryGetValue(key, out var c) && c != null;
-
-        public IEnumerator Say(string[] pages)
+        /// <summary>今立っている人物(key → マス)。</summary>
+        public Dictionary<string, Vector2Int> ActorCells()
         {
-            string first = pages != null && pages.Length > 0 ? pages[0] ?? "" : "";
-            yield return Cue(first);
-            yield return Inner.Say(pages);
+            var d = new Dictionary<string, Vector2Int>();
+            foreach (var kv in m_actors) if (kv.Value != null) d[kv.Key] = kv.Value.Cell;
+            return d;
         }
+        public string SheetOf(string key) => m_sheets.TryGetValue(key, out var s) ? s : null;
+        public int ActorCount { get { int n = 0; foreach (var a in m_actors.Values) if (a != null) n++; return n; } }
 
+        // ---------------- IStoryStage ----------------
+        public IEnumerator Say(string[] pages) => Inner.Say(pages);
         public IEnumerator Narrate(string text) => Inner.Narrate(text);
         public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Inner.Ask(question, options, cancelIndex, r);
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
@@ -68,48 +85,177 @@ namespace DentalRegalia.World
         public IEnumerator Battle(EncounterRequest req, bool[] r) { ClearActors(); return Inner.Battle(req, r); }
         public void Save() => Inner.Save();
 
-        /// <summary>台本が終わった/中断したときに残った人物を消す。</summary>
+        /// <summary>台本が終わった/中断した/場所が移ったときに残った人物を消し、主人公と仲間を元に戻す。</summary>
         public void ClearActors()
         {
-            foreach (var a in m_actors.Values) if (a != null) Object.Destroy(a.gameObject);
-            m_actors.Clear();
+            foreach (var a in m_actors.Values) if (a != null) Kill(a.gameObject);
+            m_actors.Clear(); m_sheets.Clear();
+            if (m_heroMark != null) m_heroMark.Set(null, m_world != null ? m_world.builder : null);
+            if (m_heroHidden && Player != null) Player.SetVisible(true);
+            m_heroHidden = false;
+            if (m_folHidden && Followers != null) Followers.SetVisible(true);
+            m_folHidden = false;
         }
 
-        IEnumerator Cue(string line)
+        // ---------------- 台本の人物の命令 ----------------
+
+        WorldCharacter Player => m_world != null && m_world.player != null ? m_world.player.Character : null;
+        WorldFollowers Followers => m_world != null ? m_world.followers : null;
+
+        public IEnumerator Act(JToken o)
         {
             var w = m_world;
-            if (w == null || w.Current == null || w.Current.id != "T0") yield break;
-            if (line.StartsWith("兵士「た、大変です!"))
+            if (w == null || w.Current == null || Player == null) yield break;
+            string op = (string)o["op"], a = (string)o["a"];
+            switch (op)
             {
-                // const sol = actor('guard', pro_sol=(13,25), 'up'); walk up×4 (200ms); faceTo(sol, PL); PL.dir='right'
-                var sol = Spawn("sol", "chars/guard", 13, 25, Dir.Up);
-                if (sol != null)
-                    for (int i = 0; i < 4; i++) { sol.StepTo(Dir.Up, 0.2f); yield return WalkWait(sol); }
-                if (sol != null) sol.Face(FaceTo(sol.Cell, w.player.Cell));
-                w.player.Character.Face(Dir.Right);
+                case "actor":
+                    {
+                        string how = (string)o["how"] ?? "fixed";
+                        // runScript(nakama.js:4795)は 始めに FOL = [](仲間は 消え、台本の 人物として 立つ)
+                        if (how == "script" && !m_folHidden && Followers != null) { Followers.SetVisible(false); m_folHidden = true; }
+                        var p = Position(o, how);
+                        string sheet = (string)o["sheet"];
+                        var ch = Spawn(a, sheet, p.x, p.y, DirUtil.Parse((string)o["dir"] ?? "down"));
+                        // o["alpha"](nakama.js:3029 ガイウスの影 0.7)は 半透明の 材質が 無いので 不透明のまま
+                        var h = Player.Cell;
+                        bool tileOk = w.Current.IsPassable(p.x, p.y), onHero = p == h, tex = ch != null && ch.HasSheet;
+                        int overlap = 0; foreach (var kv in m_actors) if (kv.Key != a && kv.Value != null && kv.Value.Cell == p) overlap++;
+                        PlaceLog.Add($"{StoryRunner.CurrentScript}\t{a}\t{sheet}\t{p.x}\t{p.y}\t{h.x}\t{h.y}\t{how}\t{(int)o["x"]}\t{(int)o["y"]}\t{(int)o["x"] - (int)o["rx"]}\t{(int)o["y"] - (int)o["ry"]}\t{w.Current.id}\t{(string)o["m"]}\t{(tileOk ? 1 : 0)}{(onHero ? 1 : 0)}{overlap}{(tex ? 1 : 0)}");
+                        break;
+                    }
+                case "move":
+                    {
+                        var d = DirUtil.Parse((string)o["d"]);
+                        float sec = (o["ms"] != null ? (float)o["ms"] : 260f) / 1000f;
+                        if (a == "hero") yield return StepHero(d, sec);
+                        else if (m_actors.TryGetValue(a, out var c) && c != null) yield return Step(c, d, sec);
+                        break;
+                    }
+                case "face":
+                    {
+                        var d = DirUtil.Parse((string)o["dir"]);
+                        if (a == "hero") Player.Face(d);
+                        else if (m_actors.TryGetValue(a, out var c) && c != null) c.Face(d);
+                        break;
+                    }
+                case "exit": Remove(a); break;
+                case "emote":
+                    {
+                        // TK emote: e.mark = mark; se('cursor'); wait(650); e.mark = null
+                        WorldMark mk = null;
+                        if (a == "hero") { if (m_heroMark == null) m_heroMark = Player.gameObject.AddComponent<WorldMark>(); mk = m_heroMark; }
+                        else if (m_actors.TryGetValue(a, out var c) && c != null) mk = c.GetComponent<WorldMark>() ?? c.gameObject.AddComponent<WorldMark>();
+                        if (mk == null) break;
+                        string m = (string)o["m"];
+                        mk.Set(m, w.builder);
+                        StoryAudio.Se("cursor");
+                        if (!Instant) { float t = 0; while (t < 0.65f) { t += Time.deltaTime; yield return null; } }
+                        if (mk != null) mk.Set(null, w.builder);
+                        break;
+                    }
+                case "heroAt":
+                    {
+                        // TK が PL.x / PL.y を直に書きかえる場面(kinri_story.js sceneStone など)
+                        int x = (int)o["x"], y = (int)o["y"];
+                        if (w.Current.InBounds(x, y)) { Player.Place(x, y, Player.Facing); GatherFollowers(); }
+                        break;
+                    }
+                case "heroHide":
+                    {
+                        bool v = (bool)o["v"];
+                        Player.SetVisible(!v); m_heroHidden = v;
+                        break;
+                    }
             }
-            else if (line.StartsWith("国王と宰相が、兵を引きつれて"))
+        }
+
+        void GatherFollowers()
+        {
+            // TK gatherFollowers(scene_map.js:44): 仲間は 全員 主人公の マスへ
+            var f = Followers; if (f == null) return;
+            foreach (var m in f.Members) if (m != null) m.Place(Player.Cell.x, Player.Cell.y, Player.Facing);
+        }
+
+        // ---------------- 位置の決め方(TK と同じ) ----------------
+
+        Vector2Int Position(JToken o, string how)
+        {
+            var w = m_world; var h = Player.Cell;
+            int x = (int)o["x"], y = (int)o["y"], rx = (int)o["rx"], ry = (int)o["ry"];
+            if (how == "near" && o["near"] is JObject nr)
             {
-                // fadeOut; exitActor(sol); king(9,19) verum(9,20) g1(8,19) g2(8,20) right; mira/PL left
-                Remove("sol");
-                Spawn("king", "chars/king", 9, 19, Dir.Right);
-                Spawn("verum", "chars/verum", 9, 20, Dir.Right);
-                Spawn("g1", "chars/guard", 8, 19, Dir.Right);
-                Spawn("g2", "chars/guard", 8, 20, Dir.Right);
-                w.player.Character.Face(Dir.Left);
+                var avoid = new List<Vector2Int>();
+                if (nr["avoid"] is JArray av) foreach (var k in av) if (m_actors.TryGetValue((string)k, out var c) && c != null) avoid.Add(c.Cell);
+                return NearFree((int)nr["min"], (int)nr["max"], avoid);
             }
-            else if (line.StartsWith("宰相ヴェルム「") && line.Contains("その手袋") && m_actors.TryGetValue("verum", out var v) && v != null)
+            if (how == "script") return FreeNear(h.x + rx, h.y + ry);
+            if (o["rel"] is JObject rel && m_actors.TryGetValue((string)rel["a"], out var b) && b != null)
             {
-                // await walk(verum, ['right'], 300)
-                v.StepTo(Dir.Right, 0.3f);
-                yield return WalkWait(v);
+                var t = new Vector2Int(b.Cell.x + (int)rel["dx"], b.Cell.y + (int)rel["dy"]);
+                return Free(t.x, t.y) ? t : FreeNear(t.x, t.y);
             }
-            else if (line.StartsWith("学院長ミラ「聖冠は、世界の封印を"))
+            // 決まった位置: TK の座標。主人公が TK と違う所に居て そこが塞がっていれば、主人公からの ずれ → 近くの空き
+            if (Free(x, y)) return new Vector2Int(x, y);
+            if (Free(h.x + rx, h.y + ry)) return new Vector2Int(h.x + rx, h.y + ry);
+            return FreeNear(x, y);
+        }
+
+        /// <summary>TK passable(scene_map.js:23): 通れるタイルで、塞ぐ人(出来事・舞台の人物)が居ない。</summary>
+        bool Passable(int x, int y)
+        {
+            var w = m_world;
+            if (!w.Current.IsPassable(x, y)) return false;
+            foreach (var n in w.Npcs) if (n != null && n.Active && n.Blocks && n.Cell.x == x && n.Cell.y == y) return false;
+            foreach (var c in m_actors.Values) if (c != null && c.Cell.x == x && c.Cell.y == y) return false;
+            return true;
+        }
+
+        bool Free(int x, int y) => Passable(x, y) && Player.Cell != new Vector2Int(x, y);
+
+        /// <summary>TK nearFree(main.js:22)。</summary>
+        public Vector2Int NearFree(int minD, int maxD, List<Vector2Int> avoid)
+        {
+            var h = Player.Cell; var fol = new List<Vector2Int>();
+            if (Followers != null && !m_folHidden) foreach (var m in Followers.Members) if (m != null) fol.Add(m.Cell);
+            Vector2Int best = default; int bd = int.MaxValue, by = int.MaxValue; bool found = false;
+            for (int y = h.y - maxD; y <= h.y + maxD; y++)
+                for (int x = h.x - maxD; x <= h.x + maxD; x++)
+                {
+                    int d = Mathf.Abs(x - h.x) + Mathf.Abs(y - h.y);
+                    if (d < minD || d > maxD) continue;
+                    if (!Passable(x, y)) continue;
+                    var c = new Vector2Int(x, y);
+                    if (fol.Contains(c)) continue;
+                    if (avoid != null && avoid.Contains(c)) continue;
+                    // c.sort((a, b) => a.d - b.d || a.y - b.y)(安定な並べ替え: 同じ d・y なら 先に 見つけた 左の方)
+                    if (d < bd || (d == bd && y < by)) { best = c; bd = d; by = y; found = true; }
+                }
+            return found ? best : new Vector2Int(h.x, h.y - 1);
+        }
+
+        /// <summary>TK runScript の freeNear(nakama.js:4786): 扉・出口・主人公・人の居ないマス。近い順(マンハッタン距離 6 まで)。</summary>
+        public Vector2Int FreeNear(int x, int y)
+        {
+            bool Ok(int a, int b)
             {
-                // fadeOut; exitActor(king/verum/g1/g2); PL.dir='up'
-                ClearActors();
-                w.player.Character.Face(Dir.Up);
+                if (!Passable(a, b)) return false;
+                var tn = m_world.Current.TileName(a, b);
+                if (tn == "DOOR" || tn == "TEXIT") return false;
+                if (Player.Cell.x == a && Player.Cell.y == b) return false;
+                // TK の EVS に 居る 物だけ(Unity の 移り口の 出来事は TK では タイル・町の 枠なので 数えない)
+                foreach (var n in m_world.Npcs) if (n != null && n.Active && !(n.Data != null && n.Data.IsTransfer && !n.Blocks) && n.Cell.x == a && n.Cell.y == b) return false;
+                return true;
             }
+            if (Ok(x, y)) return new Vector2Int(x, y);
+            for (int d = 1; d <= 6; d++)
+                for (int dy = -d; dy <= d; dy++)
+                    for (int dx = -d; dx <= d; dx++)
+                    {
+                        if (Mathf.Abs(dx) + Mathf.Abs(dy) != d) continue;
+                        if (Ok(x + dx, y + dy)) return new Vector2Int(x + dx, y + dy);
+                    }
+            return new Vector2Int(x, y);
         }
 
         static Dir FaceTo(Vector2Int from, Vector2Int to)
@@ -119,10 +265,25 @@ namespace DentalRegalia.World
             return dy < 0 ? Dir.Up : Dir.Down;
         }
 
-        static IEnumerator WalkWait(WorldCharacter c)
+        IEnumerator Step(WorldCharacter c, Dir d, float sec)
         {
+            var dv = DirUtil.Delta(d);
+            if (Instant) { c.Place(c.Cell.x + dv.x, c.Cell.y + dv.y, d); yield break; }
+            c.StepTo(d, sec);
             float t = 0f;
             while (c != null && c.IsMoving && t < 2f) { c.Tick(Time.deltaTime, out _); t += Time.deltaTime; yield return null; }
+            // TK walk: wait(ms + 10)
+            float rest = 0.01f; while (rest > 0) { rest -= Time.deltaTime; yield return null; }
+        }
+
+        IEnumerator StepHero(Dir d, float sec)
+        {
+            var p = Player; var from = p.Cell; var dv = DirUtil.Delta(d);
+            if (Instant) { p.Place(from.x + dv.x, from.y + dv.y, d); GatherFollowers(); yield break; }
+            p.StepTo(d, sec);
+            if (Followers != null && !m_folHidden) Followers.Follow(from, sec);
+            float t = 0f;
+            while (p != null && p.IsMoving && t < 2f) { p.Tick(Time.deltaTime, out _); t += Time.deltaTime; yield return null; }
         }
 
         WorldCharacter Spawn(string key, string sheet, int x, int y, Dir dir)
@@ -130,21 +291,30 @@ namespace DentalRegalia.World
             Remove(key);
             var w = m_world;
             if (w == null || w.builder == null || w.builder.Root == null) return null;
-            var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, sheet);
-            if (tex == null && sheet == "chars/verum") tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/sage");   // 宰相の絵が書き出されるまでの代わり
+            var tex = string.IsNullOrEmpty(sheet) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, sheet);
+            if (tex == null) Debug.LogWarning("[World] 舞台の人物の歩行シートが無い: " + sheet);
             var go = new GameObject("Actor_" + key);
             go.transform.SetParent(w.builder.Root, false);
             var ch = go.AddComponent<WorldCharacter>();
             ch.Setup(w.builder, tex, w.Current.ts, w.builder.standTilt, new Color(0.7f, 0.6f, 0.4f));
+            ch.SetFootShadow(sheet != null && sheet.StartsWith("chars/party_") ? 15f : 14f, w.builder, w.Current.ts);
             ch.Place(x, y, dir);
-            m_actors[key] = ch;
+            m_actors[key] = ch; m_sheets[key] = sheet;
             return ch;
         }
 
         void Remove(string key)
         {
-            if (m_actors.TryGetValue(key, out var a) && a != null) Object.Destroy(a.gameObject);
-            m_actors.Remove(key);
+            if (key == null) return;
+            if (m_actors.TryGetValue(key, out var a) && a != null) Kill(a.gameObject);
+            m_actors.Remove(key); m_sheets.Remove(key);
+        }
+
+        static void Kill(GameObject go)
+        {
+            // 消した ものが その場で 数えられないよう 名前と 表示を 先に 外す(Destroy は フレームの 終わり)
+            go.SetActive(false);
+            if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go);
         }
     }
 }

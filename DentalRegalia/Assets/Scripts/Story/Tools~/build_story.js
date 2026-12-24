@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const TK = '/home/user/work/dr_tk';
-const OUT = '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Story/story_events.json';
+const OUT = process.env.OUT || '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Story/story_events.json';
 const main = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_main.json'), 'utf8'));
 const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_extra.json'), 'utf8'));
 const info = extra.info;
@@ -107,10 +107,18 @@ function holy(ops) {
 
 // sidestory.js:830 epilogue「それぞれの その後」:記録は サイドストーリーが 何も ない 時の 中身なので、TK と 同じく 状態で 決まる 一つの 手順に 置きかえる
 function epi(ops) {
-  const a = ops.findIndex(o => o.op === 'narr' && o.t === '―― それぞれの その後 ――');
-  const b = ops.findIndex((o, i) => i > a && o.op === 'narr' && /^ひとつの 旅が 終わった。/.test(o.t));
-  if (a < 1 || b < 0 || ops[a - 1].op !== 'pic' || ops[b + 1].op !== 'pic') throw new Error('epilogue の 場所が 見つからない');
-  return ops.slice(0, a - 1).concat([{ op: 'sideEpilogue', src: 'sidestory.js:830' }], ops.slice(b + 2));
+  let n = 0;
+  const walk = (L) => {
+    const a = L.findIndex(o => o && o.op === 'narr' && o.t === '―― それぞれの その後 ――');
+    if (a >= 0) {
+      const b = L.findIndex((o, i) => i > a && o.op === 'narr' && /^ひとつの 旅が 終わった。/.test(o.t));
+      if (a < 1 || b < 0 || L[a - 1].op !== 'pic' || L[b + 1].op !== 'pic') throw new Error('epilogue の 形が ちがう');
+      L.splice(a - 1, b - a + 3, { op: 'sideEpilogue', src: 'sidestory.js:830' }); n++;
+    }
+    for (const o of L) if (o && typeof o === 'object') for (const k in o) if (Array.isArray(o[k])) { if (o[k].length && Array.isArray(o[k][0])) o[k].forEach(walk); else walk(o[k]); }
+  };
+  walk(ops); if (!n) throw new Error('epilogue が 見つからない'); if (process.env.DBG) console.log('epi', n);
+  return ops;
 }
 const S = {};
 const add = (id, ops, meta) => { S[id] = Object.assign({ id }, meta || {}, { ops }); };
@@ -269,6 +277,38 @@ const out = {
   triggers: TR, blocks, gates, exits,
   scripts: S
 };
+// ---- 舞台の 人物(rec_lib.js が 記録した actor/move/face/exit/emote)。World が 同じ 姿を 立たせる ----
+//   sheet: Resources/TK/chars の 名前(TK の spr と 同じ 絵)。how: near(nearFree)/script(runScript の freeNear)/fixed/pass
+//   fixed で、すぐ そばに 先に 立った near・script の 人物が いれば rel:{a,dx,dy}(その人物からの ずれ。npc2.js:144 の 魔物など)
+{
+  const CH = JSON.parse(fs.readFileSync(process.env.CHARS_INDEX || '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/TK/chars/index.json', 'utf8')).chars;
+  const same = (a, b) => JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
+  const sheetOf = (spr) => {
+    if (!spr) return null;
+    if (spr.type === 'person' && CH[spr.kind]) return 'chars/' + spr.kind;
+    if (spr.type === 'char' && CH['party_' + spr.id]) return 'chars/party_' + spr.id;
+    for (const [k, v] of Object.entries(CH)) { const s = Object.assign({}, v.src || {}); delete s.openT; if (same(s, spr)) return 'chars/' + k; }
+    return null;
+  };
+  const missing = new Set(); let nAct = 0;
+  const prep = (ops, alive) => {
+    for (const o of ops) {
+      if (!o || typeof o !== 'object') continue;
+      if (o.op === 'actor') {
+        nAct++; o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(o.spr));
+        if (o.how !== 'near' && o.how !== 'script') {
+          for (const b of alive.values()) if ((b.how === 'near' || b.how === 'script') && Math.max(Math.abs(b.x - o.x), Math.abs(b.y - o.y)) <= 1) { o.rel = { a: b.a, dx: o.x - b.x, dy: o.y - b.y }; break; }
+        }
+        alive.set(o.a, o);
+      } else if (o.op === 'exit') alive.delete(o.a);
+      else if (o.op === 'choice' && o.branches) o.branches.forEach(br => prep(br, new Map(alive)));
+      else for (const k of ['ops', 'first', 'repeat']) if (Array.isArray(o[k])) { if (o[k].length && Array.isArray(o[k][0])) o[k].forEach(br => prep(br, new Map(alive))); else prep(o[k], new Map(alive)); }
+    }
+  };
+  for (const sc of Object.values(S)) if (sc && Array.isArray(sc.ops)) prep(sc.ops, new Map());
+  console.log('actors', nAct, 'missing sheets', missing.size, [...missing].join(' '));
+  if (missing.size) throw new Error('歩行シートが 足りない: ' + [...missing].join(' '));
+}
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
 console.log('scripts', Object.keys(S).length, 'triggers', TR.length, 'bytes', fs.statSync(OUT).size);

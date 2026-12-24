@@ -69,6 +69,7 @@ public class BattleHudBinder : MonoBehaviour
         var list = new List<HudMember>();
         foreach (var m in v.Party.BattleM()) list.Add(MemberData(m));
         Hud.SetParty(list);
+        RefreshTacBadges();
         Hud.ClearLog();
     }
 
@@ -112,22 +113,42 @@ public class BattleHudBinder : MonoBehaviour
         Hud.ChoosePartyCommand(c =>
         {
             if (m_req == null || m_req.Done) return;
-            if (c == 1) { Hud.HideCommand(); var r = m_req; m_req = null; r.Escape(); }
-            else NextActor();
+            if (c == 2) { Hud.HideCommand(); var r = m_req; m_req = null; r.Escape(); }
+            else if (c == 1) Hud.OpenTactics(Party, Party.BattleM(), RefreshTacBadges, PartyPhase);   // TK: 作戦 → 閉じたら 3択に 戻る
+            else
+            {
+                // 作戦が めいれいさせろ の 人だけ 1人ずつ 選ぶ(作戦画面で 変わるので ここで 読みなおす)
+                m_members = m_req.Members;
+                if (m_members.Count == 0) { Hud.HideCommand(); var r = m_req; m_req = null; r.Submit(new List<BattleCommand>()); return; }
+                NextActor();
+            }
         });
+    }
+
+    List<PartyMember> m_members = new List<PartyMember>();
+
+    /// <summary>ステータス窓の 作戦バッジ(TK refreshStatus の .btac)。</summary>
+    void RefreshTacBadges()
+    {
+        var b = Party.BattleM();
+        for (int i = 0; i < b.Count; i++)
+        {
+            var k = Party.TacOf(b[i]);
+            Hud.SetTacBadge(i, k == BattleTactics.Man ? null : BattleTactics.Get(k)?.S);
+        }
     }
 
     void NextActor()
     {
         if (m_req == null || m_req.Done) return;
-        if (m_actor >= m_req.Members.Count)
+        if (m_actor >= m_members.Count)
         {
             Hud.HideCommand(); Hud.SetActiveMember(-1);
             var r = m_req; m_req = null;
             r.Submit(m_cmds);
             return;
         }
-        var m = m_req.Members[m_actor];
+        var m = m_members[m_actor];
         var sys = m_req.System;
         Hud.SetActiveMember(Party.BattleM().IndexOf(m));
         var en = new bool[6];

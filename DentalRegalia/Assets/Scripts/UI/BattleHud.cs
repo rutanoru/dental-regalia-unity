@@ -34,7 +34,7 @@ public class BattleHud : MonoBehaviour
     public static BattleHud Current { get; private set; }
 
     /// <summary>メニュー(コマンド・敵・一覧・味方)のどれかが入力待ちか。</summary>
-    public bool IsChoosing => m_cmdList.IsOpen || m_enemyList.IsOpen || m_skillList.IsOpen || m_allyCallback != null;
+    public bool IsChoosing => m_cmdList.IsOpen || m_enemyList.IsOpen || m_skillList.IsOpen || m_allyCallback != null || TacticOpen;
 
     Canvas m_canvas;
     RectTransform m_log, m_cmd, m_status, m_enemy, m_skill, m_help;
@@ -56,6 +56,7 @@ public class BattleHud : MonoBehaviour
         public TextMeshProUGUI name, status, hpVal, mpVal;
         public Image hpFill, mpFill;
         public HudMember data;
+        public Image tacBg; public TextMeshProUGUI tacText;
     }
 
     // ================= 作成 =================
@@ -267,17 +268,67 @@ public class BattleHud : MonoBehaviour
         m_cmdList.Open(r => { onChosen?.Invoke(r); }, allowCancel, startIndex);
     }
 
-    /// <summary>TK battle.js inputPhase の パーティ全体の 2択(戦う/逃げる)。取消は できない。0=戦う 1=逃げる。</summary>
+    /// <summary>TK battle.js inputPhase の パーティ全体の 3択(戦う/作戦/逃げる)。取消は できない。0=戦う 1=作戦 2=逃げる。</summary>
     public void ChoosePartyCommand(Action<int> onChosen)
     {
         m_cmdTitle.text = "";
         HideLogForInput();
         m_cmd.gameObject.SetActive(true);
-        m_cmdList.SetItems(new[] { new MenuEntry("戦う"), new MenuEntry("逃げる") });
+        m_cmdList.SetItems(new[] { new MenuEntry("戦う"), new MenuEntry("作戦"), new MenuEntry("逃げる") });
         m_cmdList.Open(r => { onChosen?.Invoke(r); }, false, 0);
     }
 
     public void HideCommand() { m_cmdList.Close(); m_cmd.gameObject.SetActive(false); }
+
+    // ================= 作戦(TK tacticScene(true)) =================
+    public bool TacticOpen { get; private set; }
+
+    /// <summary>戦闘中の 作戦画面: 上に 説明窓(高さ 72)、中段に 一覧(高さ SH-180-72。ステータス窓は 隠さない)。閉じたら done。</summary>
+    public void OpenTactics(DentalRegalia.Battle.BattleParty party, IList<DentalRegalia.Battle.PartyMember> ms, Action changed, Action done)
+    {
+        HideCommand(); HideLogForInput();
+        var help = UIStyle.MakeWindow("TacHelp", (RectTransform)m_canvas.transform).rectTransform;
+        help.anchorMin = new Vector2(0, 1); help.anchorMax = new Vector2(1, 1); help.pivot = new Vector2(0.5f, 1);
+        help.offsetMin = new Vector2(6, -6 - HelpH); help.offsetMax = new Vector2(-6, -6);
+        var list = UIStyle.MakeWindow("TacList", (RectTransform)m_canvas.transform).rectTransform;
+        UIStyle.Stretch(list, 6, 6 + BottomH + 4, 6, 6 + HelpH + 4);
+        TacticOpen = true;
+        StartCoroutine(TacticRun(party, ms, help, list, changed, done));
+    }
+
+    System.Collections.IEnumerator TacticRun(DentalRegalia.Battle.BattleParty party, IList<DentalRegalia.Battle.PartyMember> ms, RectTransform help, RectTransform list, Action changed, Action done)
+    {
+        try { yield return TacticScene.Run(party, ms, help, list, changed); }
+        finally { if (help) Destroy(help.gameObject); if (list) Destroy(list.gameObject); TacticOpen = false; }
+        done?.Invoke();
+    }
+
+    /// <summary>ステータス窓の 各人の 右下の 作戦バッジ(TK .btac)。空なら 消す。</summary>
+    public void SetTacBadge(int index, string text)
+    {
+        if (index < 0 || index >= m_members.Count) return;
+        var v = m_members[index];
+        bool on = !string.IsNullOrEmpty(text);
+        if (v.tacBg == null)
+        {
+            if (!on) return;
+            v.tacBg = new GameObject("Tac", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            v.tacBg.transform.SetParent(v.rt, false);
+            v.tacBg.color = new Color32(20, 34, 90, 217);   // rgba(20,34,90,.85)
+            v.tacBg.raycastTarget = false;
+            var ol = v.tacBg.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(1, 1, 1, 0.35f); ol.effectDistance = new Vector2(1, -1);
+            var rt = v.tacBg.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 0);
+            rt.anchoredPosition = new Vector2(-4, 3);   // TK right:4px bottom:3px
+            v.tacText = UIStyle.MakeText("Text", rt, "", 13, TextAlignmentOptions.Center, new Color32(0xff, 0xe9, 0xa8, 0xff));
+            v.tacText.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyle.Stretch(v.tacText.rectTransform, 0, 0, 0, 0);
+        }
+        v.tacBg.gameObject.SetActive(on);
+        if (!on) return;
+        v.tacText.text = text;
+        v.tacText.ForceMeshUpdate();
+        v.tacBg.rectTransform.sizeDelta = new Vector2(v.tacText.preferredWidth + 10, 18);   // padding 0 5px、13px×1.3
+    }
 
     // ================= 敵選択 =================
     /// <summary>敵の名前の一覧から1体選ぶ。onHighlight はカーソルが乗った敵(絵を点滅させる等)、-1 で解除。</summary>

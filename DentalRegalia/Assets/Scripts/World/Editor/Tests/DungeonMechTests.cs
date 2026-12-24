@@ -18,6 +18,19 @@ namespace DentalRegalia.World.Tests
     /// </summary>
     public class DungeonMechTests
     {
+        /// <summary>魔王の 1 戦目に勝っただけでは、倒したことにしない(2 戦目に負けて戻っても、また挑める)。</summary>
+        [Test]
+        public void FinalBossCountsOnlyAfterSecondBattle()
+        {
+            var st = new SaveData();
+            WorldManager.RecordBossWin(st, 8, "boss8");
+            Assert.IsFalse(st.HasFlag("boss8")); Assert.IsEmpty(st.beatenBosses);
+            WorldManager.RecordBossWin(st, 9, "boss9");
+            Assert.IsTrue(st.HasFlag("boss8")); CollectionAssert.AreEquivalent(new[] { "8", "9" }, st.beatenBosses);
+            WorldManager.RecordBossWin(st, 10, "boss10"); Assert.IsTrue(st.HasFlag("boss9"));
+            WorldManager.RecordBossWin(st, 3, "boss3"); Assert.IsTrue(st.HasFlag("boss3"));
+        }
+
         static string MapsDir => Path.Combine(Application.streamingAssetsPath, "tk", "maps");
         static Dictionary<string, MapData> s_maps;
 

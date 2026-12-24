@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const TK = '/home/user/work/dr_tk';
+const TK = process.env.TK || '/home/user/work/dr_tk';
 const OUT = process.env.OUT || '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Story/story_events.json';
 const main = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_main.json'), 'utf8'));
 const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_extra.json'), 'utf8'));
@@ -63,7 +63,8 @@ function clean(ops) {
   }
   return out;
 }
-const J = (o) => JSON.stringify(o);
+// 比べる ときは 仮の 時計の 時刻(at)を 見ない(枝ごとに 時刻が ずれても 同じ 操作)
+const J = (o) => JSON.stringify(o, (k, v) => k === 'at' ? undefined : v);
 // 選択肢の 枝の 共通の 後半を 外へ 出す
 function hoist(ops) {
   const out = [];
@@ -283,19 +284,36 @@ const out = {
 {
   const CH = JSON.parse(fs.readFileSync(process.env.CHARS_INDEX || '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/TK/chars/index.json', 'utf8')).chars;
   const same = (a, b) => JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
-  const sheetOf = (spr) => {
-    if (!spr) return null;
+  // false の 項目は 無いのと 同じ(glow:false・dark:false・float:false)
+  const norm = (o) => { const r = {}; for (const [k, v] of Object.entries(o || {})) if (v !== false && v != null) r[k] = v; return r; };
+  const sheetOf = (spr0) => {
+    if (!spr0) return null; const spr = norm(spr0);
     if (spr.type === 'person' && CH[spr.kind]) return 'chars/' + spr.kind;
     if (spr.type === 'char' && CH['party_' + spr.id]) return 'chars/party_' + spr.id;
-    for (const [k, v] of Object.entries(CH)) { const s = Object.assign({}, v.src || {}); delete s.openT; if (same(s, spr)) return 'chars/' + k; }
+    for (const [k, v] of Object.entries(CH)) { const s = norm(v.src); delete s.openT; if (same(s, spr)) return 'chars/' + k; }
     return null;
   };
   const missing = new Set(); let nAct = 0;
+  // 透けていく 途中の 値(仮の 時計で 16〜70ms ごと)を 1 つに まとめる: {op:'alpha', a, v: 最後の 値, ms: かかった 時間}
+  const packAlpha = (ops) => {
+    const out = [];
+    for (let i = 0; i < ops.length; i++) {
+      const o = ops[i];
+      if (!o || o.op !== 'alpha') { out.push(o); continue; }
+      let j = i; const last = {}, first = {}, cnt = {};
+      while (j < ops.length && ops[j] && ops[j].op === 'alpha') { const q = ops[j]; if (!(q.a in first)) first[q.a] = q.at; last[q.a] = q; cnt[q.a] = (cnt[q.a] || 0) + 1; j++; }
+      for (const a of Object.keys(first)) { const q = last[a], n = cnt[a], span = (q.at || 0) - (first[a] || 0); out.push({ op: 'alpha', a, v: q.v, ms: n > 1 ? Math.round(span + span / (n - 1)) : 0, at: first[a] }); }
+      i = j - 1;
+    }
+    return out;
+  };
   const prep = (ops, alive) => {
+    const packed = packAlpha(ops); ops.length = 0; ops.push(...packed);
     for (const o of ops) {
       if (!o || typeof o !== 'object') continue;
+      if (o.op === 'spr' || o.op === 'evSpr') { o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(norm(o.spr))); continue; }
       if (o.op === 'actor') {
-        nAct++; o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(o.spr));
+        nAct++; o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(norm(o.spr)));
         if (o.how !== 'near' && o.how !== 'script') {
           for (const b of alive.values()) if ((b.how === 'near' || b.how === 'script') && Math.max(Math.abs(b.x - o.x), Math.abs(b.y - o.y)) <= 1) { o.rel = { a: b.a, dx: o.x - b.x, dy: o.y - b.y }; break; }
         }
@@ -307,7 +325,7 @@ const out = {
   };
   for (const sc of Object.values(S)) if (sc && Array.isArray(sc.ops)) prep(sc.ops, new Map());
   console.log('actors', nAct, 'missing sheets', missing.size, [...missing].join(' '));
-  if (missing.size) throw new Error('歩行シートが 足りない: ' + [...missing].join(' '));
+  if (missing.size) { fs.writeFileSync(path.join(__dirname, 'missing_sheets.json'), JSON.stringify([...missing].map(x => JSON.parse(x)), null, 1)); if (!process.env.ALLOW_MISSING) throw new Error('歩行シートが 足りない(missing_sheets.json): ' + missing.size); }
 }
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1));

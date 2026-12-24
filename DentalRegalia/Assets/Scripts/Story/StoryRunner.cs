@@ -31,6 +31,8 @@ namespace DentalRegalia.Story
     public interface IStoryActorStage
     {
         IEnumerator Act(JToken op);
+        /// <summary>台本の 仮の 時計(TK の 経過 ms、op の at)に 合わせて 待つ(早送り・同期実行では 待たない)。</summary>
+        IEnumerator Wait(float sec);
     }
 
     /// <summary>本番の 舞台(DialogueService / ChoiceService / StoryScreen / World / GameFlow.StartBattle)。</summary>
@@ -189,9 +191,29 @@ namespace DentalRegalia.Story
             }
         }
 
+        // ---- 台本の 時計(TK を 記録した ときの 仮の 時刻 at。ms)----
+        // 各 op の at まで 待つ(人物の 歩き・カメラ・効果が TK と 同じ 間合いで 重なる)。台詞は 読む 間を 3000ms と して 記録したので、
+        // 台詞の あとは at + 3000 から 数える(読む 時間は プレイヤーの もの)。選択・戦闘・場所移り・差しこみの 後は 次の at に 合わせ直す
+        public const float ReadMs = 3000f, MaxGapMs = 3000f;
+        static float s_vt = float.NaN;
+        static IEnumerator Pace(JToken o)
+        {
+            var at = o["at"];
+            if (at == null || at.Type == JTokenType.Null) yield break;
+            float t = (float)at;
+            if (float.IsNaN(s_vt)) { s_vt = t; yield break; }
+            float gap = t - s_vt;
+            // 記録の 外で 進んだ 時計(はじめの 前置き・別の 台本・長い 遊びの 間)は 待たない
+            if (gap > 0f && gap <= MaxGapMs && Stage is IStoryActorStage act) yield return act.Wait(gap / 1000f);
+            if (t > s_vt) s_vt = t;
+        }
+        static void Read(JToken o) { var at = o["at"]; if (at != null && at.Type != JTokenType.Null) s_vt = (float)at + ReadMs; else s_vt = float.NaN; }
+        static void Resync() { s_vt = float.NaN; }
+
         static IEnumerator RunRoutine(string id, JArray ops, Action onDone, int skipUntilBattle)
         {
-            IsRunning = true; CurrentScript = id; s_aborted = false; s_fade = false; s_pic = false;
+            IsRunning = true; CurrentScript = id; s_aborted = false; s_fade = false; s_pic = false; s_vt = 0f;
+            if (skipUntilBattle > 0) s_vt = float.NaN;
             IEnumerable<JToken> list = ops;
             if (skipUntilBattle > 0)
             {
@@ -214,6 +236,7 @@ namespace DentalRegalia.Story
             for (int i = 0; i < ops.Count && !s_aborted; i++)
             {
                 var o = ops[i]; string op = (string)o["op"];
+                yield return Pace(o);
                 switch (op)
                 {
                     case "say":
@@ -221,11 +244,13 @@ namespace DentalRegalia.Story
                             var pages = new List<string>();
                             while (i < ops.Count && (string)ops[i]["op"] == "say") { pages.Add(StoryState.NkRename((string)ops[i]["t"])); i++; }
                             i--;
+                            var lastSay = ops[i];
                             // kinri_story.js:658 PAYOFF:森の 経験を 足した ガンツの 加入の 頁に 一言
                             if (StoryState.GanzCarryText != null)
                                 for (int k = 0; k < pages.Count; k++)
                                     if (pages[k] != null && pages[k].StartsWith("ガンツが 仲間に くわわった!")) { pages[k] += StoryState.GanzCarryText; StoryState.GanzCarryText = null; break; }
                             yield return Stage.Say(pages.ToArray());
+                            Read(lastSay);
                             break;
                         }
                     case "narr":
@@ -233,7 +258,9 @@ namespace DentalRegalia.Story
                             var pages = new List<string>();
                             while (i < ops.Count && (string)ops[i]["op"] == "narr") { pages.Add(StoryState.NkRename((string)ops[i]["t"])); i++; }
                             i--;
+                            var lastNarr = ops[i];
                             yield return Stage.Narrate(string.Join("\f", pages));
+                            Read(lastNarr);
                             break;
                         }
                     case "choice":
@@ -242,6 +269,7 @@ namespace DentalRegalia.Story
                             int ci = o["cancelIdx"] != null ? (int)o["cancelIdx"] : -1;
                             var r = new int[1];
                             yield return Stage.Ask((string)o["q"], opts, ci, r);
+                            Read(o);
                             int pick = r[0] < 0 || r[0] >= opts.Length ? 0 : r[0];
                             var br = o["branches"] as JArray;
                             if (br != null && pick < br.Count) yield return RunOps(((JArray)br[pick]).ToList());
@@ -257,6 +285,7 @@ namespace DentalRegalia.Story
                             {
                                 var r = new int[1];
                                 yield return Stage.Ask((string)o["q"], opts, -1, r);
+                                Resync();
                                 int c = Mathf.Clamp(r[0], 0, opts.Length - 1);
                                 if (c == exit) break;
                                 if (seen[c]) yield return RunOps(((JArray)rep[c]).ToList());
@@ -266,9 +295,15 @@ namespace DentalRegalia.Story
                         }
                     case "fade":
                         {
+                            // 黒の 溶暗(a=1)は 幕(StoryScreen)。色つき・薄暗がり(0.7)・時間(ms)は 舞台(World の 画面効果)へも 渡す
                             float a = (float)o["a"];
-                            bool on = a >= 0.99f;
-                            if (a <= 0.01f) on = false; else if (!on) break;   // 0.7 などの 薄暗がりは 使わない
+                            string col = (string)o["col"];
+                            bool black = string.IsNullOrEmpty(col) || col == "#000" || col == "#000000";
+                            if (Stage is IStoryActorStage fx) yield return fx.Act(o);
+                            bool on;
+                            if (a <= 0.01f) on = false;
+                            else if (a >= 0.99f && black) on = true;
+                            else break;
                             s_fade = on;
                             bool want = s_fade || s_pic;
                             if (want != s_curtain) { s_curtain = want; yield return Stage.Curtain(want); }
@@ -285,7 +320,9 @@ namespace DentalRegalia.Story
                         {
                             // 別の 台本を その場に 差しこむ(はじめからの 選択など)
                             var sub = StoryData.Script((string)o["id"]);
+                            Resync();
                             if (sub != null) yield return RunOps(sub.ToList());
+                            Resync();
                             break;
                         }
                     case "once":
@@ -308,10 +345,13 @@ namespace DentalRegalia.Story
                         yield return StorySide.Epilogue();
                         break;
                     case "actor": case "move": case "face": case "exit": case "emote": case "heroAt": case "heroHide":
+                    case "place": case "alpha": case "spr": case "fol": case "evSpr": case "stage":
+                    case "cam": case "camTint": case "camScript": case "flash": case "shake":
                         if (Stage is IStoryActorStage act) yield return act.Act(o);
                         break;
                     case "map":
                         yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);
+                        Resync();
                         break;
                     case "battle":
                         {
@@ -327,6 +367,7 @@ namespace DentalRegalia.Story
                             var r = new bool[1];
                             StoryAudio.BeforeBattle();
                             yield return Stage.Battle(req, r);
+                            Resync();
                             StoryAudio.AfterBattle();
                             if (!r[0]) { s_aborted = true; yield break; }
                             break;

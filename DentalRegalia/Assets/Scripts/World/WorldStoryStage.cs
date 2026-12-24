@@ -17,7 +17,7 @@ namespace DentalRegalia.World
     ///   fixed / pass … TK の決まった位置(towndef の anchors・町の着く所・ボスの位置)。そこが塞がっていれば freeNear で近くへ
     /// 置いた人物は exit・台本の終わり・場所移り・戦闘で消える。
     /// </summary>
-    public sealed class WorldStoryStage : IStoryStage, IStoryActorStage
+    public sealed partial class WorldStoryStage : IStoryStage, IStoryActorStage
     {
         /// <summary>包んでいる舞台(試験では差しかえる)。</summary>
         public IStoryStage Inner { get; set; }
@@ -77,24 +77,27 @@ namespace DentalRegalia.World
         public int ActorCount { get { int n = 0; foreach (var a in m_actors.Values) if (a != null) n++; return n; } }
 
         // ---------------- IStoryStage ----------------
-        public IEnumerator Say(string[] pages) => Inner.Say(pages);
         public IEnumerator Narrate(string text) => Inner.Narrate(text);
         public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Inner.Ask(question, options, cancelIndex, r);
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
-        public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(); return Inner.Transfer(map, x, y, dir); }
-        public IEnumerator Battle(EncounterRequest req, bool[] r) { ClearActors(); return Inner.Battle(req, r); }
+        public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(true); return Inner.Transfer(map, x, y, dir); }
+        public IEnumerator Battle(EncounterRequest req, bool[] r) { ClearActors(true); return Inner.Battle(req, r); }
         public void Save() => Inner.Save();
 
         /// <summary>台本が終わった/中断した/場所が移ったときに残った人物を消し、主人公と仲間を元に戻す。</summary>
-        public void ClearActors()
+        public void ClearActors() => ClearActors(false);
+        /// <summary>hard: 場所移り・戦闘(TK setMap の CAMX.hard: カメラも 瞬時に 戻す)。そうで なければ TK autoTick の ように なめらかに 戻す。</summary>
+        public void ClearActors(bool hard)
         {
+            LeaveVoid();
+            ResetFx(hard || Instant);
             foreach (var a in m_actors.Values) if (a != null) Kill(a.gameObject);
-            m_actors.Clear(); m_sheets.Clear();
+            m_actors.Clear(); m_sheets.Clear(); m_spr.Clear(); m_walking.Clear(); m_off = Vector2Int.zero;
             if (m_heroMark != null) m_heroMark.Set(null, m_world != null ? m_world.builder : null);
             if (m_heroHidden && Player != null) Player.SetVisible(true);
             m_heroHidden = false;
-            if (m_folHidden && Followers != null) Followers.SetVisible(true);
-            m_folHidden = false;
+            if ((m_folHidden || m_folTouched) && Followers != null) Followers.SetVisible(true);
+            m_folHidden = false; m_folTouched = false;
         }
 
         // ---------------- 台本の人物の命令 ----------------
@@ -115,21 +118,24 @@ namespace DentalRegalia.World
                         // runScript(nakama.js:4795)は 始めに FOL = [](仲間は 消え、台本の 人物として 立つ)
                         if (how == "script" && !m_folHidden && Followers != null) { Followers.SetVisible(false); m_folHidden = true; }
                         var p = Position(o, how);
+                        m_spr[a] = o["spr"] as JObject;
                         string sheet = (string)o["sheet"];
                         var ch = Spawn(a, sheet, p.x, p.y, DirUtil.Parse((string)o["dir"] ?? "down"));
-                        // o["alpha"](nakama.js:3029 ガイウスの影 0.7)は 半透明の 材質が 無いので 不透明のまま
                         var h = Player.Cell;
-                        bool tileOk = w.Current.IsPassable(p.x, p.y), onHero = p == h, tex = ch != null && ch.HasSheet;
+                        // TK の 主人公の 位置との ずれ(場所の 入り方が 違う とき。fol / place は これで 寄せる)
+                        m_off = h - new Vector2Int((int)o["x"] - (int)o["rx"], (int)o["y"] - (int)o["ry"]);
+                        if (ch != null && o["alpha"] != null && o["alpha"].Type != JTokenType.Null) ch.SetAlpha((float)o["alpha"]);
+                        bool tileOk = TileOk(p.x, p.y), onHero = p == h && !((string)o["how"] == "put" && (int)o["rx"] == 0 && (int)o["ry"] == 0), tex = ch != null && ch.HasSheet;
                         int overlap = 0; foreach (var kv in m_actors) if (kv.Key != a && kv.Value != null && kv.Value.Cell == p) overlap++;
-                        PlaceLog.Add($"{StoryRunner.CurrentScript}\t{a}\t{sheet}\t{p.x}\t{p.y}\t{h.x}\t{h.y}\t{how}\t{(int)o["x"]}\t{(int)o["y"]}\t{(int)o["x"] - (int)o["rx"]}\t{(int)o["y"] - (int)o["ry"]}\t{w.Current.id}\t{(string)o["m"]}\t{(tileOk ? 1 : 0)}{(onHero ? 1 : 0)}{overlap}{(tex ? 1 : 0)}");
+                        PlaceLog.Add($"{StoryRunner.CurrentScript}\t{a}\t{sheet}\t{p.x}\t{p.y}\t{h.x}\t{h.y}\t{how}\t{(int)o["x"]}\t{(int)o["y"]}\t{(int)o["x"] - (int)o["rx"]}\t{(int)o["y"] - (int)o["ry"]}\t{StageId}\t{(string)o["m"]}\t{(tileOk ? 1 : 0)}{(onHero ? 1 : 0)}{overlap}{(tex ? 1 : 0)}");
                         break;
                     }
                 case "move":
                     {
                         var d = DirUtil.Parse((string)o["d"]);
                         float sec = (o["ms"] != null ? (float)o["ms"] : 260f) / 1000f;
-                        if (a == "hero") yield return StepHero(d, sec);
-                        else if (m_actors.TryGetValue(a, out var c) && c != null) yield return Step(c, d, sec);
+                        // TK startMove は 待たない(walk の wait(ms + 10) は 台本の 時計 at で 表れる)。同じ 人の 次の 歩きは 前の 歩きの 後
+                        yield return MoveOp(a, d, sec);
                         break;
                     }
                 case "face":
@@ -158,7 +164,7 @@ namespace DentalRegalia.World
                     {
                         // TK が PL.x / PL.y を直に書きかえる場面(kinri_story.js sceneStone など)
                         int x = (int)o["x"], y = (int)o["y"];
-                        if (w.Current.InBounds(x, y)) { Player.Place(x, y, Player.Facing); GatherFollowers(); }
+                        if (InStage(x, y)) { Player.Place(x, y, Player.Facing); GatherFollowers(); m_off = Vector2Int.zero; }
                         break;
                     }
                 case "heroHide":
@@ -167,6 +173,9 @@ namespace DentalRegalia.World
                         Player.SetVisible(!v); m_heroHidden = v;
                         break;
                     }
+                default:
+                    yield return ActFx(o);
+                    break;
             }
         }
 
@@ -190,6 +199,8 @@ namespace DentalRegalia.World
                 return NearFree((int)nr["min"], (int)nr["max"], avoid);
             }
             if (how == "script") return FreeNear(h.x + rx, h.y + ry);
+            // 主人公の マスに じかに 置く 物(kinri_story.js: 主人公の 足もとの 影・倒れた 主人公の 絵)は 主人公の マスへ
+            if (how == "put" && rx == 0 && ry == 0) return h;
             if (o["rel"] is JObject rel && m_actors.TryGetValue((string)rel["a"], out var b) && b != null)
             {
                 var t = new Vector2Int(b.Cell.x + (int)rel["dx"], b.Cell.y + (int)rel["dy"]);
@@ -205,8 +216,8 @@ namespace DentalRegalia.World
         bool Passable(int x, int y)
         {
             var w = m_world;
-            if (!w.Current.IsPassable(x, y)) return false;
-            foreach (var n in w.Npcs) if (n != null && n.Active && n.Blocks && n.Cell.x == x && n.Cell.y == y) return false;
+            if (!TileOk(x, y)) return false;
+            if (m_void == null) foreach (var n in w.Npcs) if (n != null && n.Active && n.Blocks && n.Cell.x == x && n.Cell.y == y) return false;
             foreach (var c in m_actors.Values) if (c != null && c.Cell.x == x && c.Cell.y == y) return false;
             return true;
         }
@@ -240,11 +251,11 @@ namespace DentalRegalia.World
             bool Ok(int a, int b)
             {
                 if (!Passable(a, b)) return false;
-                var tn = m_world.Current.TileName(a, b);
+                var tn = m_void != null ? "FLOOR" : m_world.Current.TileName(a, b);
                 if (tn == "DOOR" || tn == "TEXIT") return false;
                 if (Player.Cell.x == a && Player.Cell.y == b) return false;
                 // TK の EVS に 居る 物だけ(Unity の 移り口の 出来事は TK では タイル・町の 枠なので 数えない)
-                foreach (var n in m_world.Npcs) if (n != null && n.Active && !(n.Data != null && n.Data.IsTransfer && !n.Blocks) && n.Cell.x == a && n.Cell.y == b) return false;
+                if (m_void == null) foreach (var n in m_world.Npcs) if (n != null && n.Active && !(n.Data != null && n.Data.IsTransfer && !n.Blocks) && n.Cell.x == a && n.Cell.y == b) return false;
                 return true;
             }
             if (Ok(x, y)) return new Vector2Int(x, y);

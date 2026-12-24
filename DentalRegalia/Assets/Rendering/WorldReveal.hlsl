@@ -7,6 +7,9 @@ float4 _DRRevealPosWS;   // xyz = 主人公の胸のあたり(ワールド), w =
 float4 _DRRevealParams;  // x = 半径(ワールド), y = 残す割合(0.35 なら 35% 残る), z = 手前とみなす奥行きの差, w = 縁のぼかし(0..1)
 float _DRMaxLit;         // > 0 なら 光を受けた色を 元の絵 × この値 で頭打ちにする(WorldLighting が迷宮で 1 を入れる)
 float4 _DRRevealShape;   // x = 画面の下(手前)へ伸ばす長さ(半径の倍数。手前の家の屋根で足もとの道が隠れないように)
+// 人物の板だけが MaterialPropertyBlock で入れる(UnityPerMaterial の外。入れない物は 0)
+float _DRNoReveal;       // 1 = 網目抜きしない(人物。主人公の前に立つ人物が網目に透けないよう)
+float _DRFade;           // 0..1 = 消えている割合(TK の e.alpha の 1 - alpha)。網目(4x4 Bayer)で表す
 
 // 4x4 Bayer
 float DRBayer4(uint2 p)
@@ -17,6 +20,8 @@ float DRBayer4(uint2 p)
 
 void DRRevealClip(float4 positionCS)
 {
+    if (_DRFade > 0.0) clip((1.0 - _DRFade) - DRBayer4((uint2)positionCS.xy));
+    if (_DRNoReveal > 0.5) return;
     if (_DRRevealPosWS.w < 0.5) return;
     float4 pc = TransformWorldToHClip(_DRRevealPosWS.xyz);
     if (pc.w <= 0.0) return;

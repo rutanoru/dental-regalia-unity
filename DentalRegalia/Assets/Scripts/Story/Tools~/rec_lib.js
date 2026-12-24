@@ -1,7 +1,7 @@
 // TK の物語の出来事を「実行して記録する」(say/narrate/選択/加入/段階/旗 などの操作列)。TK は書き換えない(ページ内で関数を差し替えるだけ)。
 'use strict';
 const { chromium } = require('playwright');
-const TK_URL = 'http://127.0.0.1:8791/index.html';
+const TK_URL = process.env.TK_URL || 'http://127.0.0.1:8791/index.html';
 
 async function boot() {
   const b = await chromium.launch();
@@ -25,24 +25,86 @@ function installRecorder() {
   R.partyCheck = function () { if (!R.ops || !R.trackParty) return; try { const ids = S.party.slice(), j = ids.join(','); if (j !== R.lastParty) { R.lastParty = j; R.ops.push({ op: 'party', ids, lv: ids.map(id => S.mem[id] ? S.mem[id].lv : null) }); } } catch (e) { } };
   const push = (o) => { R.partyCheck(); if (R.ops && R.depth === 0 && R.sync) R.sync(); if (R.ops && R.depth === 0) { R.ops.push(o); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); } };
   const deep = (f) => function () { R.depth++; try { return f.apply(this, arguments); } finally { R.depth--; } };
-  // ---- 舞台の 人物(actor)。World が 同じ 人物を 立たせる ため ----
-  //   {op:'actor', a, spr, x, y, dir, rx, ry, near?:{fn,min,max,avoid}, how}   rx,ry = 主人公からの ずれ
-  //   {op:'move', a, d, ms}  1歩(a = 'hero' は 主人公)  {op:'face', a, dir}  {op:'exit', a}  {op:'emote', a, m}
-  R.act = null;   // run ごとに { n, list:[{id,e,op,dir,gone}], plDir }
+  // ---- 仮の 時計(待ちは 一瞬で 進むが、時刻は TK の とおりに 進める)。どの 操作にも t = 台本の 始めからの ms(文を 読む 時間は 含まない)----
+  const VT = R.VT = { now: 0, q: [], seq: 0 };
+  const st0 = R.st0 = window.setTimeout.bind(window), ct0 = window.clearTimeout.bind(window), raf0 = window.requestAnimationFrame.bind(window);
+  const drain = () => {
+    if (!VT.q.length) return;
+    let bi = 0; for (let i = 1; i < VT.q.length; i++) { const a = VT.q[i], b = VT.q[bi]; if (a.t < b.t || (a.t === b.t && a.id < b.id)) bi = i; }
+    const it = VT.q.splice(bi, 1)[0];
+    if (R.sync) try { R.sync(); } catch (e) { }
+    if (it.t > VT.now) VT.now = it.t;
+    it.f.apply(window, it.a);
+  };
+  window.setTimeout = (f, ms, ...a) => { if (typeof f !== 'function') return 0; const id = ++VT.seq; VT.q.push({ t: VT.now + Math.max(0, +ms || 0), id, f, a }); st0(drain, 0); return id; };
+  window.clearTimeout = (id) => { const i = VT.q.findIndex(x => x.id === id); if (i >= 0) VT.q.splice(i, 1); };
+  performance.now = () => VT.now;
+  // 画面の 毎こまの 描画(main.js loop)は 本物の rAF。台本の 中の tween(rAF で 回す)は 仮の 時計で 16ms ごと
+  window.requestAnimationFrame = (cb) => (cb === window.loop || cb.name === 'loop') ? raf0(cb) : window.setTimeout(() => cb(VT.now), 16);
+  // 文を 読む 間(TK では その間も tween などが 進む)。仮に READ ms。World は 文の 後で 時計を t + READ に 合わせる
+  R.READ = 3000;
+  R.read = () => (R.ops ? new Promise(r => window.setTimeout(r, R.READ)) : Promise.resolve());
+  R.newOps = () => { const a = []; a.push = function (...xs) { for (const x of xs) if (x && typeof x === 'object' && x.at == null) x.at = Math.round(VT.now - R.t0); return Array.prototype.push.apply(this, xs); }; return a; };
+
+  // ---- 舞台の 人物(EVS に 足された temp の 物すべて:actor()・put(kin())・空白の 間の 王妃 など)----
+  //   {op:'actor', a, spr, x, y, dir, rx, ry, how, m, near?, alpha?}  how: near / script / fixed / pass / put
+  //   {op:'move', a, d, ms}(a = 'hero' は 主人公){op:'place', a, x, y}(歩かずに 位置が 変わった){op:'face', a, dir}{op:'exit', a}
+  //   {op:'emote', a, m}{op:'alpha', a, v}{op:'spr', a, spr}{op:'heroAt'}{op:'heroHide'}{op:'fol', list}
+  //   {op:'evSpr', x, y, spr}(地図の 出来事の 絵が 変わった){op:'stage', id, x, y, dir}(setMap を 通らず 地図が 変わった:空白の 間)
+  //   {op:'cam', k: w|z|lb|tint, v, ms, focus?}{op:'camTint', c}{op:'camScript', v}
+  R.act = null;
   R.lastNear = null;
-  R.idOf = (e) => e === PL ? 'hero' : (e && e.__aid && R.act && R.act.byE.get(e)) || null;
+  R.idOf = (e) => e === PL ? 'hero' : (e && R.act && R.act.byE.get(e)) || null;
+  const VOL = new Set(['t0', 'dy', 'openT']);
+  const sprKey = (s) => { if (!s) return 'null'; const o = {}; for (const k of Object.keys(s).sort()) if (!VOL.has(k)) o[k] = s[k]; return JSON.stringify(o); };
+  const sprClean = (s) => s ? JSON.parse(sprKey(s)) : null;
+  const camSnap = () => { try { const C = window.CAMX; if (!C) return null; const f = C.focus; return { w: [C.w.b, C.w.ms, C.w.t0, C.w.a], z: [C.z.b, C.z.ms, C.z.t0, C.z.a], lb: [C.lb.b, C.lb.ms, C.lb.t0, C.lb.a], tint: [C.tint.b, C.tint.ms, C.tint.t0, C.tint.a], c: C.tintC, s: !!C.script, f }; } catch (e) { return null; } };
+  const focusOf = (f) => { if (!f) return null; if (f.e) { const id = R.idOf(f.e); return id ? { a: id } : { x: f.e.x, y: f.e.y }; } return { x: +(f.x / TS - 0.5).toFixed(2), y: +(f.y / TS - 0.5).toFixed(2) }; };
+  R.track = function (e, how, extra) {
+    const A = R.act; let id = A.byE.get(e);
+    if (!id) { id = 'a' + (++A.n); A.byE.set(e, id); }
+    const o = Object.assign({ op: 'actor', a: id, spr: sprClean(e.spr), x: e.x, y: e.y, dir: e.dir || 'down', rx: e.x - PL.x, ry: e.y - PL.y, how, m: CUR ? CUR.id : null }, extra || {});
+    if (e.alpha != null && e.alpha !== 1) o.alpha = e.alpha;
+    R.ops.push(o);
+    const it = A.list.find(i => i.e === e);
+    const st = { id, e, x: e.x, y: e.y, dir: e.dir, alpha: e.alpha == null ? 1 : e.alpha, spr: sprKey(e.spr), gone: false };
+    if (it) Object.assign(it, st); else A.list.push(st);
+    return id;
+  };
   R.sync = function () {
-    if (!R.ops || R.depth !== 0 || !R.act) return;
+    if (!R.ops || R.depth !== 0 || !R.act || !PL) return;
     const A = R.act;
-    if (PL && (PL.x !== A.plX || PL.y !== A.plY)) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); }
-    if (PL && !!PL.hidden !== A.plHid) { A.plHid = !!PL.hidden; R.ops.push({ op: 'heroHide', v: A.plHid }); }
-    if (PL && PL.dir !== A.plDir) { A.plDir = PL.dir; R.ops.push({ op: 'face', a: 'hero', dir: PL.dir }); }
+    if (CUR && CUR.id !== A.cur) { A.cur = CUR.id; R.ops.push({ op: 'stage', id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir }); A.plX = PL.x; A.plY = PL.y; A.plDir = PL.dir; }
+    if (PL.x !== A.plX || PL.y !== A.plY) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); }
+    if (!!PL.hidden !== A.plHid) { A.plHid = !!PL.hidden; R.ops.push({ op: 'heroHide', v: A.plHid }); }
+    if (PL.dir !== A.plDir) { A.plDir = PL.dir; R.ops.push({ op: 'face', a: 'hero', dir: PL.dir }); }
+    // 仲間(FOL)の 顔ぶれ・位置が 主人公の 歩き以外で 変わった
+    try { const fj = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); if (fj !== A.fol) { const moved = A.folHero !== A.plX + ',' + A.plY; A.fol = fj; A.folHero = A.plX + ',' + A.plY; if (!moved || A.folIds !== (FOL || []).map(f => f.id).join(',')) R.ops.push({ op: 'fol', list: (FOL || []).map(f => ({ id: f.id, x: f.x, y: f.y, dir: f.dir })) }); A.folIds = (FOL || []).map(f => f.id).join(','); } } catch (e) { }
+    // 新しく 立った temp の 物(actor() は その場で 記録済み)
+    for (const e of EVS) {
+      if (!e || !e.temp || !e.spr || e.gone || A.start.has(e)) continue;
+      const it = A.list.find(i => i.e === e);
+      if (!it || it.gone) R.track(e, it ? it.how || 'put' : 'put');
+    }
     for (const it of A.list) {
       if (it.gone) continue;
       const e = it.e;
       if (e.gone || !EVS.includes(e)) { it.gone = true; R.ops.push({ op: 'exit', a: it.id }); continue; }
+      if (e.x !== it.x || e.y !== it.y) { it.x = e.x; it.y = e.y; R.ops.push({ op: 'place', a: it.id, x: e.x, y: e.y }); }
       if (e.dir !== it.dir) { it.dir = e.dir; R.ops.push({ op: 'face', a: it.id, dir: e.dir }); }
+      const al = e.alpha == null ? 1 : e.alpha; if (al !== it.alpha) { it.alpha = al; R.ops.push({ op: 'alpha', a: it.id, v: +al.toFixed(3) }); }
+      const sk = sprKey(e.spr); if (sk !== it.spr) { it.spr = sk; R.ops.push({ op: 'spr', a: it.id, spr: sprClean(e.spr) }); }
     }
+    // 地図の 出来事の 絵の 変化(碑が 光る など)
+    for (const [e, k] of A.evSpr) { if (!EVS.includes(e)) continue; const sk = sprKey(e.spr); if (sk !== k) { A.evSpr.set(e, sk); R.ops.push({ op: 'evSpr', x: e.x, y: e.y, spr: sprClean(e.spr) }); } }
+    // カメラ(CAMX)
+    const c = camSnap();
+    if (c && A.cam) {
+      if (c.s !== A.cam.s) R.ops.push({ op: 'camScript', v: c.s });
+      if (c.c !== A.cam.c) R.ops.push({ op: 'camTint', c: c.c });
+      for (const k of ['w', 'z', 'lb', 'tint']) { const moving = c[k][2] !== A.cam[k][2] && c[k][3] !== c[k][0]; if (c[k][0] === A.cam[k][0] && !moving && !(k === 'w' && c.f !== A.cam.f && c[k][0] > 0)) continue; const o = { op: 'cam', k, v: +(+c[k][0]).toFixed(3), ms: c[k][3] === c[k][0] && c[k][2] !== A.cam[k][2] ? 0 : Math.round(c[k][1]) }; if (k === 'w' && c[k][0] > 0) o.focus = focusOf(c.f); R.ops.push(o); }
+    }
+    if (c) A.cam = c;
   };
   {
     const nf0 = nearFree;
@@ -53,16 +115,15 @@ function installRecorder() {
     };
     const a0 = actor;
     actor = window.actor = function (spr, x, y, dir) {
+      if (R.ops && R.depth === 0 && R.act) R.sync();
       const e = a0.apply(this, arguments);
       if (R.ops && R.depth === 0 && R.act) {
-        R.sync();
-        const A = R.act; const id = 'a' + (++A.n); e.__aid = id; A.byE.set(e, id);
         const st = String(new Error().stack || '');
-        const how = /runScript/.test(st) ? 'script' : /nearPass/.test(st) ? 'pass' : 'fixed';
-        const o = { op: 'actor', a: id, spr: null, x, y, dir: dir || 'down', rx: x - PL.x, ry: y - PL.y, how, m: CUR ? CUR.id : null };
-        if (R.lastNear && R.lastNear.x === x && R.lastNear.y === y) { o.near = { min: R.lastNear.min, max: R.lastNear.max, avoid: R.lastNear.avoid }; o.how = 'near'; }
+        let how = /runScript/.test(st) ? 'script' : /nearPass/.test(st) ? 'pass' : 'fixed', extra = null;
+        if (R.lastNear && R.lastNear.x === x && R.lastNear.y === y) { extra = { near: { min: R.lastNear.min, max: R.lastNear.max, avoid: R.lastNear.avoid } }; how = 'near'; }
         R.lastNear = null;
-        R.ops.push(o); A.list.push({ id, e, op: o, dir: e.dir, gone: false });
+        R.track(e, how, extra);
+        const it = R.act.list.find(i => i.e === e); if (it) it.how = how;
       }
       return e;
     };
@@ -71,7 +132,11 @@ function installRecorder() {
       const id = R.ops && R.depth === 0 && R.act ? R.idOf(o) : null;
       if (id) { R.sync(); }
       const r = sm0.apply(this, arguments);
-      if (id) { R.ops.push({ op: 'move', a: id, d: dir, ms: dur || 260 }); const it = R.act.list.find(i => i.id === id); if (it) it.dir = o.dir; if (o === PL) { R.act.plDir = PL.dir; R.act.plX = PL.x; R.act.plY = PL.y; } }
+      if (id) {
+        R.ops.push({ op: 'move', a: id, d: dir, ms: dur || 260 });
+        const it = R.act.list.find(i => i.id === id); if (it) { it.dir = o.dir; it.x = o.x; it.y = o.y; }
+        if (o === PL) { R.act.plDir = PL.dir; R.act.plX = PL.x; R.act.plY = PL.y; }
+      }
       return r;
     };
     const em0 = emote;
@@ -81,15 +146,12 @@ function installRecorder() {
       R.depth++; try { return em0.apply(this, arguments); } finally { R.depth--; }
     };
   }
-  // 速く: 待ち時間を 0 に
-  const st0 = window.setTimeout.bind(window);
-  window.setTimeout = (f, ms, ...a) => st0(f, 0, ...a);
   // 表示
   msgPage = window.msgPage = function (text, o) {
     o = o || {};
     R.partyCheck(); if (R.sync) R.sync();
     if (R.ops) { R.ops.push(o.dim ? { op: 'narr', t: String(text) } : { op: 'say', t: (o.name ? o.name : '') + String(text) }); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); }
-    return Promise.resolve();
+    return R.read();
   };
   closeMsg = function () { };
   ask = window.ask = async function (text, choices, o) {
@@ -98,26 +160,28 @@ function installRecorder() {
     for (let i = 0; i < pages.length - 1; i++) push({ op: 'say', t: pages[i] });
     const q = pages[pages.length - 1];
     if (R.menuQ && q === R.menuQ) {
+      await R.read();
       const a = R.mi < R.menuPlan.length ? R.menuPlan[R.mi] : R.menuPlan[R.menuPlan.length - 1]; R.mi++;
       if (R.ops) R.ops.push({ op: 'menuPick', q, opts: choices.map(c => fmt(c)), pick: a });
       return a;
     }
+    await R.read();
     let a = R.ai < R.answers.length ? R.answers[R.ai] : 0; R.ai++;
     if (R.ops) R.ops.push({ op: 'choice', q, opts: choices.map(c => fmt(c)), pick: a, cancel: o.cancel !== false, cancelIdx: o.cancelIdx != null ? o.cancelIdx : -1 });
     return a;
   };
   confirmYN = window.confirmYN = async function (text) { return (await ask(text, ['はい', 'いいえ'], { cancelIdx: 1 })) === 0; };
-  fadeTo = function (a, ms, col) { push({ op: 'fade', a, col: col || null }); FADE.a = a; return Promise.resolve(); };
+  fadeTo = function (a, ms, col) { push({ op: 'fade', a, col: col || null, ms: ms == null ? null : ms }); FADE.a = a; return R.ops && ms ? new Promise(r => window.setTimeout(r, ms)) : Promise.resolve(); };
   showPic = function (n) { push({ op: 'pic', n }); };
   hidePic = function () { push({ op: 'pic', n: null }); };
   bgm = function (n) { push({ op: 'bgm', n: n || null }); };
   bgs = function (n) { };
   me = function (n) { push({ op: 'me', n }); };
   se = function (n) { if (n) push({ op: 'se', n: String(n) }); };
-  flash = function (col, ms) { push({ op: 'flash', col: col || '#fff' }); };
-  shake = function (ms) { push({ op: 'shake' }); };
+  flash = function (col, ms) { push({ op: 'flash', col: col || '#fff', ms: ms == null ? null : ms }); };
+  shake = function (ms) { push({ op: 'shake', ms: ms == null ? null : ms }); };
   toast = function (t) { push({ op: 'toast', t: fmt(t) }); };
-  getInfo = async function (title, text) { push({ op: 'say', t: fmt(text) }); };
+  getInfo = async function (title, text) { push({ op: 'say', t: fmt(text) }); await R.read(); };
   autoSave = function () { push({ op: 'save' }); };
   saveSlot = function () { };
   gameOver = async function () { push({ op: 'gameover' }); };
@@ -130,7 +194,7 @@ function installRecorder() {
   };
   // 場所
   const sm0 = setMap;
-  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; try { return sm0.apply(this, arguments); } finally { R.depth--; if (R.act && PL) { R.act.plX = PL.x; R.act.plY = PL.y; R.act.plDir = PL.dir; } } };
+  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; try { return sm0.apply(this, arguments); } finally { R.depth--; if (R.act && PL) { R.act.plX = PL.x; R.act.plY = PL.y; R.act.plDir = PL.dir; R.act.cur = CUR ? CUR.id : null; const c = window.CAMX; if (c && R.act.cam) { R.act.cam = { w: [c.w.b, c.w.ms, c.w.t0, c.w.a], z: [c.z.b, c.z.ms, c.z.t0, c.z.a], lb: [c.lb.b, c.lb.ms, c.lb.t0, c.lb.a], tint: [c.tint.b, c.tint.ms, c.tint.t0, c.tint.a], c: c.tintC, s: !!c.script, f: c.focus }; } } } };
   transfer = window.transfer = async function (id, x, y, dir) { setMap(id, x, y, dir); };
   // 状態の変化
   const wrapG = (name, mk) => { const f0 = window[name]; window[name] = function () { const o = mk.apply(this, arguments); push(o); R.depth++; try { return f0.apply(this, arguments); } finally { R.depth--; } }; try { eval(name + ' = window["' + name + '"]'); } catch (e) { } };
@@ -175,14 +239,19 @@ function installRecorder() {
   };
   // 1回の 実行(answers の通りに選ぶ)
   R.run = async function (code, answers, menu) {
-    R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = []; R.depth = 0;
-    R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden) }; R.lastNear = null;
+    R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = R.newOps(); R.t0 = R.VT.now; R.depth = 0;
+    R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden), start: new Set(EVS), evSpr: new Map(), cur: CUR ? CUR.id : null, cam: null };
+    for (const e of EVS) if (e && e.spr && !e.temp) R.act.evSpr.set(e, JSON.stringify(Object.fromEntries(Object.keys(e.spr).sort().filter(k => !['t0', 'dy', 'openT'].includes(k)).map(k => [k, e.spr[k]]))));
+    try { const C = window.CAMX; if (C) R.act.cam = { w: [C.w.b, C.w.ms, C.w.t0, C.w.a], z: [C.z.b, C.z.ms, C.z.t0, C.z.a], lb: [C.lb.b, C.lb.ms, C.lb.t0, C.lb.a], tint: [C.tint.b, C.tint.ms, C.tint.t0, C.tint.a], c: C.tintC, s: !!C.script, f: C.focus }; } catch (e) { }
+    try { R.act.fol = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); R.act.folIds = (FOL || []).map(f => f.id).join(','); R.act.folHero = PL.x + ',' + PL.y; } catch (e) { }
+    R.lastNear = null;
     R.wrapState();
     try { R.lastParty = S.party.join(','); } catch (e) { }
     let err = null;
     try { await (0, eval)('(async()=>{' + code + '})()'); } catch (e) { err = String(e && e.stack || e); }
+    // 待たずに 走らせた もの(並んで 歩く・tween・消えていく 影)を 仮の 時計で 最後まで 進める
+    { const tEnd = R.VT.now + 8000; for (let i = 0; i < 4000 && R.VT.q.some(x => x.t <= tEnd); i++) await new Promise(r => R.st0(r, 0)); }
     R.partyCheck(); R.sync();
-    for (const it of R.act.list) { it.op.spr = JSON.parse(JSON.stringify(it.e.spr || null)); if (it.e.alpha != null) it.op.alpha = it.e.alpha; }
     R.act = null;
     const ops = R.ops; R.ops = null;
     R.unwrapState();

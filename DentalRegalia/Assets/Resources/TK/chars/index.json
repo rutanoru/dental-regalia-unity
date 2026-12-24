@@ -3316,6 +3316,403 @@
    "usedIn": [
     "story"
    ]
+  },
+  "vx_x_helm_kneel": {
+   "file": "chars/vx_x_helm_kneel",
+   "fw": 64,
+   "fh": 59,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "helm": true,
+    "kneel": true,
+    "type": "vx"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "uraW_selw": {
+   "file": "chars/uraW_selw",
+   "fw": 76,
+   "fh": 78,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "selw",
+    "type": "uraW"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "uraW_sel": {
+   "file": "chars/uraW_sel",
+   "fw": 76,
+   "fh": 78,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "sel",
+    "type": "uraW"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "uraW_k2": {
+   "file": "chars/uraW_k2",
+   "fw": 116,
+   "fh": 110,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "k2",
+    "type": "uraW"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "uraW_k3": {
+   "file": "chars/uraW_k3",
+   "fw": 116,
+   "fh": 105,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "k3",
+    "type": "uraW"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_crow_fly": {
+   "file": "chars/kin_crow_fly",
+   "fw": 60,
+   "fh": 65,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "fly": true,
+    "k": "crow",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_crow_charm_fly": {
+   "file": "chars/kin_crow_charm_fly",
+   "fw": 60,
+   "fh": 65,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "charm": true,
+    "fly": true,
+    "k": "crow",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_charm": {
+   "file": "chars/kin_charm",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "charm",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_stone_glow": {
+   "file": "chars/kin_stone_glow",
+   "fw": 92,
+   "fh": 86,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "glow": true,
+    "k": "stone",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_shade": {
+   "file": "chars/kin_shade",
+   "fw": 48,
+   "fh": 62,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "shade",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_lily_p": {
+   "file": "chars/kin_lily_p",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "lily",
+    "p": [
+     [
+      24,
+      34,
+      1.1
+     ]
+    ],
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_shadow": {
+   "file": "chars/kin_shadow",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "k": "shadow",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_ciel_dark_float": {
+   "file": "chars/nk_ciel_dark_float",
+   "fw": 60,
+   "fh": 76,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "dark": true,
+    "float": true,
+    "id": "ciel",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_puru_v": {
+   "file": "chars/nk_puru_v",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "puru",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_yata_v": {
+   "file": "chars/nk_yata_v",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "yata",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_grin_v": {
+   "file": "chars/nk_grin_v",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "grin",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_pokkle_v": {
+   "file": "chars/nk_pokkle_v",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "pokkle",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_iwao_v": {
+   "file": "chars/nk_iwao_v",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "iwao",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_kohaku_v": {
+   "file": "chars/nk_kohaku_v",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "kohaku",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_lux_v": {
+   "file": "chars/nk_lux_v",
+   "fw": 48,
+   "fh": 54,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "lux",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_ko_ganz_f0": {
+   "file": "chars/kin_ko_ganz_f0",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "f": 0,
+    "id": "ganz",
+    "k": "ko",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_ko_ganz_f2": {
+   "file": "chars/kin_ko_ganz_f2",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "f": 2,
+    "id": "ganz",
+    "k": "ko",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_ko_hero_f0": {
+   "file": "chars/kin_ko_hero_f0",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "f": 0,
+    "id": "hero",
+    "k": "ko",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_ko_hero_f1": {
+   "file": "chars/kin_ko_hero_f1",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "f": 1,
+    "id": "hero",
+    "k": "ko",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "kin_ko_hero_f2": {
+   "file": "chars/kin_ko_hero_f2",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "f": 2,
+    "id": "hero",
+    "k": "ko",
+    "type": "kin"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "nk_ciel_v": {
+   "file": "chars/nk_ciel_v",
+   "fw": 48,
+   "fh": 50,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "id": "ciel",
+    "idle": true,
+    "type": "nk"
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

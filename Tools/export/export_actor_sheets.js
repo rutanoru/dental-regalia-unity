@@ -12,6 +12,17 @@ const SHEETS = {
   vx_helm: { type: 'vx', helm: true, mist: false },                  // nakama.js:3029 ガイウスの 影
   ura_king: { type: 'ura', kind: 'king', ghost: 2 },                 // nakama.js:3105 聖王の 影
 };
+// 台本の 人物の 命令が 使う spr で シートの 無い 物(build_story.js が 書く missing_sheets.json)も 足す。名前は 種類_名前_変わり目
+const MISS = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : [];
+const IDX0 = JSON.parse(fs.readFileSync(path.join(OUT, 'chars', 'index.json'), 'utf8')).chars;
+function keyOf(spr) {
+  const name = spr.k || spr.id || spr.kind || spr.fam || 'x';
+  const base = spr.type + '_' + name + (spr.k && spr.id ? '_' + spr.id : '');
+  const extra = Object.keys(spr).filter(k => !['type', 'k', 'id', 'kind', 'fam', 'idle'].includes(k)).sort().map(k => spr[k] === true ? k : k + (Array.isArray(spr[k]) ? '' : String(spr[k]))).join('_');
+  return (extra ? base + '_' + extra : base).replace(/[^A-Za-z0-9_]/g, '');
+}
+// 既に ある 名前(町の 書き出し・前の 書き出し)は 使わない(上書きしない)
+for (const spr of MISS) { let k = keyOf(spr); while ((SHEETS[k] && JSON.stringify(SHEETS[k]) !== JSON.stringify(spr)) || (IDX0[k] && !SHEETS[k])) k += '_v'; SHEETS[k] = spr; }
 (async () => {
   const want = SHEETS;
   const b = await chromium.launch(); const errs = [];

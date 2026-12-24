@@ -44,6 +44,7 @@ namespace DentalRegalia.World
 
         void Awake()
         {
+            storyW.Set(0f); storyZoom.Set(1f);
             m_cam = GetComponent<Camera>();
             m_cam.orthographic = false;
             m_cam.fieldOfView = fieldOfView;
@@ -64,21 +65,67 @@ namespace DentalRegalia.World
             Apply();
         }
 
+        // ---------------- 物語の カメラ(TK nakama.js CAMX: 注目点へ 寄る w・寄り z・揺れ)----------------
+        /// <summary>TK の TW(ease = smoothstep で from→to を ms で)。</summary>
+        public struct Tween
+        {
+            public float a, b, t0, dur;
+            public float Get(float now) { float k = dur <= 0f ? 1f : Mathf.Clamp01((now - t0) / dur); k = k * k * (3f - 2f * k); return a + (b - a) * k; }
+            public void To(float v, float sec, float now) { a = Get(now); b = v; t0 = now; dur = Mathf.Max(0f, sec); }
+            public void Set(float v) { a = b = v; dur = 0f; }
+        }
+        public Tween storyW, storyZoom;
+        /// <summary>注目点(地面の 世界座標)。storyW が 0 より 大きい 間 そこへ 寄せる。</summary>
+        public Vector3 storyFocus;
+        /// <summary>注目する 人(TK CAMX.focus = {e}: 動けば ついて行く)。null なら storyFocus。</summary>
+        public Transform storyFocusTarget;
+        /// <summary>注目点の 高さ(人の 胴の 中ほど。マス)。画面の 中心に 来るのは この高さ。</summary>
+        public float storyFocusLift = 0.5f;
+        /// <summary>注目点を 画面の 上から この割合の 所へ(会話窓を 除いた 範囲の 中央)。</summary>
+        [Range(0.2f, 0.5f)] public float storyScreenY = (624f - 186f) * 0.5f / 624f;   // 会話窓(186/624)を 除いた 範囲の 中央
+        float m_shakeUntil;
+        public void Shake(float sec) { m_shakeUntil = Mathf.Max(m_shakeUntil, Time.unscaledTime + sec); }
+        public bool StoryActive => storyW.b > 0f || storyW.Get(Time.unscaledTime) > 0.001f || Mathf.Abs(storyZoom.Get(Time.unscaledTime) - 1f) > 0.001f || storyZoom.b != 1f;
+        /// <summary>物語の カメラを 元へ(瞬時)。</summary>
+        public void StoryReset() { storyW.Set(0f); storyZoom.Set(1f); m_shakeUntil = 0f; storyFocusTarget = null; }
+
         void LateUpdate()
         {
             if (target == null) return;
             if (m_cam.fieldOfView != fieldOfView) m_cam.fieldOfView = fieldOfView;
             m_focus = Vector3.SmoothDamp(m_focus, Desired(), ref m_vel, smoothTime);
             Apply();
+            if (Time.unscaledTime < m_shakeUntil)
+            {
+                // TK main.js:596 G.translate(±6, ±4)(816×624 の 画面で)
+                float hh = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) * EffectiveDistance, hw = hh * (m_cam != null ? m_cam.aspect : 1.78f);
+                transform.position += transform.right * ((Random.value - 0.5f) * 12f / 816f * 2f * hw) + transform.up * ((Random.value - 0.5f) * 8f / 624f * 2f * hh);
+            }
             if (driveDepthOfField && !Mathf.Approximately(m_appliedDist, distance)) ApplyDof();
         }
+
+        float EffectiveDistance => distance / Mathf.Max(0.5f, storyZoom.dur == 0f && storyZoom.a == 0f && storyZoom.b == 0f ? 1f : storyZoom.Get(Time.unscaledTime));
 
         Vector3 Desired()
         {
             float aspect = m_cam != null ? m_cam.aspect : 16f / 9f;
             float talk = DialogueService.IsOpen ? talkScreenY : 0.5f;
             var p = target.position;
-            return ComputeFocus(p, PlayerCellCenter(p), clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, pitch, fieldOfView, distance, lookOffset, edgeMargin, playerMargin, talk);
+            float dist = EffectiveDistance;
+            var f = ComputeFocus(p, PlayerCellCenter(p), clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, pitch, fieldOfView, dist, lookOffset, edgeMargin, playerMargin, talk);
+            float w = storyW.Get(Time.unscaledTime);
+            if (w > 0.001f)
+            {
+                // 注目点(話し手 寄り)を 会話窓を 除いた 範囲の 中央へ。注目点の マスは 画面の 端から 1 マス 内側
+                // 注目の 人が 居なく なったら(exit)最後に 居た 所の まま
+                if (storyFocusTarget != null) storyFocus = storyFocusTarget.position;
+                var sp = storyFocus;
+                // 地面から lift の 高さの 点は、地面で lift / tan(pitch) 奥の 点と 画面で 同じ 所に 写る
+                sp.z += storyFocusLift / Mathf.Max(0.2f, Mathf.Tan(pitch * Mathf.Deg2Rad));
+                var g = ComputeFocus(sp, sp, clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, pitch, fieldOfView, dist, lookOffset, edgeMargin, 1f, storyScreenY);   // TK adj: 注目点は いつも 話の 窓の ぶん 上(fy + 40)
+                f = Vector3.Lerp(f, g, Mathf.Clamp01(w));
+            }
+            return f;
         }
 
         [Tooltip("主人公のマスの中心を、画面の左右・上下の端から これだけ(マス)内側に保つ")]
@@ -143,7 +190,7 @@ namespace DentalRegalia.World
         void Apply()
         {
             var rot = Quaternion.Euler(pitch, yaw, 0f);
-            transform.SetPositionAndRotation(m_focus - rot * Vector3.forward * distance, rot);
+            transform.SetPositionAndRotation(m_focus - rot * Vector3.forward * EffectiveDistance, rot);
         }
 
         /// <summary>シーン中の Volume の DepthOfField(Gaussian)へ、カメラ距離に合わせた開始/終了を入れる(実行時の複製に対して)。</summary>

@@ -13,12 +13,20 @@ namespace DentalRegalia.World.Tests
     /// </summary>
     public class WorldStoryActorTests
     {
-        static readonly HashSet<string> ActorOps = new HashSet<string> { "actor", "move", "face", "exit", "emote", "heroAt", "heroHide" };
+        static readonly HashSet<string> ActorOps = new HashSet<string> { "actor", "move", "face", "exit", "emote", "heroAt", "heroHide",
+            "place", "alpha", "spr", "fol", "evSpr", "stage", "cam", "camTint", "camScript" };
+        static readonly HashSet<string> TimedOps = new HashSet<string> { "fade", "flash", "shake" };
 
         static JToken Strip(JToken t)
         {
             if (t is JArray a) return new JArray(a.Where(x => !(x is JObject o && ActorOps.Contains((string)o["op"] ?? ""))).Select(Strip));
-            if (t is JObject ob) { var r = new JObject(); foreach (var p in ob.Properties()) r[p.Name] = Strip(p.Value); return r; }
+            if (t is JObject ob)
+            {
+                // 台本の 時計(at)と 溶暗・閃光・揺れの 時間(ms)は 人物の 記録で 足した もの
+                var r = new JObject(); bool timed = TimedOps.Contains((string)ob["op"] ?? "");
+                foreach (var p in ob.Properties()) { if (p.Name == "at" || (timed && p.Name == "ms")) continue; r[p.Name] = Strip(p.Value); }
+                return r;
+            }
             return t.DeepClone();
         }
 

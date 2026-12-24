@@ -47,7 +47,7 @@ namespace DentalRegalia.World
             float fw = (float)sheet.width / m_cols / tileSize;
             float fh = (float)sheet.height / m_rows / tileSize;
 
-            if (m_board != null) Destroy(m_board.gameObject);
+            if (m_board != null) { m_board.gameObject.SetActive(false); if (Application.isPlaying) Destroy(m_board.gameObject); else DestroyImmediate(m_board.gameObject); }
             var mesh = new Mesh { name = "CharBoard" };
             if (persistent) builder.OwnPersistent(mesh); else builder.Own(mesh);
             // 足元中央を原点にした板
@@ -71,7 +71,9 @@ namespace DentalRegalia.World
             m_lastFrame = -1;
             ApplyFrame(1);
             SetFootShadow(m_footPx > 0f ? m_footPx : 14f, builder, tileSize);
+            if (!m_visible) SetVisible(false);   // 絵の 差しかえ(TK の e.spr = …)でも 隠れたまま
         }
+        public Texture2D Sheet => m_sheet;
 
         /// <summary>板の高さのずらし(マス単位。宝箱の絵を TK と同じく 6px 上げる等)。</summary>
         /// <summary>手前の物に隠れた部分を薄い影絵で重ねる(主人公用。同じ板に 2 つ目のマテリアルとして足す)。</summary>
@@ -93,7 +95,7 @@ namespace DentalRegalia.World
         /// <summary>同じマスに重なる仲間をわずかに奥へずらす(TK の隊列の描画順)。</summary>
         public void SetDepthOffset(float dz) { if (m_board != null) { var p = m_board.localPosition; p.z = dz; m_board.localPosition = p; } }
 
-        public void SetVisible(bool on) { if (m_renderer != null) m_renderer.enabled = on; m_visible = on; if (m_footShadow != null) m_footShadow.enabled = on && m_footPx > 0f; }
+        public void SetVisible(bool on) { if (m_renderer != null) m_renderer.enabled = on; m_visible = on; if (m_footShadow != null) m_footShadow.enabled = on && m_footPx > 0f && m_alpha > 0.5f; }
         bool m_visible = true, m_persistentOwn;
 
         /// <summary>頭の上(絵の枠の上端の中央。板の傾きと足元の余白を入れた、この物の原点からの位置)。</summary>
@@ -255,7 +257,29 @@ namespace DentalRegalia.World
             m_renderer.GetPropertyBlock(m_mpb);
             m_mpb.SetVector(BaseMapST, st);
             m_mpb.SetVector("_MainTex_ST", st);
+            WriteFx();
             m_renderer.SetPropertyBlock(m_mpb);
+        }
+
+        // ---------------- 透け(TK の globalAlpha)と 透かし窓の 除外 ----------------
+        static readonly int NoRevealId = Shader.PropertyToID("_DRNoReveal"), FadeId = Shader.PropertyToID("_DRFade");
+        float m_alpha = 1f;
+        /// <summary>見えの 濃さ(TK の a。1 = そのまま、0 = 消える)。ディザで 抜く(WebGL でも 同じ シェーダの まま)。</summary>
+        public float Alpha => m_alpha;
+        public void SetAlpha(float a)
+        {
+            a = Mathf.Clamp01(a);
+            if (Mathf.Approximately(a, m_alpha)) return;
+            m_alpha = a;
+            if (m_renderer == null || m_mpb == null) return;
+            m_renderer.GetPropertyBlock(m_mpb); WriteFx(); m_renderer.SetPropertyBlock(m_mpb);
+            if (m_footShadow != null) m_footShadow.enabled = m_visible && m_footPx > 0f && a > 0.5f;
+        }
+        void WriteFx()
+        {
+            // 人物は 透かし窓(主人公の 前の 壁を 抜く 網目)の 対象外: 主人公の 前に 立つ 人が 網目に ならないように
+            m_mpb.SetFloat(NoRevealId, 1f);
+            m_mpb.SetFloat(FadeId, 1f - m_alpha);
         }
     }
 }

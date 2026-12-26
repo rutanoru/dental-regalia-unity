@@ -3713,6 +3713,34 @@
    "usedIn": [
     "story"
    ]
+  },
+  "kid_hero": {
+   "usedIn": [],
+   "file": "chars/kid_hero",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "hero",
+    "kid": true,
+    "from": "img/kid/kidhero_walk.png (40x40 を px+4, py+4 に 描く kinri_story.js:44)"
+   }
+  },
+  "kid_ganz": {
+   "usedIn": [],
+   "file": "chars/kid_ganz",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "char",
+    "id": "ganz",
+    "kid": true,
+    "from": "img/kid/kidganz_walk.png (40x40 を px+4, py+4 に 描く kinri_story.js:44)"
+   }
   }
  }
 }

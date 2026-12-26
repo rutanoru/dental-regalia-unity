@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -75,24 +76,55 @@ namespace DentalRegalia.World
             public void Set(float v) { a = b = v; dur = 0f; }
         }
         public Tween storyW, storyZoom;
+        /// <summary>台本の 会話で 上下に 隣り合う 人が いる 間、カメラを これだけ 起こす(度)。
+        /// 斜めの カメラでは 手前の 人の 頭が 奥の 人に 大きく 重なる(40° では 0.45 マス、TK の 真上からの 絵は 0.29 マス)。48° で TK 並みに</summary>
+        public float stackedPitchAdd = 8f;
+        public Tween storyPitch;
+        float m_pitchWant;
+        /// <summary>今の 傾き(台本で 起こした 分を 足す)。</summary>
+        public float EffPitch => pitch + storyPitch.Get(Time.unscaledTime);
         /// <summary>注目点(地面の 世界座標)。storyW が 0 より 大きい 間 そこへ 寄せる。</summary>
         public Vector3 storyFocus;
         /// <summary>注目する 人(TK CAMX.focus = {e}: 動けば ついて行く)。null なら storyFocus。</summary>
         public Transform storyFocusTarget;
         /// <summary>注目点の 高さ(人の 胴の 中ほど。マス)。画面の 中心に 来るのは この高さ。</summary>
         public float storyFocusLift = 0.5f;
+        /// <summary>会話窓が 出ている 間、窓の うしろに 隠さない 人(台本の 舞台の 人物と 主人公)。隠れるなら カメラを 下げる。</summary>
+        public readonly List<Transform> storyKeep = new List<Transform>();
+        /// <summary>会話窓の 上端(画面の 上から の 割合。186/624 の 窓)。</summary>
+        public float windowTop = 1f - 186f / 624f;
         /// <summary>注目点を 画面の 上から この割合の 所へ(会話窓を 除いた 範囲の 中央)。</summary>
         [Range(0.2f, 0.5f)] public float storyScreenY = (624f - 186f) * 0.5f / 624f;   // 会話窓(186/624)を 除いた 範囲の 中央
         float m_shakeUntil;
         public void Shake(float sec) { m_shakeUntil = Mathf.Max(m_shakeUntil, Time.unscaledTime + sec); }
         public bool StoryActive => storyW.b > 0f || storyW.Get(Time.unscaledTime) > 0.001f || Mathf.Abs(storyZoom.Get(Time.unscaledTime) - 1f) > 0.001f || storyZoom.b != 1f;
         /// <summary>物語の カメラを 元へ(瞬時)。</summary>
-        public void StoryReset() { storyW.Set(0f); storyZoom.Set(1f); m_shakeUntil = 0f; storyFocusTarget = null; }
+        // 舞台の 人(主人公・台本の 人物)で 同じ 列の 上下に 隣り合う 二人が いるか
+        bool Stacked()
+        {
+            for (int i = 0; i < storyKeep.Count; i++)
+            {
+                var a = storyKeep[i] != null ? storyKeep[i].GetComponent<WorldCharacter>() : null;
+                if (a == null || !a.gameObject.activeInHierarchy || !a.Visible || a.Alpha < 0.05f) continue;
+                for (int j = i + 1; j < storyKeep.Count; j++)
+                {
+                    var b = storyKeep[j] != null ? storyKeep[j].GetComponent<WorldCharacter>() : null;
+                    if (b == null || !b.gameObject.activeInHierarchy || !b.Visible || b.Alpha < 0.05f) continue;
+                    var ca = a.Cell; var cb = b.Cell;
+                    if (ca.x == cb.x && Mathf.Abs(ca.y - cb.y) == 1) return true;
+                }
+            }
+            return false;
+        }
+
+        public void StoryReset() { storyPitch.Set(0f); m_pitchWant = 0f; storyW.Set(0f); storyZoom.Set(1f); m_shakeUntil = 0f; storyFocusTarget = null; }
 
         void LateUpdate()
         {
             if (target == null) return;
             if (m_cam.fieldOfView != fieldOfView) m_cam.fieldOfView = fieldOfView;
+            float pw = DialogueService.IsOpen && Stacked() ? stackedPitchAdd : 0f;
+            if (pw != m_pitchWant) { m_pitchWant = pw; storyPitch.To(pw, pw > 0f ? 0.6f : 0.7f, Time.unscaledTime); }
             m_focus = Vector3.SmoothDamp(m_focus, Desired(), ref m_vel, smoothTime);
             Apply();
             if (Time.unscaledTime < m_shakeUntil)
@@ -112,7 +144,7 @@ namespace DentalRegalia.World
             float talk = DialogueService.IsOpen ? talkScreenY : 0.5f;
             var p = target.position;
             float dist = EffectiveDistance;
-            var f = ComputeFocus(p, PlayerCellCenter(p), clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, pitch, fieldOfView, dist, lookOffset, edgeMargin, playerMargin, talk);
+            var f = ComputeFocus(p, PlayerCellCenter(p), clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, EffPitch, fieldOfView, dist, lookOffset, edgeMargin, playerMargin, talk);
             float w = storyW.Get(Time.unscaledTime);
             if (w > 0.001f)
             {
@@ -121,10 +153,11 @@ namespace DentalRegalia.World
                 if (storyFocusTarget != null) storyFocus = storyFocusTarget.position;
                 var sp = storyFocus;
                 // 地面から lift の 高さの 点は、地面で lift / tan(pitch) 奥の 点と 画面で 同じ 所に 写る
-                sp.z += storyFocusLift / Mathf.Max(0.2f, Mathf.Tan(pitch * Mathf.Deg2Rad));
-                var g = ComputeFocus(sp, sp, clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, pitch, fieldOfView, dist, lookOffset, edgeMargin, 1f, storyScreenY);   // TK adj: 注目点は いつも 話の 窓の ぶん 上(fy + 40)
+                sp.z += storyFocusLift / Mathf.Max(0.2f, Mathf.Tan(EffPitch * Mathf.Deg2Rad));
+                var g = ComputeFocus(sp, sp, clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, EffPitch, fieldOfView, dist, lookOffset, edgeMargin, 1f, storyScreenY);   // TK adj: 注目点は いつも 話の 窓の ぶん 上(fy + 40)
                 f = Vector3.Lerp(f, g, Mathf.Clamp01(w));
             }
+            if (DialogueService.IsOpen && storyKeep.Count > 0) f = KeepAboveWindow(f, dist);
             return f;
         }
 
@@ -187,9 +220,46 @@ namespace DentalRegalia.World
 
         static float ClampAxis(float v, float lo, float hi, float center) => lo > hi ? center : Mathf.Clamp(v, lo, hi);
 
+        /// <summary>画面の 上から の 割合(0 = 上端、1 = 下端)。</summary>
+        float ViewTop(Vector3 focus, float dist, Vector3 p)
+        {
+            var rot = Quaternion.Euler(EffPitch, yaw, 0f);
+            var local = Quaternion.Inverse(rot) * (p - (focus - rot * Vector3.forward * dist));
+            if (local.z <= 0.01f) return 0.5f;
+            return 0.5f - local.y / (local.z * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)) * 0.5f;
+        }
+
+        // 舞台の 人の 足元が 会話窓に かかるなら 注目点を 手前(南)へ ずらして 人を 窓の 上へ(頭が 画面の 上に 出ない 範囲で)
+        Vector3 KeepAboveWindow(Vector3 f, float dist)
+        {
+            float lim = windowTop - 0.03f;
+            for (int it = 0; it < 4; it++)
+            {
+                float low = -1f, high = 2f;
+                foreach (var t in storyKeep)
+                {
+                    if (t == null || !t.gameObject.activeInHierarchy) continue;
+                    var ch = t.GetComponent<WorldCharacter>(); if (ch != null && (!ch.Visible || ch.Alpha <= 0.05f)) continue;
+                    low = Mathf.Max(low, ViewTop(f, dist, t.position));
+                    high = Mathf.Min(high, ViewTop(f, dist, t.position + Vector3.up * (ch != null ? ch.FigureHeight : 1f)));
+                }
+                if (low <= lim) break;
+                // 注目点を 1 マス 手前へ ずらした ときの 動きから 要る 量を 出す
+                var f2 = f; f2.z -= 1f;
+                float k = 0f; foreach (var t in storyKeep) if (t != null) { k = ViewTop(f, dist, t.position) - ViewTop(f2, dist, t.position); break; }
+                if (k <= 0.001f) break;
+                float dz = (low - lim) / k;
+                // 上の 人の 頭が 画面から 出ない 範囲で
+                dz = Mathf.Min(dz, Mathf.Max(0f, (high - 0.03f) / k));
+                if (dz <= 0.001f) break;
+                f.z -= Mathf.Min(dz, 8f);
+            }
+            return f;
+        }
+
         void Apply()
         {
-            var rot = Quaternion.Euler(pitch, yaw, 0f);
+            var rot = Quaternion.Euler(EffPitch, yaw, 0f);
             transform.SetPositionAndRotation(m_focus - rot * Vector3.forward * EffectiveDistance, rot);
         }
 

@@ -163,11 +163,13 @@ namespace DentalRegalia.Battle
             Stage = new GameObject("BattleStage").AddComponent<BattleStage>();
             Stage.transform.SetParent(transform, false);
             Stage.Init(spriteMaterial, shadowMaterial, overlayMaterial, backdropMaterial, volumeProfile);
-            var bbTex = LoadTex("battlebacks/" + back.Name) ?? LoadTex("battlebacks/" + (dungeon ? "dungeon_" : "field_") + Mathf.Clamp(Troop.Region, 0, 9));
+            // 王墓・象牙の迷宮・魔王城は 最後の 階だけ 別の 絵(TK mvBattleBack の vkey / nbbKey)
+            string lastName = fromFlow && ((back.Name == "dungeon_2" && GameFlow.State.mapId == "D2_2") || (back.Name == "dungeon_6" && GameFlow.State.mapId == "D6_4") || (back.Name == "dungeon_8" && GameFlow.State.mapId == "D8_5")) ? back.Name + "_last" : null;
+            var bbTex = (lastName != null ? LoadTex("battlebacks/" + lastName) : null) ?? LoadTex("battlebacks/" + back.Name) ?? LoadTex("battlebacks/" + (dungeon ? "dungeon_" : "field_") + Mathf.Clamp(Troop.Region, 0, 9));
             Stage.BuildBackground(bbTex, back.Pale, back.Dark);
-            backName = back.Name;
             Stage.BuildEnemies(Troop.Troop, e => EnemyArt.Load(e.Def));
-            Stage.BuildParty(Party.BattleM(), m => LoadTex("chars/party_" + m.Id) ?? LoadTex("chars/" + m.Id));
+            // 幼いころ(旗 kid)は 主人公と ガンツを 子どもの 絵で(TK kinri_story.js:44 / drawSV)
+            Stage.BuildParty(Party.BattleM(), m => (kid && (m.Id == "hero" || m.Id == "ganz") ? LoadTex("chars/kid_" + m.Id) : null) ?? LoadTex("chars/party_" + m.Id) ?? LoadTex("chars/" + m.Id));
 
             Quiz = BattleQuizView.Create(transform);
             StartCoroutine(Run(pre));
@@ -273,18 +275,12 @@ namespace DentalRegalia.Battle
             if (hud != null) hud.SetVisible(true);
         }
 
-        /// <summary>battlebacks/index.json で nbbKey の ない 迷宮の 背景(TK が 簡易な 図形で 描く もの)</summary>
-        string backName;
-        public static bool UsesDungeonSet(string backName) => backName == "dungeon_0" || backName == "dungeon_2" || backName == "dungeon_3" || backName == "dungeon_4" || backName == "dungeon_5" || backName == "dungeon_6" || backName == "dungeon_7";
 
         IEnumerator Run(List<string> pre)
         {
             IsRunning = true;
             OnBattleStart?.Invoke(this);
             PushAllHp();
-            // 専用の 背景絵が ない 迷宮(dungeon_0,2..7)は、その 迷宮の マップの 絵で 立体の 舞台を 組む
-            if (UsesDungeonSet(backName))
-                yield return Stage.BuildDungeonSet(Troop.Region, fromFlow ? GameFlow.State.mapId : null);
             // 遭遇の 演出(battle.js 170:白く 3回 点滅)
             for (int i = 0; i < 3; i++) { Stage.Flash(new Color(1, 1, 1, 0.85f), 0.12f); yield return new WaitForSeconds(0.14f); }
             yield return new WaitForSeconds(0.25f);

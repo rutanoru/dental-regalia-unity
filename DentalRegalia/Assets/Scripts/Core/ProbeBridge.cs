@@ -55,6 +55,7 @@ public class ProbeBridge : MonoBehaviour
             case "party": { var t = ""; foreach (var m in PartyStore.Current.Members) t += m.Id + ":" + m.Lv + ":" + m.Hp + " "; return "party " + t + "G" + PartyStore.Current.Gold; }
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
+            case "story": return "story " + (a[1] == "epilogue" ? DentalRegalia.Story.StoryRunner.StartRoutine("epilogue", DentalRegalia.Story.StorySide.Epilogue()) : DentalRegalia.Story.StoryRunner.Start(a[1]));
             case "tap": WorldInput.PressPadConfirm(); return "tap";
             case "state":
                 var b = new StringBuilder();

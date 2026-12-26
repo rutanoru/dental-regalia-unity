@@ -24,6 +24,12 @@ namespace DentalRegalia.World
         Vector2Int m_off;
         WorldVoidStage m_void;
         bool m_camScript, m_auto, m_folTouched;
+        /// <summary>試験用: TK で その時 見えていた 人の 一覧(記録の see)。</summary>
+        public JObject TkSee { get; private set; }
+        /// <summary>試験用: 最後の evs(消えた・動いた 地図の 出来事)。</summary>
+        public JObject TkEvs { get; private set; }
+        /// <summary>今 話している 舞台の 人物(屋根を 薄くする 対象。WorldReveal)。</summary>
+        public WorldCharacter Speaker { get; private set; }
 
         /// <summary>今の 舞台の id(白の 門の 底なら WGATE)。</summary>
         public string StageId => m_void != null ? WorldVoidStage.Id : m_world != null && m_world.Current != null ? m_world.Current.id : null;
@@ -92,14 +98,99 @@ namespace DentalRegalia.World
             { var e = Find(s => (string)s["type"] == "char" && (string)s["id"] == ch); if (e != null) return e; }
             foreach (var (re, kind) in NameKind) if (re.IsMatch(nm)) { var e = Find(s => (string)s["type"] == "person" && (string)s["kind"] == kind); if (e != null) return e; }
             foreach (var (re, kre) in UraName) if (re.IsMatch(nm)) { var e = Find(s => (string)s["type"] == "uraW" && kre.IsMatch((string)s["k"] ?? "")); if (e != null) return e; }
+            // TK の 表に 無い 呼び名(全台本の say を 調べて 足した。名前 → 舞台の 人物の 歩行シート)
+            foreach (var (re, sre) in Alias)
+                if (re.IsMatch(nm)) foreach (var kv in m_sheets) if (kv.Value != null && m_actors.TryGetValue(kv.Key, out var c) && c != null && sre.IsMatch(kv.Value)) return kv.Key;
+            return null;
+        }
+
+        // 呼び名 → 歩行シート(chars/…)。演出台本(nakama.js EDATA の spawn)と 本編の 台本の 人物から
+        static readonly (Regex name, Regex sheet)[] Alias =
+        {
+            (new Regex("^(ヴァイス|黒槍のヴァイス|黒騎士|兜の騎士|ガイウス)$"), new Regex("^chars/vx_")),
+            (new Regex("^聖王$"), new Regex("^chars/ura_king")),
+            (new Regex("^リリア$"), new Regex("^chars/(ura_luna|kin_lily)")),
+            (new Regex("^親方$"), new Regex("^chars/masterK$")),
+            (new Regex("^(茶色い髪の少年|ガンツ)$"), new Regex("^chars/(party|kid)_ganz$|^chars/kin_ko_ganz")),
+            (new Regex("^(魔女マーシャ|マーシャ)$"), new Regex("^chars/party_masha$")),
+            (new Regex("^白い髪の少女$"), new Regex("^chars/party_rin$")),
+            (new Regex("^銀髪の少女$"), new Regex("^chars/party_salt$")),
+            (new Regex("^老婆$"), new Regex("^chars/oldwoman$")),
+            (new Regex("^黒衣の男$"), new Regex("^chars/kin_shade$")),
+            (new Regex("^(兵士|門番)$"), new Regex("^chars/guard")),
+            (new Regex("^ガルド$"), new Regex("^chars/smith$")),
+            (new Regex("^(パン屋のおかみ|親方の おかみさん)$"), new Regex("^chars/woman2$")),
+            (new Regex("^おかみさん$"), new Regex("^chars/npc3$")),
+            (new Regex("^男の子$"), new Regex("^chars/t2$")),
+            (new Regex("^子ども$"), new Regex("^chars/t4$")),
+            (new Regex("^町の娘$"), new Regex("^chars/npc5$")),
+            (new Regex("^町の男$"), new Regex("^chars/npc2$")),
+            (new Regex("^学院生$"), new Regex("^chars/student")),
+            (new Regex("^ルクス$"), new Regex("^chars/nk_lux")), (new Regex("^グリン$"), new Regex("^chars/nk_grin")), (new Regex("^イワオ$"), new Regex("^chars/nk_iwao")),
+            (new Regex("^プルル$"), new Regex("^chars/nk_puru")), (new Regex("^シエル$"), new Regex("^chars/nk_ciel")), (new Regex("^ヤタ$"), new Regex("^chars/nk_yata")),
+            (new Regex("^コハク$"), new Regex("^chars/nk_kohaku")), (new Regex("^ポックル$"), new Regex("^chars/nk_pokkle")),
+        };
+        // 仲間(後ろを 歩く 人)の 呼び名
+        static readonly Dictionary<string, string> FollowerAlias = new Dictionary<string, string> { { "白い髪の少女", "rin" }, { "銀髪の少女", "salt" }, { "茶色い髪の少年", "ganz" }, { "魔女マーシャ", "masha" }, { "黒槍のヴァイス", "vice" } };
+
+        /// <summary>
+        /// TK の see を 地図の 出来事に 当てる。載って いる 物は 出す(Unity の 決まりで 隠れて いても。戦闘の 後の ボス など)、
+        /// 載って いない 人は 隠す。人で ない 物で 載って いない 物は Unity の 決まりの まま。
+        /// </summary>
+        void ApplySee(JObject o)
+        {
+            var w = m_world;
+            if (o == null || w == null || w.Current == null || (string)o["m"] == null || (string)o["m"] != w.Current.id) return;
+            var vis = new HashSet<Vector2Int>();
+            if (o["ev"] is JArray ea) foreach (var e in ea) vis.Add(new Vector2Int((int)e[0], (int)e[1]));
+            bool ch = false;
+            foreach (var n in w.Npcs)
+            {
+                if (n == null || n.Data == null || n.IsChest || StoryManaged(n)) continue;
+                bool person = IsPersonNpc(n), on = vis.Contains(n.Home);
+                if (person) ch |= on ? w.StoryHidden.Remove(n) : w.StoryHidden.Add(n);
+                if (!string.IsNullOrEmpty(n.Data.sprite) && !n.Data.sprite.StartsWith("chars/dg")) ch |= on ? w.StoryShown.Add(n) : w.StoryShown.Remove(n);
+            }
+            if (ch) w.RefreshEvents();
+        }
+
+        /// <summary>幼いころの 森(K*)の 腐った しずく。Story が 旗で 出し入れを 決め、記録の 枝は TK と 違う しずくを 消すので see / evs で 触らない。</summary>
+        bool StoryManaged(WorldNpc n)
+        {
+            var w = m_world;
+            // 腐った しずく(kin:rot)だけ: 記録は いつも 最初の しずくを 調べ、旗の 番号だけ 枝で 変えて いる(nk_data.js の rot の 枝)
+            return w != null && w.Current != null && w.Current.id.StartsWith("K") && n.Data.sprite == "chars/kin_rot";
+        }
+
+        /// <summary>地図の 人(TK の see に 載る 物: 絵の ある 人。宝箱・結界・迷宮の 仕掛けは 除く)。</summary>
+        static bool IsPersonNpc(WorldNpc n)
+        {
+            var e = n.Data; if (e == null || n.IsChest || string.IsNullOrEmpty(e.sprite)) return false;
+            if (e.sprType == "barrier" || e.sprType == "glow" || e.sprType == "crown" || e.kind == "barrier" || e.kind == "circle" || e.kind == "boss") return false;
+            if (e.sprite.StartsWith("chars/dg") || (e.sprType != null && e.sprType.StartsWith("dg"))) return false;
+            return e.npc || e.isExtra || e.sprType == "person" || e.sprType == "char" || e.sprType == "ura" || e.kind == "npc";
+        }
+
+        /// <summary>話し手(舞台の 人物・後ろの 仲間)。見つからなければ null。</summary>
+        public WorldCharacter SpeakerChar(string page)
+        {
+            var key = SpeakerOf(page);
+            if (key != null && m_actors.TryGetValue(key, out var c) && c != null) return c;
+            var m = page != null ? SpeakerRe.Match(page) : null;
+            if (m == null || !m.Success || Followers == null || m_folHidden) return null;
+            string nm = m.Groups[1].Value.Trim(), tail = Regex.Replace(nm, "^.*の", "");
+            if (!(NameChar.TryGetValue(tail, out var id) || NameChar.TryGetValue(nm, out id) || FollowerAlias.TryGetValue(nm, out id))) return null;
+            for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
+                if (Followers.Ids[i] == id && Followers.Members[i] != null && Followers.Members[i].Visible) return Followers.Members[i];
             return null;
         }
 
         void SpeakerCam(string page)
         {
             if (m_camScript || Player == null || Cam == null) return;
-            var key = SpeakerOf(page);
-            if (key == null || !m_actors.TryGetValue(key, out var c) || c == null) return;
+            var c = SpeakerChar(page);
+            Speaker = c;
+            if (c == null) return;
             var e = c.Cell; var h = Player.Cell;
             int d = Mathf.Abs(e.x - h.x) + Mathf.Abs(e.y - h.y);
             if (d > 14) return;
@@ -127,7 +218,7 @@ namespace DentalRegalia.World
                 if (hard) fx.ResetAll();
                 else { fx.lb.To(0f, 0.5f, now); fx.tint.To(0f, 0.6f, now); fx.fade.Set(0f); }
             }
-            m_auto = false; m_camScript = false;
+            m_auto = false; m_camScript = false; TkSee = null; TkEvs = null; Speaker = null;
             if (m_world != null && m_world.player != null && Player != null) Player.SetAlpha(1f);
         }
 
@@ -171,7 +262,7 @@ namespace DentalRegalia.World
         IEnumerator ActFx(JToken o)
         {
             var w = m_world;
-            string op = (string)o["op"], a = (string)o["a"];
+            string op = (string)o["op"], a = o["a"] is JValue av0 ? (string)av0 : null;
             float now = Time.unscaledTime;
             switch (op)
             {
@@ -198,6 +289,7 @@ namespace DentalRegalia.World
                         // TK e.spr = …(絵だけ 替える。位置・向き・透けは そのまま)
                         if (!m_actors.TryGetValue(a, out var c) || c == null) break;
                         string sheet = (string)o["sheet"];
+                        if (sheet == "chars/party_hero" || sheet == "chars/party_ganz") sheet = WorldAssets.PartySheet(sheet.Substring("chars/party_".Length));
                         var tex = string.IsNullOrEmpty(sheet) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, sheet);
                         if (tex == null) { Debug.LogWarning("[World] 舞台の人物の歩行シートが無い: " + sheet); break; }
                         var cell = c.Cell; var f = c.Facing;
@@ -302,6 +394,43 @@ namespace DentalRegalia.World
                             case "lb": if (fx != null) fx.lb.To(v, sec, now); break;
                             case "tint": if (fx != null) fx.tint.To(v, sec, now); break;
                         }
+                        break;
+                    }
+                case "evs":
+                    {
+                        // 地図の 出来事が 消えた・動いた(TK EVS = EVS.filter(e => !e.npc) など)。TK と 同じく 地図を 読み直すまで そのまま
+                        var gone = new HashSet<Vector2Int>();
+                        // 宝箱・帰りの 魔法陣・結界まで 消えた 記録は、台本が 消したのでは なく TK が 段階の 進みで 出来事を 組み直した もの
+                        // (ボスを 倒した 後 など)。Unity は 旗・段階で 出し直すので 隠さない(隠すと 帰り道が 無くなる)
+                        bool rebuilt = false;
+                        if (o["gone"] is JArray ga) foreach (var g in ga)
+                            {
+                                gone.Add(new Vector2Int((int)g[0], (int)g[1]));
+                                string gk = ((JArray)g).Count > 2 ? (string)g[2] ?? "" : "";
+                                if (gk.StartsWith("chest:") || gk.StartsWith("glow:") || gk.StartsWith("barrier:")) rebuilt = true;
+                            }
+                        if (rebuilt) gone.Clear();
+                        var moved = new Dictionary<Vector2Int, JToken>();
+                        if (o["moved"] is JArray ma) foreach (var mv in ma) moved[new Vector2Int((int)mv[0], (int)mv[1])] = mv;
+                        TkEvs = o as JObject;
+                        foreach (var n in w.Npcs)
+                        {
+                            if (n == null) continue;
+                            // 人は see が 決める(下)。人で ない 物(宝箱・結界 など)は ここで
+                            if (StoryManaged(n)) { }
+                            else if (!IsPersonNpc(n)) { if (gone.Contains(n.Home)) w.StoryHidden.Add(n); else w.StoryHidden.Remove(n); }
+                            else if (gone.Contains(n.Home)) w.StoryHidden.Add(n);
+                            if (moved.TryGetValue(n.Home, out var mv) && n.Character != null) n.Character.Place((int)mv[2], (int)mv[3], DirUtil.Parse((string)mv[4] ?? "down"));
+                        }
+                        w.RefreshEvents();
+                        break;
+                    }
+                case "see":
+                    {
+                        // TK で その時 見えていた 地図の 人(元の マス)。TK の EVS に 無い 人(地図を 読んだ 時の 段階・旗で 立たなかった 人、
+                        // 台本が 消した 人、台本の 人物に なった 人)は Unity でも 隠す。地図を 読み直すまで そのまま(TK の EVS と 同じ)
+                        TkSee = o as JObject;
+                        ApplySee(TkSee);
                         break;
                     }
                 case "camTint": { var fx = Fx; if (fx != null) fx.tintColor = Col((string)o["c"], Color.black); break; }

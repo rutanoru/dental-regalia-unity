@@ -27,6 +27,8 @@ namespace DentalRegalia.World
         public float minShadowHeight = 0.6f;
 
         public Transform Root { get; private set; }
+        /// <summary>立っている 物 1 つずつの 囲み(Root の 中の 座標)。</summary>
+        public readonly List<Bounds> ObjectBounds = new List<Bounds>();
         public MapData Map { get; private set; }
         /// <summary>直前に組んだマップの描画数(確認用)。</summary>
         public int RendererCount { get; private set; }
@@ -233,10 +235,19 @@ namespace DentalRegalia.World
             var cast = new Quads();
             var flat = new Quads();
             int flatOrder = 0, skipped = 0;
+            ObjectBounds.Clear();
             foreach (var o in m.objects)
             {
                 if (!o.hasRect || o.w <= 0 || o.h <= 0) { skipped++; continue; }
+                int v0 = cast.v.Count;
                 AddObject(m, o, stands, AtlasUv(o, atlas), cast, flat, ref flatOrder);
+                // 立っている 物(家・木・屋根)の 囲み(台本の 間、話し手・主人公を 隠す 物を まるごと 薄くする。WorldReveal)
+                if (cast.v.Count > v0)
+                {
+                    var b = new Bounds(cast.v[v0], Vector3.zero);
+                    for (int i = v0 + 1; i < cast.v.Count; i++) b.Encapsulate(cast.v[i]);
+                    ObjectBounds.Add(b);
+                }
             }
             if (skipped > 0) Debug.LogWarning("[World] " + m.id + ": rect の無い物 " + skipped + " 個を飛ばした");
             var mat = Own(WorldAssets.MakeCutout(cutoutTemplate, atlas));

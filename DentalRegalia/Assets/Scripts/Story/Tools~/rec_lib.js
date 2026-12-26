@@ -57,6 +57,19 @@ function installRecorder() {
   R.idOf = (e) => e === PL ? 'hero' : (e && R.act && R.act.byE.get(e)) || null;
   const VOL = new Set(['t0', 'dy', 'openT']);
   const sprKey = (s) => { if (!s) return 'null'; const o = {}; for (const k of Object.keys(s).sort()) if (!VOL.has(k)) o[k] = s[k]; return JSON.stringify(o); };
+  // 地図の 出来事(temp で ない 物)。台本の 区切りごとに 消えた・動いた 物を 記録する(evs)。見えている 人の 一覧(see)は 試験の 突き合わせ用
+  const NOTPERSON = new Set(['chest', 'barrier', 'glow', 'crown']);
+  // 基準: 台本の 始めの 位置・向き と、地図の 元の マス(歩きまわる 人は e.home。Unity の 出来事の Home と 同じ)
+  R.evBase = () => new Map(EVS.filter(e => e && !e.temp).map(e => [e, { x: e.x, y: e.y, dir: e.dir || 'down', hx: e.home ? e.home.x : e.x, hy: e.home ? e.home.y : e.y }]));
+  const kindOf = (e) => e && e.spr ? e.spr.type + ':' + (e.spr.kind || e.spr.id || e.spr.k || e.spr.fam || '') : '';
+  const evsOf = (A) => { const gone = [], moved = []; for (const [e, b] of A.evBase) { if (!EVS.includes(e) || e.gone) { gone.push([b.hx, b.hy, kindOf(e)]); continue; } if (e.x !== b.x || e.y !== b.y || (e.dir || 'down') !== b.dir) moved.push([b.hx, b.hy, e.x, e.y, e.dir || 'down']); } return { gone, moved }; };
+  const seeOf = (A) => {
+    const vis = (e) => e && e.spr && !e.gone && EVS.includes(e) && (!e.cond || e.cond()) && !NOTPERSON.has(e.spr.type);
+    const a = A.list.filter(it => !it.gone && vis(it.e) && (it.e.alpha == null || it.e.alpha > 0)).map(it => it.id).sort();
+    const ev = EVS.filter(e => !e.temp && vis(e) && !A.byE.has(e)).map(e => { const b = A.evBase.get(e); return [b ? b.hx : e.x, b ? b.hy : e.y, e.x, e.y, kindOf(e)]; }).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const f = (FOL || []).map(x => x.id);
+    return { m: CUR ? CUR.id : null, a, ev, f, hid: !!(PL && PL.hidden) };
+  };
   const sprClean = (s) => s ? JSON.parse(sprKey(s)) : null;
   const camSnap = () => { try { const C = window.CAMX; if (!C) return null; const f = C.focus; return { w: [C.w.b, C.w.ms, C.w.t0, C.w.a], z: [C.z.b, C.z.ms, C.z.t0, C.z.a], lb: [C.lb.b, C.lb.ms, C.lb.t0, C.lb.a], tint: [C.tint.b, C.tint.ms, C.tint.t0, C.tint.a], c: C.tintC, s: !!C.script, f }; } catch (e) { return null; } };
   const focusOf = (f) => { if (!f) return null; if (f.e) { const id = R.idOf(f.e); return id ? { a: id } : { x: f.e.x, y: f.e.y }; } return { x: +(f.x / TS - 0.5).toFixed(2), y: +(f.y / TS - 0.5).toFixed(2) }; };
@@ -80,9 +93,22 @@ function installRecorder() {
     if (PL.dir !== A.plDir) { A.plDir = PL.dir; R.ops.push({ op: 'face', a: 'hero', dir: PL.dir }); }
     // 仲間(FOL)の 顔ぶれ・位置が 主人公の 歩き以外で 変わった
     try { const fj = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); if (fj !== A.fol) { const moved = A.folHero !== A.plX + ',' + A.plY; A.fol = fj; A.folHero = A.plX + ',' + A.plY; if (!moved || A.folIds !== (FOL || []).map(f => f.id).join(',')) R.ops.push({ op: 'fol', list: (FOL || []).map(f => ({ id: f.id, x: f.x, y: f.y, dir: f.dir })) }); A.folIds = (FOL || []).map(f => f.id).join(','); } } catch (e) { }
+    // 地図の 出来事が 作り直された(段階が 進んで EVS を 組み直す など): 古い 物が 3 つ以上 消え、新しい 物が 3 つ以上 増えた。
+    // 新しい 物は 台本の 人物では なく 地図の 出来事なので、基準を 取り直す(Unity は 段階に 合わせて 出来事を 出し直す)
+    if (A.evBase) {
+      let gone = 0, fresh = 0;
+      for (const e of A.evBase.keys()) if (!EVS.includes(e)) gone++;
+      for (const e of EVS) if (e && e.spr && !e.temp && !A.evBase.has(e) && !A.start.has(e) && !NOTPERSON.has(e.spr.type)) fresh++;
+      // 宝箱・魔法陣・結界は 台本が 消す ことが 無い。それらまで すべて 新しい 物に 替わったら 組み直し
+      const NP = new Set(['chest', 'glow', 'barrier']), oldNp = [...A.evBase.keys()].filter(e => e.spr && NP.has(e.spr.type));
+      const rebuilt = oldNp.length > 0 && oldNp.every(e => !EVS.includes(e));
+      if (rebuilt || (gone >= 3 && fresh >= 3)) { A.evBase = R.evBase(); A.evSpr = new Map(); for (const e of EVS) if (e && e.spr && !e.temp) A.evSpr.set(e, sprKey(e.spr)); }
+    }
     // 新しく 立った temp の 物(actor() は その場で 記録済み)
     for (const e of EVS) {
-      if (!e || !e.temp || !e.spr || e.gone || A.start.has(e)) continue;
+      // temp の 物、または 台本の 途中で 足された 出来事(基準に 無い)
+      if (!e || !e.spr || e.gone || A.start.has(e)) continue;
+      if (!e.temp && (!A.evBase || A.evBase.has(e) || NOTPERSON.has(e.spr.type))) continue;
       const it = A.list.find(i => i.e === e);
       if (!it || it.gone) R.track(e, it ? it.how || 'put' : 'put');
     }
@@ -95,6 +121,10 @@ function installRecorder() {
       const al = e.alpha == null ? 1 : e.alpha; if (al !== it.alpha) { it.alpha = al; R.ops.push({ op: 'alpha', a: it.id, v: +al.toFixed(3) }); }
       const sk = sprKey(e.spr); if (sk !== it.spr) { it.spr = sk; R.ops.push({ op: 'spr', a: it.id, spr: sprClean(e.spr) }); }
     }
+    // 地図の 出来事が 消えた・動いた(kinri_story.js sceneCapital: EVS = EVS.filter(e => !e.npc) で 町の 住人を 消す など)。setMap で 基準を 取り直す
+    if (A.evBase) { const v = evsOf(A), k = JSON.stringify(v); if (k !== A.evKey) { A.evKey = k; R.ops.push({ op: 'evs', gone: v.gone, moved: v.moved }); } }
+    // 見えている 人の 一覧(出来事・舞台の 人物・仲間)。変わった ときだけ
+    if (A.evBase) { const v = seeOf(A), k = JSON.stringify(v); if (k !== A.seeKey) { A.seeKey = k; const o = Object.assign({ op: 'see' }, v); if (!A.seeFirst) { A.seeFirst = true; o.x = PL.x; o.y = PL.y; o.dir = PL.dir; o.step = S.step; o.pt = (S.party || []).slice(); o.fl = Object.keys(S.flags).filter(k => S.flags[k]).sort(); } R.ops.push(o); } }
     // 地図の 出来事の 絵の 変化(碑が 光る など)
     for (const [e, k] of A.evSpr) { if (!EVS.includes(e)) continue; const sk = sprKey(e.spr); if (sk !== k) { A.evSpr.set(e, sk); R.ops.push({ op: 'evSpr', x: e.x, y: e.y, spr: sprClean(e.spr) }); } }
     // カメラ(CAMX)
@@ -194,7 +224,7 @@ function installRecorder() {
   };
   // 場所
   const sm0 = setMap;
-  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; try { return sm0.apply(this, arguments); } finally { R.depth--; if (R.act && PL) { R.act.plX = PL.x; R.act.plY = PL.y; R.act.plDir = PL.dir; R.act.cur = CUR ? CUR.id : null; const c = window.CAMX; if (c && R.act.cam) { R.act.cam = { w: [c.w.b, c.w.ms, c.w.t0, c.w.a], z: [c.z.b, c.z.ms, c.z.t0, c.z.a], lb: [c.lb.b, c.lb.ms, c.lb.t0, c.lb.a], tint: [c.tint.b, c.tint.ms, c.tint.t0, c.tint.a], c: c.tintC, s: !!c.script, f: c.focus }; } } } };
+  setMap = window.setMap = function (id, x, y, dir) { push({ op: 'map', id, x, y, dir: dir || null }); R.depth++; if (R.act) R.act.evBase = null; /* 移る 途中は 新しい 地図の 出来事を 台本の 人物と 見なさない */ try { return sm0.apply(this, arguments); } finally { R.depth--; if (R.act && PL) { R.act.plX = PL.x; R.act.plY = PL.y; R.act.plDir = PL.dir; R.act.cur = CUR ? CUR.id : null; R.act.evBase = R.evBase(); R.act.evKey = JSON.stringify(evsOf(R.act)); R.act.evSpr = new Map(); for (const e of EVS) if (e && e.spr && !e.temp) R.act.evSpr.set(e, sprKey(e.spr)); const c = window.CAMX; if (c && R.act.cam) { R.act.cam = { w: [c.w.b, c.w.ms, c.w.t0, c.w.a], z: [c.z.b, c.z.ms, c.z.t0, c.z.a], lb: [c.lb.b, c.lb.ms, c.lb.t0, c.lb.a], tint: [c.tint.b, c.tint.ms, c.tint.t0, c.tint.a], c: c.tintC, s: !!c.script, f: c.focus }; } } } };
   transfer = window.transfer = async function (id, x, y, dir) { setMap(id, x, y, dir); };
   // 状態の変化
   const wrapG = (name, mk) => { const f0 = window[name]; window[name] = function () { const o = mk.apply(this, arguments); push(o); R.depth++; try { return f0.apply(this, arguments); } finally { R.depth--; } }; try { eval(name + ' = window["' + name + '"]'); } catch (e) { } };
@@ -241,6 +271,7 @@ function installRecorder() {
   R.run = async function (code, answers, menu) {
     R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = R.newOps(); R.t0 = R.VT.now; R.depth = 0;
     R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden), start: new Set(EVS), evSpr: new Map(), cur: CUR ? CUR.id : null, cam: null };
+    R.act.evBase = R.evBase(); R.act.evKey = JSON.stringify(evsOf(R.act)); R.act.seeKey = null; R.act.seeFirst = false;
     for (const e of EVS) if (e && e.spr && !e.temp) R.act.evSpr.set(e, JSON.stringify(Object.fromEntries(Object.keys(e.spr).sort().filter(k => !['t0', 'dy', 'openT'].includes(k)).map(k => [k, e.spr[k]]))));
     try { const C = window.CAMX; if (C) R.act.cam = { w: [C.w.b, C.w.ms, C.w.t0, C.w.a], z: [C.z.b, C.z.ms, C.z.t0, C.z.a], lb: [C.lb.b, C.lb.ms, C.lb.t0, C.lb.a], tint: [C.tint.b, C.tint.ms, C.tint.t0, C.tint.a], c: C.tintC, s: !!C.script, f: C.focus }; } catch (e) { }
     try { R.act.fol = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); R.act.folIds = (FOL || []).map(f => f.id).join(','); R.act.folHero = PL.x + ',' + PL.y; } catch (e) { }

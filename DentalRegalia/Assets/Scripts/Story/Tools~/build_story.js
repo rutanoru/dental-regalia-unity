@@ -65,16 +65,20 @@ function clean(ops) {
 }
 // 比べる ときは 仮の 時計の 時刻(at)を 見ない(枝ごとに 時刻が ずれても 同じ 操作)
 const J = (o) => JSON.stringify(o, (k, v) => k === 'at' ? undefined : v);
+const SEEOPS = new Set(['see', 'evs']);
 // 選択肢の 枝の 共通の 後半を 外へ 出す
 function hoist(ops) {
   const out = [];
   for (const o of ops) {
     if (o.op !== 'choice') { out.push(o); continue; }
     const br = o.branches.map(hoist);
-    let n = 0; const min = Math.min(...br.map(b => b.length));
-    while (n < min && br.every(b => J(b[b.length - 1 - n]) === J(br[0][br[0].length - 1 - n]))) n++;
-    const tail = n ? br[0].slice(br[0].length - n) : [];
-    out.push(Object.assign({}, o, { branches: br.map(b => b.slice(0, b.length - n)) }));
+    // 見え方の 記録(see / evs)は 枝ごとに 違ってよい: それを 除いて 共通の 後半を 探し、後半は 枝 0 の 物を 使う
+    const core = br.map(b => b.map((x, i) => i).filter(i => !(b[i] && SEEOPS.has(b[i].op))));
+    let n = 0; const min = Math.min(...core.map(c => c.length));
+    while (n < min && br.every((b, k) => J(b[core[k][core[k].length - 1 - n]]) === J(br[0][core[0][core[0].length - 1 - n]]))) n++;
+    const cut = br.map((b, k) => n ? core[k][core[k].length - n] : b.length);
+    const tail = n ? br[0].slice(cut[0]) : [];
+    out.push(Object.assign({}, o, { branches: br.map((b, k) => b.slice(0, cut[k])) }));
     out.push(...tail);
   }
   return out;
@@ -94,7 +98,20 @@ function menus(ops) {
   }
   return out;
 }
-const stripMap = (ops) => (ops[0] && ops[0].op === 'map' ? ops.slice(1) : ops);
+// 台本の 頭の 場所移り(記録が 主人公を 置くための もの)を 除く。その前の see / evs は 移る前の 地図の ものなので 捨て、
+// 最初の see の 旗・段階は 移った後の 最初の see へ 移す(主人公の 位置は 場所移りの 位置)
+const ACT0 = new Set(['evs', 'see']);
+const stripMap = (ops) => {
+  const i = ops.findIndex(o => !(o && ACT0.has(o.op)));
+  if (!(i >= 0 && ops[i].op === 'map')) return ops;
+  const mp = ops[i], first = ops.slice(0, i).find(o => o.op === 'see' && o.fl);
+  const rest = ops.slice(i + 1);
+  if (first) {
+    const k = rest.findIndex(o => o && o.op === 'see');
+    if (k >= 0 && !rest[k].fl) rest[k] = Object.assign({}, rest[k], { x: mp.x, y: mp.y, dir: mp.dir || 'down', step: first.step, pt: first.pt, fl: first.fl });
+  }
+  return rest;
+};
 // 聖剣の 生まれ変わり(装備の 付けかえ)を 1つの 操作に
 function holy(ops) {
   const out = []; let skip = false;

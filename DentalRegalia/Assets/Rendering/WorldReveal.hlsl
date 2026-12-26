@@ -10,6 +10,10 @@ float4 _DRRevealShape;   // x = 画面の下(手前)へ伸ばす長さ(半径の
 // 人物の板だけが MaterialPropertyBlock で入れる(UnityPerMaterial の外。入れない物は 0)
 float _DRNoReveal;       // 1 = 網目抜きしない(人物。主人公の前に立つ人物が網目に透けないよう)
 float _DRFade;           // 0..1 = 消えている割合(TK の e.alpha の 1 - alpha)。網目(4x4 Bayer)で表す
+// 台本の 間: 話し手・主人公を 隠している 物(家・木)の 囲み(ワールド座標)。中の 物を まるごと 網目で 薄くする(WorldReveal.cs)
+float _DRBoxCount;
+float4 _DRBoxMin[8];    // xyz = 囲みの 小さい 角、w = 薄くする 量(0..1)
+float4 _DRBoxMax[8];    // xyz = 大きい 角、w = 残す 割合
 
 // 4x4 Bayer
 float DRBayer4(uint2 p)
@@ -22,6 +26,25 @@ void DRRevealClip(float4 positionCS)
 {
     if (_DRFade > 0.0) clip((1.0 - _DRFade) - DRBayer4((uint2)positionCS.xy));
     if (_DRNoReveal > 0.5) return;
+    if (_DRBoxCount > 0.5)
+    {
+        // 画面の 位置と 深さから ワールド座標(URP の 深さからの 復元と 同じ 手順)
+        float2 suv = positionCS.xy / _ScaledScreenParams.xy;
+    #if UNITY_REVERSED_Z
+        float dz = positionCS.z;
+    #else
+        float dz = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, positionCS.z);
+    #endif
+        float3 ws = ComputeWorldSpacePosition(suv, dz, UNITY_MATRIX_I_VP);
+        float keepB = 1.0;
+        for (int i = 0; i < 8; i++)
+        {
+            if ((float)i >= _DRBoxCount) break;
+            float3 lo = _DRBoxMin[i].xyz - 0.02, hi = _DRBoxMax[i].xyz + 0.02;
+            if (all(ws >= lo) && all(ws <= hi)) keepB = min(keepB, lerp(1.0, _DRBoxMax[i].w, _DRBoxMin[i].w));
+        }
+        if (keepB < 1.0) clip(keepB - DRBayer4((uint2)positionCS.xy));
+    }
     if (_DRRevealPosWS.w < 0.5) return;
     float4 pc = TransformWorldToHClip(_DRRevealPosWS.xyz);
     if (pc.w <= 0.0) return;

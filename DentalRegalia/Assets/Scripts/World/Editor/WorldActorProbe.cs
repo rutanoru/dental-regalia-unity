@@ -188,7 +188,7 @@ namespace DentalRegalia.World.EditorTools
                 foreach (var b in probe.Bad) Fail(tag + ": " + b);
                 // 演出が 元へ 戻ったか(カメラ・帯・色味・溶暗・白の 門の 底・主人公の 透け)
                 var cam = wm.worldCamera; var fx = cam != null ? cam.GetComponent<WorldScreenFx>() : null;
-                if (cam != null && (cam.storyW.b != 0f || cam.storyZoom.b != 1f || cam.storyFocusTarget != null && cam.storyW.b > 0f)) Fail(tag + ": カメラが 戻らない");
+                if (cam != null && (cam.storyW.b != 0f || cam.storyZoom.b != 1f || cam.storyPitch.b != 0f || cam.storyFocusTarget != null && cam.storyW.b > 0f)) Fail(tag + ": カメラが 戻らない");
                 if (fx != null && (fx.lb.b != 0f || fx.tint.b != 0f || fx.fade.b != 0f)) Fail(tag + $": 画面の 効果が 残った lb {fx.lb.b} tint {fx.tint.b} fade {fx.fade.b}");
                 if (st.InVoid) Fail(tag + ": 白の 門の 底に 残った");
                 if (wm.player.Character.Alpha < 1f) Fail(tag + ": 主人公が 透けたまま");

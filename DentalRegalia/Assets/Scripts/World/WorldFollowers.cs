@@ -12,6 +12,7 @@ namespace DentalRegalia.World
     {
         public readonly List<WorldCharacter> Members = new List<WorldCharacter>();
         readonly List<string> m_ids = new List<string>();
+        bool m_kid;
 
         /// <summary>今の並び(確認用)。</summary>
         public IReadOnlyList<string> Ids => m_ids;
@@ -21,7 +22,8 @@ namespace DentalRegalia.World
         {
             var want = new List<string>();
             for (int i = 1; i < party.Count && want.Count < 3; i++) want.Add(party[i]);   // TK: 後ろを歩くのは 3 人まで(nakama.js:192)
-            bool same = want.Count == m_ids.Count;
+            bool same = want.Count == m_ids.Count && m_kid == WorldAssets.KidOn;
+            m_kid = WorldAssets.KidOn;
             for (int i = 0; same && i < want.Count; i++) same = want[i] == m_ids[i];
             if (!same)
             {
@@ -32,10 +34,10 @@ namespace DentalRegalia.World
                     var go = new GameObject("Follower_" + id);
                     go.transform.SetParent(transform, false);
                     var ch = go.AddComponent<WorldCharacter>();
-                    var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_" + id) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + id);
+                    var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, WorldAssets.PartySheet(id)) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_" + id) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + id);
                     if (tex == null) Debug.LogWarning("[World] 仲間の歩行シートが無い: chars/party_" + id);
                     ch.Setup(builder, tex, builder.Map != null ? builder.Map.ts : 48, builder.standTilt, new Color(0.6f, 0.5f, 0.8f), true);
-                    ch.SetFootShadow(15f, builder, builder.Map != null ? builder.Map.ts : 48);
+                    ch.SetFootShadow(WorldAssets.PartyShadow(id), builder, builder.Map != null ? builder.Map.ts : 48);
                     Members.Add(ch); m_ids.Add(id);
                 }
             }

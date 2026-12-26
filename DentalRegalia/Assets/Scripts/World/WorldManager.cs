@@ -54,6 +54,10 @@ namespace DentalRegalia.World
         public int MapVersion { get; private set; }
         public readonly List<WorldNpc> Npcs = new List<WorldNpc>();
         /// <summary>true の間はプレイヤーが動けない(会話・場所移動・イベント・物語の演出・UI の窓)。</summary>
+        /// <summary>台本が 消した 地図の 出来事(TK EVS から 外された 物)。地図を 読み直すと 空に。</summary>
+        public readonly HashSet<WorldNpc> StoryHidden = new HashSet<WorldNpc>();
+        /// <summary>台本の 間 出し続ける 地図の 出来事(TK では 戦闘の 後も 地図に 残る ボス など)。地図を 読み直すと 空に。</summary>
+        public readonly HashSet<WorldNpc> StoryShown = new HashSet<WorldNpc>();
         public bool Busy => m_busy > 0 || m_loading || WorldDialogue.IsOpen || WorldBridge.UiOpen || WorldBridge.StoryBusy || GameFlow.IsTransitioning;
         public bool Loading => m_loading;
         public int BusyCount => m_busy;
@@ -272,11 +276,11 @@ namespace DentalRegalia.World
         {
             var map = lm.Map;
             if (Current != null) MapUnloading?.Invoke(Current);
-            Npcs.Clear();
+            Npcs.Clear(); StoryHidden.Clear(); StoryShown.Clear();
             Current = map;
             MapVersion++;
             var mapRoot = builder.Build(lm);
-            if (!m_playerReady) SetupPlayerVisual(map);
+            if (!m_playerReady || m_playerKid != WorldAssets.KidOn) SetupPlayerVisual(map);
 
             m_eventRoot = new GameObject("Events").transform;
             m_eventRoot.SetParent(mapRoot, false);
@@ -302,12 +306,19 @@ namespace DentalRegalia.World
             MapLoaded?.Invoke(map);
         }
 
-        bool m_playerReady;
+        bool m_playerReady, m_playerKid;
+        /// <summary>幼いころの 旗が 変わったら 主人公・仲間の 絵を 替える(台本の 後・場所移り)。</summary>
+        public void RefreshPartyLook()
+        {
+            if (Current == null || player == null) return;
+            if (m_playerReady && m_playerKid != WorldAssets.KidOn) { var c = player.Character.Cell; var f = player.Character.Facing; SetupPlayerVisual(Current); player.Character.Place(c.x, c.y, f); }
+        }
         void SetupPlayerVisual(MapData map)
         {
-            var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
+            m_playerKid = WorldAssets.KidOn;
+            var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, WorldAssets.PartySheet("hero")) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
             player.Character.Setup(builder, tex, map.ts, builder.standTilt, new Color(0.25f, 0.4f, 0.85f), true);
-            player.Character.SetFootShadow(18f, builder, map.ts);   // TK: drawShadow(x+24, y+42, 18)
+            player.Character.SetFootShadow(m_playerKid ? 11f : 18f, builder, map.ts);   // TK: drawShadow(x+24, y+42, 18)・幼いころ 11
             if (silhouetteMaterial != null) player.Character.EnableSilhouette(builder, silhouetteMaterial);
             m_playerReady = true;
         }
@@ -407,7 +418,7 @@ namespace DentalRegalia.World
         void LateUpdate()
         {
             bool b = WorldBridge.StoryBusy;
-            if (m_storyWasBusy && !b && Current != null && !m_loading) { RefreshEvents(); GatherFollowers(); }
+            if (m_storyWasBusy && !b && Current != null && !m_loading) { RefreshEvents(); RefreshPartyLook(); GatherFollowers(); }
             m_storyWasBusy = b;
         }
 
@@ -428,6 +439,11 @@ namespace DentalRegalia.World
             var go = new GameObject((e.isExtra ? "Extra" : "Ev") + e.index + "_" + e.kind);
             go.transform.SetParent(m_eventRoot, false);
             var npc = go.AddComponent<WorldNpc>();
+            // 書き出しに 絵の 名が 無い 裏の 霊(spr {type:'ura', kind}: 白の 門の 奥の リリア など)は 台本の 人物と 同じ シートで
+            if (string.IsNullOrEmpty(e.sprite) && e.sprType == "ura" && e.raw != null && e.raw.Get("spr") is Dictionary<string, object> us && us.Str("kind") is string uk && !string.IsNullOrEmpty(uk)
+                && WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/ura_" + uk) != null) e.sprite = "chars/ura_" + uk;
+            // U5 の 揺り籠の 王: 書き出しは 会話の 途中(騎士に 変わった 後)の 絵を 記録している。TK の 最初は 白い 王(ura:king)で、台本の evSpr が k1→k2→k3 と 変える
+            if (e.sprite == "chars/uraW_k1" && e.kind == "boss") e.sprite = "chars/ura_king";
             Texture2D sheet = string.IsNullOrEmpty(e.sprite) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, e.sprite);
             if (!string.IsNullOrEmpty(e.sprite) && sheet == null) Debug.LogWarning("[World] char sprite not found: " + e.sprite + " (" + Current?.id + ")");
             npc.Init(e, builder, sheet, builder.standTilt);
@@ -495,6 +511,8 @@ namespace DentalRegalia.World
                     bool? sv = WorldBridge.IsEventVisible(e.Json, Current.id);
                     if (sv.HasValue) on = on && sv.Value;
                 }
+                if (!on && StoryShown.Contains(n)) on = true;
+                if (on && StoryHidden.Contains(n)) on = false;
                 n.SetActive(on);
                 if (n.IsChest) n.SetChestOpen(n.IsOpenedChest(), false);
                 if (on && n.Character != null && (e.npc || e.kind == "npc" || e.sprType == "person")) n.SetMark(WorldBridge.EventMark(e.Json, Current.id), builder);

@@ -214,6 +214,8 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         ShowPage();
     }
 
+    const float BodySize = 26f, MinBodySize = 19f;
+
     void ShowPage()
     {
         string raw = m_job.pages[m_page] ?? "";
@@ -238,9 +240,17 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             var size = m_name.GetPreferredValues(speaker);
             ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(100, size.x + 46), 50);
         }
-        m_text.text = KeepAll(body);
         m_text.maxVisibleCharacters = 99999;
-        FixWidows(m_text);   // 字が 見えている 状態で 測る
+        // 窓に 収まる まで 字を 少しずつ 小さくする(4行の 台詞が 下に はみ出さない よう)
+        float room = m_text.rectTransform.rect.height;
+        for (float fs = BodySize; ; fs -= 1f)
+        {
+            m_text.fontSize = fs;
+            m_text.text = KeepAll(body);
+            FixWidows(m_text);   // 字が 見えている 状態で 測る
+            m_text.ForceMeshUpdate();
+            if (room <= 0 || fs <= MinBodySize || m_text.textBounds.size.y <= room) break;
+        }
         m_text.maxVisibleCharacters = 0;
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;

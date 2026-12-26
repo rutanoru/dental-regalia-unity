@@ -19,6 +19,13 @@ namespace DentalRegalia.World
         /// <summary>光の板(結界・魔法陣)用の半透明マテリアル(WorldManager が WorldLighting.particleMaterial から作る)。</summary>
         public static Material EffectMaterial;
 
+        /// <summary>幼いころ(旗 kid)か(TK kinri_story.js:13 kidOn)。</summary>
+        public static bool KidOn { get { try { return GameFlow.State != null && GameFlow.State.HasFlag("kid"); } catch { return false; } } }
+        /// <summary>仲間の 歩行シート。幼いころは 主人公と ガンツを 子どもの 絵に(kinri_story.js:44 drawPartyChar、40px の コマを px+4, py+4)。</summary>
+        public static string PartySheet(string id) => KidOn && (id == "hero" || id == "ganz") ? "chars/kid_" + id : "chars/party_" + id;
+        /// <summary>足元の 影の 半径(TK: 仲間 15、幼いころの 二人 11)。</summary>
+        public static float PartyShadow(string id) => KidOn && (id == "hero" || id == "ganz") ? 11f : 15f;
+
         static Dictionary<string, int> s_feet;
         /// <summary>歩行シートの下の余白(px)。Resources/TK/data/feet.json(シート名 → px)。無ければ 0。</summary>
         public static int FeetPad(string sheetName)

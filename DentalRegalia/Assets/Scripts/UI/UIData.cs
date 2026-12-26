@@ -28,9 +28,13 @@ public static class UIData
     static Dictionary<string, string> s_faceIndex;
 
     /// <summary>faces/<key>.png を Sprite で。無ければ null。</summary>
-    public static Sprite FaceSprite(string key) => LoadSprite("TK/faces/" + key, key);
+    public static Sprite FaceSprite(string key) { key = KidKey(key); return LoadSprite("TK/faces/" + key, key); }
     /// <summary>立ち絵(TK IMG['stand_'+id])。</summary>
-    public static Sprite StandSprite(string id) => LoadSprite("TK/faces/stand_" + id, "stand_" + id);
+    public static Sprite StandSprite(string id) { id = KidKey(id); return LoadSprite("TK/faces/stand_" + id, "stand_" + id); }
+
+    /// <summary>幼いころ(旗 kid)の 間は 主人公と ガンツの 顔・立ち絵を 子どもの 絵に(TK kinri_story.js:28 kidSync)。</summary>
+    public static bool KidOn { get { try { return GameFlow.State != null && GameFlow.State.HasFlag("kid"); } catch { return false; } } }
+    static string KidKey(string key) => (key == "hero" || key == "ganz") && KidOn ? "kid_" + key : key;
 
     /// <summary>Resources/TK の絵(.bytes)を TkTexture で読んで Sprite に(キャッシュする)。無ければ null。</summary>
     public static Sprite TkSprite(string path) => LoadSprite(path, path);
@@ -65,7 +69,10 @@ public static class UIData
                 catch (Exception e) { Debug.LogWarning("[UI] faces/index.json を読めない: " + e.Message); }
             }
         }
-        return s_faceIndex.TryGetValue(name, out var k) ? k : null;
+        if (s_faceIndex.TryGetValue(name, out var k)) return k;
+        // 幼いころの 序章で 名を 知る 前の ガンツ(TK では 顔なし。統括の 指示で 子どもの ガンツの 顔を 出す)
+        if (name == "茶色い髪の少年" && KidOn) return "ganz";
+        return null;
     }
 
     // ---------------- 物語 ----------------

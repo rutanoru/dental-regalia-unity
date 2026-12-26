@@ -346,7 +346,7 @@ namespace DentalRegalia.Story
                         break;
                     case "actor": case "move": case "face": case "exit": case "emote": case "heroAt": case "heroHide":
                     case "place": case "alpha": case "spr": case "fol": case "evSpr": case "stage":
-                    case "cam": case "camTint": case "camScript": case "flash": case "shake":
+                    case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see":
                         if (Stage is IStoryActorStage act) yield return act.Act(o);
                         break;
                     case "map":

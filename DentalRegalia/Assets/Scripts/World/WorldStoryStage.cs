@@ -74,6 +74,20 @@ namespace DentalRegalia.World
             return d;
         }
         public string SheetOf(string key) => m_sheets.TryGetValue(key, out var s) ? s : null;
+        /// <summary>試験用: 今 見えている 舞台の 人物(台本の id → シート)。</summary>
+        public List<KeyValuePair<string, string>> VisibleActors()
+        {
+            var l = new List<KeyValuePair<string, string>>();
+            foreach (var kv in m_actors) if (kv.Value != null && kv.Value.gameObject.activeInHierarchy && kv.Value.Visible && kv.Value.Alpha > 0.01f) l.Add(new KeyValuePair<string, string>(kv.Key, SheetOf(kv.Key)));
+            return l;
+        }
+        /// <summary>試験用: 人物の 様子(居ない / 消えている / 透けている)。</summary>
+        public string ActorState(string key)
+        {
+            if (!m_actors.TryGetValue(key, out var c)) return "立っていない";
+            if (c == null) return "消された";
+            return $"active {c.gameObject.activeInHierarchy} visible {c.Visible} alpha {c.Alpha:0.00} cell {c.Cell}";
+        }
         public int ActorCount { get { int n = 0; foreach (var a in m_actors.Values) if (a != null) n++; return n; } }
 
         // ---------------- IStoryStage ----------------
@@ -81,7 +95,66 @@ namespace DentalRegalia.World
         public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Inner.Ask(question, options, cancelIndex, r);
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
         public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(true); return Inner.Transfer(map, x, y, dir); }
-        public IEnumerator Battle(EncounterRequest req, bool[] r) { ClearActors(true); return Inner.Battle(req, r); }
+        public IEnumerator Battle(EncounterRequest req, bool[] r)
+        {
+            // TK の 戦闘は 地図の 上に 重なるだけで、台本の 人物・消した 出来事は そのまま 残る(戦闘の 後も 話し続ける)。
+            // Unity は World を 読み直すので、控えて おいて 戻った 舞台に 立て直す
+            var snap = Snapshot();
+            ClearActors(true);
+            yield return Inner.Battle(req, r);
+            var st = Active ?? this;
+            st.Restore(snap);
+        }
+
+        sealed class Snap
+        {
+            public string map;
+            public readonly List<(string key, string sheet, Vector2Int cell, Dir dir, float alpha, JObject spr)> actors = new List<(string, string, Vector2Int, Dir, float, JObject)>();
+            public readonly List<(Vector2Int home, bool hidden, Vector2Int cell, Dir dir, bool active)> npcs = new List<(Vector2Int, bool, Vector2Int, Dir, bool)>();
+            public JObject see, evs;
+            public bool folHidden, heroHidden;
+        }
+
+        Snap Snapshot()
+        {
+            var sn = new Snap { map = m_world != null && m_world.Current != null ? m_world.Current.id : null, see = TkSee, evs = TkEvs, folHidden = m_folHidden, heroHidden = m_heroHidden };
+            foreach (var kv in m_actors)
+                if (kv.Value != null) sn.actors.Add((kv.Key, SheetOf(kv.Key), kv.Value.Cell, kv.Value.Facing, kv.Value.Alpha, m_spr.TryGetValue(kv.Key, out var sp) ? sp : null));
+            if (m_world != null)
+                foreach (var n in m_world.Npcs)
+                    if (n != null && n.Character != null) sn.npcs.Add((n.Home, m_world.StoryHidden.Contains(n), n.Character.Cell, n.Character.Facing, n.Active));
+            return sn;
+        }
+
+        void Restore(Snap sn)
+        {
+            var w = m_world;
+            if (sn == null || w == null || w.Current == null || w.Current.id != sn.map) return;
+            foreach (var a in sn.actors)
+            {
+                var ch = Spawn(a.key, a.sheet, a.cell.x, a.cell.y, a.dir);
+                if (ch == null) continue;
+                if (a.spr != null) m_spr[a.key] = a.spr;
+                if (a.alpha < 1f) ch.SetAlpha(a.alpha);
+            }
+            foreach (var n in w.Npcs)
+            {
+                if (n == null) continue;
+                foreach (var q in sn.npcs)
+                {
+                    if (q.home != n.Home) continue;
+                    if (q.hidden) w.StoryHidden.Add(n);
+                    if (n.Character != null && n.Character.Cell != q.cell && !n.Data.wander) n.Character.Place(q.cell.x, q.cell.y, q.dir);
+                    break;
+                }
+            }
+            if (sn.folHidden && Followers != null) { Followers.SetVisible(false); m_folHidden = true; }
+            if (sn.heroHidden && Player != null) { Player.SetVisible(false); m_heroHidden = true; }
+            if (sn.see != null) TkSee = sn.see;
+            if (sn.evs != null) TkEvs = sn.evs;
+            w.RefreshEvents();
+            ApplySee(TkSee);   // 戦闘の 前に TK で 見えて いた 物(倒した ボスも TK では 台本の 間 残る)
+        }
         public void Save() => Inner.Save();
 
         /// <summary>台本が終わった/中断した/場所が移ったときに残った人物を消し、主人公と仲間を元に戻す。</summary>
@@ -92,6 +165,8 @@ namespace DentalRegalia.World
             LeaveVoid();
             ResetFx(hard || Instant);
             foreach (var a in m_actors.Values) if (a != null) Kill(a.gameObject);
+            if (m_world != null && m_world.worldCamera != null) m_world.worldCamera.storyKeep.Clear();
+            if (m_world != null && m_world.StoryShown.Count > 0) { m_world.StoryShown.Clear(); m_world.RefreshEvents(); }
             m_actors.Clear(); m_sheets.Clear(); m_spr.Clear(); m_walking.Clear(); m_off = Vector2Int.zero;
             if (m_heroMark != null) m_heroMark.Set(null, m_world != null ? m_world.builder : null);
             if (m_heroHidden && Player != null) Player.SetVisible(true);
@@ -109,7 +184,7 @@ namespace DentalRegalia.World
         {
             var w = m_world;
             if (w == null || w.Current == null || Player == null) yield break;
-            string op = (string)o["op"], a = (string)o["a"];
+            string op = (string)o["op"], a = o["a"] is JValue av0 ? (string)av0 : null;
             switch (op)
             {
                 case "actor":
@@ -302,22 +377,26 @@ namespace DentalRegalia.World
             Remove(key);
             var w = m_world;
             if (w == null || w.builder == null || w.builder.Root == null) return null;
+            // 幼いころは 主人公と ガンツを 子どもの 絵に(TK drawPartyChar の 差しかえ)
+            if (sheet == "chars/party_hero" || sheet == "chars/party_ganz") sheet = WorldAssets.PartySheet(sheet.Substring("chars/party_".Length));
             var tex = string.IsNullOrEmpty(sheet) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, sheet);
             if (tex == null) Debug.LogWarning("[World] 舞台の人物の歩行シートが無い: " + sheet);
             var go = new GameObject("Actor_" + key);
             go.transform.SetParent(w.builder.Root, false);
             var ch = go.AddComponent<WorldCharacter>();
             ch.Setup(w.builder, tex, w.Current.ts, w.builder.standTilt, new Color(0.7f, 0.6f, 0.4f));
-            ch.SetFootShadow(sheet != null && sheet.StartsWith("chars/party_") ? 15f : 14f, w.builder, w.Current.ts);
+            ch.SetFootShadow(sheet != null && sheet.StartsWith("chars/kid_") ? 11f : sheet != null && sheet.StartsWith("chars/party_") ? 15f : 14f, w.builder, w.Current.ts);
             ch.Place(x, y, dir);
             m_actors[key] = ch; m_sheets[key] = sheet;
+            var cam = w.worldCamera;
+            if (cam != null) { if (!cam.storyKeep.Contains(ch.transform)) cam.storyKeep.Add(ch.transform); if (Player != null && !cam.storyKeep.Contains(Player.transform)) cam.storyKeep.Add(Player.transform); }
             return ch;
         }
 
         void Remove(string key)
         {
             if (key == null) return;
-            if (m_actors.TryGetValue(key, out var a) && a != null) Kill(a.gameObject);
+            if (m_actors.TryGetValue(key, out var a) && a != null) { if (m_world != null && m_world.worldCamera != null) m_world.worldCamera.storyKeep.Remove(a.transform); Kill(a.gameObject); }
             m_actors.Remove(key); m_sheets.Remove(key);
         }
 

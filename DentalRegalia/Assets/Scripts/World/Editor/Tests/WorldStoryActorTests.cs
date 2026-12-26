@@ -14,7 +14,7 @@ namespace DentalRegalia.World.Tests
     public class WorldStoryActorTests
     {
         static readonly HashSet<string> ActorOps = new HashSet<string> { "actor", "move", "face", "exit", "emote", "heroAt", "heroHide",
-            "place", "alpha", "spr", "fol", "evSpr", "stage", "cam", "camTint", "camScript" };
+            "place", "alpha", "spr", "fol", "evSpr", "stage", "cam", "camTint", "camScript", "evs", "see" };
         static readonly HashSet<string> TimedOps = new HashSet<string> { "fade", "flash", "shake" };
 
         static JToken Strip(JToken t)

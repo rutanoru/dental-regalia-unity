@@ -38,7 +38,7 @@ node build_story.js | tail -3
 # 試験の 基準(人物・演出の 命令を 抜いた 台本。WorldStoryActorTests が 比べる)
 python3 - "$PROJ/Assets/Resources/Story/story_events.json" "$HERE/story_events.noactor.json" <<'PY'
 import json,sys
-A={'actor','move','face','exit','emote','heroAt','heroHide','place','alpha','spr','fol','evSpr','stage','cam','camTint','camScript'}
+A={'actor','move','face','exit','emote','heroAt','heroHide','place','alpha','spr','fol','evSpr','stage','cam','camTint','camScript','evs','see'}
 T={'fade','flash','shake'}
 def st(x):
   if isinstance(x,list): return [st(o) for o in x if not (isinstance(o,dict) and o.get('op') in A)]

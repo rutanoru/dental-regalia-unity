@@ -337,6 +337,7 @@ public class BattleHud : MonoBehaviour
         var items = new List<MenuEntry>();
         if (names != null) foreach (var n in names) items.Add(new MenuEntry(n));
         HideLogForInput();
+        m_cmd.gameObject.SetActive(false);   // 同じ 場所に 重なる 窓なので、命令の 字を 透けさせない(戻ると ChooseCommand が また 出す)
         m_enemy.gameObject.SetActive(true);
         m_enemyList.SetItems(items);
         m_enemyList.Open(r =>

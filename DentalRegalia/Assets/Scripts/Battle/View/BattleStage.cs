@@ -11,11 +11,9 @@ namespace DentalRegalia.Battle
     public partial class BattleStage : MonoBehaviour
     {
         // 画面の TK 座標(816×624)→ 世界座標
-        const float PxX = 0.011f;      // 横 1px
-        const float PxZ = 0.014f;      // 奥行き(画面の縦 1px)
         const float EnemyPx = 0.012f;  // 敵の絵の 1px の大きさ
         // 歩行キャラの 1px。TK の サイドビュー(mvassets.js 225 drawSV)は 味方の 64px コマを 2倍、敵の 絵は 等倍で 描く → 味方の 1画素 = 敵の 2画素
-        const float CharPx = EnemyPx * 2f;
+        const float CharPx = EnemyPx * 2.4f;
 
         public Camera Cam { get; private set; }
         Material spriteMat, shadowMat, overlayMat, backdropMat;
@@ -38,6 +36,7 @@ namespace DentalRegalia.Battle
             public float foot;            // 歩行シートの 下の 余白(世界)。feet.json。この分 板を 下げる
             public float w0, h0;          // 作った ときの 大きさ(画面に 合わせて 縮める 前)
             public Vector3 foot0;
+            public float px, py;          // 足もとの 位置(TK の 816×624 の 画面の px)
         }
         int fitW, fitH;
         readonly Dictionary<Enemy, Actor> enemies = new Dictionary<Enemy, Actor>();
@@ -78,7 +77,7 @@ namespace DentalRegalia.Battle
                 lg.transform.rotation = Quaternion.Euler(52, -35, 0);
             }
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.62f);
+            RenderSettings.ambientLight = new Color(0.7f, 0.71f, 0.76f);
 
             // 画面の 点滅用(カメラの前の板)
             var fq = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(fq.GetComponent<Collider>());
@@ -104,17 +103,9 @@ namespace DentalRegalia.Battle
             q.transform.position = new Vector3(0.2f, h * 0.5f - 4.6f, 9f); q.transform.localScale = new Vector3(w, h, 1);
             back = q.transform; backAspect = bb.width / (float)bb.height; FitBack();
             var r = q.GetComponent<Renderer>(); r.material = new Material(backdropMat); SetTex(r.material, bb); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            SetColor(r.material, new Color(1.22f, 1.22f, 1.22f));   // 画面全体の 色調補正・周辺減光で 沈む分を 戻す
             if (dark) SetColor(r.material, new Color(0.63f, 0.42f, 0.62f));
             else if (pale) SetColor(r.material, new Color(0.93f, 0.94f, 0.98f));
-            // 床:背景の下のほうの色
-            Color fc = AvgColor(bb, 0.0f, 0.22f);
-            var f = GameObject.CreatePrimitive(PrimitiveType.Plane); Destroy(f.GetComponent<Collider>());
-            f.name = "Floor"; f.transform.SetParent(root, false); f.transform.position = new Vector3(0, 0, 2); f.transform.localScale = new Vector3(3.2f, 1, 1.6f);
-            var fr = f.GetComponent<Renderer>(); fr.material = new Material(spriteMat); var ft = FloorTex(bb);
-            if (ft != null) SetTex(fr.material, ft);
-            else { SetTex(fr.material, bb); fr.material.SetTextureScale("_BaseMap", new Vector2(-1, -0.22f)); fr.material.SetTextureOffset("_BaseMap", new Vector2(1, 0.22f)); }   // 読めない絵は 下 22% を UV で 使う(Plane の UV は 向きが 逆)
-            SetColor(fr.material, bb.isReadable ? Color.Lerp(fc, Color.white, 0.25f) : new Color(0.92f, 0.92f, 0.92f)); fr.shadowCastingMode = ShadowCastingMode.Off; fr.receiveShadows = true;
-            fr.material.SetColor("_EmissionColor", Color.black);
         }
 
         // ------------------------------------------------------------------
@@ -131,7 +122,7 @@ namespace DentalRegalia.Battle
                 float y = per == 1 ? 400 : 300 + rr * (120f / Mathf.Max(1, per - 1));
                 var tex = img(e) ?? PlaceholderTex(e);
                 float sc = EnemyPx * (e.Boss ? 1.1f : 1f);
-                var a = MakeSprite("Enemy_" + e.Name, tex, new Rect(0, 0, 1, 1), tex.width * sc, tex.height * sc, Lift(ScreenToWorld(x, y)), false);
+                var a = MakeSprite("Enemy_" + e.Name, tex, new Rect(0, 0, 1, 1), tex.width * sc, tex.height * sc, x, y, false);
                 a.mat.SetColor("_EmissionColor", Color.black);
                 enemies[e] = a;
                 Fit(a);
@@ -148,7 +139,7 @@ namespace DentalRegalia.Battle
                 if (tex != null) { fw = tex.width / 3f; fh = tex.height / 4f; uv = FrameUV(tex, 1, 1); }
                 else { tex = PlaceholderTex(null); fw = 48; fh = 48; uv = new Rect(0, 0, 1, 1); }
                 footOff = FeetPx(tex) * CharPx;
-                var a = MakeSprite("Actor_" + list[i].Id, tex, uv, fw * CharPx, fh * CharPx, Lift(ScreenToWorld(610 + i * 34, 200 + i * 58 + 64)), true);
+                var a = MakeSprite("Actor_" + list[i].Id, tex, uv, fw * CharPx, fh * CharPx, 596 + i * 44, 262 + i * 58, true);   // TK battle.js 80 の 斜めの 列
                 a.sheet = tex; a.frame = 1;
                 party.Add(a);
             }
@@ -160,13 +151,15 @@ namespace DentalRegalia.Battle
             return new Rect(col / 3f, 1f - (row + 1) / 4f, 1 / 3f, 1 / 4f);
         }
 
-        /// <summary>下の コマンド窓・ステータス窓(画面の 下 約3割)に 足もとが 隠れないよう、足が 画面の 下から FeetMinFrac より 上に 来るまで 奥へ 下げる</summary>
-        public const float FeetMinFrac = 0.34f;
-        Vector3 Lift(Vector3 foot)
+        /// <summary>TK の 戦闘画面(816×624)の 足もとの 位置 → カメラの 前の 世界座標。背景の 1枚絵に 描かれた 床の 上に 立たせる ので、
+        /// 立体の 床は 使わず 画面の 高さで 決める(下の 人ほど わずかに 手前)。横長の 画面では 左右へ 少し 広げる</summary>
+        const float StageDist = 11f;
+        Vector3 Place(float x, float y)
         {
-            if (Cam == null || Screen.height <= 0) return foot;
-            for (int k = 0; k < 80 && Cam.WorldToScreenPoint(foot).y < Screen.height * FeetMinFrac; k++) foot.z += 0.05f;
-            return foot;
+            float asp = Screen.height > 0 ? Screen.width / (float)Screen.height : 816f / 624f, sw = 624f * asp;
+            float k = Mathf.Clamp(sw / 816f, 0.6f, 1.25f);
+            float d = StageDist - (y - 350f) * 0.004f;
+            return Cam.ViewportToWorldPoint(new Vector3(0.5f + (x - 408f) * k / sw, 1f - y / 624f, d));
         }
 
         /// <summary>上の 文章窓と 下の 窓(BottomH 180+6)の 間(基準高 640)。文章窓は 行数で 高さが 変わる(1行 6+60、上限 6+136)。
@@ -179,7 +172,7 @@ namespace DentalRegalia.Battle
             if (Cam == null || Screen.height <= 0) return;
             fitW = Screen.width; fitH = Screen.height;
             float H = Screen.height, W = Screen.width;
-            a.h = a.h0; a.tr.position = a.foot0;
+            a.h = a.h0; a.foot0 = Place(a.px, a.py); a.tr.position = a.foot0;
             float w = a.w0, s = 1;
             var right = Cam.transform.right; right.y = 0; right.Normalize();
             for (int k = 0; k < 120; k++)
@@ -192,7 +185,7 @@ namespace DentalRegalia.Battle
                 bool tooTall = top.y > H * TopFrac, low = lo.y < H * BottomFrac;
                 bool offL = l.x < W * SideFrac, offR = r.x > W * (1 - SideFrac);
                 if (!tooTall && !low && !offL && !offR) break;
-                if (low) { a.tr.position = f + new Vector3(0, 0, 0.05f); continue; }
+                if (low) { a.tr.position = f + Cam.transform.up * 0.05f; continue; }
                 if (offL && !offR) { a.tr.position = f + right * 0.05f; if ((r.x - l.x) < W * (1 - 2 * SideFrac)) continue; }
                 else if (offR && !offL) { a.tr.position = f - right * 0.05f; if ((r.x - l.x) < W * (1 - 2 * SideFrac)) continue; }
                 s *= 0.97f;
@@ -200,31 +193,31 @@ namespace DentalRegalia.Battle
             a.h = a.h0 * s; a.basePos = a.tr.position;
             a.quad.localScale = new Vector3(w * s, a.h, 1);
             a.quad.localPosition = new Vector3(0, a.h * 0.5f, 0);
-            var sh = a.tr.Find("Shadow"); if (sh != null) sh.localScale = new Vector3(w * s * 0.75f, Mathf.Min(0.5f, w * s * 0.28f), 1);
+            var sh = a.tr.Find("Shadow"); if (sh != null) sh.localScale = ShadowSize(w * s);
         }
         Transform back; float backAspect = 1.3f;
-        /// <summary>背景の 下から BackFloorFrac(床に 使う 部分)が 地平線(床の 奥の 端)より 下、上端が 画面の 上端に 来る 大きさに する。
-        /// 横が 足りない 横長の 画面では 横に 合わせて 大きくする(上が 切れる)</summary>
-        public const float BackFloorFrac = 0.22f;
+        /// <summary>1枚絵で 画面 全部を 覆う(TK と 同じく 窓の 下まで 絵が 続く)。横長の 画面で 上下が 余る 分は、窓に 隠れる 下を 多めに 切る</summary>
+        const float CropTop = 0.42f;
         void FitBack()
         {
             if (back == null || Cam == null || Screen.height <= 0) return;
-            float z = back.position.z, d = z - Cam.transform.position.z;
-            // z の 面で 画面の 上端・左右端の 世界座標
-            var topW = Cam.ScreenToWorldPoint(new Vector3(Screen.width * 0.5f, Screen.height, d));
-            var lW = Cam.ScreenToWorldPoint(new Vector3(0, Screen.height * 0.5f, d)); var rW = Cam.ScreenToWorldPoint(new Vector3(Screen.width, Screen.height * 0.5f, d));
-            // ScreenToWorldPoint の z は カメラからの 距離なので、傾きの 分 ずれる。z の 面に 直す
-            var ray = Cam.ScreenPointToRay(new Vector3(Screen.width * 0.5f, Screen.height, 0)); float t = (z - ray.origin.z) / ray.direction.z; topW = ray.origin + ray.direction * t;
-            float visW = Mathf.Abs(rW.x - lW.x) * 1.04f;
-            float top = topW.y + 0.1f;            // 地平線 y=0 から 上端まで
-            float h = top / (1f - BackFloorFrac), w = h * backAspect;
-            if (w < visW) { w = visW; h = w / backAspect; }
-            back.localScale = new Vector3(w, h, 1);
-            back.position = new Vector3(Cam.transform.position.x, -h * BackFloorFrac + h * 0.5f, z);
+            const float d = 17f; const float margin = 1.04f;   // 揺れでも 端が 見えない よう 少し 大きく
+            float visH = 2f * d * Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), visW = visH * Screen.width / Screen.height;
+            float h = visH * margin, w = h * backAspect;
+            if (w < visW * margin) { w = visW * margin; h = w / backAspect; }
+            float over = h - visH;                             // 上下に 余る 高さ
+            back.rotation = Cam.transform.rotation; back.localScale = new Vector3(w, h, 1);
+            back.position = Cam.transform.position + Cam.transform.forward * d + Cam.transform.up * (over * (CropTop - 0.5f));
         }
-        void FitAll() { FitBack(); foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) Fit(kv.Value); fitW = Screen.width; fitH = Screen.height; }
+        void FitAll()
+        {
+            FitBack();
+            foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) Fit(kv.Value);
+            foreach (var a in party) if (a.co == null) { a.foot0 = Place(a.px, a.py); a.tr.position = a.basePos = a.foot0; }
+            fitW = Screen.width; fitH = Screen.height;
+        }
 
-        Vector3 ScreenToWorld(float x, float y) => new Vector3((x - 408) * PxX, 0, (430 - y) * PxZ);
+        static Vector3 ShadowSize(float w) => new Vector3(w * 0.8f, Mathf.Min(0.55f, w * 0.2f), 1);
 
         float footOff;
         static Dictionary<string, int> s_feet;
@@ -242,8 +235,9 @@ namespace DentalRegalia.Battle
             return s_feet.TryGetValue(n, out var v) ? v : 0;
         }
 
-        Actor MakeSprite(string name, Texture2D tex, Rect uv, float w, float h, Vector3 foot, bool isParty)
+        Actor MakeSprite(string name, Texture2D tex, Rect uv, float w, float h, float px, float py, bool isParty)
         {
+            Vector3 foot = Place(px, py);
             tex.filterMode = FilterMode.Point; tex.wrapMode = TextureWrapMode.Clamp;
             var go = new GameObject(name); go.transform.SetParent(root, false); go.transform.position = foot;
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>());
@@ -255,11 +249,11 @@ namespace DentalRegalia.Battle
             r.material = m; r.shadowCastingMode = ShadowCastingMode.On; r.receiveShadows = false;
             // 床の 丸い影
             var s = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(s.GetComponent<Collider>());
-            s.name = "Shadow"; s.transform.SetParent(go.transform, false); s.transform.localPosition = new Vector3(0, 0.01f, 0);
-            s.transform.localRotation = Quaternion.Euler(90, 0, 0); s.transform.localScale = new Vector3(w * 0.75f, Mathf.Min(0.5f, w * 0.28f), 1);
+            s.name = "Shadow"; s.transform.SetParent(go.transform, false); s.transform.localPosition = new Vector3(0, 0.02f, 0.04f);   // 絵の 床に 合わせ、カメラへ 向けた 平たい 丸
+            s.transform.localRotation = Quaternion.identity; s.transform.localScale = ShadowSize(isParty ? w * 0.6f : w);
             var sr = s.GetComponent<Renderer>(); sr.material = new Material(shadowMat); SetTex(sr.material, BlobTex()); SetColor(sr.material, new Color(0, 0, 0, 0.55f));
             sr.shadowCastingMode = ShadowCastingMode.Off; sr.receiveShadows = false;
-            var act = new Actor { tr = go.transform, quad = q.transform, rend = r, mat = m, h = h, basePos = foot, foot = footOff, w0 = w, h0 = h, foot0 = foot };
+            var act = new Actor { tr = go.transform, quad = q.transform, rend = r, mat = m, h = h, basePos = foot, foot = footOff, w0 = w, h0 = h, foot0 = foot, px = px, py = py };
             footOff = 0; return act;
         }
 
@@ -272,7 +266,6 @@ namespace DentalRegalia.Battle
             var rot = Quaternion.LookRotation(fwd);
             foreach (var a in enemies.Values) a.tr.rotation = rot;
             foreach (var a in party) a.tr.rotation = rot;
-            foreach (var b in billboards) if (b != null) b.rotation = rot;
             float t = Time.time;
             if (Screen.width != fitW || Screen.height != fitH) FitAll();
             foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null) kv.Value.quad.localPosition = new Vector3(0, kv.Value.h * 0.5f + Mathf.Sin(t * 2.6f + kv.Value.basePos.x) * 0.02f, 0);
@@ -562,21 +555,6 @@ namespace DentalRegalia.Battle
             var t = new Texture2D(4, 64, TextureFormat.RGBA32, false);
             for (int y = 0; y < 64; y++) { var c = y > 30 ? Color.Lerp(new Color(0.8f, 0.9f, 1f), new Color(0.49f, 0.75f, 0.94f), (y - 30) / 33f) : Color.Lerp(new Color(0.35f, 0.55f, 0.3f), new Color(0.5f, 0.7f, 0.4f), y / 30f); for (int x = 0; x < 4; x++) t.SetPixel(x, y, c); }
             t.Apply(); return t;
-        }
-        /// <summary>背景の 下 22% を 床の 模様に</summary>
-        static Texture2D FloorTex(Texture2D bb)
-        {
-            if (!bb.isReadable) return null;
-            int h = Mathf.Max(1, (int)(bb.height * 0.22f));
-            var t = new Texture2D(bb.width, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels(bb.GetPixels(0, 0, bb.width, h)); t.Apply(); return t;
-        }
-        static Color AvgColor(Texture2D t, float y0, float y1)
-        {
-            if (!t.isReadable) return new Color(0.5f, 0.55f, 0.45f);
-            Color s = Color.black; int n = 0;
-            for (int y = (int)(t.height * y0); y < (int)(t.height * y1); y += 4) for (int x = 0; x < t.width; x += 8) { s += t.GetPixel(x, y); n++; }
-            return n > 0 ? s / n : Color.gray;
         }
         static Texture2D PlaceholderTex(Enemy e)
         {

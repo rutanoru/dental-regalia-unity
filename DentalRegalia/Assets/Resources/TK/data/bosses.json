@@ -11,8 +11,7 @@
    "acts": [
     "atk",
     "atk",
-    "power",
-    "fusso"
+    "power"
    ],
    "boss": true,
    "hpM": 3,
@@ -20,6 +19,29 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "atk",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.55,
+      "on": "split",
+      "say": "の 体が ぷるぷると ふるえだした!",
+      "seq": [
+       "atk",
+       "swallow",
+       "power"
+      ]
+     }
+    ]
+   },
+   "weak": "fire",
    "family": {
     "hp": 0.8,
     "atk": 0.85,
@@ -57,7 +79,6 @@
     "atk",
     "sleepSpore",
     "bite",
-    "fusso",
     "poisonCloud"
    ],
    "boss": true,
@@ -65,6 +86,30 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "sleepSpore",
+       "treeSmash",
+       "bite"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「森を 枯らす 者……ゆるさぬ」",
+      "seq": [
+       "poisonCloud",
+       "atk",
+       "sleepSpore",
+       "treeSmash"
+      ]
+     }
+    ]
+   },
+   "weak": "fire",
    "family": {
     "hp": 1.1,
     "atk": 0.95,
@@ -102,7 +147,6 @@
     "atk",
     "power",
     "yagra",
-    "defup",
     "double"
    ],
    "boss": true,
@@ -111,6 +155,32 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
+   "ai": {
+    "dbl": 0.35,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "sandArmor",
+       "double",
+       "power",
+       "yagra"
+      ]
+     },
+     {
+      "hp": 0.45,
+      "say": "「砂よ、墓を あばく 者を のみこめ」",
+      "seq": [
+       "sandArmor",
+       "power",
+       "yagra",
+       "double"
+      ]
+     }
+    ]
+   },
+   "weak": "light",
    "family": {
     "hp": 1,
     "atk": 1.1,
@@ -147,8 +217,7 @@
    "acts": [
     "atk",
     "power",
-    "breathFire2",
-    "defup"
+    "breathFire2"
    ],
    "boss": true,
    "hpM": 5.5,
@@ -157,6 +226,29 @@
    "size": 5,
    "weak": "ice",
    "resist": "fire",
+   "ai": {
+    "dbl": 0.3,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "lavaWave",
+       "atk|double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の ひび割れから 炎が 噴きだした!",
+      "seq": [
+       "breathFire2",
+       "lavaWave",
+       "power"
+      ]
+     }
+    ]
+   },
    "family": {
     "hp": 1.5,
     "atk": 1.15,
@@ -192,8 +284,6 @@
    "ml": 31,
    "acts": [
     "double",
-    "poisonCloud",
-    "breathFire2",
     "bite",
     "atk"
    ],
@@ -202,6 +292,31 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
+   "weak": "thunder",
+   "ai": {
+    "heads": 1,
+    "dbl": 0,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "bite",
+       "atk|bite",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.4,
+      "say": "は しっぽで 大地を たたいた!",
+      "seq": [
+       "double",
+       "bite",
+       "power"
+      ]
+     }
+    ]
+   },
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -249,6 +364,31 @@
    "size": 5,
    "weak": "fire",
    "resist": "ice",
+   "ai": {
+    "dbl": 0.6,
+    "ex": "atk|cryora",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "iceShell",
+       "atk",
+       "absZero",
+       "double"
+      ]
+     },
+     {
+      "hp": 0.45,
+      "say": "の 翼が まっ白に 凍りついていく!",
+      "seq": [
+       "iceShell",
+       "cryora",
+       "absZero",
+       "power"
+      ]
+     }
+    ]
+   },
    "family": {
     "hp": 1.4,
     "atk": 1.25,
@@ -284,9 +424,8 @@
    "ml": 43,
    "acts": [
     "atk",
-    "breathIce2",
+    "breathFire2",
     "power",
-    "poisonCloud",
     "double"
    ],
    "boss": true,
@@ -294,7 +433,34 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
-   "weak": "fire",
+   "weak": "ice",
+   "resist": "fire",
+   "rise": 0.3,
+   "ai": {
+    "dbl": 0.75,
+    "ex": "atk|bite|breathFire2",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "breathFire2",
+       "power",
+       "double"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の あばらの 奥で 炎が うなる!",
+      "seq": [
+       "double",
+       "boneFlare",
+       "atk",
+       "power"
+      ]
+     }
+    ]
+   },
    "family": {
     "hp": 1.4,
     "atk": 1.25,
@@ -333,7 +499,6 @@
     "power",
     "yagzoma",
     "denmesra",
-    "fussoraE",
     "double"
    ],
    "boss": true,
@@ -342,6 +507,30 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "grab",
+       "denmesra",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「影よ、のこらず 喰らえ」",
+      "seq": [
+       "grab",
+       "yagzoma",
+       "denmesra",
+       "double"
+      ]
+     }
+    ]
+   },
+   "weak": "light",
    "family": {
     "hp": 1.2,
     "atk": 1.25,
@@ -381,7 +570,6 @@
     "denmesra",
     "breathFire3",
     "silence",
-    "fussoraE",
     "double"
    ],
    "boss": true,
@@ -390,6 +578,33 @@
    "expM": 10,
    "goldM": 0,
    "size": 6,
+   "ai": {
+    "dbl": 0.8,
+    "ex": "atk|double|denmesra",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "denmesra",
+       "numb",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「……痛くない。きみたちも、すぐに そうなる」",
+      "seq": [
+       "double",
+       "numb",
+       "breathFire3",
+       "silence",
+       "denmesra"
+      ]
+     }
+    ]
+   },
+   "weak": "light",
    "family": {
     "hp": 1.2,
     "atk": 1.25,
@@ -438,6 +653,32 @@
    "expM": 12,
    "goldM": 0,
    "size": 6,
+   "ai": {
+    "dbl": 0.7,
+    "ex": "atk|double",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "breathIce3",
+       "double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の 影が 天井を おおいつくした!",
+      "seq": [
+       "denmesra",
+       "breathFire3",
+       "double",
+       "breathIce3"
+      ]
+     }
+    ]
+   },
+   "weak": "light",
    "family": {
     "hp": 1.2,
     "atk": 1.25,
@@ -477,8 +718,7 @@
     "breathIce3",
     "breathFire3",
     "double",
-    "glare",
-    "fussoraE"
+    "glare"
    ],
    "boss": true,
    "hpM": 16,
@@ -487,6 +727,43 @@
    "expM": 15,
    "goldM": 0,
    "size": 6,
+   "ai": {
+    "dbl": 0.8,
+    "ex": "atk|double|denmesra",
+    "eye": 1,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "double",
+       "breathIce3",
+       "atk",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.6,
+      "say": "「次の 問いだ。……終わりとは 何か」",
+      "seq": [
+       "wave",
+       "breathFire3",
+       "double",
+       "gamma"
+      ]
+     },
+     {
+      "hp": 0.25,
+      "say": "「答えよ。始まりとは 何か」",
+      "seq": [
+       "gamma",
+       "double",
+       "breathIce3",
+       "wave"
+      ]
+     }
+    ]
+   },
+   "weak": "thunder",
    "family": {
     "hp": 0.8,
     "atk": 0.8,
@@ -623,6 +900,30 @@
    "resist": [
     "dark"
    ],
+   "weak": "light",
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "vxThrust",
+       "double",
+       "vxMist"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「……退け。退いてくれ」",
+      "seq": [
+       "vxFlame",
+       "double",
+       "vxThrust",
+       "vxStare"
+      ]
+     }
+    ]
+   },
    "image": "enemies/b_vice",
    "imageW": 242,
    "imageH": 320,

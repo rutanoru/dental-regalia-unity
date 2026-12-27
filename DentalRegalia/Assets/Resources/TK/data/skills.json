@@ -1,7 +1,7 @@
 {
  "spells": {
   "fusso": {
-   "name": "ケアル",
+   "name": "ナオル",
    "mp": 3,
    "kind": "heal",
    "tgt": "ally",
@@ -13,7 +13,7 @@
    "desc": "味方1人のHPを約30回復"
   },
   "fussora": {
-   "name": "ケアルラ",
+   "name": "ナオリア",
    "mp": 6,
    "kind": "heal",
    "tgt": "ally",
@@ -25,7 +25,7 @@
    "desc": "味方1人のHPを約90回復"
   },
   "fussoma": {
-   "name": "ケアルガ",
+   "name": "ナオレスト",
    "mp": 10,
    "kind": "heal",
    "tgt": "ally",
@@ -37,7 +37,7 @@
    "desc": "味方1人のHPを全回復"
   },
   "fussoraM": {
-   "name": "ケアルジャ",
+   "name": "ナオリアス",
    "mp": 18,
    "kind": "heal",
    "tgt": "allies",
@@ -49,19 +49,20 @@
    "desc": "味方全員のHPを約150回復"
   },
   "oral": {
-   "name": "ホーリーブレス",
+   "name": "白き 息吹",
    "mp": 24,
    "kind": "heal",
    "tgt": "allies",
    "pw": [
-    90,
-    110
+    190,
+    220
    ],
    "cureAll": true,
-   "desc": "聖なる息吹で全員を回復し、状態異常もなおす"
+   "regen": 2,
+   "desc": "全員を約200回復し、状態異常もなおす。しばらく 傷が ふさがりつづける"
   },
   "rinse": {
-   "name": "ポイゾナ",
+   "name": "ドクサラ",
    "mp": 2,
    "kind": "cure",
    "tgt": "ally",
@@ -72,7 +73,7 @@
    "desc": "味方1人の毒をなおす"
   },
   "saliva": {
-   "name": "エスナ",
+   "name": "キヨラ",
    "mp": 3,
    "kind": "cure",
    "tgt": "ally",
@@ -85,17 +86,17 @@
    "desc": "眠り・麻痺・沈黙・毒をなおす"
   },
   "revasc": {
-   "name": "レイズ",
+   "name": "メザメ",
    "mp": 15,
    "kind": "revive",
    "tgt": "ally",
-   "ratio": 0.5,
+   "ratio": 0.4,
    "field": true,
-   "desc": "戦闘不能の味方をHP半分で蘇生(確率)",
-   "rate": 0.6
+   "desc": "戦闘不能の味方を かならず HP4割で蘇生",
+   "rate": 1
   },
   "revascM": {
-   "name": "アレイズ",
+   "name": "メザメリア",
    "mp": 30,
    "kind": "revive",
    "tgt": "ally",
@@ -105,7 +106,7 @@
    "rate": 1
   },
   "yag": {
-   "name": "ファイア",
+   "name": "ヒノル",
    "mp": 2,
    "kind": "dmg",
    "tgt": "enemy",
@@ -117,7 +118,7 @@
    "desc": "炎で敵1体を焼く"
   },
   "yagra": {
-   "name": "ファイラ",
+   "name": "ヒノリア",
    "mp": 6,
    "kind": "dmg",
    "tgt": "group",
@@ -129,7 +130,7 @@
    "desc": "炎の渦で敵1グループを焼く"
   },
   "yagzoma": {
-   "name": "ファイガ",
+   "name": "ヒノレスト",
    "mp": 16,
    "kind": "dmg",
    "tgt": "enemy",
@@ -141,7 +142,7 @@
    "desc": "灼熱の大火球で敵1体に大ダメージ"
   },
   "cryo": {
-   "name": "ブリザド",
+   "name": "コオル",
    "mp": 3,
    "kind": "dmg",
    "tgt": "enemy",
@@ -153,7 +154,7 @@
    "desc": "冷気で敵1体を凍てつかせる"
   },
   "cryora": {
-   "name": "ブリザラ",
+   "name": "コオリア",
    "mp": 8,
    "kind": "dmg",
    "tgt": "group",
@@ -165,7 +166,7 @@
    "desc": "氷の嵐で敵1グループを凍てつかせる"
   },
   "denmes": {
-   "name": "サンダー",
+   "name": "ライル",
    "mp": 8,
    "kind": "dmg",
    "tgt": "enemy",
@@ -177,7 +178,7 @@
    "desc": "雷を落として敵1体にダメージ"
   },
   "denmesra": {
-   "name": "サンダガ",
+   "name": "ライリア",
    "mp": 15,
    "kind": "dmg",
    "tgt": "enemies",
@@ -189,7 +190,7 @@
    "desc": "激しい雷で敵全体にダメージ"
   },
   "xray": {
-   "name": "ホーリー",
+   "name": "ハクコウ",
    "mp": 12,
    "kind": "dmg",
    "tgt": "enemies",
@@ -201,7 +202,7 @@
    "desc": "聖なる光で敵全体にダメージ(耐性無視)"
   },
   "gamma": {
-   "name": "アルテマ",
+   "name": "テンコウ",
    "mp": 40,
    "kind": "dmg",
    "tgt": "enemies",
@@ -213,7 +214,7 @@
    "desc": "究極の光で敵全体に大ダメージ"
   },
   "xylo": {
-   "name": "スリプル",
+   "name": "ネムル",
    "mp": 3,
    "kind": "status",
    "tgt": "group",
@@ -222,7 +223,7 @@
    "desc": "敵1グループを眠らせる"
   },
   "shoki": {
-   "name": "スリプルガ",
+   "name": "ネムリア",
    "mp": 6,
    "kind": "status",
    "tgt": "enemies",
@@ -231,7 +232,7 @@
    "desc": "敵全体を眠らせる"
   },
   "mouthlock": {
-   "name": "サイレス",
+   "name": "クチナシ",
    "mp": 4,
    "kind": "status",
    "tgt": "group",
@@ -240,7 +241,7 @@
    "desc": "敵1グループを沈黙させ、魔法を封じる"
   },
   "sealant": {
-   "name": "プロテス",
+   "name": "マモリア",
    "mp": 4,
    "kind": "buff",
    "tgt": "allies",
@@ -256,18 +257,18 @@
    "desc": "味方全員のちからを上げる"
   },
   "suction": {
-   "name": "アスピル",
+   "name": "スイトル",
    "mp": 0,
    "kind": "drain",
    "tgt": "enemy",
    "pw": [
-    6,
-    12
+    12,
+    20
    ],
-   "desc": "敵1体のMPを吸い取る"
+   "desc": "敵1体のMPを吸い取る。MPが 尽きた 敵は 魔法を 使えない"
   },
   "recall": {
-   "name": "ルーラ",
+   "name": "カエリミチ",
    "mp": 0,
    "kind": "warp",
    "tgt": "field",
@@ -275,15 +276,39 @@
    "desc": "一度訪れた町や ダンジョンの入口へ 一瞬で移動する(MP 0)"
   },
   "dejon": {
-   "name": "デジョン",
+   "name": "ヌケミチ",
    "mp": 4,
    "kind": "escape",
    "tgt": "field",
    "fieldOnly": true,
    "desc": "ダンジョンや塔から一瞬で外へ脱出する"
   },
+  "spark": {
+   "name": "スパーク",
+   "mp": 5,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    30,
+    38
+   ],
+   "elem": "thunder",
+   "desc": "小さな 雷を 敵1体に 落とす"
+  },
+  "flare": {
+   "name": "ヒノマイ",
+   "mp": 5,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    20,
+    28
+   ],
+   "elem": "fire",
+   "desc": "火の粉を まき、敵1グループを焼く"
+  },
   "scan": {
-   "name": "ライブラ",
+   "name": "シンサツ",
    "mp": 2,
    "kind": "scan",
    "tgt": "enemy",
@@ -409,7 +434,7 @@
  },
  "skills": {
   "scaling": {
-   "name": "ブレイバー",
+   "name": "てんつき斬り",
    "mp": 2,
    "kind": "phys",
    "tgt": "enemy",
@@ -429,9 +454,9 @@
    "mp": 5,
    "kind": "phys",
    "tgt": "enemy",
-   "mul": 1,
-   "ko": 0.18,
-   "desc": "一定確率で敵を一刀両断(ボスには効かない)"
+   "mul": 1.6,
+   "ko": 0.25,
+   "desc": "1.6倍攻撃。一定確率で 一刀両断(ボスには効かない)"
   },
   "turbine": {
    "name": "みだれうち",
@@ -468,7 +493,7 @@
    "tgt": "enemy",
    "st": "paralyze",
    "rate": 0.55,
-   "desc": "敵1体を転ばせ、しばらく動けなくする"
+   "desc": "敵1体を転ばせる。力を ためている 敵に 当てると 技を つぶせる"
   },
   "brushing": {
    "name": "かまいたち",
@@ -507,9 +532,9 @@
   "solder": {
    "name": "てっぺき",
    "mp": 2,
-   "kind": "selfbuff",
-   "stat": "def",
-   "desc": "身構えて、自分のまもりを大きく上げる"
+   "kind": "wall",
+   "first": 1,
+   "desc": "2ターン、敵の 狙いを 自分に 集める。受ける 被害は 半分"
   },
   "impress": {
    "name": "みやぶる",
@@ -523,8 +548,8 @@
    "mp": 10,
    "kind": "phys",
    "tgt": "enemies",
-   "mul": 1,
-   "desc": "大地を割り、敵全体を薙ぎ払う"
+   "mul": 1.35,
+   "desc": "大地を割り、敵全体を 1.35倍で 薙ぎ払う"
   },
   "metalbond": {
    "name": "まもりのじん",
@@ -536,7 +561,7 @@
    "desc": "味方全員のまもりを大きく上げる"
   },
   "cadcam": {
-   "name": "メテオレイン",
+   "name": "ほしふり",
    "mp": 14,
    "kind": "multi",
    "tgt": "random",
@@ -567,7 +592,7 @@
    "mp": 0,
    "kind": "steal",
    "tgt": "enemy",
-   "desc": "敵1体から道具やお金を盗む"
+   "desc": "敵1体から 持ち物を 盗む。相手に よって 品が ちがう(1体 1回)"
   },
   "dual": {
    "name": "にとうりゅう",
@@ -589,8 +614,9 @@
    "tgt": "enemy",
    "mul": 1.1,
    "st": "poison",
-   "rate": 0.7,
-   "desc": "毒を塗った刃で斬る。毒にすることがある"
+   "rate": 0.8,
+   "bossRate": 0.5,
+   "desc": "毒を塗った刃で斬る。毒は 3回まで 重なる(ボスにも 効く)"
   },
   "shuriken": {
    "name": "しゅりけん",
@@ -607,9 +633,9 @@
   "mirage": {
    "name": "かげぶんしん",
    "mp": 5,
-   "kind": "selfbuff",
-   "stat": "def",
-   "desc": "分身を生み出し、自分のまもりを大きく上げる"
+   "kind": "dodge",
+   "first": 1,
+   "desc": "分身を 生み出し、次の 2回の 攻撃を かならず かわす"
   },
   "smoke": {
    "name": "えんまく",
@@ -624,9 +650,10 @@
    "mp": 9,
    "kind": "phys",
    "tgt": "enemy",
-   "mul": 1.4,
+   "mul": 2.4,
    "ko": 0.25,
-   "desc": "急所を突く。一定確率で一撃必殺(ボスには効かない)"
+   "prey": 1,
+   "desc": "急所を突く 2.4倍攻撃。毒か 眠りの 敵には かならず 会心"
   },
   "oboro": {
    "name": "おぼろづき",
@@ -1558,8 +1585,16 @@
      "mouthlock"
     ],
     [
+     10,
+     "spark"
+    ],
+    [
      13,
      "adrena"
+    ],
+    [
+     14,
+     "flare"
     ],
     [
      17,

@@ -15,7 +15,7 @@
    "desc": "HPを約90回復"
   },
   "hap": {
-   "name": "エクスポーション",
+   "name": "極上ポーション",
    "price": 600,
    "kind": "heal",
    "pw": 9999,
@@ -30,7 +30,8 @@
   },
   "elixir": {
    "name": "エリクサー",
-   "price": 0,
+   "price": 2500,
+   "keep": true,
    "kind": "elixir",
    "desc": "HPとMPを全回復する秘薬"
   },
@@ -56,7 +57,7 @@
    "desc": "眠り・麻痺・沈黙・毒をなおす"
   },
   "aed": {
-   "name": "フェニックスの尾",
+   "name": "灯もどし",
    "price": 500,
    "kind": "revive",
    "ratio": 0.5,
@@ -70,7 +71,7 @@
    "desc": "訪れたことのある町へ移動する"
   },
   "dejonB": {
-   "name": "デジョンの書",
+   "name": "ヌケミチの書",
    "price": 30,
    "kind": "escape",
    "fieldOnly": true,
@@ -80,7 +81,7 @@
    "name": "せいすい",
    "price": 40,
    "kind": "repel",
-   "desc": "しばらく弱い魔物を寄せつけない"
+   "desc": "120歩の あいだ 魔物に 出会いにくくなる"
   },
   "caFruit": {
    "name": "ちからのみなもと",
@@ -112,14 +113,16 @@
   },
   "pulpFruit": {
    "name": "いのちのみなもと",
-   "price": 0,
+   "price": 3500,
+   "keep": true,
    "kind": "seed",
    "stat": "hp",
    "desc": "最大HPが永久に上がる"
   },
   "salFruit": {
    "name": "まほうのみなもと",
-   "price": 0,
+   "price": 3500,
+   "keep": true,
    "kind": "seed",
    "stat": "mp",
    "desc": "最大MPが永久に上がる"
@@ -153,6 +156,7 @@
   "curette": {
    "name": "ヒーラーのつえ",
    "slot": "w",
+   "tr": "mercy",
    "atk": 11,
    "price": 90,
    "eq": "rs",
@@ -177,6 +181,7 @@
   "waxknife": {
    "name": "ミスリルナイフ",
    "slot": "w",
+   "tr": "dbl",
    "atk": 18,
    "price": 320,
    "eq": "rgsn",
@@ -185,8 +190,9 @@
   "kukri": {
    "name": "ククリ",
    "slot": "w",
+   "tr": "dbl",
    "atk": 30,
-   "price": 700,
+   "price": 410,
    "eq": "n",
    "wt": "dagger"
   },
@@ -194,16 +200,17 @@
    "name": "ミスリルソード",
    "slot": "w",
    "atk": 28,
-   "price": 620,
+   "price": 410,
    "eq": "hg",
    "wt": "sword"
   },
   "mirrorRod": {
    "name": "ルーンのつえ",
    "slot": "w",
+   "tr": "calm",
    "atk": 26,
-   "int": 10,
-   "price": 1300,
+   "int": 15,
+   "price": 950,
    "eq": "rs",
    "wt": "staff",
    "res": {
@@ -213,8 +220,9 @@
   "micromotor": {
    "name": "アイスブランド",
    "slot": "w",
+   "el": "ice",
    "atk": 38,
-   "price": 1500,
+   "price": 1100,
    "eq": "hg",
    "wt": "sword",
    "res": {
@@ -224,8 +232,9 @@
   "turbineW": {
    "name": "フレイムタン",
    "slot": "w",
+   "el": "fire",
    "atk": 50,
-   "price": 2800,
+   "price": 1800,
    "eq": "hg",
    "wt": "sword",
    "res": {
@@ -235,58 +244,74 @@
   "assassinD": {
    "name": "アサシンダガー",
    "slot": "w",
+   "tr": "venom",
    "atk": 52,
-   "price": 3000,
+   "price": 1850,
    "eq": "n",
    "wt": "dagger"
   },
   "piezo": {
    "name": "ディフェンダー",
    "slot": "w",
+   "tr": "bulwark",
    "atk": 46,
-   "def": 6,
-   "price": 3200,
+   "def": 16,
+   "price": 2200,
    "eq": "hg",
    "wt": "sword"
   },
   "burner": {
    "name": "トールハンマー",
    "slot": "w",
+   "el": "thunder",
    "atk": 62,
-   "price": 5200,
+   "price": 2500,
    "eq": "g",
    "wt": "hammer"
   },
   "cbctRod": {
    "name": "ウィザードロッド",
    "slot": "w",
+   "tr": "calm",
    "atk": 40,
-   "int": 25,
-   "price": 5400,
+   "int": 38,
+   "price": 2700,
    "eq": "rs",
    "wt": "rod"
   },
   "laser": {
    "name": "ルーンブレイド",
    "slot": "w",
+   "tr": "sip",
    "atk": 68,
-   "price": 6400,
+   "price": 4600,
    "eq": "h",
    "wt": "sword"
   },
   "masamune": {
    "name": "まさむね",
    "slot": "w",
+   "tr": "keen",
    "atk": 76,
-   "price": 7200,
+   "price": 5000,
    "eq": "n",
    "wt": "katana"
+  },
+  "boltBlade": {
+   "name": "守り刃",
+   "slot": "w",
+   "tr": "bulwark",
+   "atk": 36,
+   "def": 12,
+   "price": 0,
+   "eq": "hg",
+   "wt": "sword"
   },
   "zircRod": {
    "name": "クリスタルロッド",
    "slot": "w",
    "atk": 58,
-   "int": 40,
+   "int": 60,
    "price": 0,
    "eq": "rs",
    "wt": "rod"
@@ -294,6 +319,7 @@
   "mbHammer": {
    "name": "グランドアクス",
    "slot": "w",
+   "tr": "pierce",
    "atk": 104,
    "price": 0,
    "eq": "g",
@@ -349,14 +375,14 @@
    "name": "アイアンアーマー",
    "slot": "a",
    "def": 22,
-   "price": 520,
+   "price": 330,
    "eq": "hgnv"
   },
   "surgical": {
    "name": "ミスリルメイル",
    "slot": "a",
    "def": 30,
-   "price": 1150,
+   "price": 500,
    "eq": "hrgsnv"
   },
   "isolate": {
@@ -364,7 +390,7 @@
    "slot": "a",
    "def": 36,
    "imm": 8,
-   "price": 2000,
+   "price": 1300,
    "eq": "rs",
    "res": {
     "light": 0.25,
@@ -376,7 +402,7 @@
    "slot": "a",
    "def": 38,
    "imm": 6,
-   "price": 2200,
+   "price": 1400,
    "eq": "n",
    "res": {
     "dark": 0.2
@@ -386,7 +412,7 @@
    "name": "ゴールドアーマー",
    "slot": "a",
    "def": 44,
-   "price": 2500,
+   "price": 1500,
    "eq": "hgv",
    "res": {
     "thunder": 0.25
@@ -396,7 +422,7 @@
    "name": "ダイヤアーマー",
    "slot": "a",
    "def": 54,
-   "price": 5000,
+   "price": 2350,
    "eq": "hrgsnv"
   },
   "profRobe": {
@@ -429,14 +455,14 @@
    "slot": "s",
    "def": 11,
    "imm": 5,
-   "price": 450,
+   "price": 260,
    "eq": "hrgsnv"
   },
   "fshield": {
    "name": "ダイヤシールド",
    "slot": "s",
    "def": 17,
-   "price": 1500,
+   "price": 1000,
    "eq": "hrgsnv",
    "res": {
     "fire": 0.15,
@@ -458,7 +484,7 @@
    "name": "イージスのたて",
    "slot": "s",
    "def": 26,
-   "price": 4200,
+   "price": 2800,
    "eq": "hgv",
    "res": {
     "fire": 0.25,
@@ -485,7 +511,7 @@
    "slot": "h",
    "def": 9,
    "int": 5,
-   "price": 800,
+   "price": 560,
    "eq": "hrgsnv"
   },
   "microCrown": {
@@ -493,7 +519,7 @@
    "slot": "h",
    "def": 16,
    "int": 15,
-   "price": 3400,
+   "price": 1350,
    "eq": "hrgsnv"
   },
   "vxSpear": {
@@ -756,7 +782,120 @@
     "light": 0.2,
     "dark": 0.2
    },
-   "desc": "武器　攻撃力+66 魔力+52　装備:リン・ソルト・マーシャ　蝕の 膜に 穴を うがつ"
+   "desc": "武器　攻撃力+66 魔力+52　装備:今の 仲間には いない　蝕の 膜に 穴を うがつ"
+  },
+  "s2Knife": {
+   "name": "初めての 短剣",
+   "slot": "w",
+   "atk": 23,
+   "spd": 6,
+   "eq": "hrgsn",
+   "wt": "knife",
+   "price": 0
+  },
+  "s2Lamp": {
+   "name": "霧よけの 角灯",
+   "slot": "s",
+   "def": 13,
+   "imm": 10,
+   "eq": "hrgsnv",
+   "res": {
+    "dark": 0.1
+   },
+   "price": 0
+  },
+  "s2Button": {
+   "name": "ボタンの 髪かざり",
+   "slot": "h",
+   "def": 15,
+   "spd": 10,
+   "imm": 10,
+   "eq": "hrgsn",
+   "res": {
+    "dark": 0.15
+   },
+   "price": 0
+  },
+  "s2Apron": {
+   "name": "粉よけの 前かけ",
+   "slot": "a",
+   "def": 10,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Hood": {
+   "name": "クモ糸の 頭巾",
+   "slot": "h",
+   "def": 6,
+   "spd": 2,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Saddle": {
+   "name": "鞍の 当て革",
+   "slot": "s",
+   "def": 12,
+   "imm": 5,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Board": {
+   "name": "歯みがき粉の 看板",
+   "slot": "s",
+   "def": 17,
+   "eq": "hrgsnv",
+   "res": {
+    "ice": 0.25
+   },
+   "price": 0
+  },
+  "s2Sling": {
+   "name": "おぶい紐の 胴着",
+   "slot": "a",
+   "def": 38,
+   "imm": 6,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Chisel": {
+   "name": "テオの 石のみ",
+   "slot": "w",
+   "atk": 40,
+   "spd": 4,
+   "eq": "hrgsn",
+   "wt": "knife",
+   "price": 0
+  },
+  "s2Coin": {
+   "name": "渡し守の 銅貨",
+   "slot": "h",
+   "def": 12,
+   "spd": 8,
+   "imm": 8,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Shell": {
+   "name": "竜の殻の 飾り",
+   "slot": "h",
+   "def": 14,
+   "imm": 10,
+   "eq": "hrgsnv",
+   "res": {
+    "fire": 0.2
+   },
+   "price": 0
+  },
+  "s2Lid": {
+   "name": "灯油つぼの ふた",
+   "slot": "s",
+   "def": 18,
+   "imm": 8,
+   "eq": "hrgsnv",
+   "res": {
+    "dark": 0.2
+   },
+   "price": 0
   }
  },
  "shops": [
@@ -923,7 +1062,10 @@
     "mwash",
     "aed",
     "fgel",
-    "hap"
+    "hap",
+    "elixir",
+    "pulpFruit",
+    "salFruit"
    ],
    "equips": [
     "laser",
@@ -1204,7 +1346,7 @@
     "silverOre": 2,
     "mythril": 1
    },
-   "gold": 1800,
+   "gold": 900,
    "reg": 7
   }
  ]

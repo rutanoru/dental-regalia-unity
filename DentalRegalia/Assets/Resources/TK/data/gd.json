@@ -637,7 +637,7 @@
  },
  "SPELLS": {
   "fusso": {
-   "name": "ケアル",
+   "name": "ナオル",
    "mp": 3,
    "kind": "heal",
    "tgt": "ally",
@@ -649,7 +649,7 @@
    "desc": "味方1人のHPを約30回復"
   },
   "fussora": {
-   "name": "ケアルラ",
+   "name": "ナオリア",
    "mp": 6,
    "kind": "heal",
    "tgt": "ally",
@@ -661,7 +661,7 @@
    "desc": "味方1人のHPを約90回復"
   },
   "fussoma": {
-   "name": "ケアルガ",
+   "name": "ナオレスト",
    "mp": 10,
    "kind": "heal",
    "tgt": "ally",
@@ -673,7 +673,7 @@
    "desc": "味方1人のHPを全回復"
   },
   "fussoraM": {
-   "name": "ケアルジャ",
+   "name": "ナオリアス",
    "mp": 18,
    "kind": "heal",
    "tgt": "allies",
@@ -685,19 +685,20 @@
    "desc": "味方全員のHPを約150回復"
   },
   "oral": {
-   "name": "ホーリーブレス",
+   "name": "白き 息吹",
    "mp": 24,
    "kind": "heal",
    "tgt": "allies",
    "pw": [
-    90,
-    110
+    190,
+    220
    ],
    "cureAll": true,
-   "desc": "聖なる息吹で全員を回復し、状態異常もなおす"
+   "regen": 2,
+   "desc": "全員を約200回復し、状態異常もなおす。しばらく 傷が ふさがりつづける"
   },
   "rinse": {
-   "name": "ポイゾナ",
+   "name": "ドクサラ",
    "mp": 2,
    "kind": "cure",
    "tgt": "ally",
@@ -708,7 +709,7 @@
    "desc": "味方1人の毒をなおす"
   },
   "saliva": {
-   "name": "エスナ",
+   "name": "キヨラ",
    "mp": 3,
    "kind": "cure",
    "tgt": "ally",
@@ -721,17 +722,17 @@
    "desc": "眠り・麻痺・沈黙・毒をなおす"
   },
   "revasc": {
-   "name": "レイズ",
+   "name": "メザメ",
    "mp": 15,
    "kind": "revive",
    "tgt": "ally",
-   "ratio": 0.5,
+   "ratio": 0.4,
    "field": true,
-   "desc": "戦闘不能の味方をHP半分で蘇生(確率)",
-   "rate": 0.6
+   "desc": "戦闘不能の味方を かならず HP4割で蘇生",
+   "rate": 1
   },
   "revascM": {
-   "name": "アレイズ",
+   "name": "メザメリア",
    "mp": 30,
    "kind": "revive",
    "tgt": "ally",
@@ -741,7 +742,7 @@
    "rate": 1
   },
   "yag": {
-   "name": "ファイア",
+   "name": "ヒノル",
    "mp": 2,
    "kind": "dmg",
    "tgt": "enemy",
@@ -753,7 +754,7 @@
    "desc": "炎で敵1体を焼く"
   },
   "yagra": {
-   "name": "ファイラ",
+   "name": "ヒノリア",
    "mp": 6,
    "kind": "dmg",
    "tgt": "group",
@@ -765,7 +766,7 @@
    "desc": "炎の渦で敵1グループを焼く"
   },
   "yagzoma": {
-   "name": "ファイガ",
+   "name": "ヒノレスト",
    "mp": 16,
    "kind": "dmg",
    "tgt": "enemy",
@@ -777,7 +778,7 @@
    "desc": "灼熱の大火球で敵1体に大ダメージ"
   },
   "cryo": {
-   "name": "ブリザド",
+   "name": "コオル",
    "mp": 3,
    "kind": "dmg",
    "tgt": "enemy",
@@ -789,7 +790,7 @@
    "desc": "冷気で敵1体を凍てつかせる"
   },
   "cryora": {
-   "name": "ブリザラ",
+   "name": "コオリア",
    "mp": 8,
    "kind": "dmg",
    "tgt": "group",
@@ -801,7 +802,7 @@
    "desc": "氷の嵐で敵1グループを凍てつかせる"
   },
   "denmes": {
-   "name": "サンダー",
+   "name": "ライル",
    "mp": 8,
    "kind": "dmg",
    "tgt": "enemy",
@@ -813,7 +814,7 @@
    "desc": "雷を落として敵1体にダメージ"
   },
   "denmesra": {
-   "name": "サンダガ",
+   "name": "ライリア",
    "mp": 15,
    "kind": "dmg",
    "tgt": "enemies",
@@ -825,7 +826,7 @@
    "desc": "激しい雷で敵全体にダメージ"
   },
   "xray": {
-   "name": "ホーリー",
+   "name": "ハクコウ",
    "mp": 12,
    "kind": "dmg",
    "tgt": "enemies",
@@ -837,7 +838,7 @@
    "desc": "聖なる光で敵全体にダメージ(耐性無視)"
   },
   "gamma": {
-   "name": "アルテマ",
+   "name": "テンコウ",
    "mp": 40,
    "kind": "dmg",
    "tgt": "enemies",
@@ -849,7 +850,7 @@
    "desc": "究極の光で敵全体に大ダメージ"
   },
   "xylo": {
-   "name": "スリプル",
+   "name": "ネムル",
    "mp": 3,
    "kind": "status",
    "tgt": "group",
@@ -858,7 +859,7 @@
    "desc": "敵1グループを眠らせる"
   },
   "shoki": {
-   "name": "スリプルガ",
+   "name": "ネムリア",
    "mp": 6,
    "kind": "status",
    "tgt": "enemies",
@@ -867,7 +868,7 @@
    "desc": "敵全体を眠らせる"
   },
   "mouthlock": {
-   "name": "サイレス",
+   "name": "クチナシ",
    "mp": 4,
    "kind": "status",
    "tgt": "group",
@@ -876,7 +877,7 @@
    "desc": "敵1グループを沈黙させ、魔法を封じる"
   },
   "sealant": {
-   "name": "プロテス",
+   "name": "マモリア",
    "mp": 4,
    "kind": "buff",
    "tgt": "allies",
@@ -892,18 +893,18 @@
    "desc": "味方全員のちからを上げる"
   },
   "suction": {
-   "name": "アスピル",
+   "name": "スイトル",
    "mp": 0,
    "kind": "drain",
    "tgt": "enemy",
    "pw": [
-    6,
-    12
+    12,
+    20
    ],
-   "desc": "敵1体のMPを吸い取る"
+   "desc": "敵1体のMPを吸い取る。MPが 尽きた 敵は 魔法を 使えない"
   },
   "recall": {
-   "name": "ルーラ",
+   "name": "カエリミチ",
    "mp": 0,
    "kind": "warp",
    "tgt": "field",
@@ -911,15 +912,39 @@
    "desc": "一度訪れた町や ダンジョンの入口へ 一瞬で移動する(MP 0)"
   },
   "dejon": {
-   "name": "デジョン",
+   "name": "ヌケミチ",
    "mp": 4,
    "kind": "escape",
    "tgt": "field",
    "fieldOnly": true,
    "desc": "ダンジョンや塔から一瞬で外へ脱出する"
   },
+  "spark": {
+   "name": "スパーク",
+   "mp": 5,
+   "kind": "dmg",
+   "tgt": "enemy",
+   "pw": [
+    30,
+    38
+   ],
+   "elem": "thunder",
+   "desc": "小さな 雷を 敵1体に 落とす"
+  },
+  "flare": {
+   "name": "ヒノマイ",
+   "mp": 5,
+   "kind": "dmg",
+   "tgt": "group",
+   "pw": [
+    20,
+    28
+   ],
+   "elem": "fire",
+   "desc": "火の粉を まき、敵1グループを焼く"
+  },
   "scan": {
-   "name": "ライブラ",
+   "name": "シンサツ",
    "mp": 2,
    "kind": "scan",
    "tgt": "enemy",
@@ -1045,7 +1070,7 @@
  },
  "SKILLS": {
   "scaling": {
-   "name": "ブレイバー",
+   "name": "てんつき斬り",
    "mp": 2,
    "kind": "phys",
    "tgt": "enemy",
@@ -1065,9 +1090,9 @@
    "mp": 5,
    "kind": "phys",
    "tgt": "enemy",
-   "mul": 1,
-   "ko": 0.18,
-   "desc": "一定確率で敵を一刀両断(ボスには効かない)"
+   "mul": 1.6,
+   "ko": 0.25,
+   "desc": "1.6倍攻撃。一定確率で 一刀両断(ボスには効かない)"
   },
   "turbine": {
    "name": "みだれうち",
@@ -1104,7 +1129,7 @@
    "tgt": "enemy",
    "st": "paralyze",
    "rate": 0.55,
-   "desc": "敵1体を転ばせ、しばらく動けなくする"
+   "desc": "敵1体を転ばせる。力を ためている 敵に 当てると 技を つぶせる"
   },
   "brushing": {
    "name": "かまいたち",
@@ -1143,9 +1168,9 @@
   "solder": {
    "name": "てっぺき",
    "mp": 2,
-   "kind": "selfbuff",
-   "stat": "def",
-   "desc": "身構えて、自分のまもりを大きく上げる"
+   "kind": "wall",
+   "first": 1,
+   "desc": "2ターン、敵の 狙いを 自分に 集める。受ける 被害は 半分"
   },
   "impress": {
    "name": "みやぶる",
@@ -1159,8 +1184,8 @@
    "mp": 10,
    "kind": "phys",
    "tgt": "enemies",
-   "mul": 1,
-   "desc": "大地を割り、敵全体を薙ぎ払う"
+   "mul": 1.35,
+   "desc": "大地を割り、敵全体を 1.35倍で 薙ぎ払う"
   },
   "metalbond": {
    "name": "まもりのじん",
@@ -1172,7 +1197,7 @@
    "desc": "味方全員のまもりを大きく上げる"
   },
   "cadcam": {
-   "name": "メテオレイン",
+   "name": "ほしふり",
    "mp": 14,
    "kind": "multi",
    "tgt": "random",
@@ -1203,7 +1228,7 @@
    "mp": 0,
    "kind": "steal",
    "tgt": "enemy",
-   "desc": "敵1体から道具やお金を盗む"
+   "desc": "敵1体から 持ち物を 盗む。相手に よって 品が ちがう(1体 1回)"
   },
   "dual": {
    "name": "にとうりゅう",
@@ -1225,8 +1250,9 @@
    "tgt": "enemy",
    "mul": 1.1,
    "st": "poison",
-   "rate": 0.7,
-   "desc": "毒を塗った刃で斬る。毒にすることがある"
+   "rate": 0.8,
+   "bossRate": 0.5,
+   "desc": "毒を塗った刃で斬る。毒は 3回まで 重なる(ボスにも 効く)"
   },
   "shuriken": {
    "name": "しゅりけん",
@@ -1243,9 +1269,9 @@
   "mirage": {
    "name": "かげぶんしん",
    "mp": 5,
-   "kind": "selfbuff",
-   "stat": "def",
-   "desc": "分身を生み出し、自分のまもりを大きく上げる"
+   "kind": "dodge",
+   "first": 1,
+   "desc": "分身を 生み出し、次の 2回の 攻撃を かならず かわす"
   },
   "smoke": {
    "name": "えんまく",
@@ -1260,9 +1286,10 @@
    "mp": 9,
    "kind": "phys",
    "tgt": "enemy",
-   "mul": 1.4,
+   "mul": 2.4,
    "ko": 0.25,
-   "desc": "急所を突く。一定確率で一撃必殺(ボスには効かない)"
+   "prey": 1,
+   "desc": "急所を突く 2.4倍攻撃。毒か 眠りの 敵には かならず 会心"
   },
   "oboro": {
    "name": "おぼろづき",
@@ -2194,8 +2221,16 @@
      "mouthlock"
     ],
     [
+     10,
+     "spark"
+    ],
+    [
      13,
      "adrena"
+    ],
+    [
+     14,
+     "flare"
     ],
     [
      17,
@@ -2605,7 +2640,7 @@
    "desc": "HPを約90回復"
   },
   "hap": {
-   "name": "エクスポーション",
+   "name": "極上ポーション",
    "price": 600,
    "kind": "heal",
    "pw": 9999,
@@ -2620,7 +2655,8 @@
   },
   "elixir": {
    "name": "エリクサー",
-   "price": 0,
+   "price": 2500,
+   "keep": true,
    "kind": "elixir",
    "desc": "HPとMPを全回復する秘薬"
   },
@@ -2646,7 +2682,7 @@
    "desc": "眠り・麻痺・沈黙・毒をなおす"
   },
   "aed": {
-   "name": "フェニックスの尾",
+   "name": "灯もどし",
    "price": 500,
    "kind": "revive",
    "ratio": 0.5,
@@ -2660,7 +2696,7 @@
    "desc": "訪れたことのある町へ移動する"
   },
   "dejonB": {
-   "name": "デジョンの書",
+   "name": "ヌケミチの書",
    "price": 30,
    "kind": "escape",
    "fieldOnly": true,
@@ -2670,7 +2706,7 @@
    "name": "せいすい",
    "price": 40,
    "kind": "repel",
-   "desc": "しばらく弱い魔物を寄せつけない"
+   "desc": "120歩の あいだ 魔物に 出会いにくくなる"
   },
   "caFruit": {
    "name": "ちからのみなもと",
@@ -2702,14 +2738,16 @@
   },
   "pulpFruit": {
    "name": "いのちのみなもと",
-   "price": 0,
+   "price": 3500,
+   "keep": true,
    "kind": "seed",
    "stat": "hp",
    "desc": "最大HPが永久に上がる"
   },
   "salFruit": {
    "name": "まほうのみなもと",
-   "price": 0,
+   "price": 3500,
+   "keep": true,
    "kind": "seed",
    "stat": "mp",
    "desc": "最大MPが永久に上がる"
@@ -2743,6 +2781,7 @@
   "curette": {
    "name": "ヒーラーのつえ",
    "slot": "w",
+   "tr": "mercy",
    "atk": 11,
    "price": 90,
    "eq": "rs",
@@ -2767,6 +2806,7 @@
   "waxknife": {
    "name": "ミスリルナイフ",
    "slot": "w",
+   "tr": "dbl",
    "atk": 18,
    "price": 320,
    "eq": "rgsn",
@@ -2775,8 +2815,9 @@
   "kukri": {
    "name": "ククリ",
    "slot": "w",
+   "tr": "dbl",
    "atk": 30,
-   "price": 700,
+   "price": 410,
    "eq": "n",
    "wt": "dagger"
   },
@@ -2784,16 +2825,17 @@
    "name": "ミスリルソード",
    "slot": "w",
    "atk": 28,
-   "price": 620,
+   "price": 410,
    "eq": "hg",
    "wt": "sword"
   },
   "mirrorRod": {
    "name": "ルーンのつえ",
    "slot": "w",
+   "tr": "calm",
    "atk": 26,
-   "int": 10,
-   "price": 1300,
+   "int": 15,
+   "price": 950,
    "eq": "rs",
    "wt": "staff",
    "res": {
@@ -2803,8 +2845,9 @@
   "micromotor": {
    "name": "アイスブランド",
    "slot": "w",
+   "el": "ice",
    "atk": 38,
-   "price": 1500,
+   "price": 1100,
    "eq": "hg",
    "wt": "sword",
    "res": {
@@ -2814,8 +2857,9 @@
   "turbineW": {
    "name": "フレイムタン",
    "slot": "w",
+   "el": "fire",
    "atk": 50,
-   "price": 2800,
+   "price": 1800,
    "eq": "hg",
    "wt": "sword",
    "res": {
@@ -2825,58 +2869,74 @@
   "assassinD": {
    "name": "アサシンダガー",
    "slot": "w",
+   "tr": "venom",
    "atk": 52,
-   "price": 3000,
+   "price": 1850,
    "eq": "n",
    "wt": "dagger"
   },
   "piezo": {
    "name": "ディフェンダー",
    "slot": "w",
+   "tr": "bulwark",
    "atk": 46,
-   "def": 6,
-   "price": 3200,
+   "def": 16,
+   "price": 2200,
    "eq": "hg",
    "wt": "sword"
   },
   "burner": {
    "name": "トールハンマー",
    "slot": "w",
+   "el": "thunder",
    "atk": 62,
-   "price": 5200,
+   "price": 2500,
    "eq": "g",
    "wt": "hammer"
   },
   "cbctRod": {
    "name": "ウィザードロッド",
    "slot": "w",
+   "tr": "calm",
    "atk": 40,
-   "int": 25,
-   "price": 5400,
+   "int": 38,
+   "price": 2700,
    "eq": "rs",
    "wt": "rod"
   },
   "laser": {
    "name": "ルーンブレイド",
    "slot": "w",
+   "tr": "sip",
    "atk": 68,
-   "price": 6400,
+   "price": 4600,
    "eq": "h",
    "wt": "sword"
   },
   "masamune": {
    "name": "まさむね",
    "slot": "w",
+   "tr": "keen",
    "atk": 76,
-   "price": 7200,
+   "price": 5000,
    "eq": "n",
    "wt": "katana"
+  },
+  "boltBlade": {
+   "name": "守り刃",
+   "slot": "w",
+   "tr": "bulwark",
+   "atk": 36,
+   "def": 12,
+   "price": 0,
+   "eq": "hg",
+   "wt": "sword"
   },
   "zircRod": {
    "name": "クリスタルロッド",
    "slot": "w",
    "atk": 58,
-   "int": 40,
+   "int": 60,
    "price": 0,
    "eq": "rs",
    "wt": "rod"
@@ -2884,6 +2944,7 @@
   "mbHammer": {
    "name": "グランドアクス",
    "slot": "w",
+   "tr": "pierce",
    "atk": 104,
    "price": 0,
    "eq": "g",
@@ -2939,14 +3000,14 @@
    "name": "アイアンアーマー",
    "slot": "a",
    "def": 22,
-   "price": 520,
+   "price": 330,
    "eq": "hgnv"
   },
   "surgical": {
    "name": "ミスリルメイル",
    "slot": "a",
    "def": 30,
-   "price": 1150,
+   "price": 500,
    "eq": "hrgsnv"
   },
   "isolate": {
@@ -2954,7 +3015,7 @@
    "slot": "a",
    "def": 36,
    "imm": 8,
-   "price": 2000,
+   "price": 1300,
    "eq": "rs",
    "res": {
     "light": 0.25,
@@ -2966,7 +3027,7 @@
    "slot": "a",
    "def": 38,
    "imm": 6,
-   "price": 2200,
+   "price": 1400,
    "eq": "n",
    "res": {
     "dark": 0.2
@@ -2976,7 +3037,7 @@
    "name": "ゴールドアーマー",
    "slot": "a",
    "def": 44,
-   "price": 2500,
+   "price": 1500,
    "eq": "hgv",
    "res": {
     "thunder": 0.25
@@ -2986,7 +3047,7 @@
    "name": "ダイヤアーマー",
    "slot": "a",
    "def": 54,
-   "price": 5000,
+   "price": 2350,
    "eq": "hrgsnv"
   },
   "profRobe": {
@@ -3019,14 +3080,14 @@
    "slot": "s",
    "def": 11,
    "imm": 5,
-   "price": 450,
+   "price": 260,
    "eq": "hrgsnv"
   },
   "fshield": {
    "name": "ダイヤシールド",
    "slot": "s",
    "def": 17,
-   "price": 1500,
+   "price": 1000,
    "eq": "hrgsnv",
    "res": {
     "fire": 0.15,
@@ -3048,7 +3109,7 @@
    "name": "イージスのたて",
    "slot": "s",
    "def": 26,
-   "price": 4200,
+   "price": 2800,
    "eq": "hgv",
    "res": {
     "fire": 0.25,
@@ -3075,7 +3136,7 @@
    "slot": "h",
    "def": 9,
    "int": 5,
-   "price": 800,
+   "price": 560,
    "eq": "hrgsnv"
   },
   "microCrown": {
@@ -3083,7 +3144,7 @@
    "slot": "h",
    "def": 16,
    "int": 15,
-   "price": 3400,
+   "price": 1350,
    "eq": "hrgsnv"
   },
   "vxSpear": {
@@ -3346,8 +3407,131 @@
     "light": 0.2,
     "dark": 0.2
    },
-   "desc": "武器　攻撃力+66 魔力+52　装備:リン・ソルト・マーシャ　蝕の 膜に 穴を うがつ"
+   "desc": "武器　攻撃力+66 魔力+52　装備:今の 仲間には いない　蝕の 膜に 穴を うがつ"
+  },
+  "s2Knife": {
+   "name": "初めての 短剣",
+   "slot": "w",
+   "atk": 23,
+   "spd": 6,
+   "eq": "hrgsn",
+   "wt": "knife",
+   "price": 0
+  },
+  "s2Lamp": {
+   "name": "霧よけの 角灯",
+   "slot": "s",
+   "def": 13,
+   "imm": 10,
+   "eq": "hrgsnv",
+   "res": {
+    "dark": 0.1
+   },
+   "price": 0
+  },
+  "s2Button": {
+   "name": "ボタンの 髪かざり",
+   "slot": "h",
+   "def": 15,
+   "spd": 10,
+   "imm": 10,
+   "eq": "hrgsn",
+   "res": {
+    "dark": 0.15
+   },
+   "price": 0
+  },
+  "s2Apron": {
+   "name": "粉よけの 前かけ",
+   "slot": "a",
+   "def": 10,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Hood": {
+   "name": "クモ糸の 頭巾",
+   "slot": "h",
+   "def": 6,
+   "spd": 2,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Saddle": {
+   "name": "鞍の 当て革",
+   "slot": "s",
+   "def": 12,
+   "imm": 5,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Board": {
+   "name": "歯みがき粉の 看板",
+   "slot": "s",
+   "def": 17,
+   "eq": "hrgsnv",
+   "res": {
+    "ice": 0.25
+   },
+   "price": 0
+  },
+  "s2Sling": {
+   "name": "おぶい紐の 胴着",
+   "slot": "a",
+   "def": 38,
+   "imm": 6,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Chisel": {
+   "name": "テオの 石のみ",
+   "slot": "w",
+   "atk": 40,
+   "spd": 4,
+   "eq": "hrgsn",
+   "wt": "knife",
+   "price": 0
+  },
+  "s2Coin": {
+   "name": "渡し守の 銅貨",
+   "slot": "h",
+   "def": 12,
+   "spd": 8,
+   "imm": 8,
+   "eq": "hrgsnv",
+   "price": 0
+  },
+  "s2Shell": {
+   "name": "竜の殻の 飾り",
+   "slot": "h",
+   "def": 14,
+   "imm": 10,
+   "eq": "hrgsnv",
+   "res": {
+    "fire": 0.2
+   },
+   "price": 0
+  },
+  "s2Lid": {
+   "name": "灯油つぼの ふた",
+   "slot": "s",
+   "def": 18,
+   "imm": 8,
+   "eq": "hrgsnv",
+   "res": {
+    "dark": 0.2
+   },
+   "price": 0
   }
+ },
+ "EQTR": {
+  "dbl": "2回 斬りつける",
+  "mercy": "回復の 呪文が 25%強まる",
+  "calm": "身を 守ると MPが もどる",
+  "venom": "斬ると 毒が まわる ことが ある",
+  "bulwark": "身を 守ると 仲間も かばう",
+  "sip": "斬ると MPが 少し もどる",
+  "keen": "会心の 一撃が 出やすい",
+  "pierce": "敵の 守りを 半分 つらぬく"
  },
  "SHOPS": [
   {
@@ -3513,7 +3697,10 @@
     "mwash",
     "aed",
     "fgel",
-    "hap"
+    "hap",
+    "elixir",
+    "pulpFruit",
+    "salFruit"
    ],
    "equips": [
     "laser",
@@ -3624,6 +3811,169 @@
    "spd": 1.35
   }
  },
+ "FAM_WEAK": {
+  "bird": "thunder",
+  "bat": "thunder",
+  "eye": "thunder",
+  "knight": "thunder",
+  "jelly": "fire",
+  "plant": "fire",
+  "spider": "fire",
+  "beast": "fire",
+  "shroom": "fire",
+  "snake": "ice",
+  "dragon": "ice",
+  "bone": "light",
+  "ghost": "light",
+  "demon": "light"
+ },
+ "FORMS": {
+  "0": [
+   [
+    "ゴブリン",
+    "ゴブリン",
+    "キノコロ"
+   ],
+   [
+    "ナイトバット",
+    "ナイトバット",
+    "ツツキドリ"
+   ],
+   [
+    "プルゼリー",
+    "プルゼリー",
+    "ドクゼリー"
+   ]
+  ],
+  "1": [
+   [
+    "マンイーター",
+    "ネムリダケ",
+    "ネムリダケ"
+   ],
+   [
+    "フォレストウルフ",
+    "フォレストウルフ",
+    "フォレストウルフ"
+   ],
+   [
+    "モリグモ",
+    "グリーンスネーク"
+   ]
+  ],
+  "2": [
+   [
+    "ホネツワモノ",
+    "ホネツワモノ",
+    "スナノマドウシ"
+   ],
+   [
+    "ハーピー",
+    "ハーピー",
+    "サンドゼリー"
+   ],
+   [
+    "サソリグモ",
+    "デザートスネーク"
+   ]
+  ],
+  "3": [
+   [
+    "ロックゴーレム",
+    "ブレイズゴースト",
+    "ブレイズゴースト"
+   ],
+   [
+    "サラマンダー",
+    "ヒートバット",
+    "ヒートバット"
+   ],
+   [
+    "ロックゴーレム",
+    "ヒクイドリ"
+   ]
+  ],
+  "4": [
+   [
+    "ゾンビナイト",
+    "スワンプアイ",
+    "スワンプアイ"
+   ],
+   [
+    "メデューサ",
+    "フハイダケ",
+    "フハイダケ"
+   ],
+   [
+    "ドロニンギョウ",
+    "ドクグモクイーン"
+   ]
+  ],
+  "5": [
+   [
+    "スノーウルフ",
+    "スノーウルフ",
+    "スノーウルフ"
+   ],
+   [
+    "アイスゴーレム",
+    "コオリノマドウシ",
+    "コオリノマドウシ"
+   ],
+   [
+    "スノーグリフォン",
+    "フロストゴースト"
+   ]
+  ],
+  "6": [
+   [
+    "ガイコツケンシ",
+    "ガイコツケンシ",
+    "シャドウナイト"
+   ],
+   [
+    "ワイバーン",
+    "ストーンアイ"
+   ],
+   [
+    "キマイラ",
+    "インプ",
+    "インプ"
+   ]
+  ],
+  "7": [
+   [
+    "ミノタウロス",
+    "ダークメイジ"
+   ],
+   [
+    "デスナイト",
+    "ヴァンパイア",
+    "ヴァンパイア"
+   ],
+   [
+    "ブラックドラゴン",
+    "デーモンバット",
+    "デーモンバット"
+   ]
+  ],
+  "8": [
+   [
+    "ガーディアン",
+    "メイジロード",
+    "デスアイ"
+   ],
+   [
+    "ドラゴンロード",
+    "デスアイ",
+    "デスアイ"
+   ],
+   [
+    "アークデーモン",
+    "ガーディアン"
+   ]
+  ]
+ },
  "MONSTERS": [
   {
    "name": "プルゼリー",
@@ -3633,7 +3983,8 @@
    "ml": 1,
    "acts": [
     "atk"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ナイトバット",
@@ -3645,7 +3996,8 @@
     "atk",
     "atk",
     "atk"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "ゴブリン",
@@ -3656,8 +4008,10 @@
    "acts": [
     "atk",
     "atk",
-    "bite"
-   ]
+    "bite",
+    "call"
+   ],
+   "weak": "fire"
   },
   {
    "name": "キノコロ",
@@ -3669,7 +4023,8 @@
     "atk",
     "atk",
     "sleepSpore"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ツツキドリ",
@@ -3681,7 +4036,8 @@
     "atk",
     "atk",
     "double"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "ドクゼリー",
@@ -3692,7 +4048,8 @@
    "acts": [
     "atk",
     "poisonAtk"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "グリーンスネーク",
@@ -3704,7 +4061,8 @@
     "atk",
     "poisonAtk",
     "atk"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "マンイーター",
@@ -3716,7 +4074,8 @@
     "atk",
     "bite",
     "sleepSpore"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "フォレストウルフ",
@@ -3729,7 +4088,8 @@
     "atk",
     "bite",
     "howl"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "モリグモ",
@@ -3739,9 +4099,10 @@
    "ml": 10,
    "acts": [
     "atk",
-    "web",
+    "webBind",
     "poisonAtk"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ネムリダケ",
@@ -3753,7 +4114,8 @@
     "atk",
     "sleepSpore",
     "sleepSpore"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ヨルノメダマ",
@@ -3765,7 +4127,8 @@
     "atk",
     "yag",
     "glare"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "サンドゼリー",
@@ -3777,7 +4140,8 @@
     "atk",
     "atk",
     "defup"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "デザートスネーク",
@@ -3789,7 +4153,8 @@
     "atk",
     "poisonAtk",
     "bite"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "ホネツワモノ",
@@ -3801,7 +4166,8 @@
     "atk",
     "atk",
     "power"
-   ]
+   ],
+   "weak": "light"
   },
   {
    "name": "サソリグモ",
@@ -3813,7 +4179,8 @@
     "atk",
     "poisonAtk",
     "poisonAtk"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ハーピー",
@@ -3823,9 +4190,10 @@
    "ml": 16,
    "acts": [
     "atk",
-    "double",
-    "atk"
-   ]
+    "dive",
+    "double"
+   ],
+   "weak": "thunder"
   },
   {
    "name": "スナノマドウシ",
@@ -3888,8 +4256,8 @@
    "ml": 21,
    "acts": [
     "atk",
-    "power",
-    "atk"
+    "cover",
+    "power"
    ]
   },
   {
@@ -3903,7 +4271,8 @@
     "double",
     "breathFire1"
    ],
-   "resist": "fire"
+   "resist": "fire",
+   "weak": "thunder"
   },
   {
    "name": "サラマンダー",
@@ -3939,9 +4308,11 @@
    "ml": 25,
    "acts": [
     "atk",
+    "stoneGaze",
     "poisonAtk",
     "bite"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "フハイダケ",
@@ -3953,7 +4324,8 @@
     "atk",
     "sleepSpore",
     "poisonCloud"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "スワンプアイ",
@@ -3965,7 +4337,8 @@
     "atk",
     "silence",
     "cryo"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "ゾンビナイト",
@@ -3990,7 +4363,8 @@
     "atk",
     "web",
     "poisonCloud"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "アイスゼリー",
@@ -4015,7 +4389,7 @@
    "acts": [
     "atk",
     "bite",
-    "howl",
+    "packHowl",
     "atk"
    ],
    "weak": "fire"
@@ -4086,7 +4460,9 @@
     "atk",
     "power",
     "double"
-   ]
+   ],
+   "rise": 0.4,
+   "weak": "light"
   },
   {
    "name": "シャドウナイト",
@@ -4098,7 +4474,8 @@
     "atk",
     "power",
     "defup"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "キマイラ",
@@ -4110,7 +4487,8 @@
     "atk",
     "breathFire2",
     "bite"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ストーンアイ",
@@ -4122,7 +4500,8 @@
     "atk",
     "glare",
     "denmes"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "ワイバーン",
@@ -4134,7 +4513,8 @@
     "atk",
     "breathFire2",
     "double"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "インプ",
@@ -4147,7 +4527,8 @@
     "yagra",
     "silence",
     "fusso"
-   ]
+   ],
+   "weak": "light"
   },
   {
    "name": "ダークメイジ",
@@ -4159,7 +4540,7 @@
     "atk",
     "denmes",
     "cryora",
-    "fussora"
+    "fussoraE"
    ]
   },
   {
@@ -4172,7 +4553,8 @@
     "atk",
     "double",
     "drainBite"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "ヴァンパイア",
@@ -4184,7 +4566,8 @@
     "atk",
     "sleepSong",
     "denmes"
-   ]
+   ],
+   "weak": "light"
   },
   {
    "name": "ミノタウロス",
@@ -4194,10 +4577,11 @@
    "ml": 46,
    "acts": [
     "atk",
-    "power",
+    "quake",
     "bite",
     "howl"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "ブラックドラゴン",
@@ -4209,7 +4593,8 @@
     "atk",
     "breathFire2",
     "power"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "デスナイト",
@@ -4221,7 +4606,8 @@
     "atk",
     "power",
     "double"
-   ]
+   ],
+   "weak": "thunder"
   },
   {
    "name": "アークデーモン",
@@ -4234,7 +4620,8 @@
     "power",
     "yagzoma",
     "denmesra"
-   ]
+   ],
+   "weak": "light"
   },
   {
    "name": "カオスゼリー",
@@ -4246,7 +4633,8 @@
     "atk",
     "breathIce2",
     "defup"
-   ]
+   ],
+   "weak": "fire"
   },
   {
    "name": "メイジロード",
@@ -4255,7 +4643,7 @@
    "reg": 8,
    "ml": 51,
    "acts": [
-    "denmesra",
+    "mageStorm",
     "cryora",
     "fussoraE",
     "silence"
@@ -4271,7 +4659,8 @@
     "atk",
     "breathFire3",
     "power"
-   ]
+   ],
+   "weak": "ice"
   },
   {
    "name": "ガーディアン",
@@ -4296,7 +4685,8 @@
     "denmes",
     "silence",
     "atk"
-   ]
+   ],
+   "weak": "thunder"
   }
  ],
  "RARE": {
@@ -4322,15 +4712,37 @@
    "acts": [
     "atk",
     "atk",
-    "power",
-    "fusso"
+    "power"
    ],
    "boss": true,
    "hpM": 3,
    "atkM": 0.9,
    "expM": 8,
    "goldM": 6,
-   "size": 5
+   "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "atk",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.55,
+      "on": "split",
+      "say": "の 体が ぷるぷると ふるえだした!",
+      "seq": [
+       "atk",
+       "swallow",
+       "power"
+      ]
+     }
+    ]
+   },
+   "weak": "fire"
   },
   {
    "name": "樹海の番人ドリュアス",
@@ -4342,14 +4754,37 @@
     "atk",
     "sleepSpore",
     "bite",
-    "fusso",
     "poisonCloud"
    ],
    "boss": true,
    "hpM": 4,
    "expM": 8,
    "goldM": 6,
-   "size": 5
+   "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "sleepSpore",
+       "treeSmash",
+       "bite"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「森を 枯らす 者……ゆるさぬ」",
+      "seq": [
+       "poisonCloud",
+       "atk",
+       "sleepSpore",
+       "treeSmash"
+      ]
+     }
+    ]
+   },
+   "weak": "fire"
   },
   {
    "name": "砂の古王セトラ",
@@ -4361,7 +4796,6 @@
     "atk",
     "power",
     "yagra",
-    "defup",
     "double"
    ],
    "boss": true,
@@ -4369,7 +4803,33 @@
    "atkM": 1.25,
    "expM": 8,
    "goldM": 6,
-   "size": 5
+   "size": 5,
+   "ai": {
+    "dbl": 0.35,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "sandArmor",
+       "double",
+       "power",
+       "yagra"
+      ]
+     },
+     {
+      "hp": 0.45,
+      "say": "「砂よ、墓を あばく 者を のみこめ」",
+      "seq": [
+       "sandArmor",
+       "power",
+       "yagra",
+       "double"
+      ]
+     }
+    ]
+   },
+   "weak": "light"
   },
   {
    "name": "ラーヴァタイタン",
@@ -4380,8 +4840,7 @@
    "acts": [
     "atk",
     "power",
-    "breathFire2",
-    "defup"
+    "breathFire2"
    ],
    "boss": true,
    "hpM": 5.5,
@@ -4389,7 +4848,30 @@
    "goldM": 6,
    "size": 5,
    "weak": "ice",
-   "resist": "fire"
+   "resist": "fire",
+   "ai": {
+    "dbl": 0.3,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "lavaWave",
+       "atk|double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の ひび割れから 炎が 噴きだした!",
+      "seq": [
+       "breathFire2",
+       "lavaWave",
+       "power"
+      ]
+     }
+    ]
+   }
   },
   {
    "name": "ヒュドラ",
@@ -4399,8 +4881,6 @@
    "ml": 31,
    "acts": [
     "double",
-    "poisonCloud",
-    "breathFire2",
     "bite",
     "atk"
    ],
@@ -4408,7 +4888,32 @@
    "hpM": 9,
    "expM": 8,
    "goldM": 6,
-   "size": 5
+   "size": 5,
+   "weak": "thunder",
+   "ai": {
+    "heads": 1,
+    "dbl": 0,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "bite",
+       "atk|bite",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.4,
+      "say": "は しっぽで 大地を たたいた!",
+      "seq": [
+       "double",
+       "bite",
+       "power"
+      ]
+     }
+    ]
+   }
   },
   {
    "name": "氷竜グレイシア",
@@ -4429,7 +4934,32 @@
    "goldM": 6,
    "size": 5,
    "weak": "fire",
-   "resist": "ice"
+   "resist": "ice",
+   "ai": {
+    "dbl": 0.6,
+    "ex": "atk|cryora",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "iceShell",
+       "atk",
+       "absZero",
+       "double"
+      ]
+     },
+     {
+      "hp": 0.45,
+      "say": "の 翼が まっ白に 凍りついていく!",
+      "seq": [
+       "iceShell",
+       "cryora",
+       "absZero",
+       "power"
+      ]
+     }
+    ]
+   }
   },
   {
    "name": "骨竜ボルカース",
@@ -4439,9 +4969,8 @@
    "ml": 43,
    "acts": [
     "atk",
-    "breathIce2",
+    "breathFire2",
     "power",
-    "poisonCloud",
     "double"
    ],
    "boss": true,
@@ -4449,7 +4978,34 @@
    "expM": 8,
    "goldM": 6,
    "size": 5,
-   "weak": "fire"
+   "weak": "ice",
+   "resist": "fire",
+   "rise": 0.3,
+   "ai": {
+    "dbl": 0.75,
+    "ex": "atk|bite|breathFire2",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "breathFire2",
+       "power",
+       "double"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の あばらの 奥で 炎が うなる!",
+      "seq": [
+       "double",
+       "boneFlare",
+       "atk",
+       "power"
+      ]
+     }
+    ]
+   }
   },
   {
    "name": "魔将アビス",
@@ -4462,7 +5018,6 @@
     "power",
     "yagzoma",
     "denmesra",
-    "fussoraE",
     "double"
    ],
    "boss": true,
@@ -4470,7 +5025,31 @@
    "atkM": 1.3,
    "expM": 8,
    "goldM": 6,
-   "size": 5
+   "size": 5,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "grab",
+       "denmesra",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「影よ、のこらず 喰らえ」",
+      "seq": [
+       "grab",
+       "yagzoma",
+       "denmesra",
+       "double"
+      ]
+     }
+    ]
+   },
+   "weak": "light"
   },
   {
    "name": "蝕の魔王カリオストロ",
@@ -4484,7 +5063,6 @@
     "denmesra",
     "breathFire3",
     "silence",
-    "fussoraE",
     "double"
    ],
    "boss": true,
@@ -4492,7 +5070,34 @@
    "atkM": 1.1,
    "expM": 10,
    "goldM": 0,
-   "size": 6
+   "size": 6,
+   "ai": {
+    "dbl": 0.8,
+    "ex": "atk|double|denmesra",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "denmesra",
+       "numb",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「……痛くない。きみたちも、すぐに そうなる」",
+      "seq": [
+       "double",
+       "numb",
+       "breathFire3",
+       "silence",
+       "denmesra"
+      ]
+     }
+    ]
+   },
+   "weak": "light"
   },
   {
    "name": "蝕神カリオストロ",
@@ -4514,7 +5119,33 @@
    "defM": 1.1,
    "expM": 12,
    "goldM": 0,
-   "size": 6
+   "size": 6,
+   "ai": {
+    "dbl": 0.7,
+    "ex": "atk|double",
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "breathIce3",
+       "double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の 影が 天井を おおいつくした!",
+      "seq": [
+       "denmesra",
+       "breathFire3",
+       "double",
+       "breathIce3"
+      ]
+     }
+    ]
+   },
+   "weak": "light"
   },
   {
    "name": "虚無の王ゼロ",
@@ -4528,8 +5159,7 @@
     "breathIce3",
     "breathFire3",
     "double",
-    "glare",
-    "fussoraE"
+    "glare"
    ],
    "boss": true,
    "hpM": 16,
@@ -4537,7 +5167,44 @@
    "defM": 1.15,
    "expM": 15,
    "goldM": 0,
-   "size": 6
+   "size": 6,
+   "ai": {
+    "dbl": 0.8,
+    "ex": "atk|double|denmesra",
+    "eye": 1,
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "double",
+       "breathIce3",
+       "atk",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.6,
+      "say": "「次の 問いだ。……終わりとは 何か」",
+      "seq": [
+       "wave",
+       "breathFire3",
+       "double",
+       "gamma"
+      ]
+     },
+     {
+      "hp": 0.25,
+      "say": "「答えよ。始まりとは 何か」",
+      "seq": [
+       "gamma",
+       "double",
+       "breathIce3",
+       "wave"
+      ]
+     }
+    ]
+   },
+   "weak": "thunder"
   }
  ],
  "EACTS": {
@@ -4547,7 +5214,8 @@
   "power": {
    "name": "痛恨",
    "mul": 1.9,
-   "msg": "痛恨の一撃をはなった!"
+   "msg": "痛恨の一撃をはなった!",
+   "ch": "は {t}を にらみ、力を ためている……!"
   },
   "double": {
    "name": "2回攻撃",
@@ -4646,7 +5314,9 @@
     110
    ],
    "elem": "fire",
-   "msg": "灼熱の業火をはいた!"
+   "msg": "灼熱の業火をはいた!",
+   "ch": "の のどの 奥が まっ赤に 燃えている……!",
+   "brk": "ice"
   },
   "breathIce1": {
    "name": "冷たい息",
@@ -4673,7 +5343,9 @@
     120
    ],
    "elem": "ice",
-   "msg": "絶対零度の吹雪をはいた!"
+   "msg": "絶対零度の吹雪をはいた!",
+   "ch": "の まわりの 空気が 凍りついていく……!",
+   "brk": "fire"
   },
   "yag": {
    "spell": "yag"
@@ -4682,7 +5354,9 @@
    "spell": "yagra"
   },
   "yagzoma": {
-   "spell": "yagzoma"
+   "name": "黒い 火の玉",
+   "spell": "yagzoma",
+   "ch": "は {t}を 指さし、巨大な 火の玉を つくりだした……!"
   },
   "cryo": {
    "spell": "cryo"
@@ -4697,29 +5371,161 @@
    "spell": "denmesra"
   },
   "gamma": {
-   "spell": "gamma"
+   "name": "白い 光",
+   "spell": "gamma",
+   "ch": "の 瞳に、白い 光が 満ちていく……!"
   },
   "fusso": {
    "heal": [
     28,
     36
    ],
-   "msg": "ケアルをとなえた!"
+   "msg": "ナオルをとなえた!"
   },
   "fussoraE": {
    "heal": [
     90,
     120
    ],
-   "msg": "ケアルラをとなえた!"
+   "msg": "ナオリアをとなえた!"
   },
   "flee": {
    "flee": true
   },
+  "treeSmash": {
+   "name": "大樹の 鉄槌",
+   "mul": 1.45,
+   "pall": true,
+   "msg": "大樹の 腕を ふりおろした!",
+   "ch": "の 根が、大地から 盛りあがっていく……!",
+   "brk": "fire"
+  },
+  "lavaWave": {
+   "name": "溶岩の 大波",
+   "breath": [
+    56,
+    72
+   ],
+   "elem": "fire",
+   "msg": "煮えたぎる 溶岩を まき散らした!",
+   "ch": "の 胸で 溶岩が 煮えたぎっている……!",
+   "brk": "ice"
+  },
+  "absZero": {
+   "name": "氷竜の 息吹",
+   "breath": [
+    76,
+    96
+   ],
+   "elem": "ice",
+   "msg": "すべてを 凍らせる 息吹を はいた!",
+   "ch": "は 大きく 息を 吸いこんだ……!",
+   "brk": "fire"
+  },
+  "boneFlare": {
+   "name": "骨の 業火",
+   "breath": [
+    84,
+    104
+   ],
+   "elem": "fire",
+   "msg": "骨の すき間から 業火を 噴きだした!",
+   "ch": "の あばらの 奥が 白く 燃えていく……!",
+   "brk": "ice"
+  },
+  "mageStorm": {
+   "name": "雷の 嵐",
+   "spell": "denmesra",
+   "ch": "は 長い 呪文を となえはじめた……!"
+  },
+  "quake": {
+   "name": "大地割り",
+   "mul": 1.3,
+   "pall": true,
+   "msg": "斧で 大地を たたき割った!",
+   "ch": "は 斧を 高く ふりかぶった……!"
+  },
+  "dive": {
+   "name": "急降下",
+   "mul": 1.8,
+   "fly": 1,
+   "msg": "空から まっさかさまに 襲いかかった!",
+   "ch": "は 空高く 舞いあがった!",
+   "brk": "thunder"
+  },
+  "stoneGaze": {
+   "name": "石化の 目",
+   "st": "paralyze",
+   "rate": 0.8,
+   "all": true,
+   "guard": 1,
+   "msg": "石化の まなざしを 向けた!",
+   "ch": "の 髪の 蛇が、いっせいに 鎌首を もたげた!"
+  },
+  "packHowl": {
+   "name": "群れの 遠吠え",
+   "pack": "atk",
+   "msg": "群れに 遠吠えで 合図した!"
+  },
+  "call": {
+   "name": "口笛",
+   "call": 1
+  },
+  "webBind": {
+   "name": "しばり糸",
+   "grab": "web"
+  },
+  "cover": {
+   "name": "かばう",
+   "cover": 1
+  },
+  "split": {
+   "name": "分裂",
+   "gim": "split"
+  },
+  "swallow": {
+   "name": "のみこむ",
+   "gim": "swallow"
+  },
+  "sandArmor": {
+   "name": "砂の鎧",
+   "gim": "armor"
+  },
+  "iceShell": {
+   "name": "氷の殻",
+   "gim": "shell"
+  },
+  "grab": {
+   "name": "影しばり",
+   "grab": "shadow"
+  },
+  "numb": {
+   "name": "無痛の宣告",
+   "gim": "numb"
+  },
+  "hydFire": {
+   "name": "はげしい炎",
+   "breath": [
+    34,
+    46
+   ],
+   "elem": "fire",
+   "msg": "炎の 息を はいた!"
+  },
+  "wave": {
+   "name": "虚無の 波",
+   "gim": "wave"
+  },
+  "stance": {
+   "name": "門の 構え",
+   "gim": "stance"
+  },
   "vxThrust": {
    "name": "黒槍・穿",
    "mul": 1.7,
-   "msg": "黒い 槍で まっすぐに 穿った!"
+   "msg": "黒い 槍で まっすぐに 穿った!",
+   "ch": "は {t}へ まっすぐに 槍を むけた……!",
+   "trail": 1
   },
   "vxFlame": {
    "name": "黒炎薙ぎ",
@@ -4728,7 +5534,9 @@
     100
    ],
    "elem": "dark",
-   "msg": "黒い 炎の 槍を 横薙ぎに はらった!"
+   "msg": "黒い 炎の 槍を 横薙ぎに はらった!",
+   "ch": "の 穂先に 黒い 呪いの 炎が ともった……!",
+   "wd": 1
   },
   "vxMist": {
    "name": "蝕の帳",
@@ -4743,6 +5551,91 @@
    "rate": 0.32,
    "msg": "兜の 奥から、じっと 見すえた……"
   }
+ },
+ "STEAL": {
+  "jelly": [
+   "gum",
+   "xgum"
+  ],
+  "bat": [
+   "gargle",
+   "asaliva"
+  ],
+  "beast": [
+   "xgum",
+   "xgum",
+   "caFruit"
+  ],
+  "snake": [
+   "gargle",
+   "asaliva"
+  ],
+  "shroom": [
+   "asaliva",
+   "asaliva"
+  ],
+  "bone": [
+   "gum",
+   "aed"
+  ],
+  "ghost": [
+   "asaliva",
+   "fgel"
+  ],
+  "golem": [
+   "xgum",
+   "xgum",
+   "enFruit"
+  ],
+  "dragon": [
+   "xgum",
+   "hap"
+  ],
+  "mage": [
+   "fgel",
+   "fgel",
+   "flossOfWis"
+  ],
+  "knight": [
+   "xgum",
+   "aed"
+  ],
+  "plant": [
+   "gum",
+   "xgum",
+   "pulpFruit"
+  ],
+  "spider": [
+   "gargle",
+   "asaliva"
+  ],
+  "eye": [
+   "fgel",
+   "fgel",
+   "salFruit"
+  ],
+  "demon": [
+   "fgel",
+   "aed"
+  ],
+  "bird": [
+   "xgum",
+   "xgum",
+   "xyFruit"
+  ],
+  "boss": [
+   "caFruit",
+   "pulpFruit",
+   "enFruit",
+   "aed",
+   "xyFruit",
+   "flossOfWis",
+   "salFruit",
+   "elixir",
+   "elixir",
+   "elixir",
+   "elixir"
+  ]
  },
  "REGIONS": [
   {
@@ -7927,7 +8820,7 @@
     "silverOre": 2,
     "mythril": 1
    },
-   "gold": 1800,
+   "gold": 900,
    "reg": 7
   }
  ],
@@ -8132,24 +9025,21 @@
    "tag": "問題なしの RPG",
    "ehp": 0.9,
    "eatk": 0.88,
-   "bhp": 0.9,
-   "batk": 0.92,
+   "bhp": 0.94,
+   "batk": 0.84,
    "exp": 1.2,
    "gold": 1.5,
    "study": 0.04,
-   "qOk": 1.18,
-   "qNg": 1.18,
-   "qFix": 1.18,
    "esc": 0.1,
    "lose": 0.5,
    "noQuiz": true,
    "desc": [
     "歯科医師国家試験の 問題を いっさい 出さない、ふつうの RPGとして 遊ぶ モード",
-    "敵の 強さは ノーマルと 同じ",
-    "戦闘:問いの 代わりに 毎ターン 味方の 威力が 約1.2倍(ノーマルの 平均と 同じ)",
+    "ふつうの敵の 強さは ノーマルと 同じ。ボスは HPが 2割・攻撃力が 1割ほど 低い",
+    "戦闘:問いの 代わりに 1ターンおきに 言霊が ひとりでに 灯る",
     "学院の 修練・学習記録・試問の扉の 問題も 出ない",
     "修練が ない ぶん、戦闘の 経験値と お金が 少し 多め",
-    "全滅すると 所持金が半分になる"
+    "道中で 全滅すると 所持金が半分になる(ボス戦では 減らない)"
    ]
   },
   "easy": {
@@ -8157,21 +9047,19 @@
    "tag": "物語を楽しむ",
    "ehp": 0.75,
    "eatk": 0.8,
-   "bhp": 0.8,
-   "batk": 0.85,
+   "bhp": 0.94,
+   "batk": 0.8,
    "exp": 1.4,
    "gold": 1.6,
-   "study": 0.05,
-   "qOk": 1.5,
-   "qNg": 0.9,
+   "study": 0.06,
    "esc": 0.25,
    "lose": 0,
    "desc": [
-    "敵のHP・攻撃力が ノーマルより 1割ほど低い",
+    "敵のHPが ノーマルより 2割ほど、攻撃力が 1〜2割 低い",
     "戦闘の経験値 ノーマルの約1.3倍/お金も多め",
-    "叡智の問い:正解 1.5倍/不正解でも 0.9倍",
+    "叡智の問い:正解で 言霊が 灯る(放つと 威力1.7倍〜3倍)",
     "全滅しても 所持金は減らない",
-    "学院:1問正解ごとに 次のレベルまでの5%"
+    "学院:1問正解ごとに 次のレベルまでの6%"
    ]
   },
   "normal": {
@@ -8179,20 +9067,18 @@
    "tag": "おすすめ",
    "ehp": 0.9,
    "eatk": 0.88,
-   "bhp": 0.9,
-   "batk": 0.92,
+   "bhp": 1.2,
+   "batk": 0.97,
    "exp": 1.1,
    "gold": 1.4,
-   "study": 0.04,
-   "qOk": 1.5,
-   "qNg": 0.7,
+   "study": 0.05,
    "esc": 0.1,
    "lose": 0.5,
    "desc": [
     "戦闘と 学院での学びで 無理なく進める 標準の強さ",
-    "叡智の問い:正解 1.5倍/不正解 0.7倍",
-    "全滅すると 所持金が半分になる",
-    "学院:1問正解ごとに 次のレベルまでの4%"
+    "叡智の問い:正解で 言霊が 灯る(放つと 威力1.7倍〜3倍)",
+    "道中で 全滅すると 所持金が半分になる(ボス戦では 減らない)",
+    "学院:1問正解ごとに 次のレベルまでの5%"
    ]
   },
   "ronin": {
@@ -8200,21 +9086,25 @@
    "tag": "学びで強くなる",
    "ehp": 1.1,
    "eatk": 1,
-   "bhp": 1.05,
-   "batk": 1,
-   "exp": 0.55,
+   "bhp": 1.3,
+   "batk": 0.98,
+   "kt": [
+    2,
+    2.7,
+    3.5
+   ],
+   "exp": 0.7,
    "gold": 1.1,
-   "study": 0.05,
-   "qOk": 1.5,
-   "qNg": 0.5,
+   "study": 0.07,
+   "qNg": 0.7,
    "esc": -0.1,
    "lose": 0.5,
    "desc": [
-    "敵のHPが ノーマルの約1.2倍・攻撃力 約1.1倍",
-    "戦闘の経験値は ノーマルの半分",
-    "叡智の問い:不正解だと 0.5倍",
-    "逃げにくく、全滅で 所持金が半分",
-    "学院:1問正解ごとに 次のレベルまでの5%。学ぶほど強くなる"
+    "ふつうの敵の HPが ノーマルの約1.2倍・攻撃力 約1.1倍。ボスの HPも 約1.1倍",
+    "戦闘の経験値は ノーマルの 6割ほど",
+    "叡智の問い:見返りが 大きい(放つと 威力2倍〜3.5倍)。不正解だと その ターンは 0.7倍",
+    "逃げにくく、道中の 全滅で 所持金が半分",
+    "学院:1問正解ごとに 次のレベルまでの7%。学ぶほど強くなる"
    ]
   }
  },
@@ -8229,29 +9119,95 @@
   "b": 0.68
  },
  "BOSS_FIX": {
+  "ゼリーキング": {
+   "hp": 3.56,
+   "atk": 2.01,
+   "mag": 2.01
+  },
+  "樹海の番人ドリュアス": {
+   "hp": 1.5,
+   "atk": 1.63,
+   "mag": 1.58
+  },
   "砂の古王セトラ": {
-   "hp": 0.78,
-   "atk": 0.8
+   "hp": 0.95,
+   "atk": 1.61,
+   "mag": 1.57
   },
   "ラーヴァタイタン": {
-   "hp": 0.82,
-   "atk": 0.92
+   "hp": 0.83,
+   "atk": 1.66,
+   "mag": 1.57
   },
   "ヒュドラ": {
-   "hp": 0.88,
-   "atk": 0.92
+   "hp": 0.68,
+   "atk": 1.52,
+   "mag": 1.45
   },
   "氷竜グレイシア": {
-   "hp": 0.56,
-   "atk": 0.82
+   "hp": 0.95,
+   "atk": 1.59,
+   "mag": 1.48
   },
   "魔将アビス": {
-   "hp": 0.82,
-   "atk": 0.92
+   "hp": 1.68,
+   "atk": 1.64,
+   "mag": 1.57
+  },
+  "蝕の魔王カリオス": {
+   "hp": 1.92,
+   "atk": 1.62,
+   "mag": 1.56
+  },
+  "蝕神カリオス": {
+   "hp": 1.48,
+   "atk": 1.75,
+   "mag": 1.7
+  },
+  "虚無の王ゼロ": {
+   "hp": 0.84,
+   "atk": 1.69,
+   "mag": 1.64
+  },
+  "蝕の魔王カリオストロ": {
+   "hp": 1.92,
+   "atk": 1.62,
+   "mag": 1.56
+  },
+  "蝕神カリオストロ": {
+   "hp": 1.48,
+   "atk": 1.75,
+   "mag": 1.7
   },
   "骨竜ボルカース": {
-   "hp": 0.68,
-   "atk": 0.86
+   "hp": 0.63,
+   "atk": 1.66,
+   "mag": 1.66
+  },
+  "黒槍のヴァイス": {
+   "hp": 2,
+   "atk": 1.55,
+   "mag": 1.5
+  },
+  "門送りの祖 ガイウス": {
+   "hp": 0.9,
+   "atk": 1.9,
+   "mag": 1.9
+  },
+  "齲蝕神カリエス": {
+   "hp": 0.8,
+   "atk": 1.45,
+   "mag": 1.45
+  },
+  "齲蝕神カリエス〈冠〉": {
+   "hp": 0.65,
+   "atk": 1.2,
+   "mag": 1.15
+  },
+  "齲蝕神カリエス〈真〉": {
+   "hp": 0.78,
+   "atk": 1.2,
+   "mag": 1.15
   }
  },
  "REG_FIX": {
@@ -8266,9 +9222,12 @@
   "6": {
    "atk": 0.92
   },
+  "7": {
+   "hp": 1.3
+  },
   "8": {
-   "hp": 0.92,
-   "atk": 0.93
+   "hp": 1.2,
+   "atk": 0.95
   }
  },
  "MEMBER_NAME": {
@@ -8455,17 +9414,35 @@
   50,
   50
  ],
+ "PACE": 1.4,
+ "PACE_R": {
+  "3": 1.45,
+  "5": 1.35,
+  "7": 1.55,
+  "8": 1.12
+ },
+ "GOLD_R": {
+  "2": 1.95,
+  "3": 1.5,
+  "4": 1.2,
+  "5": 1.6,
+  "6": 1,
+  "7": 0.95,
+  "8": 0.9
+ },
+ "WEAK_MARK": 1,
  "_fnSource": {
   "expTotal": "function expTotal(L){ if(L<=1) return 0; return Math.floor(9*Math.pow(L-1,2.62) + 6*(L-1)); }",
   "classStat": "function classStat(cls, key, L){ const g=CLASSES[cls].g[key]; const n=L-1; return Math.round(g[0]+g[1]*n+g[2]*Math.pow(n,1.5)); }",
+  "eqStar": "id => { const e = EQUIPS[id], t = e && e.slot === 'w' ? (EQST[e.tr] || '') + (EQEL[e.el] || '') : ''; return t ? ` <small style=\"color:#ffd66e;white-space:nowrap\">★${t}</small>` : ''; }",
   "monStats": "function monStats(m){\n  const f=FAMILY[m.fam], L=m.ml;\n  if(m.metal){ const ml=m.ml||10; return {hp:5+Math.floor(ml/12),mp:20,atk:Math.round(10+ml*2.2),def:1200,spd:Math.round(40+ml*3),exp:Math.round(12*Math.pow(ml,1.15)+300),gold:Math.round(10+ml*2),ml}; }\n  const hp=Math.round((6+L*2.9+Math.pow(L,1.5)*0.36)*f.hp*(m.hpM||1));\n  const atk=Math.round((4+L*3.5)*f.atk*(m.atkM||(m.boss?1.45:1)));\n  const def=Math.round((2+L*1.55)*f.def*(m.defM||(m.boss?1.1:1)));\n  const spd=Math.round((3+L*1.75)*f.spd);\n  const exp=Math.round((1+3.5*Math.pow(L,0.8))*(m.expM||1));\n  const gold=Math.round((1+0.04*L*L)*(m.goldM||1));\n  const mp=Math.round(10+L*2);\n  return {hp,mp,atk,def,spd,exp,gold,ml:L};\n}",
   "spForLevel": "function spForLevel(lv){ return lv<10?2 : lv<30?3 : lv<60?4 : 5; }",
   "PANEL_RESET_GOLD": "lv=>50+lv*20",
   "SHIBARI_TITLE": "n=> n>=4? '真・叡智の勇者' : n>=2? '試練を背負いし者' : '縛りの証'",
   "kin_expCurve": "ml => Math.max(1, KIN.EXPK.a * Math.pow(Math.max(1, ml), KIN.EXPK.b))",
   "innPrice": "function innPrice(r) { return [6, 12, 20, 32, 45, 60, 80, 100][r] || 50; }",
-  "makeTroop": "function (r) {\n    if (!(CUR && CUR.ura)) return _mt.apply(this, arguments);\n    const f = CUR.uraF || 0, pool = POOL[f].map(n => MON[n]);\n    const kinds = shuffle(pool.slice()).slice(0, rint(1, 2));\n    const n = rint(f === 0 ? 1 : 2, f >= 4 ? 3 : 4), list = [];\n    for (let i = 0; i < n; i++) { const d = pick(kinds); list.push(mkEnemy(LVUP[f] ? Object.assign({}, d, { ml: d.ml + LVUP[f] }) : d, 0)); }\n    if (Math.random() < 1 / 24) list[list.length - 1] = mkEnemy(GD.RARE, 0);\n    return list;\n  }",
-  "mkEnemy": "function (def, r) {\n      const e = _mk.apply(this, arguments);\n      try {\n        const d = KIN.D(), fx = (e.boss ? KIN.BOSS_FIX[e.name] : (r != null && KIN.REG_FIX[r])) || {};\n        const hm = (e.boss ? d.bhp : d.ehp) * (fx.hp || 1), am = (e.boss ? d.batk : d.eatk) * (fx.atk || 1);\n        if (!e.metal) { e.hp = e.mhp = Math.max(1, Math.round(e.mhp * hm)); }\n        e.atk = Math.max(1, Math.round(e.atk * am));\n        const ml = e.metal ? (r == null ? 10 : 3 + 6 * Math.min(8, Math.max(0, r))) : (e.ml || 1);\n        e.exp = Math.max(1, Math.round(e.exp * KIN.expCurve(ml) * d.exp));\n        e.gold = Math.round(e.gold * d.gold);\n      } catch (err) { console.warn('[kinri] mkEnemy', err); }\n      return e;\n    }"
+  "makeTroop": "function (r) {\n    const L = _mt.apply(this, arguments);\n    try { if (CUR && CUR.ura || !window.QX || !Array.isArray(L) || !L.length) return L;\n      for (const q of QX.DATA) { if (q.type !== 'kill') continue; const s = QS2()[q.id]; if (!s || s.s !== 1 || QX.ready(q)) continue;\n        const d = GD.MONSTERS.find(m => m.name === q.target.mon); if (!d || d.reg !== r || L.some(e => e.name === d.name) || Math.random() > 0.6) continue;\n        const i = L.findIndex(e => !e.metal && !e.boss); if (i >= 0) L[i] = mkEnemy(d, r); if (L.length > 1 && !L[1].metal && Math.random() < 0.5) L[1] = mkEnemy(d, r); break; } } catch (e) { }\n    return L; }",
+  "mkEnemy": "function (def, r) {\n      const e = _mk.apply(this, arguments);\n      try {\n        const d = KIN.D(), fx = (e.boss ? KIN.BOSS_FIX[e.name] : (r != null && KIN.REG_FIX[r])) || {};\n        const hm = (e.boss ? d.bhp : d.ehp) * (fx.hp || 1), am = (e.boss ? d.batk : d.eatk) * (fx.atk || 1);\n        if (!e.metal) { e.hp = e.mhp = Math.max(1, Math.round(e.mhp * hm)); }\n        e.atk = Math.max(1, Math.round(e.atk * am));\n        if (e.boss) e.magM = (fx.mag || 1) * d.batk / 0.92;   // ボスの 息・魔法\n        const ml = e.metal ? (r == null ? 10 : 3 + 6 * Math.min(8, Math.max(0, r))) : (e.ml || 1);\n        e.exp = Math.max(1, Math.round(e.exp * KIN.expCurve(ml) * d.exp * (e.boss ? 1 : KIN.PACE * (KIN.PACE_R[r] || 1))));\n        e.gold = Math.round(e.gold * d.gold * (e.boss ? 1 : KIN.PACE * (KIN.GOLD_R[r] || 1)));\n      } catch (err) { console.warn('[kinri] mkEnemy', err); }\n      return e;\n    }"
  },
  "_note": "TK の GD(関数は _fnSource に文字列で)+ KIN.DIFFS/EXPK/BOSS_FIX/REG_FIX(kinri.js)+ MEMBER_NAME/START_EQ/EQ_LETTER(state.js)。名前は ボルカースに 改名済み"
 }

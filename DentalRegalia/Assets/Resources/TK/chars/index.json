@@ -228,7 +228,10 @@
     "I5_house2",
     "T6",
     "T7",
-    "I7_church"
+    "I7_church",
+    "I6_church",
+    "T5",
+    "I5_library"
    ],
    "hash": "2cb0a9217c19bd21ffd3f786973a8350"
   },
@@ -277,7 +280,11 @@
     "T6",
     "I6_house1",
     "T7",
-    "I7_house4"
+    "I7_house4",
+    "I0_castle",
+    "I3_manor",
+    "I4_clinic",
+    "I5_palace"
    ],
    "hash": "bb316c1fe4fd5b6a034cf7e870b20e0a"
   },
@@ -335,7 +342,8 @@
     "U1",
     "U2",
     "U3",
-    "U4"
+    "U4",
+    "F2"
    ],
    "hash": "337cbc090eb73373f85bfb298ec1d7b2"
   },
@@ -523,7 +531,14 @@
     "I4_house5",
     "I5_library",
     "I6_hq",
-    "I7_house3"
+    "I7_house3",
+    "I0_tavern",
+    "T2",
+    "T4",
+    "T1",
+    "T6",
+    "T3",
+    "T7"
    ],
    "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
@@ -751,7 +766,10 @@
     "I0_castle",
     "T5",
     "T6",
-    "I6_church"
+    "I6_church",
+    "I0_tavern",
+    "I5_palace",
+    "T0"
    ],
    "hash": "9e64bd4962d6104a6563db260283c6a5"
   },
@@ -812,7 +830,9 @@
     "I6_weapon",
     "I6_armor",
     "I7_weapon",
-    "I7_armor"
+    "I7_armor",
+    "I3_manor",
+    "T3"
    ],
    "hash": "5cea52886845e556af2d8187fc01e11f"
   },
@@ -837,7 +857,8 @@
     "T6",
     "I6_house1",
     "T7",
-    "I7_house4"
+    "I7_house4",
+    "T0"
    ],
    "hash": "9c35a28988933006bd30c8e418e8ff43"
   },
@@ -1001,7 +1022,9 @@
     "I4_inn",
     "I4_fisher",
     "I7_item",
-    "I7_house2"
+    "I7_house2",
+    "T6",
+    "T7"
    ],
    "hash": "09fd012eb0f12f37c95a444f94b114e6"
   },
@@ -1080,7 +1103,8 @@
     "kind": "npc6"
    },
    "usedIn": [
-    "T2"
+    "T2",
+    "T4"
    ],
    "hash": "135111f6352a72a127ca685ebaf793a4"
   },
@@ -1357,7 +1381,8 @@
    "usedIn": [
     "T5",
     "I5_bakery",
-    "I5_house3"
+    "I5_house3",
+    "I5_church"
    ],
    "hash": "96e1b6f6526d097b941cb86ecadb109b"
   },
@@ -1374,7 +1399,8 @@
    "usedIn": [
     "T5",
     "T6",
-    "I6_tobias"
+    "I6_tobias",
+    "T3"
    ],
    "hash": "ac3488a98967c996fd0a3e069bb1e461"
   },
@@ -1434,7 +1460,8 @@
     "kind": "m_beggar"
    },
    "usedIn": [
-    "I7_inn"
+    "I7_inn",
+    "T2"
    ],
    "hash": "c3629a5d25e972aff0f92af1c0100117"
   },
@@ -2963,8 +2990,8 @@
   },
   "karios": {
    "file": "chars/karios",
-   "fw": 48,
-   "fh": 63,
+   "fw": 104,
+   "fh": 101,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -3741,6 +3768,136 @@
     "kid": true,
     "from": "img/kid/kidganz_walk.png (40x40 を px+4, py+4 に 描く kinri_story.js:44)"
    }
+  },
+  "captain_2": {
+   "file": "chars/captain_2",
+   "fw": 68,
+   "fh": 72,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "captain"
+   },
+   "usedIn": [
+    "T6"
+   ],
+   "hash": "16d457bd92fffef0bb6434c73f4464e9"
+  },
+  "s2_desk_x": {
+   "file": "chars/s2_desk_x",
+   "fw": 160,
+   "fh": 128,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "s2_desk"
+   },
+   "usedIn": [
+    "D8_2"
+   ],
+   "hash": "4830135b4a66d0277e606b52481596b9"
+  },
+  "ura_luna_2": {
+   "file": "chars/ura_luna_2",
+   "fw": 88,
+   "fh": 78,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "ura",
+    "kind": "luna",
+    "ghost": 1
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "51eff1cfd62175925323aab9851b2af7"
+  },
+  "kin_lily_31": {
+   "file": "chars/kin_lily_31",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      16,
+      34,
+      0.9
+     ],
+     [
+      31,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "2a9d365c8ba15273ca6095bc3b8bf2d4"
+  },
+  "kin_lily_32": {
+   "file": "chars/kin_lily_32",
+   "fw": 48,
+   "fh": 48,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "kin",
+    "k": "lily",
+    "p": [
+     [
+      16,
+      34,
+      0.9
+     ],
+     [
+      31,
+      38,
+      0.8
+     ]
+    ]
+   },
+   "usedIn": [
+    "U4"
+   ],
+   "hash": "b997587c3d0e3c98e2fe4302570d5a9c"
+  },
+  "bknight_2": {
+   "file": "chars/bknight_2",
+   "fw": 68,
+   "fh": 72,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "person",
+    "kind": "bknight"
+   },
+   "usedIn": [
+    "I6_hq"
+   ],
+   "hash": "16d457bd92fffef0bb6434c73f4464e9"
+  },
+  "vx_x_3": {
+   "file": "chars/vx_x_3",
+   "fw": 64,
+   "fh": 67,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "vx",
+    "helm": true,
+    "mist": true
+   },
+   "usedIn": [
+    "U2"
+   ],
+   "hash": "a5f3147f1a986a41e0915e9844f4980f"
   }
  }
 }

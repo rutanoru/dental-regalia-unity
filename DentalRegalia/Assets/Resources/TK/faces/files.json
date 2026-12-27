@@ -12,6 +12,10 @@
   "src": "IMG.face_viceHelm",
   "size": 192
  },
+ "karios": {
+  "src": "IMG.face_karios",
+  "size": 192
+ },
  "puru": {
   "src": "IMG.face_puru",
   "size": 144
@@ -88,22 +92,22 @@
   "src": "IMG.face_hero",
   "size": 192
  },
+ "rin": {
+  "src": "IMG.face_rin",
+  "size": 192
+ },
  "stand_hero": {
   "src": "IMG.stand_hero",
   "w": 343,
   "h": 720
- },
- "ganz": {
-  "src": "IMG.face_ganz",
-  "size": 192
  },
  "stand_rin": {
   "src": "IMG.stand_rin",
   "w": 416,
   "h": 720
  },
- "salt": {
-  "src": "IMG.face_salt",
+ "ganz": {
+  "src": "IMG.face_ganz",
   "size": 192
  },
  "stand_ganz": {
@@ -111,12 +115,8 @@
   "w": 311,
   "h": 720
  },
- "rin": {
-  "src": "IMG.face_rin",
-  "size": 192
- },
- "nox": {
-  "src": "IMG.face_nox",
+ "salt": {
+  "src": "IMG.face_salt",
   "size": 192
  },
  "stand_salt": {
@@ -124,19 +124,23 @@
   "w": 342,
   "h": 720
  },
+ "nox": {
+  "src": "IMG.face_nox",
+  "size": 192
+ },
  "stand_nox": {
   "src": "IMG.stand_nox",
   "w": 361,
   "h": 720
  },
- "masha": {
-  "src": "IMG.face_masha",
-  "size": 192
- },
  "stand_masha": {
   "src": "IMG.stand_masha",
   "w": 200,
   "h": 401
+ },
+ "masha": {
+  "src": "IMG.face_masha",
+  "size": 192
  },
  "SF_Actor2_0": {
   "src": "MV.img.fc_SF_Actor2[0]",
@@ -362,38 +366,6 @@
   "src": "MV.img.fc_NC_masha[7]",
   "size": 144
  },
- "NC_pumpkin_0": {
-  "src": "MV.img.fc_NC_pumpkin[0]",
-  "size": 144
- },
- "NC_pumpkin_1": {
-  "src": "MV.img.fc_NC_pumpkin[1]",
-  "size": 144
- },
- "NC_pumpkin_2": {
-  "src": "MV.img.fc_NC_pumpkin[2]",
-  "size": 144
- },
- "NC_pumpkin_3": {
-  "src": "MV.img.fc_NC_pumpkin[3]",
-  "size": 144
- },
- "NC_pumpkin_4": {
-  "src": "MV.img.fc_NC_pumpkin[4]",
-  "size": 144
- },
- "NC_pumpkin_5": {
-  "src": "MV.img.fc_NC_pumpkin[5]",
-  "size": 144
- },
- "NC_pumpkin_6": {
-  "src": "MV.img.fc_NC_pumpkin[6]",
-  "size": 144
- },
- "NC_pumpkin_7": {
-  "src": "MV.img.fc_NC_pumpkin[7]",
-  "size": 144
- },
  "NC_nataria_0": {
   "src": "MV.img.fc_NC_nataria[0]",
   "size": 144
@@ -426,36 +398,36 @@
   "src": "MV.img.fc_NC_nataria[7]",
   "size": 144
  },
- "NC_subB_0": {
-  "src": "MV.img.fc_NC_subB[0]",
+ "NC_pumpkin_0": {
+  "src": "MV.img.fc_NC_pumpkin[0]",
   "size": 144
  },
- "NC_subB_1": {
-  "src": "MV.img.fc_NC_subB[1]",
+ "NC_pumpkin_1": {
+  "src": "MV.img.fc_NC_pumpkin[1]",
   "size": 144
  },
- "NC_subB_2": {
-  "src": "MV.img.fc_NC_subB[2]",
+ "NC_pumpkin_2": {
+  "src": "MV.img.fc_NC_pumpkin[2]",
   "size": 144
  },
- "NC_subB_3": {
-  "src": "MV.img.fc_NC_subB[3]",
+ "NC_pumpkin_3": {
+  "src": "MV.img.fc_NC_pumpkin[3]",
   "size": 144
  },
- "NC_subB_4": {
-  "src": "MV.img.fc_NC_subB[4]",
+ "NC_pumpkin_4": {
+  "src": "MV.img.fc_NC_pumpkin[4]",
   "size": 144
  },
- "NC_subB_5": {
-  "src": "MV.img.fc_NC_subB[5]",
+ "NC_pumpkin_5": {
+  "src": "MV.img.fc_NC_pumpkin[5]",
   "size": 144
  },
- "NC_subB_6": {
-  "src": "MV.img.fc_NC_subB[6]",
+ "NC_pumpkin_6": {
+  "src": "MV.img.fc_NC_pumpkin[6]",
   "size": 144
  },
- "NC_subB_7": {
-  "src": "MV.img.fc_NC_subB[7]",
+ "NC_pumpkin_7": {
+  "src": "MV.img.fc_NC_pumpkin[7]",
   "size": 144
  },
  "NC_subA_0": {
@@ -488,6 +460,38 @@
  },
  "NC_subA_7": {
   "src": "MV.img.fc_NC_subA[7]",
+  "size": 144
+ },
+ "NC_subB_0": {
+  "src": "MV.img.fc_NC_subB[0]",
+  "size": 144
+ },
+ "NC_subB_1": {
+  "src": "MV.img.fc_NC_subB[1]",
+  "size": 144
+ },
+ "NC_subB_2": {
+  "src": "MV.img.fc_NC_subB[2]",
+  "size": 144
+ },
+ "NC_subB_3": {
+  "src": "MV.img.fc_NC_subB[3]",
+  "size": 144
+ },
+ "NC_subB_4": {
+  "src": "MV.img.fc_NC_subB[4]",
+  "size": 144
+ },
+ "NC_subB_5": {
+  "src": "MV.img.fc_NC_subB[5]",
+  "size": 144
+ },
+ "NC_subB_6": {
+  "src": "MV.img.fc_NC_subB[6]",
+  "size": 144
+ },
+ "NC_subB_7": {
+  "src": "MV.img.fc_NC_subB[7]",
   "size": 144
  }
 }

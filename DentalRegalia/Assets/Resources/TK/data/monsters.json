@@ -12,6 +12,7 @@
    "acts": [
     "atk"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.8,
     "atk": 0.85,
@@ -50,6 +51,7 @@
     "atk",
     "atk"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.7,
     "atk": 0.9,
@@ -86,8 +88,10 @@
    "acts": [
     "atk",
     "atk",
-    "bite"
+    "bite",
+    "call"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 1.15,
@@ -126,6 +130,7 @@
     "atk",
     "sleepSpore"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 0.85,
@@ -164,6 +169,7 @@
     "atk",
     "double"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.85,
     "atk": 1,
@@ -201,6 +207,7 @@
     "atk",
     "poisonAtk"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.8,
     "atk": 0.85,
@@ -239,6 +246,7 @@
     "poisonAtk",
     "atk"
    ],
+   "weak": "ice",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -277,6 +285,7 @@
     "bite",
     "sleepSpore"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1.1,
     "atk": 0.95,
@@ -316,6 +325,7 @@
     "bite",
     "howl"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 1.15,
@@ -351,9 +361,10 @@
    "ml": 10,
    "acts": [
     "atk",
-    "web",
+    "webBind",
     "poisonAtk"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -392,6 +403,7 @@
     "sleepSpore",
     "sleepSpore"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 0.85,
@@ -430,6 +442,7 @@
     "yag",
     "glare"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.8,
     "atk": 0.8,
@@ -468,6 +481,7 @@
     "atk",
     "defup"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.8,
     "atk": 0.85,
@@ -506,6 +520,7 @@
     "poisonAtk",
     "bite"
    ],
+   "weak": "ice",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -544,6 +559,7 @@
     "atk",
     "power"
    ],
+   "weak": "light",
    "family": {
     "hp": 1,
     "atk": 1.1,
@@ -582,6 +598,7 @@
     "poisonAtk",
     "poisonAtk"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -617,9 +634,10 @@
    "ml": 16,
    "acts": [
     "atk",
-    "double",
-    "atk"
+    "dive",
+    "double"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.85,
     "atk": 1,
@@ -809,8 +827,8 @@
    "ml": 21,
    "acts": [
     "atk",
-    "power",
-    "atk"
+    "cover",
+    "power"
    ],
    "family": {
     "hp": 1.5,
@@ -851,6 +869,7 @@
     "breathFire1"
    ],
    "resist": "fire",
+   "weak": "thunder",
    "family": {
     "hp": 0.85,
     "atk": 1,
@@ -964,9 +983,11 @@
    "ml": 25,
    "acts": [
     "atk",
+    "stoneGaze",
     "poisonAtk",
     "bite"
    ],
+   "weak": "ice",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -1005,6 +1026,7 @@
     "sleepSpore",
     "poisonCloud"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 0.85,
@@ -1043,6 +1065,7 @@
     "silence",
     "cryo"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.8,
     "atk": 0.8,
@@ -1117,6 +1140,7 @@
     "web",
     "poisonCloud"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.9,
     "atk": 1,
@@ -1193,7 +1217,7 @@
    "acts": [
     "atk",
     "bite",
-    "howl",
+    "packHowl",
     "atk"
    ],
    "weak": "fire",
@@ -1392,6 +1416,8 @@
     "power",
     "double"
    ],
+   "rise": 0.4,
+   "weak": "light",
    "family": {
     "hp": 1,
     "atk": 1.1,
@@ -1430,6 +1456,7 @@
     "power",
     "defup"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 1.2,
     "atk": 1.2,
@@ -1468,6 +1495,7 @@
     "breathFire2",
     "bite"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 1.15,
@@ -1506,6 +1534,7 @@
     "glare",
     "denmes"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.8,
     "atk": 0.8,
@@ -1544,6 +1573,7 @@
     "breathFire2",
     "double"
    ],
+   "weak": "ice",
    "family": {
     "hp": 1.4,
     "atk": 1.25,
@@ -1583,6 +1613,7 @@
     "silence",
     "fusso"
    ],
+   "weak": "light",
    "family": {
     "hp": 1.2,
     "atk": 1.25,
@@ -1620,7 +1651,7 @@
     "atk",
     "denmes",
     "cryora",
-    "fussora"
+    "fussoraE"
    ],
    "family": {
     "hp": 0.85,
@@ -1660,6 +1691,7 @@
     "double",
     "drainBite"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.7,
     "atk": 0.9,
@@ -1698,6 +1730,7 @@
     "sleepSong",
     "denmes"
    ],
+   "weak": "light",
    "family": {
     "hp": 0.85,
     "atk": 0.9,
@@ -1733,10 +1766,11 @@
    "ml": 46,
    "acts": [
     "atk",
-    "power",
+    "quake",
     "bite",
     "howl"
    ],
+   "weak": "fire",
    "family": {
     "hp": 1,
     "atk": 1.15,
@@ -1775,6 +1809,7 @@
     "breathFire2",
     "power"
    ],
+   "weak": "ice",
    "family": {
     "hp": 1.4,
     "atk": 1.25,
@@ -1813,6 +1848,7 @@
     "power",
     "double"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 1.2,
     "atk": 1.2,
@@ -1852,6 +1888,7 @@
     "yagzoma",
     "denmesra"
    ],
+   "weak": "light",
    "family": {
     "hp": 1.2,
     "atk": 1.25,
@@ -1890,6 +1927,7 @@
     "breathIce2",
     "defup"
    ],
+   "weak": "fire",
    "family": {
     "hp": 0.8,
     "atk": 0.85,
@@ -1924,7 +1962,7 @@
    "reg": 8,
    "ml": 51,
    "acts": [
-    "denmesra",
+    "mageStorm",
     "cryora",
     "fussoraE",
     "silence"
@@ -1967,6 +2005,7 @@
     "breathFire3",
     "power"
    ],
+   "weak": "ice",
    "family": {
     "hp": 1.4,
     "atk": 1.25,
@@ -2044,6 +2083,7 @@
     "silence",
     "atk"
    ],
+   "weak": "thunder",
    "family": {
     "hp": 0.8,
     "atk": 0.8,
@@ -2112,7 +2152,8 @@
   "power": {
    "name": "痛恨",
    "mul": 1.9,
-   "msg": "痛恨の一撃をはなった!"
+   "msg": "痛恨の一撃をはなった!",
+   "ch": "は {t}を にらみ、力を ためている……!"
   },
   "double": {
    "name": "2回攻撃",
@@ -2211,7 +2252,9 @@
     110
    ],
    "elem": "fire",
-   "msg": "灼熱の業火をはいた!"
+   "msg": "灼熱の業火をはいた!",
+   "ch": "の のどの 奥が まっ赤に 燃えている……!",
+   "brk": "ice"
   },
   "breathIce1": {
    "name": "冷たい息",
@@ -2238,7 +2281,9 @@
     120
    ],
    "elem": "ice",
-   "msg": "絶対零度の吹雪をはいた!"
+   "msg": "絶対零度の吹雪をはいた!",
+   "ch": "の まわりの 空気が 凍りついていく……!",
+   "brk": "fire"
   },
   "yag": {
    "spell": "yag"
@@ -2247,7 +2292,9 @@
    "spell": "yagra"
   },
   "yagzoma": {
-   "spell": "yagzoma"
+   "name": "黒い 火の玉",
+   "spell": "yagzoma",
+   "ch": "は {t}を 指さし、巨大な 火の玉を つくりだした……!"
   },
   "cryo": {
    "spell": "cryo"
@@ -2262,29 +2309,161 @@
    "spell": "denmesra"
   },
   "gamma": {
-   "spell": "gamma"
+   "name": "白い 光",
+   "spell": "gamma",
+   "ch": "の 瞳に、白い 光が 満ちていく……!"
   },
   "fusso": {
    "heal": [
     28,
     36
    ],
-   "msg": "ケアルをとなえた!"
+   "msg": "ナオルをとなえた!"
   },
   "fussoraE": {
    "heal": [
     90,
     120
    ],
-   "msg": "ケアルラをとなえた!"
+   "msg": "ナオリアをとなえた!"
   },
   "flee": {
    "flee": true
   },
+  "treeSmash": {
+   "name": "大樹の 鉄槌",
+   "mul": 1.45,
+   "pall": true,
+   "msg": "大樹の 腕を ふりおろした!",
+   "ch": "の 根が、大地から 盛りあがっていく……!",
+   "brk": "fire"
+  },
+  "lavaWave": {
+   "name": "溶岩の 大波",
+   "breath": [
+    56,
+    72
+   ],
+   "elem": "fire",
+   "msg": "煮えたぎる 溶岩を まき散らした!",
+   "ch": "の 胸で 溶岩が 煮えたぎっている……!",
+   "brk": "ice"
+  },
+  "absZero": {
+   "name": "氷竜の 息吹",
+   "breath": [
+    76,
+    96
+   ],
+   "elem": "ice",
+   "msg": "すべてを 凍らせる 息吹を はいた!",
+   "ch": "は 大きく 息を 吸いこんだ……!",
+   "brk": "fire"
+  },
+  "boneFlare": {
+   "name": "骨の 業火",
+   "breath": [
+    84,
+    104
+   ],
+   "elem": "fire",
+   "msg": "骨の すき間から 業火を 噴きだした!",
+   "ch": "の あばらの 奥が 白く 燃えていく……!",
+   "brk": "ice"
+  },
+  "mageStorm": {
+   "name": "雷の 嵐",
+   "spell": "denmesra",
+   "ch": "は 長い 呪文を となえはじめた……!"
+  },
+  "quake": {
+   "name": "大地割り",
+   "mul": 1.3,
+   "pall": true,
+   "msg": "斧で 大地を たたき割った!",
+   "ch": "は 斧を 高く ふりかぶった……!"
+  },
+  "dive": {
+   "name": "急降下",
+   "mul": 1.8,
+   "fly": 1,
+   "msg": "空から まっさかさまに 襲いかかった!",
+   "ch": "は 空高く 舞いあがった!",
+   "brk": "thunder"
+  },
+  "stoneGaze": {
+   "name": "石化の 目",
+   "st": "paralyze",
+   "rate": 0.8,
+   "all": true,
+   "guard": 1,
+   "msg": "石化の まなざしを 向けた!",
+   "ch": "の 髪の 蛇が、いっせいに 鎌首を もたげた!"
+  },
+  "packHowl": {
+   "name": "群れの 遠吠え",
+   "pack": "atk",
+   "msg": "群れに 遠吠えで 合図した!"
+  },
+  "call": {
+   "name": "口笛",
+   "call": 1
+  },
+  "webBind": {
+   "name": "しばり糸",
+   "grab": "web"
+  },
+  "cover": {
+   "name": "かばう",
+   "cover": 1
+  },
+  "split": {
+   "name": "分裂",
+   "gim": "split"
+  },
+  "swallow": {
+   "name": "のみこむ",
+   "gim": "swallow"
+  },
+  "sandArmor": {
+   "name": "砂の鎧",
+   "gim": "armor"
+  },
+  "iceShell": {
+   "name": "氷の殻",
+   "gim": "shell"
+  },
+  "grab": {
+   "name": "影しばり",
+   "grab": "shadow"
+  },
+  "numb": {
+   "name": "無痛の宣告",
+   "gim": "numb"
+  },
+  "hydFire": {
+   "name": "はげしい炎",
+   "breath": [
+    34,
+    46
+   ],
+   "elem": "fire",
+   "msg": "炎の 息を はいた!"
+  },
+  "wave": {
+   "name": "虚無の 波",
+   "gim": "wave"
+  },
+  "stance": {
+   "name": "門の 構え",
+   "gim": "stance"
+  },
   "vxThrust": {
    "name": "黒槍・穿",
    "mul": 1.7,
-   "msg": "黒い 槍で まっすぐに 穿った!"
+   "msg": "黒い 槍で まっすぐに 穿った!",
+   "ch": "は {t}へ まっすぐに 槍を むけた……!",
+   "trail": 1
   },
   "vxFlame": {
    "name": "黒炎薙ぎ",
@@ -2293,7 +2472,9 @@
     100
    ],
    "elem": "dark",
-   "msg": "黒い 炎の 槍を 横薙ぎに はらった!"
+   "msg": "黒い 炎の 槍を 横薙ぎに はらった!",
+   "ch": "の 穂先に 黒い 呪いの 炎が ともった……!",
+   "wd": 1
   },
   "vxMist": {
    "name": "蝕の帳",

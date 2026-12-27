@@ -21,7 +21,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -102,7 +102,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -203,7 +203,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -304,7 +304,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -314,7 +314,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    }
   ]
@@ -337,12 +337,12 @@
    {
     "id": "forceps",
     "name": "ミスリルソード",
-    "price": 620
+    "price": 410
    },
    {
     "id": "kukri",
     "name": "ククリ",
-    "price": 700
+    "price": 410
    }
   ]
  },
@@ -354,7 +354,7 @@
    {
     "id": "dispo",
     "name": "アイアンアーマー",
-    "price": 520
+    "price": 330
    },
    {
     "id": "robe1",
@@ -364,7 +364,7 @@
    {
     "id": "surgical",
     "name": "ミスリルメイル",
-    "price": 1150
+    "price": 500
    },
    {
     "id": "smask",
@@ -374,7 +374,7 @@
    {
     "id": "n95",
     "name": "ミスリルシールド",
-    "price": 450
+    "price": 260
    },
    {
     "id": "headlight",
@@ -410,7 +410,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -420,7 +420,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    },
    {
@@ -438,22 +438,22 @@
    {
     "id": "forceps",
     "name": "ミスリルソード",
-    "price": 620
+    "price": 410
    },
    {
     "id": "mirrorRod",
     "name": "ルーンのつえ",
-    "price": 1300
+    "price": 950
    },
    {
     "id": "micromotor",
     "name": "アイスブランド",
-    "price": 1500
+    "price": 1100
    },
    {
     "id": "kukri",
     "name": "ククリ",
-    "price": 700
+    "price": 410
    }
   ]
  },
@@ -465,22 +465,22 @@
    {
     "id": "surgical",
     "name": "ミスリルメイル",
-    "price": 1150
+    "price": 500
    },
    {
     "id": "isolate",
     "name": "ホワイトローブ",
-    "price": 2000
+    "price": 1300
    },
    {
     "id": "n95",
     "name": "ミスリルシールド",
-    "price": 450
+    "price": 260
    },
    {
     "id": "loupe",
     "name": "まどうしのぼうし",
-    "price": 800
+    "price": 560
    }
   ]
  },
@@ -506,7 +506,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -516,7 +516,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    },
    {
@@ -526,7 +526,7 @@
    },
    {
     "id": "hap",
-    "name": "エクスポーション",
+    "name": "極上ポーション",
     "price": 600
    }
   ]
@@ -539,27 +539,27 @@
    {
     "id": "micromotor",
     "name": "アイスブランド",
-    "price": 1500
+    "price": 1100
    },
    {
     "id": "turbineW",
     "name": "フレイムタン",
-    "price": 2800
+    "price": 1800
    },
    {
     "id": "piezo",
     "name": "ディフェンダー",
-    "price": 3200
+    "price": 2200
    },
    {
     "id": "mirrorRod",
     "name": "ルーンのつえ",
-    "price": 1300
+    "price": 950
    },
    {
     "id": "assassinD",
     "name": "アサシンダガー",
-    "price": 3000
+    "price": 1850
    }
   ]
  },
@@ -571,27 +571,27 @@
    {
     "id": "isolate",
     "name": "ホワイトローブ",
-    "price": 2000
+    "price": 1300
    },
    {
     "id": "ninjaGarb",
     "name": "くろしょうぞく",
-    "price": 2200
+    "price": 1400
    },
    {
     "id": "leadApron",
     "name": "ゴールドアーマー",
-    "price": 2500
+    "price": 1500
    },
    {
     "id": "fshield",
     "name": "ダイヤシールド",
-    "price": 1500
+    "price": 1000
    },
    {
     "id": "loupe",
     "name": "まどうしのぼうし",
-    "price": 800
+    "price": 560
    }
   ]
  },
@@ -617,7 +617,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -627,7 +627,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    },
    {
@@ -637,7 +637,7 @@
    },
    {
     "id": "hap",
-    "name": "エクスポーション",
+    "name": "極上ポーション",
     "price": 600
    }
   ]
@@ -650,27 +650,27 @@
    {
     "id": "turbineW",
     "name": "フレイムタン",
-    "price": 2800
+    "price": 1800
    },
    {
     "id": "piezo",
     "name": "ディフェンダー",
-    "price": 3200
+    "price": 2200
    },
    {
     "id": "burner",
     "name": "トールハンマー",
-    "price": 5200
+    "price": 2500
    },
    {
     "id": "cbctRod",
     "name": "ウィザードロッド",
-    "price": 5400
+    "price": 2700
    },
    {
     "id": "assassinD",
     "name": "アサシンダガー",
-    "price": 3000
+    "price": 1850
    }
   ]
  },
@@ -682,27 +682,27 @@
    {
     "id": "leadApron",
     "name": "ゴールドアーマー",
-    "price": 2500
+    "price": 1500
    },
    {
     "id": "ninjaGarb",
     "name": "くろしょうぞく",
-    "price": 2200
+    "price": 1400
    },
    {
     "id": "sterile",
     "name": "ダイヤアーマー",
-    "price": 5000
+    "price": 2350
    },
    {
     "id": "fshield",
     "name": "ダイヤシールド",
-    "price": 1500
+    "price": 1000
    },
    {
     "id": "microCrown",
     "name": "リボン",
-    "price": 3400
+    "price": 1350
    }
   ]
  },
@@ -728,7 +728,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -738,7 +738,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    },
    {
@@ -748,8 +748,23 @@
    },
    {
     "id": "hap",
-    "name": "エクスポーション",
+    "name": "極上ポーション",
     "price": 600
+   },
+   {
+    "id": "elixir",
+    "name": "エリクサー",
+    "price": 2500
+   },
+   {
+    "id": "pulpFruit",
+    "name": "いのちのみなもと",
+    "price": 3500
+   },
+   {
+    "id": "salFruit",
+    "name": "まほうのみなもと",
+    "price": 3500
    }
   ]
  },
@@ -761,22 +776,22 @@
    {
     "id": "laser",
     "name": "ルーンブレイド",
-    "price": 6400
+    "price": 4600
    },
    {
     "id": "burner",
     "name": "トールハンマー",
-    "price": 5200
+    "price": 2500
    },
    {
     "id": "cbctRod",
     "name": "ウィザードロッド",
-    "price": 5400
+    "price": 2700
    },
    {
     "id": "masamune",
     "name": "まさむね",
-    "price": 7200
+    "price": 5000
    }
   ]
  },
@@ -788,17 +803,17 @@
    {
     "id": "sterile",
     "name": "ダイヤアーマー",
-    "price": 5000
+    "price": 2350
    },
    {
     "id": "leadScreen",
     "name": "イージスのたて",
-    "price": 4200
+    "price": 2800
    },
    {
     "id": "microCrown",
     "name": "リボン",
-    "price": 3400
+    "price": 1350
    }
   ]
  },
@@ -824,7 +839,7 @@
    },
    {
     "id": "dejonB",
-    "name": "デジョンの書",
+    "name": "ヌケミチの書",
     "price": 30
    },
    {
@@ -834,7 +849,7 @@
    },
    {
     "id": "aed",
-    "name": "フェニックスの尾",
+    "name": "灯もどし",
     "price": 500
    },
    {
@@ -844,8 +859,23 @@
    },
    {
     "id": "hap",
-    "name": "エクスポーション",
+    "name": "極上ポーション",
     "price": 600
+   },
+   {
+    "id": "elixir",
+    "name": "エリクサー",
+    "price": 2500
+   },
+   {
+    "id": "pulpFruit",
+    "name": "いのちのみなもと",
+    "price": 3500
+   },
+   {
+    "id": "salFruit",
+    "name": "まほうのみなもと",
+    "price": 3500
    }
   ]
  },
@@ -857,22 +887,22 @@
    {
     "id": "laser",
     "name": "ルーンブレイド",
-    "price": 6400
+    "price": 4600
    },
    {
     "id": "burner",
     "name": "トールハンマー",
-    "price": 5200
+    "price": 2500
    },
    {
     "id": "cbctRod",
     "name": "ウィザードロッド",
-    "price": 5400
+    "price": 2700
    },
    {
     "id": "masamune",
     "name": "まさむね",
-    "price": 7200
+    "price": 5000
    }
   ]
  },
@@ -884,17 +914,17 @@
    {
     "id": "sterile",
     "name": "ダイヤアーマー",
-    "price": 5000
+    "price": 2350
    },
    {
     "id": "leadScreen",
     "name": "イージスのたて",
-    "price": 4200
+    "price": 2800
    },
    {
     "id": "microCrown",
     "name": "リボン",
-    "price": 3400
+    "price": 1350
    }
   ]
  }

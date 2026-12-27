@@ -42,7 +42,8 @@ function rmGlob(dir, re) { if (!fs.existsSync(dir)) return 0; let n = 0; for (co
         DIFFS: clone(KIN.DIFFS), DIFF_ORDER: clone(KIN.ORDER), EXPK: clone(KIN.EXPK), BOSS_FIX: clone(KIN.BOSS_FIX), REG_FIX: clone(KIN.REG_FIX),
         MEMBER_NAME: clone(MEMBER_NAME), START_EQ: clone(START_EQ), EQ_LETTER: clone(EQ_LETTER),
         EXP_TABLE: Array.from({ length: GD.MAX_LV }, (_, i) => GD.expTotal(i + 1)),
-        INN_PRICE: Array.from({ length: 10 }, (_, r) => innPrice(r))
+        INN_PRICE: Array.from({ length: 10 }, (_, r) => innPrice(r)),
+        PACE: KIN.PACE, PACE_R: clone(KIN.PACE_R), GOLD_R: clone(KIN.GOLD_R), WEAK_MARK: 1
       });
       fns.kin_expCurve = KIN.expCurve.toString(); fns.innPrice = innPrice.toString(); fns.makeTroop = makeTroop.toString(); fns.mkEnemy = mkEnemy.toString();
       gd._fnSource = fns;

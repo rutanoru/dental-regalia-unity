@@ -56,7 +56,7 @@
    "fam": "bone",
    "pal": 0,
    "reg": 99,
-   "ml": 56,
+   "ml": 64,
    "acts": [
     "atk",
     "atk",
@@ -64,15 +64,18 @@
     "poisonAtk"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "light",
    "stats": {
-    "hp": 319,
-    "mp": 122,
-    "atk": 220,
-    "def": 93,
-    "spd": 91,
-    "exp": 89,
-    "gold": 126,
-    "ml": 56
+    "hp": 489,
+    "mp": 138,
+    "atk": 251,
+    "def": 106,
+    "spd": 104,
+    "exp": 99,
+    "gold": 165,
+    "ml": 64
    },
    "image": "enemies/u00_bone",
    "imageW": 180,
@@ -88,22 +91,25 @@
    "fam": "jelly",
    "pal": 0,
    "reg": 99,
-   "ml": 55,
+   "ml": 63,
    "acts": [
     "atk",
     "poisonAtk",
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "fire",
    "stats": {
-    "hp": 250,
-    "mp": 120,
-    "atk": 167,
-    "def": 79,
-    "spd": 79,
-    "exp": 87,
-    "gold": 122,
-    "ml": 55
+    "hp": 383,
+    "mp": 136,
+    "atk": 191,
+    "def": 90,
+    "spd": 91,
+    "exp": 97,
+    "gold": 160,
+    "ml": 63
    },
    "image": "enemies/u01_jelly",
    "imageW": 250,
@@ -119,22 +125,25 @@
    "fam": "bird",
    "pal": 0,
    "reg": 99,
-   "ml": 57,
+   "ml": 65,
    "acts": [
     "atk",
     "double",
     "glare"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "thunder",
    "stats": {
-    "hp": 277,
-    "mp": 124,
-    "atk": 204,
-    "def": 72,
-    "spd": 139,
-    "exp": 90,
-    "gold": 131,
-    "ml": 57
+    "hp": 423,
+    "mp": 140,
+    "atk": 232,
+    "def": 82,
+    "spd": 158,
+    "exp": 100,
+    "gold": 170,
+    "ml": 65
    },
    "image": "enemies/u02_bird",
    "imageW": 240,
@@ -150,7 +159,7 @@
    "fam": "beast",
    "pal": 0,
    "reg": 99,
-   "ml": 60,
+   "ml": 68,
    "acts": [
     "atk",
     "bite",
@@ -158,15 +167,18 @@
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "fire",
    "stats": {
-    "hp": 347,
-    "mp": 130,
-    "atk": 246,
-    "def": 81,
-    "spd": 130,
-    "exp": 94,
-    "gold": 145,
-    "ml": 60
+    "hp": 527,
+    "mp": 146,
+    "atk": 278,
+    "def": 91,
+    "spd": 146,
+    "exp": 103,
+    "gold": 186,
+    "ml": 68
    },
    "image": "enemies/u03_beast",
    "imageW": 218,
@@ -182,22 +194,25 @@
    "fam": "demon",
    "pal": 0,
    "reg": 99,
-   "ml": 61,
+   "ml": 69,
    "acts": [
     "atk",
     "breathFire2",
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "light",
    "stats": {
-    "hp": 425,
-    "mp": 132,
-    "atk": 272,
-    "def": 106,
-    "spd": 121,
-    "exp": 95,
-    "gold": 150,
-    "ml": 61
+    "hp": 643,
+    "mp": 148,
+    "atk": 307,
+    "def": 120,
+    "spd": 136,
+    "exp": 105,
+    "gold": 191,
+    "ml": 69
    },
    "image": "enemies/u04_demon",
    "imageW": 203,
@@ -213,7 +228,7 @@
    "fam": "mage",
    "pal": 0,
    "reg": 99,
-   "ml": 65,
+   "ml": 73,
    "acts": [
     "atk",
     "sleepSong",
@@ -221,15 +236,17 @@
     "silence"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
    "stats": {
-    "hp": 326,
-    "mp": 140,
-    "atk": 185,
-    "def": 87,
-    "spd": 117,
-    "exp": 100,
-    "gold": 170,
-    "ml": 65
+    "hp": 489,
+    "mp": 156,
+    "atk": 208,
+    "def": 98,
+    "spd": 131,
+    "exp": 109,
+    "gold": 214,
+    "ml": 73
    },
    "image": "enemies/u05_mage",
    "imageW": 201,
@@ -245,7 +262,7 @@
    "fam": "snake",
    "pal": 0,
    "reg": 99,
-   "ml": 66,
+   "ml": 74,
    "acts": [
     "atk",
     "glare",
@@ -253,15 +270,18 @@
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "ice",
    "stats": {
-    "hp": 351,
-    "mp": 142,
-    "atk": 235,
-    "def": 94,
-    "spd": 119,
-    "exp": 101,
-    "gold": 175,
-    "ml": 66
+    "hp": 526,
+    "mp": 158,
+    "atk": 263,
+    "def": 105,
+    "spd": 133,
+    "exp": 111,
+    "gold": 220,
+    "ml": 74
    },
    "image": "enemies/u06_snake",
    "imageW": 198,
@@ -277,22 +297,25 @@
    "fam": "knight",
    "pal": 0,
    "reg": 99,
-   "ml": 67,
+   "ml": 75,
    "acts": [
     "atk",
     "power",
     "defup"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "thunder",
    "stats": {
-    "hp": 477,
-    "mp": 144,
-    "atk": 286,
-    "def": 138,
-    "spd": 102,
-    "exp": 102,
-    "gold": 181,
-    "ml": 67
+    "hp": 713,
+    "mp": 160,
+    "atk": 320,
+    "def": 154,
+    "spd": 114,
+    "exp": 112,
+    "gold": 226,
+    "ml": 75
    },
    "image": "enemies/u07_knight",
    "imageW": 198,
@@ -308,22 +331,25 @@
    "fam": "bird",
    "pal": 0,
    "reg": 99,
-   "ml": 71,
+   "ml": 79,
    "acts": [
     "atk",
     "double",
     "sleepSong"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "thunder",
    "stats": {
-    "hp": 363,
-    "mp": 152,
-    "atk": 253,
-    "def": 90,
-    "spd": 172,
-    "exp": 107,
-    "gold": 203,
-    "ml": 71
+    "hp": 539,
+    "mp": 168,
+    "atk": 281,
+    "def": 100,
+    "spd": 191,
+    "exp": 116,
+    "gold": 251,
+    "ml": 79
    },
    "image": "enemies/u08_bird",
    "imageW": 215,
@@ -339,7 +365,7 @@
    "fam": "beast",
    "pal": 0,
    "reg": 99,
-   "ml": 72,
+   "ml": 80,
    "acts": [
     "atk",
     "power",
@@ -347,15 +373,18 @@
     "howl"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "fire",
    "stats": {
-    "hp": 435,
-    "mp": 154,
-    "atk": 294,
-    "def": 97,
-    "spd": 155,
-    "exp": 108,
-    "gold": 208,
-    "ml": 72
+    "hp": 644,
+    "mp": 170,
+    "atk": 327,
+    "def": 107,
+    "spd": 172,
+    "exp": 118,
+    "gold": 257,
+    "ml": 80
    },
    "image": "enemies/u09_beast",
    "imageW": 201,
@@ -371,7 +400,7 @@
    "fam": "spider",
    "pal": 0,
    "reg": 99,
-   "ml": 77,
+   "ml": 85,
    "acts": [
     "atk",
     "web",
@@ -379,15 +408,18 @@
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "fire",
    "stats": {
-    "hp": 425,
-    "mp": 164,
-    "atk": 274,
-    "def": 109,
-    "spd": 158,
-    "exp": 114,
-    "gold": 238,
-    "ml": 77
+    "hp": 626,
+    "mp": 180,
+    "atk": 302,
+    "def": 120,
+    "spd": 175,
+    "exp": 123,
+    "gold": 290,
+    "ml": 85
    },
    "image": "enemies/u10_spider",
    "imageW": 228,
@@ -403,7 +435,7 @@
    "fam": "beast",
    "pal": 0,
    "reg": 99,
-   "ml": 79,
+   "ml": 87,
    "acts": [
     "atk",
     "breathFire3",
@@ -411,15 +443,18 @@
     "double"
    ],
    "ura": true,
+   "_b2": 1,
+   "hpM": 1.3,
+   "weak": "fire",
    "stats": {
-    "hp": 488,
-    "mp": 168,
-    "atk": 323,
-    "def": 106,
-    "spd": 170,
-    "exp": 116,
-    "gold": 251,
-    "ml": 79
+    "hp": 716,
+    "mp": 184,
+    "atk": 355,
+    "def": 116,
+    "spd": 186,
+    "exp": 126,
+    "gold": 304,
+    "ml": 87
    },
    "image": "enemies/u11_beast",
    "imageW": 209,
@@ -447,15 +482,38 @@
     "breathIce2"
    ],
    "boss": true,
-   "hpM": 10,
+   "hpM": 15,
    "atkM": 1.4,
    "expM": 10,
    "goldM": 8,
    "size": 5,
    "weak": "fire",
    "ura": true,
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "stance",
+       "double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「……御子さまを、門へ」",
+      "seq": [
+       "stance",
+       "breathIce2",
+       "power",
+       "double"
+      ]
+     }
+    ]
+   },
    "stats": {
-    "hp": 6510,
+    "hp": 9765,
     "mp": 182,
     "atk": 512,
     "def": 193,
@@ -494,6 +552,30 @@
    "goldM": 8,
    "size": 5,
    "ura": true,
+   "weak": "light",
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "atk",
+       "grab",
+       "double",
+       "power"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "の 鎖が うなりを あげた!",
+      "seq": [
+       "breathIce3",
+       "grab",
+       "double",
+       "power"
+      ]
+     }
+    ]
+   },
    "stats": {
     "hp": 8659,
     "mp": 210,
@@ -529,15 +611,40 @@
     "glare"
    ],
    "boss": true,
-   "hpM": 13,
+   "hpM": 10,
    "atkM": 1.5,
    "expM": 12,
    "goldM": 10,
    "size": 5,
    "resist": "ice",
    "ura": true,
+   "weak": "light",
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "double",
+       "denmesra",
+       "wave",
+       "breathFire3"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「冠ノ 重サヲ 知レ」",
+      "seq": [
+       "power",
+       "silence",
+       "breathFire3",
+       "wave",
+       "denmesra"
+      ]
+     }
+    ]
+   },
    "stats": {
-    "hp": 10755,
+    "hp": 8273,
     "mp": 218,
     "atk": 690,
     "def": 197,
@@ -577,6 +684,31 @@
    "goldM": 12,
    "size": 5,
    "ura": true,
+   "weak": "light",
+   "ai": {
+    "phases": [
+     {
+      "hp": 1,
+      "seq": [
+       "double",
+       "breathFire3",
+       "power",
+       "breathIce3"
+      ]
+     },
+     {
+      "hp": 0.5,
+      "say": "「……ワスレタク ナイ。……痛イ」",
+      "seq": [
+       "grab",
+       "gamma",
+       "double",
+       "breathFire3",
+       "wave"
+      ]
+     }
+    ]
+   },
    "stats": {
     "hp": 13886,
     "mp": 226,

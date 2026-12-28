@@ -13,7 +13,13 @@ namespace DentalRegalia.Story
     public static class StoryDirector
     {
         /// <summary>演出中(World は 入力と 次の 出来事を 止める)。</summary>
-        public static bool IsBusy => StoryRunner.IsRunning;
+        public static bool IsBusy => StoryRunner.IsRunning && !StoryRoam.Free;
+        /// <summary>場面の 途中で 操作を 返して いる 間の「いま する こと」(TK の goalPill)。無ければ null。</summary>
+        public static string RoamGoal => StoryRoam.Active ? StoryRoam.Goal : null;
+        /// <summary>メニューを 開かせない(場面の 途中で 操作を 返して いる 間)。</summary>
+        public static bool MenuBlocked => StoryRoam.Active;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void HookWorld() { World.WorldManager.MenuBlocked = () => MenuBlocked; }
 
         static SaveData S => GameFlow.State;
 
@@ -84,7 +90,7 @@ namespace DentalRegalia.Story
             // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
             StoryKz.OnMapEnter(mapId);   // nakama.js:1380(T・I の 地図)
             if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());
-            if (IsBusy) return;
+            if (StoryRunner.IsRunning) return;
             if (IsNewGame) { StartNewGame(); return; }
             if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) { StoryRunner.Start("opening"); return; }
             var id = PickEnter(mapId, out var setFlag);
@@ -142,6 +148,7 @@ namespace DentalRegalia.Story
             if (IsBusy) return true;
             JObject e;
             try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception ex) { Debug.LogWarning("[Story] 出来事の JSON が 読めない: " + ex.Message); return false; }
+            if (StoryRoam.Free) return StoryRoam.Handle(e, mapId);
             int x = e["x"] != null && e["x"].Type == JTokenType.Integer ? (int)e["x"] : -999;
             int y = e["y"] != null && e["y"].Type == JTokenType.Integer ? (int)e["y"] : -999;
             string kind = (string)e["kind"] ?? "";
@@ -295,6 +302,7 @@ namespace DentalRegalia.Story
         public static List<string> ExtraPeople(string mapId)
         {
             var o = new List<string>();
+            o.AddRange(StoryRoam.People(mapId));
             try { o.AddRange(StorySide.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
             try { o.AddRange(StoryQuest.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
             return o;
@@ -307,6 +315,7 @@ namespace DentalRegalia.Story
             try
             {
                 var e = JObject.Parse(eventJson ?? "{}");
+                if (e["roam"] != null) return StoryRoam.Mark(e);
                 var qm = StoryQuest.Mark(e); if (qm != null) return qm;
                 var cid = StoryKz.NpcOf(e, mapId);
                 return cid != null && StoryKz.Mark(cid) ? "♥" : null;
@@ -324,7 +333,7 @@ namespace DentalRegalia.Story
                 {
                     int from = en["from"] != null ? (int)en["from"] : 0, to = en["to"] != null ? (int)en["to"] : 99;
                     if (S.step < from || S.step > to) continue;
-                    if (en["lines"] is JArray l && l.Count > 0) return l.Select(z => (string)z).ToArray();
+                    if (en["lines"] is JArray l && l.Count > 0) return StoryText.Folk(l.Select(z => (string)z).ToArray());
                 }
             }
             return null;

@@ -38,6 +38,12 @@ namespace DentalRegalia.Story
         static void SaveExtra(JObject j) => S.extraJson = j.ToString(Newtonsoft.Json.Formatting.None);
         static JObject Qs(JObject ex) { if (!(ex["qx"] is JObject o)) { o = new JObject(); ex["qx"] = o; } return o; }
         static JObject St(string id) => Qs(Extra())[id] as JObject;
+        /// <summary>済んだか。ch=0 は 答えを 問わない、-1 は 何か 選んだ、1・2 は その 答え。</summary>
+        public static bool Done(string id, int ch)
+        {
+            var s = S == null ? null : St(id); if (s == null || I(s["s"]) < 2) return false;
+            return ch == 0 || (ch < 0 ? I(s["ch"]) != 0 : I(s["ch"]) == ch);
+        }
         static void Edit(string id, Action<JObject> f) { var ex = Extra(); var qs = Qs(ex); if (!(qs[id] is JObject o)) { o = new JObject(); qs[id] = o; } f(o); SaveExtra(ex); }
         static int I(JToken t) => t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? (int)t : 0;
 
@@ -101,7 +107,7 @@ namespace DentalRegalia.Story
         }
 
         // ---------------- 話す(nakama.js:4420-4460)----------------
-        static IEnumerator Say(string t) { yield return StoryRunner.Stage.Say(t.Split('\f')); }
+        static IEnumerator Say(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.Stage.Say(p); }
         static IEnumerator GiveReward(JObject q)
         {
             var r = q["reward"] as JObject ?? new JObject(); var D = PartyStore.Data;
@@ -247,7 +253,7 @@ namespace DentalRegalia.Story
                 bool hit = (string)t["place"] == "dungeon" ? System.Text.RegularExpressions.Regex.IsMatch(mapId, "^D" + pr + "_") : mapId == "F" + pr;
                 if (!hit) continue;
                 Edit((string)q["id"], o => o["v"] = 1);
-                yield return StoryRunner.Stage.Narrate((string)t["findLine"]);
+                foreach (var fp in StoryText.Pages((string)t["findLine"])) yield return StoryRunner.Stage.Narrate(fp);
                 Toast($"{(string)q["giver"]["name"]}に 知らせよう");
             }
         }

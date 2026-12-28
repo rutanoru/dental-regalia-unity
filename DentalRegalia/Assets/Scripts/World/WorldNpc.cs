@@ -23,6 +23,7 @@ namespace DentalRegalia.World
         MaterialPropertyBlock m_mpb;
         Color m_fxColor;
         bool m_fxGlow;
+        WorldSpring m_spring;
 
         public void Init(MapEventData e, MapBuilder builder, Texture2D sheet, float tilt)
         {
@@ -46,6 +47,7 @@ namespace DentalRegalia.World
                 }
             }
             if (e.kind == "barrier" || e.sprType == "barrier") MakeFx(builder, true, new Color(150 / 255f, 60 / 255f, 220 / 255f));
+            else if (WorldSpring.Is(e, builder.Map != null ? builder.Map.id : null) && (m_spring = WorldSpring.Attach(transform)) != null) { }
             else if (e.kind == "circle" || e.sprType == "glow") MakeFx(builder, false, ParseCol(e, new Color(160 / 255f, 220 / 255f, 1f)));
             m_nextWander = Time.time + Random.Range(1.4f, 3.6f);
         }
@@ -96,6 +98,7 @@ namespace DentalRegalia.World
             if (m_mark != null) m_mark.SetVisible(on);
             if (Character != null) Character.SetVisible(on);
             if (m_fx != null) m_fx.enabled = on;
+            if (m_spring != null) m_spring.gameObject.SetActive(on);
         }
 
         public void FaceToward(Dir playerFacing)

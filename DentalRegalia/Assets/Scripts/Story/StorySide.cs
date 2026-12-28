@@ -298,17 +298,17 @@ namespace DentalRegalia.Story
                         // sidestory.js:27 TK:ask(text ? text+'\f'+title : title, choices, cancel=最後)
                         var text = a[0] as string; var title = Str(a[1]); var ch = ((List<object>)a[2]).Select(Str).ToArray();
                         var all = (string.IsNullOrEmpty(text) ? title : text + "\f" + title).Split('\f');
-                        if (all.Length > 1) yield return StoryRunner.Stage.Say(all.Take(all.Length - 1).Select(StoryState.NkRename).ToArray());
+                        if (all.Length > 1) yield return SayPages(string.Join("\f", all.Take(all.Length - 1)));
                         var r = new int[1];
-                        yield return StoryRunner.Stage.Ask(all[all.Length - 1], ch, ch.Length - 1, r);
+                        yield return StoryRunner.Stage.Ask(StoryText.Final(all[all.Length - 1]), ch.Select(StoryText.Final).ToArray(), ch.Length - 1, r);
                         box[0] = (double)(r[0] < 0 ? ch.Length - 1 : r[0]);
                         yield break;
                     }
             }
             box[0] = Native(nm, a);
         }
-        static IEnumerator SayPages(string t) { yield return StoryRunner.Stage.Say(t.Split('\f').Select(StoryState.NkRename).ToArray()); }
-        static IEnumerator NarrPages(string t) { foreach (var p in t.Split('\f')) yield return StoryRunner.Stage.Narrate(StoryState.NkRename(p)); }
+        static IEnumerator SayPages(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.Stage.Say(p); }
+        static IEnumerator NarrPages(string t) { foreach (var p in StoryText.Pages(t)) { if (StoryText.InEpilogue) yield return StoryEpilogue.Before(p); yield return StoryRunner.Stage.Narrate(p); } }
 
         static bool Has(string id) => PartyStore.Current.Members.Any(m => m.Id == id);
         static object Native(string nm, List<object> a)
@@ -471,7 +471,12 @@ namespace DentalRegalia.Story
         public static string PageTitle(int i) { var p = Root["data"]?["PAGES"]?[i]; return (string)p?["title"]; }
         public static IEnumerator ReadPage(int i) => Run(G("readPage"), (double)i);
         /// <summary>エンディングの「それぞれの その後」(sidestory.js:830)。台本 op "sideEpilogue" から。</summary>
-        public static IEnumerator Epilogue() => Run(G("epilogue"), new Dictionary<string, object> { ["noSave"] = true });
+        public static IEnumerator Epilogue()
+        {
+            StoryText.InEpilogue = true; StoryEpilogue.Begin();
+            yield return Run(G("epilogue"), new Dictionary<string, object> { ["noSave"] = true });
+            yield return StoryEpilogue.End(); StoryText.InEpilogue = false;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void Install()

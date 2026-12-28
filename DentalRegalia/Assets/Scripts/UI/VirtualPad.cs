@@ -1,11 +1,10 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// タッチ用の仮想パッド。画面左下に十字、右下に「決定」「取消」。押した結果は WorldInput に合成される。
+/// タッチ用の仮想パッド。TK の #pad と同じ、左下に四角い十字、右下に A(決定)・B(戻る)。押した結果は WorldInput に合成される。
 /// Mode=Auto のときは、モバイル端末か、一度でも画面に触れたら表示する。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -18,7 +17,6 @@ public class VirtualPad : MonoBehaviour
     public static bool IsVisible => s_inst != null && s_inst.m_group.alpha > 0.5f;
 
     static VirtualPad s_inst;
-    static bool s_touchSeen;
 
     CanvasGroup m_group;
     DPad m_dpad;
@@ -32,52 +30,59 @@ public class VirtualPad : MonoBehaviour
         s_inst.m_group = root.gameObject.AddComponent<CanvasGroup>();
         s_inst.m_group.alpha = 0f; s_inst.m_group.blocksRaycasts = false;
 
-        // 十字(左下)
-        var dp = UIStyle.MakeImage("DPad", root, UIStyle.CircleSprite, new Color(0.08f, 0.1f, 0.3f, 0.38f));
-        dp.raycastTarget = true;
-        UIStyle.Place(dp.rectTransform, new Vector2(0, 0), new Vector2(22, 22), new Vector2(210, 210));
-        var ring = UIStyle.MakeImage("Ring", dp.transform, UIStyle.RingSprite, new Color(0.9f, 0.92f, 1f, 0.55f));
-        UIStyle.Stretch(ring.rectTransform);
+        // 十字(四角いボタン4つ。間をすべらせても効く)
+        var dp = UIStyle.MakeImage("DPad", root, UIStyle.WhiteSprite, new Color(0, 0, 0, 0));
+        dp.raycastTarget = true; s_inst.m_dp = dp.rectTransform;
         string[] arrows = { "▲", "▼", "◀", "▶" };
-        Vector2[] apos = { new Vector2(0, 68), new Vector2(0, -68), new Vector2(-68, 0), new Vector2(68, 0) };
-        var arrowTexts = new TextMeshProUGUI[4];
+        var keys = new Image[4];
         for (int i = 0; i < 4; i++)
         {
-            var t = UIStyle.MakeText("Arrow" + i, dp.transform, arrows[i], 34, TextAlignmentOptions.Center, new Color(1, 1, 1, 0.8f));
-            UIStyle.Place(t.rectTransform, new Vector2(0.5f, 0.5f), apos[i], new Vector2(60, 60));
-            arrowTexts[i] = t;
+            keys[i] = UIStyle.MakeImage("Key" + i, dp.transform, UIStyle.SelectSprite, KeyColor); keys[i].type = Image.Type.Sliced;
+            var t = UIStyle.MakeText("Arrow", keys[i].transform, arrows[i], 26, TextAlignmentOptions.Center, new Color(1, 1, 1, 0.95f)); UIStyle.Stretch(t.rectTransform);
         }
-        s_inst.m_dpad = dp.gameObject.AddComponent<DPad>();
-        s_inst.m_dpad.arrows = arrowTexts;
+        s_inst.m_dpad = dp.gameObject.AddComponent<DPad>(); s_inst.m_dpad.keys = keys; s_inst.m_keys = keys;
 
-        // 決定・取消(右下)
-        MakeButton(root, "決定", new Vector2(-28, 40), 104, true);
-        MakeButton(root, "取消", new Vector2(-150, 22), 84, false);
+        // A(決定)・B(戻る)
+        s_inst.m_a = MakeButton(root, "A", "決定", true);
+        s_inst.m_b = MakeButton(root, "B", "戻る", false);
     }
 
-    static void MakeButton(RectTransform root, string label, Vector2 pos, float size, bool confirm)
+    internal static readonly Color KeyColor = new Color(0.2f, 0.28f, 0.62f, 0.62f), KeyHi = new Color(0.55f, 0.68f, 1f, 0.95f);
+    RectTransform m_dp, m_a, m_b; Image[] m_keys; int m_ver = -1;
+
+    // 大きさと置き場所(TK の #pad。縦・横とも実寸 44px 以上)
+    void Arrange()
+    {
+        m_ver = UILayout.Version; bool port = UILayout.Portrait;
+        float k = Mathf.Max(port ? 66f : 70f, UILayout.Hit), r = port ? 92f : 98f;
+        float cx = Mathf.Max(port ? 129 : 145, k * 1.5f + 8), cy = Mathf.Max(port ? 128 : 124, k * 1.5f + 8);
+        UIStyle.Place(m_dp, new Vector2(0, 0), new Vector2(cx - k * 1.5f, cy - k * 1.5f), new Vector2(k * 3, k * 3));
+        Vector2[] p = { new Vector2(0, k), new Vector2(0, -k), new Vector2(-k, 0), new Vector2(k, 0) };
+        for (int i = 0; i < 4; i++) UIStyle.Place(m_keys[i].rectTransform, new Vector2(0.5f, 0.5f), p[i], new Vector2(k, k));
+        UIStyle.Place(m_a, new Vector2(1, 0), port ? new Vector2(-30, 107) : new Vector2(-39, 68), new Vector2(r, r));
+        UIStyle.Place(m_b, new Vector2(1, 0), port ? new Vector2(-141, 59) : new Vector2(-159, 17), new Vector2(r, r));
+    }
+
+    static RectTransform MakeButton(RectTransform root, string key, string label, bool confirm)
     {
         var img = UIStyle.MakeImage(confirm ? "Confirm" : "Cancel", root, UIStyle.CircleSprite,
-            confirm ? new Color(0.12f, 0.2f, 0.5f, 0.55f) : new Color(0.08f, 0.1f, 0.3f, 0.45f));
+            confirm ? new Color(0.72f, 0.26f, 0.26f, 0.72f) : new Color(0.2f, 0.28f, 0.62f, 0.62f));
         img.raycastTarget = true;
-        UIStyle.Place(img.rectTransform, new Vector2(1, 0), pos, new Vector2(size, size));
         var ring = UIStyle.MakeImage("Ring", img.transform, UIStyle.RingSprite, new Color(0.9f, 0.92f, 1f, 0.6f));
         UIStyle.Stretch(ring.rectTransform);
-        var t = UIStyle.MakeText("Label", img.transform, label, confirm ? 26 : 22, TextAlignmentOptions.Center);
-        UIStyle.Stretch(t.rectTransform);
+        var t = UIStyle.MakeText("Label", img.transform, "<b><size=30>" + key + "</size></b>\n<size=17>" + label + "</size>", 26, TextAlignmentOptions.Center);
+        t.lineSpacing = -18; UIStyle.Stretch(t.rectTransform);
         var b = img.gameObject.AddComponent<PadButton>();
         b.confirm = confirm; b.image = img;
+        return img.rectTransform;
     }
 
     void Update()
     {
-        if (!s_touchSeen)
-        {
-            var ts = Touchscreen.current;
-            if (Application.isMobilePlatform || (ts != null && ts.primaryTouch.press.isPressed)) s_touchSeen = true;
-        }
-        bool want = SceneAllowsPad && !DialogueService.IsOpen &&
-                    (Mode == PadMode.On || (Mode == PadMode.Auto && s_touchSeen));
+        if (m_ver != UILayout.Version) Arrange();
+        // 横長で左右に余りがあれば、会話や窓の間も脇に出したまま(TK の重ね表示)。無ければ、窓が出ている間は隠す
+        bool want = SceneAllowsPad && (UILayout.SideRoom || !UIModal.AnyOpen) &&
+                    (Mode == PadMode.On || (Mode == PadMode.Auto && UILayout.Touch));
         float a = want ? 1f : 0f;
         if (m_group.alpha != a)
         {
@@ -89,12 +94,12 @@ public class VirtualPad : MonoBehaviour
     void OnDestroy() { if (s_inst == this) s_inst = null; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_inst = null; s_touchSeen = false; SceneAllowsPad = true; Mode = PadMode.Auto; }
+    static void ResetStatics() { s_inst = null; SceneAllowsPad = true; Mode = PadMode.Auto; }
 
     // ------------------------------------------------------------
     class DPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
-        public TextMeshProUGUI[] arrows;
+        public Image[] keys;
         int m_pointer = int.MinValue;
         Vector2Int m_dir;
 
@@ -119,11 +124,11 @@ public class VirtualPad : MonoBehaviour
         {
             m_dir = d;
             WorldInput.SetPadDirection(d);
-            if (arrows == null) return;
-            arrows[0].color = Hi(d.y > 0); arrows[1].color = Hi(d.y < 0); arrows[2].color = Hi(d.x < 0); arrows[3].color = Hi(d.x > 0);
+            if (keys == null) return;
+            keys[0].color = Hi(d.y > 0); keys[1].color = Hi(d.y < 0); keys[2].color = Hi(d.x < 0); keys[3].color = Hi(d.x > 0);
         }
 
-        static Color Hi(bool on) => on ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(1, 1, 1, 0.8f);
+        static Color Hi(bool on) => on ? KeyHi : KeyColor;
         void OnDisable() { Release(); }
     }
 

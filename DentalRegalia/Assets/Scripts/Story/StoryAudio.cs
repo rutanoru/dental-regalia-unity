@@ -8,10 +8,10 @@ namespace DentalRegalia.Story
     {
         static string s_bgm;   // 台本が 決めた 曲(null=決めていない / ""=無音)
         /// <summary>直前に 決めた 曲・鳴らした 音(試験・確認用)。</summary>
-        public static string LastBgm, LastMe, LastSe;
+        public static string LastBgm, LastMe, LastSe, LastBgs, LastLullaby;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_bgm = null; LastBgm = LastMe = LastSe = null; }
+        static void ResetStatics() { s_bgm = null; LastBgm = LastMe = LastSe = LastBgs = LastLullaby = null; }
 
         /// <summary>TK core.js:68 bgm(name):name が 無ければ 無音。</summary>
         public static void Bgm(string n)
@@ -35,6 +35,20 @@ namespace DentalRegalia.Story
             if (string.IsNullOrEmpty(n)) return;
             LastSe = n;
             if (Application.isPlaying) Sfx.Play(n);
+        }
+
+        /// <summary>場面の 環境音(TK bgs(name))。名前が 無ければ 無音。</summary>
+        public static void Bgs(string n)
+        {
+            LastBgs = n ?? "";
+            AudioDirector.OverrideBgs(LastBgs);
+        }
+
+        /// <summary>王家の 子守歌(TK nakama.js lullaby(mode, {reps, from, wait, back}))。</summary>
+        public static void Lullaby(Newtonsoft.Json.Linq.JToken o)
+        {
+            LastLullaby = (string)o["mode"];
+            if (Application.isPlaying) AudioDirector.Lullaby(LastLullaby, (int?)o["reps"] ?? 1, (float?)o["from"] ?? 0f, (float?)o["wait"] ?? -1f, (bool?)o["back"] ?? true);
         }
 
         /// <summary>戦闘中は 戦闘の 曲(自動)。戻ったら 台本の 曲に。</summary>

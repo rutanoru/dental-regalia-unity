@@ -97,6 +97,8 @@ public static class UIData
     public static string StepChapter(int step) => (string)(StepObj(step)?["ch"]) ?? "";
     /// <summary>STORY.STEPS[step].goal(目的)。{H} は置き換え済み。</summary>
     public static string StepGoal(int step) => Fmt((string)(StepObj(step)?["goal"]) ?? "");
+    /// <summary>STORY.STEPS[step].t(目的の場所。{town:n} / {dun:n} / {tower:1})。</summary>
+    public static JToken StepTarget(int step) { var t = StepObj(step)?["t"]; return t is JObject ? t : null; }
     static JToken StepObj(int step)
     {
         if (!(StoryKey("STEPS") is JArray a) || a.Count == 0) return null;

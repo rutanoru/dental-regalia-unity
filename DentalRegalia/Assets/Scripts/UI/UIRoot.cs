@@ -14,6 +14,8 @@ public class UIRoot : MonoBehaviour
 
     public static UIRoot Instance { get { Ensure(); return s_inst; } }
     public Canvas Canvas { get; private set; }
+    /// <summary>歩いている間の表示(目的の札・方角)。ほかの窓の奥。</summary>
+    public RectTransform HudLayer { get; private set; }
     public RectTransform StoryLayer { get; private set; }
     public RectTransform MenuLayer { get; private set; }
     public RectTransform DialogueLayer { get; private set; }
@@ -27,6 +29,8 @@ public class UIRoot : MonoBehaviour
         var canvas = UIStyle.CreateCanvas("[DR UIRoot]", SortingOrder, CoreRunner.Instance.transform);
         s_inst = canvas.gameObject.AddComponent<UIRoot>();
         s_inst.Canvas = canvas;
+        UILayout.Attach(canvas);
+        s_inst.HudLayer = Layer("HudLayer", canvas.transform);
         s_inst.StoryLayer = Layer("StoryLayer", canvas.transform);
         s_inst.MenuLayer = Layer("MenuLayer", canvas.transform);
         s_inst.DialogueLayer = Layer("DialogueLayer", canvas.transform);
@@ -34,6 +38,7 @@ public class UIRoot : MonoBehaviour
         s_inst.PadLayer = Layer("PadLayer", canvas.transform);
         VirtualPad.Build(s_inst.PadLayer);
         StageButtons.Build(s_inst.PadLayer);
+        GoalHud.Build(s_inst.HudLayer);
     }
 
     static RectTransform Layer(string name, Transform parent)

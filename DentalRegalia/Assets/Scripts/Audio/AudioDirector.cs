@@ -1,50 +1,58 @@
-using System.Collections;
-using System.Collections.Generic;
+using System.Linq;
 using DentalRegalia.Battle;
 using DentalRegalia.World;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 曲・環境音・短い曲。StreamingAssets/audio/*.mp3 を必要な時に読む。
-/// 曲のファイルは「ループ本体 + 余韻」になっていて、本体の長さ(loops.json)ごとに次の再生を重ねるので継ぎ目が出ない。
-/// 曲は今のシーンとマップ(drmp の bgm / bgs)から自動で決まる。物語の場面だけ Override を使う。
+/// いま鳴らすべき曲・環境音を決める係。土地の曲(<see cref="MusicMap"/>)、物語の場面の曲(Override / CueBgm)、戦闘の曲の順を束ね、
+/// <see cref="MusicOut"/> に頼む。名前はすべて TK の名前。ファイルの名前へは MusicMap.File が直す。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class AudioDirector : MonoBehaviour
 {
     public static AudioDirector Instance { get; private set; }
 
-    // TK の曲名 → この作品の曲
-    static readonly Dictionary<string, string> Map = new Dictionary<string, string>
-    {
-        { "Theme1", "title" }, { "Town1", "town" }, { "Town2", "town2" }, { "Town3", "town3" }, { "Field1", "field" }, { "Field2", "field2" },
-        { "Dungeon1", "dungeon" }, { "Dungeon2", "dungeon2" }, { "Dungeon3", "dungeon3" },
-        { "03_Otherworldly_Corridor", "abyss" }, { "03_Party_at_the_Royal_Palace", "castle" }, { "03_Fountain_of_Solace", "solace" },
-        { "03_Battle_Against_the_Demon", "lastboss" },
-        { "Wind", "wind" }, { "River", "river" }, { "Darkness", "darkness" }, { "Drips", "drips" }, { "Night", "night" }, { "Quake", "quake" },
-    };
-
-    static string s_override;            // null=自動 / ""=無音 / 曲名
-    static Dictionary<string, float> s_loops;
-    static readonly Dictionary<string, AudioClip> s_clips = new Dictionary<string, AudioClip>();
-    static readonly List<string> s_order = new List<string>();
+    static string s_override;                 // null=自動 / ""=無音 / TK の曲名
+    static string s_bgsOver;                  // null=自動
+    static float s_in = -1f, s_out = -1f;     // 次に替える時の入り・抜け
+    static bool s_head;
+    /// <summary>言葉に合わせて置いた最後の曲。台本が曲を決め直すと null。</summary>
+    public static string LastCue { get; private set; }
 
     /// <summary>物語の場面の曲。null で自動に戻す。"" で無音。</summary>
-    public static void Override(string track) => s_override = track == null ? null : Resolve(track);
-    /// <summary>短い曲(victory / fanfare / inn / gameover)。鳴っている間は曲を下げる。</summary>
-    public static void PlayMe(string name) { if (Instance != null) Instance.StartCoroutine(Instance.MeRoutine(name)); }
-
-    public static string Resolve(string n)
+    public static void Override(string track)
     {
-        if (string.IsNullOrEmpty(n)) return "";
-        if (n.EndsWith(".mp3")) n = n.Substring(0, n.Length - 4);
-        return Map.TryGetValue(n, out var v) ? v : n;
+        if (track == null && s_override != null) { s_in = 1.8f; s_out = 1.6f; s_head = false; }   // 土地の曲へゆっくり戻す(TK 曲の見張り)
+        else { s_in = s_out = -1f; s_head = false; }
+        s_override = track == null ? null : MusicMap.Key(track); LastCue = null;
+        if (track == null) s_bgsOver = null;
+    }
+
+    /// <summary>言葉に合わせて置く曲(<see cref="MusicCue"/>)。場面が終わって歩けるようになれば土地の曲に戻る。</summary>
+    public static void CueBgm(string track, float fin, float fout, bool head)
+    { s_override = MusicMap.Key(track); LastCue = s_override; s_in = fin; s_out = fout; s_head = head; }
+    public static void CueBgs(string name) { s_bgsOver = name ?? ""; }
+    /// <summary>物語の場面の環境音(TK の名前。Darkness・Night・Fire など)。null で土地の環境音に戻す。"" で無音。Override(null) でも戻る。</summary>
+    public static void OverrideBgs(string name) { s_bgsOver = name == null ? null : MusicMap.Key(name); }
+    /// <summary>王家の子守唄(TK LULLABY.play)。mode=box/far/hum/voice/humlow/full。from=途中から(長さに対する割合 0〜1)、wait=始まるまでの秒(負なら決まりの 0.7)、back=終わったら元の曲へ戻す。</summary>
+    public static void Lullaby(string mode, int reps = 1, float from = 0f, float wait = -1f, bool back = true) => MusicOut.Lullaby(mode, Mathf.Max(1, reps), back, wait, from);
+    /// <summary>子守唄を sec 秒で消す(元の曲へは戻さない。戻すのは Override)。</summary>
+    public static void StopLullaby(float sec) => MusicOut.LullabyStop(sec);
+
+    static readonly string[,] s_meAlias = { { "victory", "Victory1" }, { "victory1", "Victory1" }, { "fanfare", "Fanfare1" }, { "fanfare1", "Fanfare1" }, { "inn", "Inn" }, { "gameover", "Gameover1" }, { "gameover1", "Gameover1" }, { "mystery", "Mystery" } };
+    /// <summary>短い曲(victory / fanfare / inn / gameover、または TK の名前)。鳴り終わると曲は続きから戻る。</summary>
+    public static void PlayMe(string name)
+    {
+        if (string.IsNullOrEmpty(name) || GameOptions.Data.bgm <= 0) return;
+        name = MusicMap.Key(name);
+        for (int i = 0; i < s_meAlias.GetLength(0); i++) if (string.Equals(s_meAlias[i, 0], name, System.StringComparison.OrdinalIgnoreCase)) { name = s_meAlias[i, 1]; break; }
+        if (name == "Fanfare1" && Instance != null && Time.unscaledTime - Instance.m_joinAt < 1.5f) name = "or_fanfare";   // 仲間が加わった時
+        MusicOut.Me(MusicMap.File(name));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Instance = null; s_override = null; s_loops = null; s_clips.Clear(); s_order.Clear(); }
+    static void ResetStatics() { Instance = null; s_override = s_bgsOver = LastCue = null; s_in = s_out = -1f; s_head = false; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -55,164 +63,110 @@ public class AudioDirector : MonoBehaviour
         Instance = go.AddComponent<AudioDirector>();
     }
 
-    /// <summary>1つの鳴り続ける層(曲または環境音)。2つの音源を交互に使う。</summary>
-    class Layer
-    {
-        public AudioSource[] src = new AudioSource[2];
-        public string want = "", playing = "";
-        public float fade = 1f; public double nextAt; public int idx; public float loop; public bool loading;
-    }
-
-    readonly Layer m_bgm = new Layer(), m_bgs = new Layer();
-    AudioSource m_me;
-    float m_duck = 1f, m_meUntil = -1f;
     BattleView m_view;
+    string m_bgm = "", m_bgs = "";            // 頼んだ物(ファイルの名前)
+    float m_rate = 1f, m_cut = 20000f, m_free, m_poll, m_joinAt = -99f;
+    int m_members = -1;
+    // 土地の曲の覚え
+    string m_mapId, m_raw; bool m_fall, m_clear; MusicTrack m_track;
 
-    public string CurrentBgm => m_bgm.playing;
-    public string CurrentBgs => m_bgs.playing;
+    /// <summary>いま頼んでいる曲・環境音(ファイルの名前)。</summary>
+    public string CurrentBgm => m_bgm;
+    public string CurrentBgs => m_bgs;
 
     void Awake()
     {
-        foreach (var l in new[] { m_bgm, m_bgs })
-            for (int i = 0; i < 2; i++) l.src[i] = NewSource();
-        m_me = NewSource();
-        StartCoroutine(LoadLoops());
+        MusicOut.Init(gameObject);
         SceneManager.sceneLoaded += OnScene;
         OnScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
     void OnDestroy() { SceneManager.sceneLoaded -= OnScene; }
 
-    AudioSource NewSource() { var s = gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0; s.priority = 0; return s; }
+    static bool Flag(string k) => GameFlow.State != null && GameFlow.State.HasFlag(k);
 
-    static string Url(string f)
+    MusicTrack MapTrack(MapData m)
     {
-        string p = Application.streamingAssetsPath + "/audio/" + f;
-        return p.Contains("://") ? p : "file://" + p;
-    }
-
-    IEnumerator LoadLoops()
-    {
-        using (var q = UnityWebRequest.Get(Url("loops.json")))
+        bool fall = Flag("fall"), clear = Flag("clear"); string raw = m.bgm + "|" + m.bgs;
+        if (m_mapId != m.id || m_raw != raw || m_fall != fall || m_clear != clear)
         {
-            yield return q.SendWebRequest();
-            s_loops = q.result == UnityWebRequest.Result.Success
-                ? Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, float>>(q.downloadHandler.text) : new Dictionary<string, float>();
-            if (q.result != UnityWebRequest.Result.Success) Debug.LogWarning("[Audio] loops.json: " + q.error);
+            if (m_mapId != m.id) MusicOut.Warm(MusicCue.WarmList(m.id));
+            m_mapId = m.id; m_raw = raw; m_fall = fall; m_clear = clear;
+            m_track = MusicMap.ForMap(m.id, m.region, m.bgm, m.bgs, fall, clear);
         }
+        return m_track;
     }
 
-    static IEnumerator LoadClip(string name, System.Action<AudioClip> done)
+    /// <summary>いま鳴らすべき曲。決められない間(読みこみ中)は false。</summary>
+    bool Decide(out MusicTrack t, out bool land)
     {
-        if (s_clips.TryGetValue(name, out var c) && c != null) { s_order.Remove(name); s_order.Add(name); done(c); yield break; }
-        using (var q = UnityWebRequestMultimedia.GetAudioClip(Url(name + ".mp3"), AudioType.MPEG))
-        {
-            yield return q.SendWebRequest();
-            if (q.result != UnityWebRequest.Result.Success) { Debug.LogWarning("[Audio] " + name + ": " + q.error); done(null); yield break; }
-            c = DownloadHandlerAudioClip.GetContent(q);
-        }
-        float t = 0;
-        while (c != null && c.loadState == AudioDataLoadState.Loading && t < 15f) { t += Time.unscaledDeltaTime; yield return null; }
-        if (c == null) { done(null); yield break; }
-        c.name = name; s_clips[name] = c; s_order.Add(name);
-        done(c);
-    }
-
-    /// <summary>使っていない曲は 4つまで残し、古い物から捨てる(展開した音は1曲で約20MBになるため)。</summary>
-    void Trim()
-    {
-        for (int i = 0; i < s_order.Count && s_order.Count > 4;)
-        {
-            string n = s_order[i];
-            if (n == m_bgm.playing || n == m_bgs.playing || n == m_bgm.want || n == m_bgs.want || (m_me.isPlaying && m_me.clip != null && m_me.clip.name == n)) { i++; continue; }
-            s_order.RemoveAt(i);
-            if (s_clips.TryGetValue(n, out var c)) { s_clips.Remove(n); if (c != null) Destroy(c); }
-        }
-    }
-
-    // ---------- いま鳴らすべき曲 ----------
-    void Decide(out string bgm, out string bgs)
-    {
-        bgs = "";
+        t = new MusicTrack { bgm = "", bgs = "", rate = 1f, cut = 20000f }; land = false;
         string scene = SceneManager.GetActiveScene().name;
         if (scene == GameFlow.BattleScene)
         {
-            var q = GameFlow.PendingEncounter; string t = q != null ? q.troopId ?? "" : "";
-            if (m_view != null && !m_view.IsRunning && m_view.System != null && m_view.System.Result != BattleResult.None) bgm = "";
-            else if (q != null && !string.IsNullOrEmpty(q.bgm)) bgm = Resolve(q.bgm);
-            else if (t == "boss8" || t == "boss9" || t == "boss10" || (t.StartsWith("ura:") && !t.StartsWith("ura:f"))) bgm = "lastboss";
-            else bgm = q != null && q.isBoss ? "boss" : "battle";
+            if (m_view == null || m_view.Troop == null) return false;
+            if (!m_view.IsRunning && m_view.System != null && m_view.System.Result != BattleResult.None) return true;   // 決着:短い曲だけ
+            var w0 = WorldManager.Instance; var c = w0 != null ? w0.Current : null;
+            string map = c != null ? c.id : GameFlow.State.mapId;
+            int region = map != null && map.Length > 1 && char.IsDigit(map[1]) ? map[1] - '0' : m_view.Troop.Region;
+            t.bgm = MusicMap.Battle(m_view.Bgm, m_view.Troop.Boss, string.Join("・", m_view.Troop.Troop.Select(e => e.Def.Name)), map, region);
+            return true;
         }
-        else if (scene == GameFlow.WorldScene)
+        if (scene != GameFlow.WorldScene) { t.bgm = "Theme1"; return true; }
+        var w = WorldManager.Instance; var m = w != null ? w.Current : null;
+        if (m == null) return false;
+        t = MapTrack(m);
+        if (s_override != null)
         {
-            var w = WorldManager.Instance; var m = w != null ? w.Current : null;
-            if (m == null) { bgm = m_bgm.want; bgs = m_bgs.want; }
-            else { bgm = Resolve(m.bgm); bgs = Resolve(m.bgs); if (m.id == "K0" || m.id == "K1") bgm = "memory"; }
+            string over = MusicMap.Scene(s_override, m.id, GameFlow.HeroName == "セレネ");
+            // 場面の曲が土地の曲と同じなら、土地の音色のまま
+            if (over != t.bgm) { t.bgm = over; t.rate = 1f; t.cut = 20000f; } else land = true;
         }
-        else bgm = "title";
-        if (s_override != null && scene != GameFlow.BattleScene) bgm = s_override;
+        else if (MusicCue.Hush) { t.bgm = ""; t.rate = 1f; t.cut = 20000f; }
+        else land = true;
+        if (s_bgsOver != null) t.bgs = s_bgsOver;
+        return true;
     }
 
     void Update()
     {
-        if (s_loops == null) return;
-        Decide(out string b, out string s);
-        m_bgm.want = b; m_bgs.want = s;
-        bool me = Time.unscaledTime < m_meUntil;
-        m_duck = Mathf.MoveTowards(m_duck, me ? 0f : 1f, Time.unscaledDeltaTime * (me ? 6f : 1.2f));
         var o = GameOptions.Data;
-        Tick(m_bgm, o.bgm / 100f * 0.75f * m_duck, 1.6f);
-        Tick(m_bgs, o.bgs / 100f * 0.55f, 1.2f);
-        if (m_me.isPlaying) m_me.volume = o.bgm / 100f * 0.85f;
-    }
-
-    void Tick(Layer l, float vol, float fadeSpeed)
-    {
-        if (l.playing != l.want)
+        MusicOut.Tick(o.bgm, o.bgs);
+        int n = PartyStore.Current != null ? PartyStore.Current.Members.Count : 0;
+        if (m_members >= 0 && n > m_members) m_joinAt = Time.unscaledTime;
+        m_members = n;
+        Watch();
+        if (!Decide(out var t, out bool land)) return;
+        string bgm = MusicMap.File(t.bgm), bgs = MusicMap.File(t.bgs);
+        if (bgm != m_bgm)
         {
-            l.fade = Mathf.MoveTowards(l.fade, 0f, Time.unscaledDeltaTime * fadeSpeed);
-            if ((l.fade <= 0f || l.playing == "") && !l.loading)
-            {
-                foreach (var s in l.src) s.Stop();
-                l.playing = "";
-                if (l.want != "") { l.loading = true; StartCoroutine(Begin(l, l.want)); }
-            }
+            m_bgm = bgm; m_rate = 1f; m_cut = 20000f;
+            MusicOut.Bgm(bgm, s_in, s_out, s_head);
+            s_in = s_out = -1f; s_head = false;
         }
-        else l.fade = Mathf.MoveTowards(l.fade, 1f, Time.unscaledDeltaTime * 3f);
-        foreach (var s in l.src) s.volume = vol * l.fade;
-        if (l.playing != "" && AudioSettings.dspTime > l.nextAt - 1.0)
+        if (bgm != "" && (t.rate != m_rate || t.cut != m_cut)) { m_rate = t.rate; m_cut = t.cut; MusicOut.Tone(t.rate, t.cut, 0.5f); }
+        if (bgs != m_bgs) { m_bgs = bgs; MusicOut.Bgs(bgs); }
+    }
+
+    /// <summary>曲の見張り(TK):自由に歩けるようになって 1.6 秒たっても土地の曲でなければ戻す。子守唄・短い曲の間は触らない。</summary>
+    void Watch()
+    {
+        var w = WorldManager.Instance;
+        if (w == null || w.Current == null || w.Busy || SceneManager.GetActiveScene().name != GameFlow.WorldScene) { m_free = 0; return; }
+        if (DentalRegalia.Story.StoryDirector.MenuBlocked) { m_free = 0; return; }   // 回想などで 操作を 返している 間は、場面の 曲を 保つ
+        m_free += Time.unscaledDeltaTime;
+        if (m_free < 1.6f || Time.unscaledTime < m_poll) return;
+        m_poll = Time.unscaledTime + 0.4f;
+        if (s_override == null && s_bgsOver == null && !MusicCue.Hush && m_bgm == MusicOut.LastBgm)
         {
-            l.idx ^= 1;
-            var s = l.src[l.idx];
-            s.clip = l.src[l.idx ^ 1].clip;
-            // タブが隠れて止まっていた時は、遅れを取り戻さず今から鳴らし直す
-            if (l.nextAt < AudioSettings.dspTime) l.nextAt = AudioSettings.dspTime + 0.05;
-            s.PlayScheduled(l.nextAt);
-            l.nextAt += l.loop;
+            var st = MusicOut.State().Split('|');
+            if (st.Length < 5 || st[4] != "1" || st[2] != "" || st[3] != "" || st[0] == m_bgm) return;
+            m_bgm = "\0"; s_in = 1.8f; s_out = 1.6f; s_head = false;   // 子守唄のあと無音のまま、など
+            return;
         }
-    }
-
-    IEnumerator Begin(Layer l, string name)
-    {
-        AudioClip c = null;
-        yield return LoadClip(name, x => c = x);
-        l.loading = false;
-        if (c == null) { s_failed.Add(name); l.playing = name; l.nextAt = double.MaxValue; yield break; }
-        if (l.want != name) yield break;
-        l.loop = s_loops.TryGetValue(name, out float f) ? f : c.length;
-        l.playing = name; l.fade = l == m_bgm ? 1f : 0f; l.idx = 0;
-        double at = AudioSettings.dspTime + 0.06;
-        l.src[0].clip = c; l.src[0].PlayScheduled(at); l.nextAt = at + l.loop;
-        Trim();
-    }
-    readonly HashSet<string> s_failed = new HashSet<string>();
-
-    IEnumerator MeRoutine(string name)
-    {
-        AudioClip c = null;
-        yield return LoadClip(name, x => c = x);
-        if (c == null) yield break;
-        m_me.Stop(); m_me.clip = c; m_me.volume = GameOptions.Data.bgm / 100f * 0.85f; m_me.Play();
-        m_meUntil = Time.unscaledTime + Mathf.Max(0.5f, c.length - 1.2f);
+        var s = MusicOut.State().Split('|');
+        if (s.Length > 3 && s[3] != "") return;
+        if (s.Length > 2 && s[2] != "" && m_free < 5.2f) return;
+        MusicCue.Hush = false; Override(null); s_in = 1.8f; s_out = 1.6f;
     }
 
     // ---------- 戦闘の音 ----------
@@ -225,7 +179,17 @@ public class AudioDirector : MonoBehaviour
         m_view.OnEvent += OnBattleEvent; m_view.OnBattleStart += OnBattleStart; m_view.OnBattleEnd += OnBattleEnd;
     }
     void OnBattleStart(BattleView v) { var q = GameFlow.PendingEncounter; Sfx.Play(q != null && q.isBoss ? "boss" : "enc"); }
-    void OnBattleEnd(BattleResult r) { if (r == BattleResult.Win) PlayMe("victory"); else if (r == BattleResult.Lose) PlayMe("gameover"); else Sfx.Play("escape"); }
+    void OnBattleEnd(BattleResult r)
+    {
+        if (r == BattleResult.Win || r == BattleResult.Lose)
+        {
+            // 曲を先に止める(TK victory():bgm(null) の あと me)
+            m_bgm = ""; MusicOut.Bgm("");
+            bool boss = m_view != null && m_view.Troop != null && m_view.Troop.Boss;
+            PlayMe(r == BattleResult.Lose ? "Gameover1" : boss ? "or_victory" : "Victory1");
+        }
+        else Sfx.Play("escape");
+    }
 
     void OnBattleEvent(BattleEvent e)
     {

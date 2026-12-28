@@ -109,7 +109,7 @@ namespace DentalRegalia.World
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Instance = null; MapLoaded = null; MapUnloading = null; Stepped = null; EventActivated = null; EncounterTriggered = null;
+            Instance = null; MapLoaded = null; MapUnloading = null; Stepped = null; EventActivated = null; EncounterTriggered = null; s_encMap = null; s_heroSheet = null; s_forced = null; s_forcedMap = null; MenuBlocked = null;
             s_bossBattle = null;
         }
 
@@ -306,7 +306,7 @@ namespace DentalRegalia.World
             MapLoaded?.Invoke(map);
         }
 
-        bool m_playerReady, m_playerKid;
+        bool m_playerReady, m_playerKid, m_heroGone;
         /// <summary>幼いころの 旗が 変わったら 主人公・仲間の 絵を 替える(台本の 後・場所移り)。</summary>
         public void RefreshPartyLook()
         {
@@ -316,16 +316,40 @@ namespace DentalRegalia.World
         void SetupPlayerVisual(MapData map)
         {
             m_playerKid = WorldAssets.KidOn;
-            var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, WorldAssets.PartySheet("hero")) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
+            var tex = (string.IsNullOrEmpty(s_heroSheet) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, s_heroSheet)) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, WorldAssets.PartySheet("hero")) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_hero");
             player.Character.Setup(builder, tex, map.ts, builder.standTilt, new Color(0.25f, 0.4f, 0.85f), true);
             player.Character.SetFootShadow(m_playerKid ? 11f : 18f, builder, map.ts);   // TK: drawShadow(x+24, y+42, 18)・幼いころ 11
             if (silhouetteMaterial != null) player.Character.EnableSilhouette(builder, silhouetteMaterial);
+            if (s_heroSheet == "") player.Character.SetVisible(false); else if (m_heroGone) player.Character.SetVisible(true);
+            m_heroGone = s_heroSheet == "";
             m_playerReady = true;
         }
 
+        static List<string> s_forced; static string s_forcedMap;
+        /// <summary>この地図に居る間だけの隊列(主人公を除く。回想の s2vx など)。null で仲間の並び。</summary>
+        public List<string> ForcedFollowers { get => s_forced; set { s_forced = value; s_forcedMap = value == null ? null : Current?.id; } }
+
+        static string s_heroSheet;
+        /// <summary>主人公の見た目の差しかえ(null 元どおり / "" 姿なし / 歩行シート)。地図を移っても残るので、使った側が null に戻す。</summary>
+        public static string HeroSheet => s_heroSheet;
+        public void SetHeroLook(string sheet)
+        {
+            if (sheet == s_heroSheet) return;
+            s_heroSheet = sheet;
+            if (Current == null || player == null || !m_playerReady) return;
+            var c = player.Character.Cell; var f = player.Character.Facing; SetupPlayerVisual(Current); player.Character.Place(c.x, c.y, f);
+        }
+        /// <summary>true を返す間は、取消でメニューを開かず、ブザーだけ鳴らす(Story が入れる)。</summary>
+        public static Func<bool> MenuBlocked;
+
         public void GatherFollowers()
         {
-            if (followers != null && Current != null) followers.Gather(builder, player.Character, WorldBridge.PartyIds());
+            if (followers != null && Current != null) 
+            {
+                var ids = WorldBridge.PartyIds();
+                if (ForcedFollowers != null && s_forcedMap == Current.id) { ids = new List<string>(ForcedFollowers); ids.Insert(0, "hero"); }
+                followers.Gather(builder, player.Character, ids);
+            }
         }
 
         /// <summary>
@@ -601,6 +625,7 @@ namespace DentalRegalia.World
         /// <summary>取消: メニュー(UI の GameMenu.Open(onClose))。</summary>
         public void RaiseCancel()
         {
+            if (MenuBlocked != null && MenuBlocked()) { Story.StoryAudio.Se("buzzer"); return; }
             RecordPosition();
             try { PartyStore.Commit(); } catch (Exception) { }
             bool closed = false;
@@ -1028,15 +1053,41 @@ namespace DentalRegalia.World
             GameFlow.State.extraJson = MiniJson.Serialize(d);
         }
 
-        /// <summary>TK newEnc: max(6, round(randInt(base*0.6, base*1.4) / OPT.enc))。base はダンジョン 22・他 30。</summary>
-        public int NewEnc()
+        /// <summary>TK main.js ENC_D: 迷宮ごとの歩数の元(広さに合わせる。どこも奥まで 14〜18 戦ほど)。</summary>
+        static readonly int[] EncDungeon = { 34, 34, 34, 50, 34, 48, 36, 56, 46 };
+
+        /// <summary>歩数の元。迷宮は地方ごと(塔・裏は 34)、野外は 44。地図の stepsBase は改修前の値が残ることがあるので使わない。</summary>
+        public static int EncBase(string kind, int region) => kind != "dungeon" ? 44 : region >= 0 && region < EncDungeon.Length ? EncDungeon[region] : 34;
+
+        /// <summary>TK newEnc: max(16, round(rint(b*0.6, b*1.4) / OPT.enc))。rint(a,b) = floor(a + rnd*(b-a+1))。</summary>
+        public static int EncSteps(int b, double rnd, float optEnc)
         {
-            int b = Current.encounterStepsBase > 0 ? Current.encounterStepsBase : (Current.kind == "dungeon" ? 22 : 30);
-            int lo = (int)Math.Round(b * 0.6), hi = (int)Math.Round(b * 1.4);
-            int r = UnityEngine.Random.Range(lo, hi + 1);
-            float enc = GameOptions.Data != null && GameOptions.Data.enc > 0f ? GameOptions.Data.enc : 1f;
-            return Mathf.Max(6, (int)Math.Round(r / enc, MidpointRounding.AwayFromZero));
+            double lo = b * 0.6, hi = b * 1.4;
+            int r = (int)Math.Floor(lo + rnd * (hi - lo + 1));
+            return Math.Max(16, (int)Math.Floor(r / (double)(optEnc > 0f ? optEnc : 1f) + 0.5));
         }
+
+        public int NewEnc() => EncSteps(EncBase(Current.kind, Current.region), Math.Min(0.999999, UnityEngine.Random.value), GameOptions.Data != null ? GameOptions.Data.enc : 1f);
+
+        /// <summary>TK encQuiet: 迷宮の階段・ボス・出口から 4 歩、調べられる物(宝箱・人は除く)から 2 歩の内では魔物を出さない。</summary>
+        public bool EncQuiet()
+        {
+            if (Current == null || Current.kind != "dungeon") return false;
+            var c = player.Cell;
+            bool Near(int x, int y, int d) => Mathf.Abs(x - c.x) + Mathf.Abs(y - c.y) <= d;
+            var ex = Current.raw?.Obj("extra");
+            if (ex != null)
+                foreach (var k in s_quietKeys) { var p = ex.Obj(k); if (p != null && Near(p.Int("x"), p.Int("y"), 4)) return true; }
+            foreach (var n in Npcs)
+            {
+                if (n == null || !n.Active) continue;
+                var e = n.Data;
+                if (e.npc || e.hasChest || n.IsChest || (e.onTouch && !e.block)) continue;
+                if (Near(n.Cell.x, n.Cell.y, 2)) return true;
+            }
+            return false;
+        }
+        static readonly string[] s_quietKeys = { "up", "down", "bossAt", "exitAt" };
 
         public bool HasEncounter => Current != null && Current.raw != null && Current.raw.Obj("encounter") != null;
 
@@ -1056,6 +1107,8 @@ namespace DentalRegalia.World
             return (Current.kind == "dungeon" ? "dungeon_" : "field_") + Mathf.Max(0, Current.region);
         }
 
+        /// <summary>歩数を数えている地図(TK BT._em。保存しない)。</summary>
+        static string s_encMap;
         /// <summary>TK encounterStep。</summary>
         void StepEncounter()
         {
@@ -1063,8 +1116,12 @@ namespace DentalRegalia.World
             BattleParty party = null;
             try { party = PartyStore.Current; } catch (Exception ex) { Debug.LogWarning("[World] PartyStore: " + ex.Message); }
             if (party != null && party.Repel > 0) party.Repel--;
-            int left = EncounterStepsLeft - 1;
+            int left = EncounterStepsLeft;
+            if (s_encMap != Current.id) { s_encMap = Current.id; if (left < 10) EncounterStepsLeft = left = 10; }   // 場所を移った直後は出さない
+            if (party != null && party.Repel % 2 == 1) return;                                                       // せいすい: 遭遇を半分に
+            left--;
             if (left > 0) { EncounterStepsLeft = left; return; }
+            if (EncQuiet()) { EncounterStepsLeft = 1; return; }
             EncounterStepsLeft = NewEnc();
             string troop = EncounterTroopId();
             string[] names = null;

@@ -73,14 +73,72 @@
     patchGlobal('drawTowerIcon', redirect(0, iconTag('tower', 1, 2)));
     if (typeof FMP === 'object') for (const k of Object.keys(FMP)) patchProp(FMP, k, redirect(0, (g, mk) => ({ id: 'mk' + k + mk.x + ',' + mk.y, k: 'mark', key: k, o: mk, tx: mk.x, ty: mk.y, tw: mk.w || 1, th: mk.h || 1 }), true));
   }
-  function uninstall() { CAP.on = false; CAP.suppress = false; while (restores.length) restores.pop()(); }
+  // 改修後のフィールド: 迷宮・塔の入口(VIS.icon)と、森の木(nakama.js forest の treeSpr。1.5 倍で貼る)、とても大きい目印を、立つ物として分ける
+  function installField(m) {
+    m._G = null; m._it = null; if (window.VIS && VIS.bake) delete VIS.bake[m.r];
+    window.__noBake = 1; // 焼いた絵(img/fld)を使わず、その場で描かせる
+    if (window.VIS && VIS.icon) patchProp(VIS, 'icon', orig => function (g, o, px, py, mm) {
+      if (!CAP.on || CAP.suppress || !/^(dun|tower)Icon$/.test(o.type)) return orig.apply(this, arguments);
+      const type = o.type === 'dunIcon' ? 'dungeon' : 'tower', id = type + o.x + ',' + o.y;
+      if (g.__up || CAP.seen.has(id)) return true;
+      const [c, q] = newCapCanvas(); q.__up = 1; const r = orig.call(this, q, o, px, py, mm); q.__up = 0;
+      if (r === false) return false;
+      CAP.seen.add(id); CAP.caps.push({ c, splitY: null, tag: { k: 'icon', key: type + '_' + o.r, tx: o.x, ty: o.y, tw: type === 'tower' ? 1 : 2, th: 2 } });
+      // 足もとの影だけは地面へ
+      const cx = px + (type === 'tower' ? 24 : 48), by = py + 96, k = type === 'tower' ? 0.5 : 1;
+      const l = g.createRadialGradient(0, 0, 10, 0, 0, 100); l.addColorStop(0, 'rgba(8,6,14,0.62)'); l.addColorStop(0.6, 'rgba(8,6,14,0.34)'); l.addColorStop(1, 'rgba(8,6,14,0)');
+      g.save(); g.translate(cx + 12 * k, by - 2); g.scale(1.25 * k, 0.34 * k); g.fillStyle = l; g.fillRect(-100, -100, 200, 200); g.restore();
+      return true;
+    });
+    const P = CanvasRenderingContext2D.prototype, sprs = new Map(); CAP.trees = [];
+    patchProp(P, 'drawImage', orig => function (im) {
+      const n = arguments.length, a = arguments;
+      if (CAP.on && !CAP.suppress && this.canvas.width === CAP.W && this.canvas.height === CAP.H && im) {
+        if (n === 5 && im.width < 200 && a[3] === im.width * 1.5 && a[4] === im.height * 1.5) {
+          let c = sprs.get(im); if (!c) { c = nc(Math.round(a[3]), Math.round(a[4])); orig.call(c.getContext('2d'), im, 0, 0, c.width, c.height); sprs.set(im, c); }
+          CAP.trees.push({ canvas: c, x: a[1], y: a[2], w: c.width, h: c.height, footY: a[2] + a[4], key: 'tree' }); return;
+        }
+        if (n === 9 && sprs.has(im) && a[7] === im.width * 1.5) return; // 人より前の層の 同じ木
+        if (n === 9 && a[1] === 96 && a[2] === 48 && a[3] === 48 && a[7] === 48 && im === TL('wB')) {
+          let c = sprs.get('palm'); if (!c) { c = nc(48, 48); orig.call(c.getContext('2d'), im, 96, 48, 48, 48, 0, 0, 48, 48); sprs.set('palm', c); }
+          CAP.trees.push({ canvas: c, x: a[5], y: a[6], w: 48, h: 48, footY: a[6] + 46, key: 'palm' }); return;
+        }
+      }
+      return orig.apply(this, arguments);
+    });
+  }
+  // とても大きい目印(nakama.js BIG: 1 精霊樹・4 大枯れ木・7 魔城)。地面の絵はそのまま残り(板の後ろに隠れる)、同じ絵を板で立てる
+  function bigMark(m) {
+    const mk = () => { const c = nc(CAP.W, CAP.H); return [c, noShadow(c.getContext('2d'))]; }, S1 = Math.sin;
+    if (m.r === 4) {
+      const [c, g] = mk(), x = 21.5 * TSZ, y = 12.8 * TSZ, im = VIS.treeSpr('dead', ['#1c1a1e', '#40383c', '#8a7c78'], 5.2, 3), w = im.width * 1.5, h = im.height * 1.5;
+      g.drawImage(im, Math.round(x - w / 2), Math.round(y - h), w, h); return { c, footY: y, key: 'big_4' };
+    }
+    if (m.r === 1) {
+      const [c, g] = mk(), cx = 10 * TSZ, by = 9.2 * TSZ, col = ['#2c1c12', '#4a3020', '#6e4a30', '#94683f', '#b98a56'];
+      for (let i = 0; i < 9; i++) { const a = (i - 4) / 4, x = cx + a * 34; g.strokeStyle = col[1]; g.lineWidth = 15 - Math.abs(a) * 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + a * 20, by - 90); g.quadraticCurveTo(x, by - 30, cx + a * 118, by + 2 - (1 - Math.abs(a)) * -8); g.stroke(); g.strokeStyle = col[i < 5 ? 3 : 2]; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + a * 20 - 3, by - 92); g.quadraticCurveTo(x - 3, by - 33, cx + a * 114 - 2, by - 2); g.stroke(); }
+      g.fillStyle = col[1]; g.beginPath(); g.moveTo(cx - 40, by - 14); g.lineTo(cx - 27, by - 180); g.lineTo(cx + 27, by - 180); g.lineTo(cx + 40, by - 14); g.fill();
+      for (let i = 0; i < 11; i++) { g.strokeStyle = col[i < 3 ? 4 : i < 6 ? 3 : i < 8 ? 2 : 0]; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 34 + i * 6.8, by - 8); g.quadraticCurveTo(cx - 24 + i * 5 + S1(i * 2) * 6, by - 90, cx - 25 + i * 5, by - 180); g.stroke(); }
+      for (const [y, a, b, k] of [[38, 15, 24, '#160e0a'], [34, 10, 18, '#e8ffb0'], [30, 6, 12, '#ffffff']]) { g.fillStyle = k; g.beginPath(); g.ellipse(cx, by - y, a, b, 0, 0, 6.29); g.fill(); }
+      VIS.canopy(g, cx, by - 205, 178, 112); return { c, footY: by, key: 'big_1' };
+    }
+    if (m.r === 7 && m.castle && CAP.keepSrc) {
+      const [c, g] = mk(), R = (q, x, y, w, h, k) => { q.fillStyle = k; q.fillRect(x, y, w, h); }, poly = (q, a, k) => { q.fillStyle = k; q.beginPath(); for (let i = 0; i < a.length; i += 2) q[i ? 'lineTo' : 'moveTo'](a[i], a[i + 1]); q.closePath(); q.fill(); };
+      const y = m.castle.y * TSZ - 24; Function('R', 'poly', 'hash2', CAP.keepSrc + ';return darkKeep')(R, poly, hash2)(g, (m.castle.x + 1) * TSZ, y); return { c, footY: y, key: 'big_7' };
+    }
+    return null;
+  }
+  // 地面に焼いた色(VIS.bakeTone の掛け算)を、分けた物にも掛ける
+  function toneCanvas(c, col) { const o = nc(c.width, c.height), g = o.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, o.width, o.height); g.globalCompositeOperation = 'multiply'; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(c, 0, 0); return o; }
+  function uninstall() { CAP.on = false; CAP.suppress = false; while (restores.length) restores.pop()(); window.__noBake = 0; }
 
   const FLAT_KEYS = new Set(['prop:rails', 'prop:dock', 'prop:lily', 'prop:plaque', 'mark:wheat', 'mark:icehole', 'mark:fumarole', 'mark:fring']);
   // 1枚のマップを書き出し用に描き直す
   function renderMap(m) {
     const W = m.w * TSZ, H = m.h * TSZ;
     m.canvas = null; m.canvasU = null; m.animDraw = null; m.ambient = null; delete m._dec;
-    install(m);
+    install(m); if (m.kind === 'field') installField(m);
+    let tone = null; if (window.VIS && VIS.bakeTone) patchProp(VIS, 'bakeTone', orig => function (mm, c) { if (mm === m) tone = c; return orig.apply(this, arguments); });
     // フィールドの町/ダンジョン印のうち、画像(img/t48/ic)をそのまま貼るものは関数を通らないので、
     // 画像を一時的に空にして地面から外し、物体として別に記録する
     const icSwap = [];
@@ -104,7 +162,7 @@
     const gcv = nc(W, H); const gg = noLights(gcv.getContext('2d'));
     if (m.canvas) gg.drawImage(m.canvas, 0, 0);
     if (m.animDraw) { CAP.suppress = true; try { m.animDraw(gg, 0, -2, -2, m.w + 2, m.h + 2); } catch (e) { err = (err || '') + ' anim:' + e; } CAP.suppress = false; }
-    const caps = CAP.caps.slice(); uninstall();
+    const caps = CAP.caps.slice(), trees = CAP.trees || []; CAP.trees = null; uninstall();
     const objs = [];
     for (const cp of caps) {
       const b = bbox(cp.c); if (!b) continue;
@@ -117,6 +175,12 @@
       o.layer = flat ? 'flat' : 'stand';
       objs.push(o);
     }
+    if (m.kind === 'field') {
+      for (const t of trees) objs.push({ canvas: t.canvas, x: Math.round(t.x), y: Math.round(t.y), w: t.w, h: t.h, footY: Math.round(t.footY), splitY: null, kind: 'tree', key: t.key, layer: 'stand' });
+      const bg = bigMark(m); if (bg) { const b = bbox(bg.c); if (b) objs.push({ canvas: crop(bg.c, b), x: b.x, y: b.y, w: b.w, h: b.h, footY: Math.round(bg.footY), splitY: null, kind: 'mark', key: bg.key, layer: 'stand' }); }
+      m.canvasU = null; // 残りは山と木の上側で、地面の絵にも同じものがある(TK が人の手前に重ねるための写し)
+    }
+    if (tone) { const T = new Map(); for (const o of objs) { let c = T.get(o.canvas); if (!c) T.set(o.canvas, c = toneCanvas(o.canvas, tone)); o.canvas = c; } }
     // 上層に残ったもの(外壁の胸壁など、物体として切り分けられない上層の絵)
     if (m.canvasU) { const b = bbox(m.canvasU); if (b) objs.push({ canvas: crop(m.canvasU, b), x: b.x, y: b.y, w: b.w, h: b.h, footY: null, splitY: null, kind: 'upperResidue', key: null, layer: 'upper' }); }
     return { ground: gcv, objs, err, lights: (m._lights || []).map(l => ({ x: l[0], y: l[1], r: l[2], color: l[3] })) };
@@ -180,5 +244,5 @@
     return out;
   }
 
-  window.EXP = { renderMap, bbox, crop, nc, eventSheet, partySheet, sheetFrom, isSafeAct, captureSay, probeTransfers, noShadow };
+  window.EXP = { CAP, renderMap, bbox, crop, nc, eventSheet, partySheet, sheetFrom, isSafeAct, captureSay, probeTransfers, noShadow };
 })();

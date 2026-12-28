@@ -232,10 +232,10 @@ namespace DentalRegalia.Story
             t = Val(t); if (t == null || t.Type == JTokenType.Null) yield break;
             if (t is JArray a) { foreach (var x in a) yield return SayAll(x); yield break; }
             var s = StoryState.NkRename((string)t); if (string.IsNullOrEmpty(s)) yield break;
-            if (s.StartsWith("♪")) yield return StoryRunner.Stage.Narrate(s);
+            if (s.StartsWith("♪")) { var nt = StoryText.Final(s); if (!string.IsNullOrEmpty(nt)) yield return StoryRunner.Stage.Narrate(nt); }
             else yield return StoryRunner.Stage.Say(new[] { s });
         }
-        static IEnumerator Say(string t) { yield return StoryRunner.Stage.Say(new[] { StoryState.NkRename(t) }); }
+        static IEnumerator Say(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.Stage.Say(p); }
 
         public static IEnumerator Talk(string id)
         {

@@ -24,6 +24,19 @@ namespace DentalRegalia.Story
             else if (k == "kid" && !on && was) KidEnd();
         }
 
+        // 値の ある 旗(どう 答えたか:s2_kr = 1/2/3 など)。旗 "s2_kr#2" の 形で 残す(保存の 形は 変えない)
+        static void SetValue(string k, JToken v)
+        {
+            for (int i = 0; i <= 9; i++) if (S.HasFlag(k + "#" + i)) S.SetFlag(k + "#" + i, false);
+            if (v != null && v.Type == JTokenType.Integer) S.SetFlag(k + "#" + (int)v, true);
+        }
+        /// <summary>旗の 値("1" "2"… / 値の 無い 旗は "true"、立って いなければ "false")。</summary>
+        public static string FlagValue(string k)
+        {
+            for (int i = 0; i <= 9; i++) if (S.HasFlag(k + "#" + i)) return i.ToString();
+            return S.HasFlag(k) ? "true" : "false";
+        }
+
         // ================= 幼いころの 序章 =================
         static readonly string[] NkIds = { "puru", "yata", "grin", "pokkle", "iwao", "kohaku", "ciel", "lux" };
         /// <summary>試験用:PlayerPrefs に「序章を 見た」を 書かない。</summary>
@@ -221,7 +234,10 @@ namespace DentalRegalia.Story
             switch (op)
             {
                 case "step": S.step = (int)o["n"]; break;
-                case "flag": SetFlag((string)o["k"], Truthy(o["v"])); break;
+                case "flag":
+                    SetFlag((string)o["k"], Truthy(o["v"]));
+                    if (((string)o["k"]).StartsWith("s2_")) SetValue((string)o["k"], o["v"]);
+                    break;
                 case "crown": GainCrown((int)o["i"]); break;
                 case "join": Join((string)o["id"], o["lv"] != null && o["lv"].Type == JTokenType.Integer ? (int)o["lv"] : 1); break;
                 case "leave": PartyStore.RemoveMember((string)o["id"]); break;
@@ -236,7 +252,7 @@ namespace DentalRegalia.Story
                 case "nkEq": NkEq(o); break;
                 case "save": break;   // StoryRunner が Stage.Save を 呼ぶ
                 // 見た目・音(TK の bgm/me/flash/shake)は ここでは 扱わない
-                case "bgm": case "me": case "flash": case "shake": case "gameover": case "party": break;
+                case "bgm": case "me": case "flash": case "shake": case "gameover": case "party": case "toast": break;
                 default: Debug.LogWarning("[Story] 知らない 操作: " + op); break;
             }
         }

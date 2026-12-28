@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using DentalRegalia.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +21,11 @@ using UnityEngine.UI;
 public static class DialogueService
 {
     public static bool IsOpen => s_window != null && s_window.IsBusy;
+    /// <summary>縦持ちで、問いの下に選択肢の窓を置く高さ(ChoiceService が問いを出す前に入れる)。</summary>
+    internal static float ChoiceInset;
+    /// <summary>今の頁に名前の札が出ているか。</summary>
+    internal static bool HasPlate => s_window != null && s_window.PlateOn;
+    internal static float WindowTop => s_window != null ? s_window.Top : 0f;
     /// <summary>1秒あたりの文字数(オプションの「文章の速さ」)。</summary>
     public static float CharsPerSecond => GameOptions.CharsPerSecond;
 
@@ -87,7 +93,7 @@ public static class DialogueService
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_window = null; }
+    static void ResetStatics() { s_window = null; ChoiceInset = 0; }
 }
 
 [DefaultExecutionOrder(-500)]   // マップ(既定 0)より先に入力を見て、使った決定は Consume する
@@ -107,7 +113,10 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     RectTransform m_stage, m_box;
     Image m_boxImg, m_face;
     TextMeshProUGUI m_text, m_name, m_pause;
-    GameObject m_namePlate;
+    GameObject m_namePlate, m_log;
+    int m_ver = -1; bool m_art, m_narrate, m_faceOn;
+    internal bool PlateOn => m_namePlate != null && m_namePlate.activeSelf;
+    internal float Top => -m_box.anchoredPosition.y;
 
     public bool IsBusy => m_job != null || m_held;
 
@@ -150,6 +159,12 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         w.m_name.textWrappingMode = TextWrappingModes.NoWrap;
         UIStyle.Stretch(w.m_name.rectTransform, 12, 2, 12, 2);
 
+        // 「記録」(TK .mlog の釦: 窓の右上)
+        var lg = UIStyle.MakeImage("Log", w.m_stage, UIStyle.SelectSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.82f));
+        lg.type = Image.Type.Sliced; lg.raycastTarget = true; w.m_log = lg.gameObject;
+        var lt = UIStyle.MakeText("Label", lg.transform, "記録", 20, TextAlignmentOptions.Center); UIStyle.Stretch(lt.rectTransform);
+        lg.gameObject.AddComponent<TapCatcher>().onTap = () => { if (!LogScreen.IsOpen) UIModal.Run(LogScreen.Run()); };
+
         w.Layout(false, false);
         w.SetVisible(false);
         return w;
@@ -157,23 +172,70 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 
     void Layout(bool narrate, bool face)
     {
-        if (narrate)
+        m_ver = UILayout.Version; m_art = SceneArt.IsShowing; m_narrate = narrate; m_faceOn = face;
+        bool port = UILayout.Portrait; float H = port ? UILayout.FullH : UIKit.SH, W = UIKit.SW;
+        UIKit.FitStage(m_stage, H);
+        m_log.SetActive(!narrate && !ChoiceService.IsOpen);
+        if (port)
         {
-            // TK .msg.dim.center: 枠なし・黒の半透明、上から170px、最低230px、文字は中央
-            UIKit.PlaceTL(m_box, 0, 170, UIKit.SW, 260);
-            m_boxImg.sprite = UIStyle.WhiteSprite; m_boxImg.type = Image.Type.Simple; m_boxImg.color = DimBack;
-            var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = false;
-            m_text.alignment = TextAlignmentOptions.Center;
-            UIStyle.Stretch(m_text.rectTransform, 24, 16, 24, 16);
+            float inset = DialogueService.ChoiceInset, wh = Mathf.Clamp(H * 0.32f, 220f, 320f);
+            float y = inset > 0 ? H - UILayout.BackBar - inset - 6 - wh : narrate ? H * 0.32f : H - wh - 8;
+            UIKit.PlaceTL(m_box, narrate ? 0 : 4, y, narrate ? W : W - 8, wh);
+            float fs = Mathf.Min(112f, W * 0.24f);
+            UIKit.PlaceTL(m_face.rectTransform, 10, 12, fs, fs);
+            UIStyle.Stretch(m_text.rectTransform, narrate ? 14 : face ? fs + 22 : 18, 12, narrate ? 14 : 12, 14);
+            m_baseSize = 24f;
         }
         else
         {
-            UIKit.PlaceTL(m_box, 0, UIKit.SH - 186, UIKit.SW, 186);
-            m_boxImg.sprite = UIStyle.WindowSprite; m_boxImg.type = Image.Type.Sliced; m_boxImg.color = Color.white;
+            m_baseSize = BodySize;
+            UIKit.PlaceTL(m_face.rectTransform, 16, 22, 128, 128);
+            if (narrate) { UIKit.PlaceTL(m_box, 0, 170, W, 260); UIStyle.Stretch(m_text.rectTransform, 24, 16, 24, 16); }
+            else { UIKit.PlaceTL(m_box, 0, H - 186, W, 186); UIStyle.Stretch(m_text.rectTransform, face ? 24 + 146 : 24, 12, 24, 16); }
+        }
+        LayoutLog(W);
+        PushCamera(narrate);
+        if (narrate)
+        {
+            // TK .msg.dim.center: 枠なし・黒の半透明、上から170px、最低230px、文字は中央
+            m_boxImg.sprite = UIStyle.WhiteSprite; m_boxImg.type = Image.Type.Simple; m_boxImg.color = DimBack;
+            var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = false;
+            m_text.alignment = TextAlignmentOptions.Center;
+        }
+        else
+        {
+            m_boxImg.sprite = UIStyle.WindowSprite; m_boxImg.type = Image.Type.Sliced;
+            m_boxImg.color = new Color(1, 1, 1, m_art ? 0.72f : 1f);   // 挿絵の 間は 薄く
             var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = true;
             m_text.alignment = TextAlignmentOptions.TopLeft;
-            UIStyle.Stretch(m_text.rectTransform, face ? 24 + 146 : 24, 12, 24, 16);
         }
+    }
+
+    float m_baseSize = BodySize;
+
+    void LayoutLog(float W)
+    {
+        float h = Mathf.Max(44f, UILayout.Hit), w = Mathf.Max(92f, h);
+        UIKit.PlaceTL((RectTransform)m_log.transform, W - w - 8, Mathf.Max(4, Top - h - 6), w, h);
+    }
+
+    // 注目する 人が 窓の うしろに 隠れないよう、カメラへ 窓の 上端を 知らせる
+    void PushCamera(bool narrate)
+    {
+        var wm = WorldManager.Instance; if (narrate || wm == null || wm.worldCamera == null) return;
+        float top = Mathf.Clamp(Top / (UILayout.Portrait ? UILayout.FullH : UIKit.SH), 0.3f, 1f);
+        wm.worldCamera.windowTop = top; wm.worldCamera.storyScreenY = Mathf.Clamp(top * 0.5f, 0.2f, 0.5f);
+    }
+
+    /// <summary>挿絵の 間は、文の 高さに 合わせて 窓を 低くし、絵を 広く 見せる。</summary>
+    void Shrink()
+    {
+        if (!m_art || m_narrate) return;
+        float th = m_text.textBounds.size.y + (UILayout.Portrait ? 40f : 34f), max = m_box.sizeDelta.y;
+        float h = Mathf.Clamp(th, m_faceOn ? Mathf.Min(max, m_face.rectTransform.sizeDelta.y + 28f) : 92f, max), d = max - h;
+        if (d < 4f) return;
+        UIKit.PlaceTL(m_box, m_box.anchoredPosition.x, Top + d, m_box.sizeDelta.x, h);
+        LayoutLog(UIKit.SW);
     }
 
     public void Enqueue(Job job)
@@ -214,7 +276,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         ShowPage();
     }
 
-    const float BodySize = 26f, MinBodySize = 19f;
+    const float BodySize = 26f, MinBodySize = 17f;
 
     void ShowPage()
     {
@@ -230,6 +292,8 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
                 face = UIData.FaceKeyForName(speaker);
             }
         }
+        MusicCue.OnPage(body, speaker);
+        LogScreen.Add(speaker, body);
         var faceSprite = face != null ? UIData.FaceSprite(face) : null;
         Layout(m_job.narrate, faceSprite != null);
         m_face.sprite = faceSprite; m_face.enabled = faceSprite != null;
@@ -240,10 +304,10 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             var size = m_name.GetPreferredValues(speaker);
             ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(100, size.x + 46), 50);
         }
-        m_text.maxVisibleCharacters = 99999;
+        m_body = body; m_text.maxVisibleCharacters = 99999;
         // 窓に 収まる まで 字を 少しずつ 小さくする(4行の 台詞が 下に はみ出さない よう)
         float room = m_text.rectTransform.rect.height;
-        for (float fs = BodySize; ; fs -= 1f)
+        for (float fs = m_baseSize; ; fs -= 1f)
         {
             m_text.fontSize = fs;
             m_text.text = KeepAll(body);
@@ -251,6 +315,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             m_text.ForceMeshUpdate();
             if (room <= 0 || fs <= MinBodySize || m_text.textBounds.size.y <= room) break;
         }
+        Shrink();
         m_text.maxVisibleCharacters = 0;
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;
@@ -343,9 +408,29 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData e) { if (m_job != null) m_tapped = true; }
 
+    /// <summary>画面を 回した・挿絵が 出た/消えた 時に、今の 頁を 並べ直す。</summary>
+    void Relayout()
+    {
+        int keep = m_text.maxVisibleCharacters;
+        Layout(m_narrate, m_faceOn);
+        m_text.maxVisibleCharacters = 99999;
+        float room = m_text.rectTransform.rect.height;
+        for (float fs = m_baseSize; ; fs -= 1f)
+        {
+            m_text.fontSize = fs; m_text.text = KeepAll(m_body); FixWidows(m_text); m_text.ForceMeshUpdate();
+            if (room <= 0 || fs <= MinBodySize || m_text.textBounds.size.y <= room) break;
+        }
+        Shrink(); m_text.maxVisibleCharacters = keep;
+    }
+    string m_body = "";
+
     void Update()
     {
+        if (IsBusy && (m_ver != UILayout.Version || m_art != SceneArt.IsShowing)) Relayout();
+        if (m_log.activeSelf == ChoiceService.IsOpen) m_log.SetActive(!m_narrate && !ChoiceService.IsOpen);
+        if (LogScreen.IsOpen) { m_tapped = false; return; }
         if (m_job == null) return;
+        if (LogScreen.KeyDown && !ChoiceService.IsOpen && Time.frameCount != m_openFrame) { UIModal.Run(LogScreen.Run()); return; }
         bool input = false;
         if (Time.frameCount != m_openFrame)
             input = WorldInput.ConfirmDown || WorldInput.CancelDown || m_tapped;

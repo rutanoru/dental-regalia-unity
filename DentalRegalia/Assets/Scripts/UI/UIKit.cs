@@ -16,7 +16,9 @@ public sealed class Box<T> { public T v; public Box() { } public Box(T v) { this
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class UIKit
 {
-    public const float SW = 816, SH = 624;
+    /// <summary>窓を並べる範囲(TK の画面。横は 816×624、縦持ちは <see cref="UILayout"/> が決める)。</summary>
+    public static float SW => UILayout.SW;
+    public static float SH => UILayout.SH;
 
     // ---------------- 効果音の口(音は別担当。登録が無ければ鳴らさない) ----------------
     /// <summary>TK の se(name) 相当。cursor/ok/cancel/buzzer/equip/buy/heal/save/lvl など TK の名前で呼ぶ。</summary>
@@ -24,14 +26,20 @@ public static class UIKit
     public static void Se(string name) { try { if (SoundHandler != null) SoundHandler(name); else Sfx.Play(name); } catch (Exception e) { Debug.LogException(e); } }
 
     // ---------------- ステージと窓 ----------------
-    /// <summary>layer の中央に 816×624 の領域を作る(TK の #stage)。画面がそれより狭ければ縮める。</summary>
+    /// <summary>layer に SW×SH の領域を作る(TK の #stage)。横は中央、縦持ちは上づめ。画面がそれより狭ければ縮める。</summary>
     public static RectTransform Stage(Transform layer, string name = "Stage")
     {
         var rt = UIStyle.NewRect(name, layer);
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(SW, SH); rt.anchoredPosition = Vector2.zero;
+        FitStage(rt, SH);
         rt.gameObject.AddComponent<StageFit>();
         return rt;
+    }
+
+    /// <summary>領域の大きさと置き方を、今の画面の形に合わせる。</summary>
+    public static void FitStage(RectTransform rt, float h)
+    {
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, UILayout.Portrait ? 1f : 0.5f);
+        rt.sizeDelta = new Vector2(SW, h); rt.anchoredPosition = Vector2.zero;
     }
 
     /// <summary>TK mkWin(x, y, w, h): ステージ左上からの位置と大きさで窓を置く。</summary>
@@ -106,23 +114,25 @@ public static class UIKit
 
     // ---------------- 数の入力(TK numberInput) ----------------
     /// <summary>1..max の個数を選ぶ。r.v に個数(取消は 0)。左右で ±1、上下で ±10。</summary>
-    public static IEnumerator NumberInput(long price, int max, Box<int> r)
+    public static IEnumerator NumberInput(long price, int max, Box<int> r, bool sell = false)
     {
         r.v = 0;
         if (max <= 0) yield break;
         var stage = Stage(UIRoot.Instance.OverlayLayer, "NumberStage");
         UIModal.Track(stage);
-        var w = Win(stage, 160, 240, 420, 150, "Number");
+        float bh = Mathf.Max(44, UILayout.Hit), bw = Mathf.Max(56, UILayout.Hit), nw = Mathf.Min(SW - 16, 4 * bw + 190), nh = bh * 2 + 74;
+        var w = Win(stage, (SW - nw) / 2, (SH - nh) / 2, nw, nh, "Number", true);
+        long gold = DentalRegalia.Battle.PartyStore.Current.Gold;
         int n = 1; bool done = false, ok = false;
-        var num = Text(w.transform, "", 30, 0, 14, 420, 40, TextAlignmentOptions.Center);
-        var total = Text(w.transform, "", 24, 0, 58, 420, 34, TextAlignmentOptions.Center);
-        Action draw = () => { num.text = "× " + n; total.text = (price * n).ToString("N0") + " G"; };
+        var num = Text(w.transform, "", 30, bw * 2 + 14, 12, nw - bw * 4 - 28, bh, TextAlignmentOptions.Center);
+        var total = Text(w.transform, "", 24, 0, bh + 18, nw, 36, TextAlignmentOptions.Center);
+        Action draw = () => { num.text = "× " + n; total.text = Num(price * n) + " G　<size=19>" + Dim("残り " + Num(gold + (sell ? 1 : -1) * price * n) + " G") + "</size>"; };
         Action<int> ch = d => { int v = Mathf.Clamp(n + d, 1, max); if (v != n) { n = v; Se("cursor"); draw(); } };
-        Button(w.transform, "«", 40, 14, 48, 40, () => ch(-10));
-        Button(w.transform, "‹", 94, 14, 44, 40, () => ch(-1));
-        Button(w.transform, "›", 282, 14, 44, 40, () => ch(1));
-        Button(w.transform, "»", 332, 14, 48, 40, () => ch(10));
-        Button(w.transform, "決定", 160, 98, 100, 38, () => { ok = true; done = true; });
+        Button(w.transform, "«", 10, 12, bw, bh, () => ch(-10));
+        Button(w.transform, "‹", 14 + bw, 12, bw, bh, () => ch(-1));
+        Button(w.transform, "›", nw - 14 - bw * 2, 12, bw, bh, () => ch(1));
+        Button(w.transform, "»", nw - 10 - bw, 12, bw, bh, () => ch(10));
+        Button(w.transform, "決定", nw / 2 - 80, bh + 60, 160, bh, () => { ok = true; done = true; });
         draw();
         int open = Time.frameCount;
         while (!done)
@@ -251,7 +261,7 @@ public static class UIKit
         public void Set(int v, int max)
         {
             float p = max > 0 ? Mathf.Clamp01(v / (float)max) : 0f;
-            m_val.text = v.ToString();
+            m_val.text = v + "<size=68%><color=#c8d0e8>/" + max + "</color></size>";
             m_val.color = m_hp && v <= 0 ? UIStyle.DeadColor : (m_hp && p < 0.25f ? UIStyle.CrisisColor : UIStyle.TextColor);
             m_fill.rectTransform.anchorMax = new Vector2(p, 1);
         }
@@ -275,7 +285,7 @@ public static class UIKit
     static void ResetStatics() { SoundHandler = null; }
 }
 
-/// <summary>816×624 のステージを、親(キャンバス)が狭いときだけ縮める。</summary>
+/// <summary>ステージを、親(キャンバス)が狭いときだけ縮める(窓を開いたまま画面を回した時など)。</summary>
 public class StageFit : MonoBehaviour
 {
     RectTransform m_rt, m_parent;
@@ -284,7 +294,8 @@ public class StageFit : MonoBehaviour
     {
         if (m_parent == null) return;
         var r = m_parent.rect;
-        float s = Mathf.Min(1f, r.width / UIKit.SW, r.height / UIKit.SH);
+        var sz = m_rt.sizeDelta; if (sz.x <= 0 || sz.y <= 0) return;
+        float s = Mathf.Min(1f, r.width / sz.x, r.height / sz.y);
         if (s <= 0) return;
         if (!Mathf.Approximately(m_rt.localScale.x, s)) m_rt.localScale = new Vector3(s, s, 1);
     }

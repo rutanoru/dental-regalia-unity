@@ -189,6 +189,7 @@
     EVS = []; let pass = '';
     for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) pass += passable(x, y) ? '1' : '0';
     EVS = evs0;
+    if (M.kind === 'field' && M.r === 7 && !EXP.CAP.keepSrc) { const src = await (await fetch('js/nakama.js')).text(), i = src.indexOf('  function darkKeep(g, cx, by)'), a = src.indexOf('{', i); let d = 0, j = a; for (; i > 0 && j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; } if (i > 0) EXP.CAP.keepSrc = src.slice(i, j + 1); }
     const Rn = EXP.renderMap(M);
     const uniq = new Map(); const cvs = []; const objects = [];
     for (const o of Rn.objs) {
@@ -275,7 +276,7 @@
     const recs = order.map(k => stepKeys.map(sk => per[k].recs[sk.label] || null));
     const flagRecs = order.map(k => per[k].flag ? per[k].recs['flag:' + per[k].flag] : null);
     return { id: M.id, name: M.name, kind: M.kind, role: M.role || M.type || null, r: M.r, w: M.w, h: M.h, ts: TSZ, pass, bgm: M.bgm || null, bgs: M.bgs || null,
-      encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? 22 : 30, formula: 'max(6, round(randInt(base*0.6, base*1.4) / OPT.enc))' } : null,
+      encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? ([34, 34, 34, 50, 34, 48, 36, 56, 46][M.r] || 34) : 44, formula: 'max(16, round(rint(base*0.6, base*1.4) / OPT.enc))' } : null,
       tiles: M.t.slice(), objects, lights, err: Rn.err, groundPNG, atlasPNG, atlasW: P.canvas.width, atlasH: P.canvas.height,
       events, recs, flagRecs, dgAmb: DGA, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
       innFront: M.kind === 'town' ? (() => { const a = TA(M.r, 'innFront', 4, 5 + TOWN_OY(M.r)); return { x: a[0], y: a[1] }; })() : null,

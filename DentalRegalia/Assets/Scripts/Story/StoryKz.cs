@@ -151,8 +151,8 @@ namespace DentalRegalia.Story
         }
 
         // ---------------- 台本(nakama.js:1287 run)----------------
-        static IEnumerator Say(string t) { yield return StoryRunner.Stage.Say(new[] { StoryState.NkRename(t) }); }
-        static IEnumerator Narr(string t) { yield return StoryRunner.Stage.Narrate(StoryState.NkRename(t)); }
+        static IEnumerator Say(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.Stage.Say(p); }
+        static IEnumerator Narr(string t) { t = StoryText.Final(t); if (!string.IsNullOrEmpty(t)) yield return StoryRunner.Stage.Narrate(t); }
 
         /// <summary>結果は ok[0](false で 打ち切り)。</summary>
         static IEnumerator Run(JToken seq0, bool[] ok)
@@ -188,9 +188,9 @@ namespace DentalRegalia.Story
                         }
                     case "ask":
                         {
-                            var opts = ((JArray)a[2]).Select(t => StoryState.NkRename((string)Val(t))).ToArray();
+                            var opts = ((JArray)a[2]).Select(t => StoryText.Final((string)Val(t))).ToArray();
                             var r = new int[1];
-                            yield return StoryRunner.Stage.Ask(StoryState.NkRename((string)Val(a[1])), opts, -1, r);
+                            yield return StoryRunner.Stage.Ask(StoryText.Final((string)Val(a[1])), opts, -1, r);
                             int pick = r[0] < 0 ? 0 : r[0];
                             var rep = a.Count > 3 && a[3] is JArray reps && pick < reps.Count ? reps[pick] : null;
                             if (rep != null && rep.Type != JTokenType.Null)

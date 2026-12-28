@@ -36,6 +36,12 @@ public class MenuList : MonoBehaviour
     public Action<int, int> OnLeftRight;
     /// <summary>行の中身を自分で作る(TK の memberRow など)。(番号, 行の中の領域)。設定すると Label/Right は空になる。</summary>
     public Action<int, RectTransform> RowDecorator;
+    /// <summary>行の左の色の帯(TK .mg0〜.mg3)。null か clear で無し。SetItems の前に入れる。</summary>
+    public Func<int, Color> Accent;
+    /// <summary>行を箱で描く(縦持ちの大きいボタン)。</summary>
+    public bool Boxed;
+    /// <summary>字を行の中央にそろえる。</summary>
+    public bool Center;
     /// <summary>「保留」の色を付ける行(TK formation の .pend)。-1 で無し。</summary>
     public int PendingIndex { get => m_pending; set { m_pending = value; Refresh(IsOpen || KeepSelection); } }
     int m_pending = -1;
@@ -48,6 +54,8 @@ public class MenuList : MonoBehaviour
     bool m_allowCancel, m_tapOnce;
     int m_openFrame = -1;
     float m_scroll;
+    Image m_bar;
+    readonly Vector3[] m_vc = new Vector3[4];
 
     class Row
     {
@@ -55,10 +63,13 @@ public class MenuList : MonoBehaviour
         public Image sel, pend;
         public TextMeshProUGUI label, right;
         public RectTransform deco;
+        public Image box, bar;
     }
 
-    public static MenuList Create(RectTransform area, int columns = 1, float rowHeight = 40f, float fontSize = 24f)
+    /// <summary>指で触れる端末では、行の高さを実寸 44px 以上にする(exact=true ならそのまま)。</summary>
+    public static MenuList Create(RectTransform area, int columns = 1, float rowHeight = 40f, float fontSize = 24f, bool exact = false)
     {
+        if (!exact) rowHeight = Mathf.Max(rowHeight, UILayout.Hit);
         var vp = UIStyle.NewRect("MenuList", area);
         UIStyle.Stretch(vp);
         vp.gameObject.AddComponent<RectMask2D>();
@@ -70,6 +81,8 @@ public class MenuList : MonoBehaviour
         m.m_content.anchoredPosition = Vector2.zero; m.m_content.sizeDelta = new Vector2(0, 0);
         m.m_empty = UIStyle.MakeText("Empty", vp, "", fontSize, TextAlignmentOptions.TopLeft, UIStyle.DimColor);
         UIStyle.Stretch(m.m_empty.rectTransform, 10, 0, 10, 4);
+        // 続きがある時の目盛り(右端)
+        m.m_bar = UIStyle.MakeImage("Bar", vp, UIStyle.WhiteSprite, new Color(0.78f, 0.84f, 1f, 0.55f)); m.m_bar.enabled = false;
         return m;
     }
 
@@ -96,8 +109,20 @@ public class MenuList : MonoBehaviour
             r.right.text = RowDecorator != null ? "" : (it.right ?? "");
             for (int k = r.deco.childCount - 1; k >= 0; k--) Destroy(r.deco.GetChild(k).gameObject);
             if (RowDecorator != null) RowDecorator(i, r.deco);
+            float gap = Boxed ? 3f : 0f;
+            r.box.enabled = Boxed; UIStyle.Stretch(r.box.rectTransform, gap, gap, gap, gap); UIStyle.Stretch(r.sel.rectTransform, gap, gap, gap, gap);
+            var ac = Accent != null ? Accent(i) : Color.clear;
+            r.bar.enabled = ac.a > 0f;
+            if (r.bar.enabled)
+            {
+                r.bar.color = ac; var br = r.bar.rectTransform;
+                if (Boxed) { br.anchorMin = new Vector2(0, 1); br.anchorMax = Vector2.one; br.offsetMin = new Vector2(gap + 5, -gap - 3); br.offsetMax = new Vector2(-gap - 5, -gap); }
+                else { br.anchorMin = Vector2.zero; br.anchorMax = new Vector2(0, 1); br.offsetMin = new Vector2(0, 1); br.offsetMax = new Vector2(4, -1); }
+            }
+            r.label.alignment = Center ? TextAlignmentOptions.Center : TextAlignmentOptions.Left;
             var c = it.enabled ? 1f : 0.45f;
             r.label.alpha = c; r.right.alpha = c;
+            r.label.rectTransform.offsetMin = new Vector2(Center ? 6 : Accent != null ? 14 : 10, -8);
             r.label.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(it.right) ? -8 : -8 - Mathf.Max(60, r.right.GetPreferredValues(it.right).x + 8), 0);
         }
         int rows = (m_items.Count + Columns - 1) / Columns;
@@ -208,8 +233,20 @@ public class MenuList : MonoBehaviour
         float top = row * RowHeight, bottom = top + RowHeight;
         if (top < m_scroll) m_scroll = top;
         if (bottom > m_scroll + vh) m_scroll = bottom - vh;
-        m_scroll = Mathf.Clamp(m_scroll, 0, Mathf.Max(0, m_content.sizeDelta.y - vh));
+        ScrollTo(m_scroll);
+    }
+
+    /// <summary>指で引く・車輪で送る。</summary>
+    void ScrollTo(float v)
+    {
+        float vh = m_viewport.rect.height, ch = m_content.sizeDelta.y;
+        m_scroll = Mathf.Clamp(v, 0, Mathf.Max(0, ch - vh));
         m_content.anchoredPosition = new Vector2(0, m_scroll);
+        bool more = ch > vh + 1f && vh > 0;
+        m_bar.enabled = more;
+        if (!more) return;
+        float bh = Mathf.Max(24f, vh * vh / ch), y = (vh - bh) * (m_scroll / (ch - vh));
+        var rt = m_bar.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1); rt.sizeDelta = new Vector2(4, bh); rt.anchoredPosition = new Vector2(0, -y);
     }
 
     void AnimateSel()
@@ -222,7 +259,9 @@ public class MenuList : MonoBehaviour
     Row MakeRow(int index)
     {
         var rt = UIStyle.NewRect("Row" + index, m_content);
-        var sel = rt.gameObject.AddComponent<Image>();
+        var box = UIStyle.MakeImage("Box", rt, UIStyle.SelectSprite, new Color(0.55f, 0.6f, 0.95f, 0.28f)); box.type = Image.Type.Sliced; box.enabled = false;
+        var bar = UIStyle.MakeImage("Accent", rt, UIStyle.WhiteSprite, Color.white); bar.enabled = false;
+        var sel = UIStyle.MakeImage("Sel", rt, UIStyle.SelectSprite, Color.white); UIStyle.Stretch(sel.rectTransform);
         sel.sprite = UIStyle.SelectSprite; sel.type = Image.Type.Sliced; sel.enabled = false; sel.raycastTarget = false;
         var pend = UIStyle.MakeImage("Pend", rt, UIStyle.SelectSprite, new Color(1f, 0.86f, 0.47f, 0.35f));
         pend.type = Image.Type.Sliced; UIStyle.Stretch(pend.rectTransform); pend.enabled = false;
@@ -233,16 +272,22 @@ public class MenuList : MonoBehaviour
         var click = hit.gameObject.AddComponent<RowClick>(); click.menu = this; click.index = index;
         var label = UIStyle.MakeText("Label", rt, "", FontSize, TextAlignmentOptions.Left);
         label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
+        label.enableAutoSizing = true; label.fontSizeMax = FontSize; label.fontSizeMin = Mathf.Min(FontSize, 15f);   // 長い名前は 切らずに 小さく
         UIStyle.Stretch(label.rectTransform, 10, -8, 8, -8);   // 上下に 余裕(行の高さより 低いと Ellipsis で 字が 消える)
         var right = UIStyle.MakeText("Right", rt, "", FontSize, TextAlignmentOptions.Right);
         right.textWrappingMode = TextWrappingModes.NoWrap;
         UIStyle.Stretch(right.rectTransform, 10, 0, 10, 0);
-        return new Row { rt = rt, sel = sel, pend = pend, label = label, right = right, deco = deco };
+        return new Row { rt = rt, sel = sel, pend = pend, label = label, right = right, deco = deco, box = box, bar = bar };
     }
 
-    class RowClick : MonoBehaviour, IPointerClickHandler
+    class RowClick : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IScrollHandler
     {
         public MenuList menu; public int index;
-        public void OnPointerClick(PointerEventData e) { if (menu != null) menu.OnRowClicked(index); }
+        public void OnPointerClick(PointerEventData e) { if (menu != null && !e.dragging) menu.OnRowClicked(index); }
+        public void OnBeginDrag(PointerEventData e) { }
+        public void OnDrag(PointerEventData e) { if (menu != null) menu.ScrollTo(menu.m_scroll + e.delta.y / menu.PixelsPerUnit()); }
+        public void OnScroll(PointerEventData e) { if (menu != null) menu.ScrollTo(menu.m_scroll - Mathf.Clamp(e.scrollDelta.y, -3f, 3f) * menu.RowHeight * 0.5f); }
     }
+
+    float PixelsPerUnit() { m_viewport.GetWorldCorners(m_vc); float h = m_viewport.rect.height; return h > 0 ? Mathf.Max(0.01f, (m_vc[1].y - m_vc[0].y) / h) : 1f; }
 }

@@ -9,7 +9,7 @@ const { launch, OUT, writeJSON } = require('./lib');
     for (let r = 0; r < 8; r++) ids.push('F' + r);
     for (let r = 0; r < 8; r++) { ids.push('T' + r); for (const bd of getMap('T' + r).blds) ids.push('I' + r + '_' + bd.type); }
     for (let r = 0; r <= 9; r++) for (let f = 0; f < dunFloors(r); f++) ids.push('D' + r + '_' + f);
-    ['U0', 'U1', 'U2', 'U3', 'U4', 'U5', 'K1', 'K2', 'K3', 'K0'].forEach(i => ids.push(i));
+    ['U0', 'U1', 'U2', 'U3', 'U4', 'U5', 'K1', 'K2', 'K3', 'K0', 'I0_s2q', 'I0_s2m', 'I0_s2c'].forEach(i => ids.push(i));
     const out = [];
     for (const id of [...new Set(ids)]) { try { const m = getMap(id); out.push({ id, got: m.id, name: m.name, kind: m.kind, role: m.role || m.type || null, region: m.r, w: m.w, h: m.h }); } catch (e) { out.push({ id, error: String(e) }); } }
     return out;

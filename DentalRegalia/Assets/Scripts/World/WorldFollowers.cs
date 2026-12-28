@@ -14,6 +14,9 @@ namespace DentalRegalia.World
         readonly List<string> m_ids = new List<string>();
         bool m_kid;
 
+        /// <summary>仲間の表に居ない同行者の歩行シート(TK drawPartyChar の s2vx = 兜のヴァイス)。居なければ null。</summary>
+        public static string Guest(string id) => id == "s2vx" ? "chars/vx_helm" : null;
+
         /// <summary>今の並び(確認用)。</summary>
         public IReadOnlyList<string> Ids => m_ids;
 
@@ -34,7 +37,7 @@ namespace DentalRegalia.World
                     var go = new GameObject("Follower_" + id);
                     go.transform.SetParent(transform, false);
                     var ch = go.AddComponent<WorldCharacter>();
-                    var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, WorldAssets.PartySheet(id)) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_" + id) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + id);
+                    var tex = WorldAssets.LoadTexture(WorldAssets.TkRoot, Guest(id) ?? WorldAssets.PartySheet(id)) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/party_" + id) ?? WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + id);
                     if (tex == null) Debug.LogWarning("[World] 仲間の歩行シートが無い: chars/party_" + id);
                     ch.Setup(builder, tex, builder.Map != null ? builder.Map.ts : 48, builder.standTilt, new Color(0.6f, 0.5f, 0.8f), true);
                     ch.SetFootShadow(WorldAssets.PartyShadow(id), builder, builder.Map != null ? builder.Map.ts : 48);

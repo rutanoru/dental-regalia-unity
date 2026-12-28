@@ -9,12 +9,20 @@ async function boot(b, errs) {
   const p = await b.newPage({ viewport: { width: 1000, height: 760 } });
   p.on('pageerror', e => errs.push(e.stack));
   p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/404|Failed to load|読めず/.test(m.text())) errs.push(m.type() + ': ' + m.text()); });
+  // 物語だけの部屋(I0_s2q・I0_s2m・I0_s2c)は、場面を流した時に作られる。作る関数を外へ出しておき、下で先に作る(配信中のファイルは変えない)
+  await p.route('**/js/nakama.js*', async (rt) => {
+    const r = await rt.fetch(); let t = await r.text(); const a = 'Object.assign(window.STORY2, { clinic, FUDA })', c = "BEAT('学院の 門まで 降りると、', silent);";
+    if (!t.includes(a) || !t.includes(c)) errs.push('物語の部屋: nakama.js の 目印が 見つからない');
+    t = t.replace(a, 'Object.assign(window.STORY2, { clinic, FUDA, clinicRoom })').replace(c, c + ' window.__miraRoom = miraRoom;');
+    await rt.fulfill({ response: r, body: t });
+  });
   await p.goto(TK_URL);
   await p.waitForFunction(() => typeof KIN === 'object' && SCENE === 'title', null, { timeout: 60000 });
   await p.evaluate(() => MV.ready);
   await p.waitForTimeout(800); await p.keyboard.press('Shift');
   await p.waitForFunction(() => document.querySelector('.tcmd'), null, { timeout: 20000 }); await p.waitForTimeout(300);
   await p.evaluate(() => { rmAllWins(); BUSY = 0; newGame('ミオ'); S.flags.prologue = true; S.flags.kinri = true; SCENE = 'map'; IN.stack.length = 0; IN.stack.push(MAPH); });
+  await p.evaluate(() => { STORY2.recallRoom(); STORY2.clinicRoom(); __miraRoom(); });
   return p;
 }
 function mkdirp(d) { fs.mkdirSync(d, { recursive: true }); }

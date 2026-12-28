@@ -130,9 +130,9 @@ namespace DentalRegalia.Story
         public static event Action<string> ScriptFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; }
+        static void ResetStatics() { Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; LastArt = null; }
 
-        static bool s_aborted, s_curtain, s_fade, s_pic;
+        static bool s_heroSpr, s_aborted, s_curtain, s_fade, s_pic;
 
         /// <summary>台本 id を 実行(CoreRunner の 上で)。onDone は 終わった とき(負けて 打ち切りでも)。</summary>
         public static bool Start(string scriptId, Action onDone = null, int skipUntilBattle = 0)
@@ -222,6 +222,8 @@ namespace DentalRegalia.Story
                 list = ops.Skip(i + 1);
             }
             yield return RunOps(list.ToList());
+            HideArt(); StoryRecall.End();
+            if (s_heroSpr) { s_heroSpr = false; if (Stage is IStoryActorStage hs) yield return hs.Act(new JObject { ["op"] = "heroSpr", ["sheet"] = null }); }
             if (s_curtain) { s_curtain = false; yield return Stage.Curtain(false); }
             StoryAudio.End();
             IsRunning = false; LastScript = id; CurrentScript = null;
@@ -229,8 +231,14 @@ namespace DentalRegalia.Story
             try { ScriptFinished?.Invoke(id); } catch (Exception e) { Debug.LogException(e); }
         }
 
+        /// <summary>いま 出て いる 挿絵の 鍵(試験・確認用。無ければ null)。</summary>
+        public static string LastArt { get; private set; }
+        static void HideArt() { if (LastArt == null) return; LastArt = null; if (!RunSync && Application.isPlaying) World.SceneArt.Hide(); }
+
         static string[] Strs(JToken t) => t is JArray a ? a.Select(x => (string)x).ToArray() : new string[0];
 
+        /// <summary>流れて いる 台本の 中で、別の 操作列を 続けて 流す(結末の 景色など)。</summary>
+        public static IEnumerator Play(JArray ops) { Resync(); yield return RunOps(ops.ToList()); Resync(); }
         static IEnumerator RunOps(List<JToken> ops)
         {
             for (int i = 0; i < ops.Count && !s_aborted; i++)
@@ -316,6 +324,28 @@ namespace DentalRegalia.Story
                             if (want != s_curtain) { s_curtain = want; yield return Stage.Curtain(want); }
                             break;
                         }
+                    case "art":   // 場面の 挿絵(World.SceneArt)。会話窓の 下・地図と 幕の 上
+                        LastArt = (string)o["key"];
+                        if (!RunSync && Application.isPlaying) World.SceneArt.Show(LastArt);
+                        break;
+                    case "unart": HideArt(); break;
+                    case "roam":   // 途中で 操作を 返す(歩く・調べる)
+                        yield return StoryRoam.Run(o, RunOps);
+                        Resync();
+                        break;
+                    case "case":
+                        {
+                            // 前に どう 答えたか(旗の 値)で 変わる 所。当てはまる 値が 無ければ ops
+                            var of = o["of"] as JObject; string v = StoryState.FlagValue((string)o["flag"]);
+                            var sub = of?[v] as JArray ?? (v == "true" ? of?["1"] as JArray : null) ?? o["ops"] as JArray;
+                            if (sub != null) yield return RunOps(sub.ToList());
+                            break;
+                        }
+                    case "recall":   // 遊べる 回想「あの夜」:顔ぶれ・持ち物を 控えて 騎士 1人に。終わったら 元に 戻す
+                        if ((bool?)o["on"] == true) StoryRecall.Begin(o); else StoryRecall.End();
+                        break;
+                    case "bgs": StoryAudio.Bgs((string)o["n"]); break;
+                    case "lullaby": StoryAudio.Lullaby(o); break;
                     case "run":
                         {
                             // 別の 台本を その場に 差しこむ(はじめからの 選択など)
@@ -346,7 +376,8 @@ namespace DentalRegalia.Story
                         break;
                     case "actor": case "move": case "face": case "exit": case "emote": case "heroAt": case "heroHide":
                     case "place": case "alpha": case "spr": case "fol": case "evSpr": case "stage":
-                    case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see":
+                    case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see": case "heroSpr": case "view":
+                        if (op == "heroSpr") s_heroSpr = o["sheet"] != null && o["sheet"].Type != JTokenType.Null;
                         if (Stage is IStoryActorStage act) yield return act.Act(o);
                         break;
                     case "map":
@@ -364,12 +395,22 @@ namespace DentalRegalia.Story
                                 bgm = (string)o["bgm"] ?? "",
                             };
                             if (s_curtain) { s_curtain = false; s_fade = false; s_pic = false; }
-                            var r = new bool[1];
-                            StoryAudio.BeforeBattle();
-                            yield return Stage.Battle(req, r);
-                            Resync();
-                            StoryAudio.AfterBattle();
-                            if (!r[0]) { s_aborted = true; yield break; }
+                            HideArt();
+                            // soft: 負けても 物語が 続く 戦い(回想)。soft 回まで やり直し、それでも だめなら そのまま 先へ
+                            int soft = (int?)o["soft"] ?? 0;
+                            for (int k = 0; ; k++)
+                            {
+                                var r = new bool[1];
+                                StoryAudio.BeforeBattle();
+                                yield return Stage.Battle(req, r);
+                                Resync();
+                                StoryAudio.AfterBattle();
+                                if (r[0]) break;
+                                if (soft == 0) { s_aborted = true; yield break; }
+                                PartyStore.HealAll();
+                                if (k + 1 >= soft) break;
+                                if (o["softSay"] is JArray ss) yield return Stage.Say(Strs(ss));
+                            }
                             break;
                         }
                     default:

@@ -24,7 +24,7 @@
   "npc5": {
    "file": "chars/npc5",
    "fw": 48,
-   "fh": 63,
+   "fh": 50,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -34,7 +34,7 @@
    "usedIn": [
     "T0"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "8418d10354dfe025c8f380126926e649"
   },
   "npc8": {
    "file": "chars/npc8",
@@ -93,7 +93,7 @@
   "t6": {
    "file": "chars/t6",
    "fw": 48,
-   "fh": 54,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -106,7 +106,7 @@
     "T4",
     "T6"
    ],
-   "hash": "1f486c8eace820f1ae8c44049bc6f5a2"
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "mira": {
    "file": "chars/mira",
@@ -158,7 +158,7 @@
   "blonde": {
    "file": "chars/blonde",
    "fw": 48,
-   "fh": 68,
+   "fh": 61,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -170,12 +170,12 @@
     "T1",
     "T7"
    ],
-   "hash": "47c0e29f66f1cf6b9ca56a06f453d5c6"
+   "hash": "9c35a28988933006bd30c8e418e8ff43"
   },
   "bknight": {
    "file": "chars/bknight",
-   "fw": 48,
-   "fh": 76,
+   "fw": 64,
+   "fh": 72,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -189,7 +189,7 @@
     "I5_palace",
     "I6_hq"
    ],
-   "hash": "9a99b9e321272e226e3edef7c001686b"
+   "hash": "9e64bd4962d6104a6563db260283c6a5"
   },
   "m_waitress": {
    "file": "chars/m_waitress",
@@ -397,7 +397,7 @@
   "maid": {
    "file": "chars/maid",
    "fw": 48,
-   "fh": 68,
+   "fh": 62,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -411,7 +411,7 @@
     "I5_palace",
     "T7"
    ],
-   "hash": "13a87f58542cd330143d59d17615d922"
+   "hash": "bb316c1fe4fd5b6a034cf7e870b20e0a"
   },
   "sage": {
    "file": "chars/sage",
@@ -865,7 +865,7 @@
   "t2": {
    "file": "chars/t2",
    "fw": 48,
-   "fh": 54,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -876,12 +876,12 @@
     "T1",
     "T4"
    ],
-   "hash": "df73ec61c1211daf745aacf1e08d3a9b"
+   "hash": "09fd012eb0f12f37c95a444f94b114e6"
   },
   "t5": {
    "file": "chars/t5",
    "fw": 48,
-   "fh": 54,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -895,7 +895,7 @@
     "T5",
     "T7"
    ],
-   "hash": "7bb2b78d315e99c9d834601a75c34f68"
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "guard_3": {
    "file": "chars/guard_3",
@@ -981,7 +981,7 @@
   "t4": {
    "file": "chars/t4",
    "fw": 48,
-   "fh": 53,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -996,7 +996,7 @@
     "I5_library",
     "I6_church"
    ],
-   "hash": "75703648693725ded5d4cb5c7e6dd859"
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "m_farmer": {
    "file": "chars/m_farmer",
@@ -1047,7 +1047,7 @@
   "t7": {
    "file": "chars/t7",
    "fw": 48,
-   "fh": 51,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1060,12 +1060,12 @@
     "T6",
     "T7"
    ],
-   "hash": "4b8603c055a0ad3fcaadc6fe46c4ebf2"
+   "hash": "09fd012eb0f12f37c95a444f94b114e6"
   },
   "t10": {
    "file": "chars/t10",
    "fw": 48,
-   "fh": 53,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1075,7 +1075,7 @@
    "usedIn": [
     "T2"
    ],
-   "hash": "3bcb9053edcf0ff362d6b218949941ec"
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "guard_4": {
    "file": "chars/guard_4",
@@ -1111,7 +1111,7 @@
   "redhair": {
    "file": "chars/redhair",
    "fw": 48,
-   "fh": 64,
+   "fh": 61,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1122,7 +1122,7 @@
     "T2",
     "T3"
    ],
-   "hash": "1bf79b7471ebbfdc040375632bca4d8f"
+   "hash": "5cea52886845e556af2d8187fc01e11f"
   },
   "m_desM": {
    "file": "chars/m_desM",
@@ -1144,8 +1144,8 @@
   },
   "t3": {
    "file": "chars/t3",
-   "fw": 48,
-   "fh": 51,
+   "fw": 60,
+   "fh": 64,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1156,7 +1156,7 @@
     "T2",
     "T3"
    ],
-   "hash": "a51200b4eabbfd3f0313ce3773b51129"
+   "hash": "ac3488a98967c996fd0a3e069bb1e461"
   },
   "m_desW": {
    "file": "chars/m_desW",
@@ -1194,7 +1194,7 @@
   "t9": {
    "file": "chars/t9",
    "fw": 48,
-   "fh": 51,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1206,7 +1206,7 @@
     "T4",
     "T6"
    ],
-   "hash": "2d7c5a21c55f088a799d30b522dbda80"
+   "hash": "c347c826924910f5ac9000c09c6a2b30"
   },
   "masterK": {
    "file": "chars/masterK",
@@ -1244,8 +1244,8 @@
   },
   "captain": {
    "file": "chars/captain",
-   "fw": 48,
-   "fh": 63,
+   "fw": 68,
+   "fh": 72,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1256,12 +1256,12 @@
     "I3_manor",
     "T6"
    ],
-   "hash": "ce47f64f8f3ec5f86a89db76d11ad242"
+   "hash": "16d457bd92fffef0bb6434c73f4464e9"
   },
   "t8": {
    "file": "chars/t8",
    "fw": 48,
-   "fh": 52,
+   "fh": 63,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1272,12 +1272,12 @@
     "T4",
     "T7"
    ],
-   "hash": "9203eae6201106d2fa85246da1a13d5b"
+   "hash": "09fd012eb0f12f37c95a444f94b114e6"
   },
   "wgirl": {
    "file": "chars/wgirl",
    "fw": 48,
-   "fh": 64,
+   "fh": 61,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1287,7 +1287,7 @@
    "usedIn": [
     "T4"
    ],
-   "hash": "4e2760d6e05c5f0e7a5e8f462989e353"
+   "hash": "135111f6352a72a127ca685ebaf793a4"
   },
   "luna": {
    "file": "chars/luna",
@@ -1307,7 +1307,7 @@
   "whitegirl": {
    "file": "chars/whitegirl",
    "fw": 48,
-   "fh": 66,
+   "fh": 62,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -1319,7 +1319,7 @@
     "T5",
     "I5_church"
    ],
-   "hash": "4fa2c76103c37f85a5109395d4e3efef"
+   "hash": "bb316c1fe4fd5b6a034cf7e870b20e0a"
   },
   "queen": {
    "file": "chars/queen",
@@ -2674,8 +2674,8 @@
   },
   "ura_luna": {
    "file": "chars/ura_luna",
-   "fw": 48,
-   "fh": 61,
+   "fw": 88,
+   "fh": 78,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -2686,7 +2686,7 @@
    "usedIn": [
     "U4"
    ],
-   "hash": "223c9f8db536998f8fb82975543bfabf"
+   "hash": "51eff1cfd62175925323aab9851b2af7"
   },
   "uraW_k1": {
    "file": "chars/uraW_k1",
@@ -3287,7 +3287,7 @@
   "vx_kneel": {
    "file": "chars/vx_kneel",
    "fw": 64,
-   "fh": 57,
+   "fh": 52,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -3298,7 +3298,8 @@
    },
    "usedIn": [
     "story"
-   ]
+   ],
+   "hash": "5d57f7e2a67683524666fa1bfe3962a0"
   },
   "npc2": {
    "file": "chars/npc2",
@@ -3347,7 +3348,7 @@
   "vx_x_helm_kneel": {
    "file": "chars/vx_x_helm_kneel",
    "fw": 64,
-   "fh": 59,
+   "fh": 54,
    "cols": 3,
    "rows": 4,
    "src": {
@@ -3357,7 +3358,8 @@
    },
    "usedIn": [
     "story"
-   ]
+   ],
+   "hash": "5beecfe3b4cfce0b5e3501fda1d13db4"
   },
   "uraW_selw": {
    "file": "chars/uraW_selw",

@@ -2112,6 +2112,42 @@
    "h": 30,
    "exported": true,
    "pack": "tk/maps/K0.drmp"
+  },
+  {
+   "id": "I0_s2q",
+   "got": "I0_s2q",
+   "name": "月食の夜の 王城",
+   "kind": "room",
+   "role": "castle",
+   "region": 0,
+   "w": 23,
+   "h": 16,
+   "exported": true,
+   "pack": "tk/maps/I0_s2q.drmp"
+  },
+  {
+   "id": "I0_s2m",
+   "got": "I0_s2m",
+   "name": "講義棟の 控え室",
+   "kind": "room",
+   "role": "academy",
+   "region": 0,
+   "w": 13,
+   "h": 10,
+   "exported": true,
+   "pack": "tk/maps/I0_s2m.drmp"
+  },
+  {
+   "id": "I0_s2c",
+   "got": "I0_s2c",
+   "name": "学院の 診療室",
+   "kind": "room",
+   "role": "academy",
+   "region": 0,
+   "w": 11,
+   "h": 9,
+   "exported": true,
+   "pack": "tk/maps/I0_s2c.drmp"
   }
  ]
 }

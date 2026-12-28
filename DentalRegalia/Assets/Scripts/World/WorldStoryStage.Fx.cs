@@ -322,6 +322,13 @@ namespace DentalRegalia.World
                         var fo = Followers; if (fo == null) break;
                         m_folTouched = true;
                         var list = o["list"] as JArray;
+                        // 仲間の 並びに 居ない 人(回想の 兜の ヴァイス s2vx)を 含む 時だけ、並びを そのまま 使う
+                        w.ForcedFollowers = null;
+                        if (list != null) foreach (var it in list) if (WorldFollowers.Guest((string)it["id"]) != null)
+                        {
+                            w.ForcedFollowers = new List<string>(); foreach (var q in list) w.ForcedFollowers.Add((string)q["id"]);
+                            w.GatherFollowers(); break;
+                        }
                         if (list == null || list.Count == 0) { fo.SetVisible(false); m_folHidden = true; break; }
                         // 加わった ばかりの 仲間が まだ 居なければ 並びを 作り直す
                         bool missing = false;

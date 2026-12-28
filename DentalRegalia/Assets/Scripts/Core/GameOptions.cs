@@ -12,6 +12,7 @@ public class GameOptionsData
     public bool dash = true;                  // 常時ダッシュ
     public int msgSpd = 2;                    // 文章の速さ 0=おそい 1=ふつう 2=はやい 3=瞬間
     public float enc = 1f;                    // エンカウント 0.5/1/1.5
+    public bool guide = true;                 // 目的の案内(札と方角)
 }
 
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]

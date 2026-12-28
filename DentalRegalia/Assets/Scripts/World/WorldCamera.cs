@@ -119,6 +119,13 @@ namespace DentalRegalia.World
 
         public void StoryReset() { storyPitch.Set(0f); m_pitchWant = 0f; storyW.Set(0f); storyZoom.Set(1f); m_shakeUntil = 0f; storyFocusTarget = null; }
 
+        // ---------------- 町の眺め(TK showPic('view'))----------------
+        Tween m_viewW; Vector3 m_viewA, m_viewB; float m_viewT0, m_viewSec = 1f;
+        /// <summary>町の名所を a から b へ sec 秒で見て行く(着いたらそのまま)。EndView まで続く。</summary>
+        public void BeginView(Vector3 a, Vector3 b, float sec, float inSec) { m_viewA = a; m_viewB = b; m_viewT0 = Time.unscaledTime; m_viewSec = Mathf.Max(0.01f, sec); m_viewW.To(1f, inSec, Time.unscaledTime); }
+        public void EndView(float sec) => m_viewW.To(0f, sec, Time.unscaledTime);
+        public bool Viewing => m_viewW.b > 0f;
+
         void LateUpdate()
         {
             if (target == null) return;
@@ -158,6 +165,14 @@ namespace DentalRegalia.World
                 f = Vector3.Lerp(f, g, Mathf.Clamp01(w));
             }
             if (DialogueService.IsOpen && storyKeep.Count > 0) f = KeepAboveWindow(f, dist);
+            float vw = m_viewW.Get(Time.unscaledTime);
+            if (vw > 0.001f)
+            {
+                float k = Mathf.Clamp01((Time.unscaledTime - m_viewT0) / m_viewSec); k = k * k * (3f - 2f * k);
+                var v = Vector3.Lerp(m_viewA, m_viewB, k);
+                var g = ComputeFocus(v, v, clampToMap && m_hasBounds, m_mapW, m_mapH, aspect, EffPitch, fieldOfView, dist, lookOffset, edgeMargin, 1f, storyScreenY);
+                f = Vector3.Lerp(f, g, vw);
+            }
             return f;
         }
 

@@ -10,6 +10,8 @@ using UnityEngine;
 public static class ChoiceService
 {
     public static bool IsOpen { get; private set; }
+    /// <summary>取消で抜けられる問いか(「もどる」「×」を出すか)。</summary>
+    public static bool CanCancel { get; private set; }
     static RectTransform s_stage;
 
     /// <summary>
@@ -30,31 +32,40 @@ public static class ChoiceService
     /// <summary>コルーチンの中から使う形。r.v に番号。</summary>
     public static IEnumerator AskRoutine(string question, string[] options, int cancelIndex, bool allowCancel, Action<int> onPick, Box<int> r = null)
     {
-        IsOpen = true;
+        IsOpen = true; CanCancel = false;
+        options = options ?? new string[0];
+        int n = options.Length;
+        bool port = UILayout.Portrait;
+        float rowH = Mathf.Max(port ? 54f : 44f, UILayout.Hit), pad = port ? 20 : 26;
+        float full = port ? UILayout.FullH : UIKit.SH, room = port ? full * 0.44f : full - 186 - 6 - 8;
+        float wh = n * rowH + pad; if (wh > room) wh = Mathf.Max(2, Mathf.Floor((room - pad) / rowH)) * rowH + pad;   // 入りきらない 時は 送って 選ぶ
+        DialogueService.ChoiceInset = port ? wh : 0;
         if (!string.IsNullOrEmpty(question))
         {
             bool typed = false;
             DialogueService.ShowQuestion(question, () => typed = true);
             while (!typed) yield return null;
         }
-        options = options ?? new string[0];
-        int n = options.Length;
         int maxLen = 0; foreach (var o in options) maxLen = Mathf.Max(maxLen, (o ?? "").Length);
-        float ww = Mathf.Max(180, maxLen * 28 + 60), wh = n * 44 + 30;
+        float ww = port ? UIKit.SW - 8 : Mathf.Clamp(maxLen * 26 + 60, 180, UIKit.SW - 16);
         s_stage = UIKit.Stage(UIRoot.Instance.OverlayLayer, "ChoiceStage");
-        UIModal.Track(s_stage);
+        UIModal.Track(s_stage); UIKit.FitStage(s_stage, full);
+        bool ask = !string.IsNullOrEmpty(question);
         // TK: mkWin(SW - ww - 8, SH - 186 - (n * 44 + 30) - 6, ww, null, 'choice')
-        float y = string.IsNullOrEmpty(question) ? (UIKit.SH - wh) / 2 : UIKit.SH - 186 - wh - 6;
-        var win = UIKit.Win(s_stage, UIKit.SW - ww - 8, y, ww, wh, "Choice");
-        var body = UIKit.Body(win, 12, 13, 12, 13);
-        var menu = MenuList.Create(body, 1, 44f, 24f);
+        // 横は 問いの 窓の すぐ上(名札と 重なる ほど 広い 時は その 上)、縦は 問いの 窓の 下に 別の 窓
+        float y = port ? full - UILayout.BackBar - wh : ask ? DialogueService.WindowTop - wh - 6 : (full - wh) / 2;
+        if (!port && ask && DialogueService.HasPlate && ww > UIKit.SW - 270) y = Mathf.Max(4, y - 54);
+        var win = UIKit.Win(s_stage, port ? 4 : UIKit.SW - ww - 8, y, ww, wh, "Choice", true);
+        var body = UIKit.Body(win, 12, pad / 2, 12, pad / 2);
+        var menu = MenuList.Create(body, 1, rowH, 24f); menu.Boxed = port;
+        CanCancel = allowCancel;
         var items = new MenuEntry[n];
         for (int i = 0; i < n; i++) items[i] = new MenuEntry(UIKit.Esc(options[i]));
         var box = new Box<int>(-1);
         yield return UIKit.Select(menu, items, box, new UIKit.SelectOpts { cancel = allowCancel });
         UIKit.Destroy(s_stage); s_stage = null;
-        DialogueService.Hide();
-        IsOpen = false;
+        DialogueService.Hide(); DialogueService.ChoiceInset = 0;
+        IsOpen = false; CanCancel = false;
         int res = box.v < 0 ? cancelIndex : box.v;
         if (r != null) r.v = res;
         onPick?.Invoke(res);
@@ -63,9 +74,9 @@ public static class ChoiceService
     public static void CloseImmediate()
     {
         if (s_stage != null) UIKit.Destroy(s_stage);
-        s_stage = null; IsOpen = false;
+        s_stage = null; IsOpen = false; CanCancel = false; DialogueService.ChoiceInset = 0;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { IsOpen = false; s_stage = null; }
+    static void ResetStatics() { IsOpen = false; CanCancel = false; s_stage = null; }
 }

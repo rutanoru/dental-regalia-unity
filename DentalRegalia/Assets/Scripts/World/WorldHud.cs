@@ -38,6 +38,7 @@ namespace DentalRegalia.World
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = referenceResolution;
             cs.matchWidthOrHeight = 1f;
+            UILayout.Attach(m_canvas);   // 縦持ちは横幅 480〜816、横は高さ 624 の座標
 
             var band = new GameObject("MapName", typeof(RectTransform));
             band.transform.SetParent(go.transform, false);
@@ -80,6 +81,16 @@ namespace DentalRegalia.World
             Build();
             ShownName = name;
             m_nameText.text = name;
+            // 縦持ち: メニューのボタン(右 150)に重ならない幅に。長い名前は字を縮める(TK の帯の余白 30 + 120 → 24 + 40)
+            var pad = m_nameGroup.GetComponent<HorizontalLayoutGroup>().padding;
+            bool port = UILayout.Portrait;
+            pad.left = port ? 24 : 30; pad.right = port ? 40 : 120;
+            m_nameText.fontSize = 26;
+            if (port)
+            {
+                float room = UILayout.FullW - 150f - pad.left - pad.right, w = m_nameText.GetPreferredValues(name).x;
+                if (w > room) m_nameText.fontSize = Mathf.Max(14f, Mathf.Floor(26f * room / w));
+            }
             if (m_nameCo != null) StopCoroutine(m_nameCo);
             m_nameCo = StartCoroutine(NameRoutine());
         }

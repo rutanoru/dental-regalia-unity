@@ -194,7 +194,7 @@ namespace DentalRegalia.World
                         if (how == "script" && !m_folHidden && Followers != null) { Followers.SetVisible(false); m_folHidden = true; }
                         var p = Position(o, how);
                         m_spr[a] = o["spr"] as JObject;
-                        string sheet = (string)o["sheet"];
+                        string sheet = TkMob.Sheet((string)o["sheet"], m_void != null ? null : w.Current, (int)o["x"], (int)o["y"]);
                         var ch = Spawn(a, sheet, p.x, p.y, DirUtil.Parse((string)o["dir"] ?? "down"));
                         var h = Player.Cell;
                         // TK の 主人公の 位置との ずれ(場所の 入り方が 違う とき。fol / place は これで 寄せる)
@@ -240,6 +240,19 @@ namespace DentalRegalia.World
                         // TK が PL.x / PL.y を直に書きかえる場面(kinri_story.js sceneStone など)
                         int x = (int)o["x"], y = (int)o["y"];
                         if (InStage(x, y)) { Player.Place(x, y, Player.Facing); GatherFollowers(); m_off = Vector2Int.zero; }
+                        break;
+                    }
+                case "heroSpr":
+                    {
+                        // 主人公の 見た目の 差しかえ(TK RC.spr)。null で 元へ、"" は 姿なし。台本の 後も 残る(操作を 返す 間)
+                        w.SetHeroLook(o["sheet"] == null || o["sheet"].Type == JTokenType.Null ? null : (string)o["sheet"]);
+                        break;
+                    }
+                case "view":
+                    {
+                        // 町を 見わたす(TK nakama.js:8723 k === 'view')。pan は 升 [x0, y0, x1, y1]
+                        if (o["pan"] is JArray pn && pn.Count >= 4) SceneArt.Pan((float)pn[0], (float)pn[1], (float)pn[2], (float)pn[3]);
+                        else SceneArt.EndPan();
                         break;
                     }
                 case "heroHide":

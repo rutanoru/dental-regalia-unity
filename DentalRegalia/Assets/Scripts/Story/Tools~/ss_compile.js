@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs');
 const ts = require(require('child_process').execSync('npm root -g').toString().trim() + '/typescript');
-const SRC = fs.readFileSync('/home/user/work/dr_tk/js/sidestory.js', 'utf8');
+const SRC = fs.readFileSync('/home/user/work/dr_tk2/js/sidestory.js', 'utf8');
 const sf = ts.createSourceFile('s.js', SRC, ts.ScriptTarget.ES2020, true, ts.ScriptKind.JS);
 const bad = []; let tmp = 0;
 const K = ts.SyntaxKind;

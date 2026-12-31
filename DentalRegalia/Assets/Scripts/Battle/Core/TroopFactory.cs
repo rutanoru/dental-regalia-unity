@@ -96,6 +96,8 @@ namespace DentalRegalia.Battle
         /// <summary>GD.BOSSES の 番号(boss&lt;n&gt;)。それ以外 -1</summary>
         public int BossIndex = -1;
         public bool Kid, Ura;
+        /// <summary>物語2の 回想の 戦い(s2:shadow / s2:duel)。負けても「もう一度」も 宿戻りも 出さず World へ 返す</summary>
+        public bool Recall, Duel;
         public int UraFloor = -1;
         public BattlebackInfo Back;
         /// <summary>TK battle() の o.bgm || (boss ? 'boss' : 'battle')。音担当(AudioDirector)向け</summary>
@@ -157,6 +159,12 @@ namespace DentalRegalia.Battle
             return list;
         }
 
+        static Enemy Alias(BattleData D, MonsterDef d, string name, int ml, string[] acts, string diff)
+        {
+            d = d.Clone(); d.Ml = ml; d.Acts = acts;
+            var e = BattleSystem.MkEnemy(D, d, 7, diff); e.Def = e.Def.Clone(); e.Def.ArtName = d.Name; e.Def.Name = e.Name = name; return e;
+        }
+
         /// <summary>main.js 77:bossDef(r) の 逆。GD.BOSSES[n] を 出す 地方</summary>
         public static int BossRegion(int n) => n >= 10 ? 9 : n >= 8 ? 8 : n;
 
@@ -169,7 +177,7 @@ namespace DentalRegalia.Battle
         /// <param name="fall">TK の S.flags.fall &amp;&amp; !S.flags.clear(世界が 蝕まれている 間。地方0〜6の フィールドは 荒野の 背景)</param>
         public static TroopResult Make(BattleData D, BattleParty party, string troopId, string[] names, bool kidFlag, bool dungeon, string diff, IBattleRandom R, bool fall = false)
         {
-            var res = new TroopResult();
+            var res = new TroopResult(); var lp = BattleSystem.LastPrepared; int lpR = BattleSystem.LastPreparedRegion; string lpD = BattleSystem.LastPreparedDiff;
             troopId = (troopId ?? "").Trim();
             bool named = names != null && names.Any(x => !string.IsNullOrEmpty(x));
             int n;
@@ -180,6 +188,28 @@ namespace DentalRegalia.Battle
                 if (D.Extra.TryGetValue("vice", out var vx)) res.Troop.Add(BattleSystem.MkEnemy(D, vx, 7, diff));
                 else res.Error = "bosses.json の extra.vice が ない";
                 res.Back = BackFor(3, dungeon, fall);
+            }
+            else if (troopId == "s2:shadow" || troopId == "s2:duel")
+            {
+                // nakama.js 5628-5650(月食の夜の 回想):名前は RC.alias の 言いかえ。能力は もとの 名前で 作る
+                res.Recall = true; res.Region = 0; res.Back = BackFor(0, true, fall);
+                if (troopId == "s2:shadow")
+                {
+                    var pool = D.Monsters.Where(m => m.Reg == 7).ToList();
+                    var d = pool.FirstOrDefault(m => new[] { "シャドウ", "カゲ", "影", "ダーク" }.Any(m.Name.Contains)) ?? pool[0];
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var e = Alias(D, d, "おどる影", 24, new[] { "atk", "atk", "double" }, diff);
+                        e.Hp = e.MHp = JsMath.RoundI(e.MHp * 0.8); res.Troop.Add(e);
+                    }
+                }
+                else if (D.Extra.TryGetValue("vice", out var vd))
+                {
+                    var e = Alias(D, vd, "兜の騎士", 30, new[] { "atk", "vxThrust", "atk" }, diff);
+                    e.Exp = 0; e.Hp = e.MHp = 99999; e.Atk = JsMath.RoundI(e.Atk * 0.7); res.Troop.Add(e);
+                    res.Duel = true; res.Bgm = TroopResult.BgmDemon;
+                }
+                else res.Error = "bosses.json の extra.vice が ない";
             }
             else if (troopId == "kid:crow")
             {
@@ -264,7 +294,11 @@ namespace DentalRegalia.Battle
                 res.Back = BackFor(r, dungeon, fall);
             }
             // 名前で 指定された 敵(EncounterRequest.enemies)
-            if (names != null && names.Length > 0)
+            if (named && lp != null && lp.Count == names.Length && lpR == res.Region && lpD == diff && !res.Boss && !res.Ura && !res.Kid && lp.Select(e => e.Def.Name).SequenceEqual(names) && lp.All(e => !e.Inited))
+            {
+                res.Troop = lp; BattleSystem.LastPrepared = null;   // World が MakeTroop で 作った 隊(役割・HPの 倍率つき)を そのまま 使う
+            }
+            else if (names != null && names.Length > 0)
             {
                 var list = new List<Enemy>();
                 foreach (var nm in names)

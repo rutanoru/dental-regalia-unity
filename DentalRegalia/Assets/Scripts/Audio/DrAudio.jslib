@@ -1,6 +1,6 @@
 // 曲・環境音・短い曲・子守唄(WebGL)。ツクール版 js/core.js の 音の 卓と js/nakama.js の 子守唄を そのまま 写した もの。
 //  WebGL の Unity には 高い音を 切る フィルタが 無いので、ここだけ ブラウザの WebAudio で 鳴らす。
-//  曲の 名前は AudioDirector(MusicMap.File)が ファイル名に 直してから わたす。表には もとの 名前の 値も 残してある。
+//  曲の 名前・音量の 補正・くり返しの 位置・先読みは すべて ツクール版と 同じ。
 mergeInto(LibraryManager.library, {
 DrAudio_Init: function (urlPtr, prePtr) {
   if (window.DRAU) return;
@@ -12,17 +12,15 @@ const AU_GAIN = { // 音量の 補正(dB)
   Field1: -2.8, Field2: -2.1, Theme1: -2.1, Theme2: 0.6, Town1: 2.2, Town2: -1.6, Town3: 2.4, battle: -2.3, boss: -2.1, dungeon: -2, field: -2.2, town: -2.1,
   or_town: 0.7, or_town2: 0.8, or_town3: 0.1, or_castle: 0.5, or_field: 0.6, or_field2: -0.4, or_dungeon: 1.9, or_dungeon2: 1, or_dungeon3: 1.4, or_memory: 1.3, or_abyss: 1.5, or_solace: 1.1, or_battle: 1.7, or_boss: 2.3, or_lastboss: 2.2, or_ending: 0.5, 'me/or_victory': 1.2, 'me/or_fanfare': -1,
   'me/Fanfare1': 1, 'me/Gameover1': 2, 'me/Inn': 0.6, 'me/Mystery': 3.5, 'me/Victory1': -4,
-  'bgs/Darkness': -6.3, 'bgs/Drips': 8, 'bgs/Night': 4.5, 'bgs/Quake': -9, 'bgs/River': 2, 'bgs/Wind': -6.5, title: 0.5, 'me/inn': 1.1, 'me/gameover': 0.4, 'bgs/wind': -3.6, 'bgs/river': -6.3, 'bgs/darkness': -1.1, 'bgs/drips': -1.3, 'bgs/night': -6.1, 'bgs/quake': -4.6,   // 書き下ろしの 代役(TK の 大きさに そろえる)
-  'bgs/~birds': 7, 'bgs/~fire': -4
+  'bgs/Darkness': -6.3, 'bgs/Drips': 8, 'bgs/Night': 4.5, 'bgs/Quake': -9, 'bgs/River': 2, 'bgs/Wind': -6.5, 'bgs/~birds': 7, 'bgs/~fire': -4
 };
 // くり返しの [戻り先, 折り返し](秒)。書いて いない 曲は はじめから 終わりまで 継ぎ目なく つながる
 const AU_LOOP = { battle: [74.96, 149.626], boss: [60.96, 149.418], dungeon: [72.58, 136.58], field: [9.4, 151.9], town: [63.86, 125.862], Theme1: [67.52, 127.79], Town2: [2.1, 67.554], Town3: [6.54, 114.814], Dungeon1: [5.22, 107.674] };
 const AU_LEN = { '03_Battle_Against_the_Demon': 48.66, '03_Fountain_of_Solace': 86.4, '03_Otherworldly_Corridor': 57.43, '03_Party_at_the_Royal_Palace': 64.58, Castle1: 64, Dungeon2: 68.45, Dungeon3: 69.818, Field1: 69.818, Field2: 72, Theme2: 123.23, Town1: 84.156 };
 // or_ の 曲(この 作品の ために 書いた 曲):[本体の 長さ]。ファイルは「本体+余韻」。余韻を 次の 頭に 重ねて つなぐ
-const AU_TAIL = { or_town: 51.428571, or_town2: 37.647059, or_town3: 61.276596, or_castle: 43.636364, or_field: 60.952381, or_field2: 39.183673, or_dungeon: 54.857143, or_dungeon2: 45.714286, or_dungeon3: 49.230769, or_memory: 54.0, or_abyss: 49.655172, or_solace: 58.181818, or_battle: 46.829268, or_boss: 50.526316, or_lastboss: 40.56338, or_ending: 68.571429,
-  title: 75.789474, wind: 20, river: 20, darkness: 20, drips: 20, night: 20, quake: 8 };
+const AU_TAIL = { or_town: 51.428571, or_town2: 37.647059, or_town3: 61.276596, or_castle: 43.636364, or_field: 60.952381, or_field2: 39.183673, or_dungeon: 54.857143, or_dungeon2: 45.714286, or_dungeon3: 49.230769, or_memory: 54.0, or_abyss: 49.655172, or_solace: 58.181818, or_battle: 46.829268, or_boss: 50.526316, or_lastboss: 40.56338, or_ending: 68.571429 };
 const AU_HEAD = { or_battle: 1, or_boss: 1, or_lastboss: 1, battle: 1, boss: 1, '03_Battle_Against_the_Demon': 1 };   // いつも 頭から 鳴らす 曲
-const AU_HOLD = { or_fanfare: 1, inn: 1, Inn: 1, Fanfare1: 1, Mystery: 1 };                         // 終わるまで 次の 曲を 待たせる 短い曲
+const AU_HOLD = { or_fanfare: 1, Inn: 1, Fanfare1: 1, Mystery: 1 };                         // 終わるまで 次の 曲を 待たせる 短い曲
 const AU_MAX = 120e6;                                                        // 展開した 曲を 覚えておく 量の 上限(バイト)
 const AU_RESUME = 240;                                                       // この 秒数 以内に 戻れば 続きから
 const auKey = n => String(n || '').replace(/\.mp3$/, '');

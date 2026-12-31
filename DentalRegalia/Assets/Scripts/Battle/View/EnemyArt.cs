@@ -64,7 +64,8 @@ namespace DentalRegalia.Battle
         public static Texture2D Load(MonsterDef def)
         {
             if (def == null) return null;
-            if (def.Nk != null && PathFor(def.Name) == null)
+            string name = def.ArtName ?? def.Name;   // 名前だけ 変えた 敵(おどる影 など)は もとの 絵
+            if (def.Nk != null && PathFor(name) == null)
             {
                 // nakama.js 140-165 foeCanvas:仲間モンスターの 歩行シート(3列×4段:下・左・右・上)の 右向き・真ん中の コマ
                 var sh = TkTexture.Load("TK/chars/nk_" + def.Nk);
@@ -80,10 +81,10 @@ namespace DentalRegalia.Battle
                     catch (System.Exception) { return sh; }
                 }
             }
-            var p = PathFor(def.Name);
+            var p = PathFor(name);
             Texture2D t = null;
             if (p != null) t = TkTexture.Load(Res(p));
-            if (t == null) t = TkTexture.Load("TK/enemies/" + def.Name) ?? TkTexture.Load("BattleTest/enemies/" + def.Name);
+            if (t == null) t = TkTexture.Load("TK/enemies/" + name) ?? TkTexture.Load("BattleTest/enemies/" + name);
             // 絵の ない 敵(序章の 蝕の しずく):TK は 種族の 絵(FAM_IMG)を 色相 pal*47° で 使う。ここでは 同じ 種族の いちばん 弱い 魔物の 絵で 代える
             if (t == null && def.Fam != null)
             {

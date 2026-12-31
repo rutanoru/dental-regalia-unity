@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs');
 const d = JSON.parse(fs.readFileSync(__dirname + '/kz_dump.json', 'utf8'));
-const src = fs.readFileSync('/home/user/work/dr_tk/js/nakama.js', 'utf8');
+const src = fs.readFileSync('/home/user/work/dr_tk2/js/nakama.js', 'utf8');
 const at = src.indexOf("const KZ = window.KZ = { CH: {} };");
 const lit = (name) => { const i = src.indexOf('const ' + name + ' = ', at); const a = src.indexOf('=', i) + 1; const e = src.indexOf(';\n', a); return eval('(' + src.slice(a, e) + ')'); };
 const out = {

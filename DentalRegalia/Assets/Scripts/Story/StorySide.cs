@@ -30,6 +30,8 @@ namespace DentalRegalia.Story
         static SaveData S => GameFlow.State;
         /// <summary>人の 顔ぶれが 変わった(TK の EVS = buildEvents(CUR))。World は ExtraPeople を 読み直す。</summary>
         public static Action PeopleChanged;
+        /// <summary>顔ぶれ・物が 変わった(World が 置き直す)。</summary>
+        public static void RaisePeopleChanged() { try { PeopleChanged?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }
         public static Action<string> ToastHook;   // 試験用
 
         // ---------------- 記録(sidestory.js:72 D)----------------

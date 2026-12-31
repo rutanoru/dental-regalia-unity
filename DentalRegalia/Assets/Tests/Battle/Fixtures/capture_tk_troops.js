@@ -2,7 +2,7 @@
 //  ふつう(battle.js 62)・序章の森(kinri_story.js 511)・裏ダンジョン(nakama.js 3182)と ボス(main.js 77/298)
 // 実行: export NODE_PATH=$(npm root -g); node Assets/Tests/Battle/Fixtures/capture_tk_troops.js(TK を 127.0.0.1:8791 で 配信中に)
 const path0 = require('path');
-const { boot } = require(path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
+const { boot } = require(process.env.LIB || path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
 const { chromium } = require('playwright'); const fs = require('fs');
 const OUT = path0.join(__dirname, 'tk_troops.json');
 

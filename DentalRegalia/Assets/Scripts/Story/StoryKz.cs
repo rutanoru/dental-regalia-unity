@@ -69,6 +69,7 @@ namespace DentalRegalia.Story
                     case "fl": return S.HasFlag((string)o["k"]) || Truthy(KzFlag((string)o["k"]));
                     case "flag": return S.HasFlag((string)o["k"]);
                     case "step": return S.step >= (int)o["n"];
+                    case "x": return StoryText.Cond(o["x"]);
                 }
             }
             return Truthy(Val(t));
@@ -79,6 +80,7 @@ namespace DentalRegalia.Story
             if (t is JObject o)
             {
                 if (o["has"] != null) return Has((string)o["has"]) ? o["yes"] : o["no"];
+                if (o["cases"] is JArray cs) { foreach (var c in cs) if (StoryText.Cond(c[0])) return c[1]; return null; }
                 if (o["kzflag"] != null) { var v = (JArray)o["v"]; int i = I(KzFlag((string)o["kzflag"])); return v[Mathf.Clamp(i, 0, v.Count - 1)]; }
                 if (o["bondLv"] != null) return StoryBond.Lv((string)o["bondLv"]) >= (int)o["min"] ? o["yes"] : o["no"];
                 if (o["v"] != null) return o["v"];
@@ -387,6 +389,11 @@ namespace DentalRegalia.Story
             }
             return o;
         }
-        public static IEnumerator MenuTalk(string id) => Talk(id, false);
+        public static IEnumerator MenuTalk(string id)
+        {
+            // はじめて 開いた ときに ひとこと(98b_stage2.js)
+            if (!S.HasFlag("s2_tipK")) { S.SetFlag("s2_tipK", true); yield return Say("(〈交流〉は、人との 絆。旅が 進むと\n 新しい 話が 生まれ、話すと 深まる。\n 魔物の 仲間の ぶんは、〈きずな〉に ある)"); }
+            yield return Talk(id, false);
+        }
     }
 }

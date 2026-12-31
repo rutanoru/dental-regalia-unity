@@ -40,8 +40,18 @@ namespace DentalRegalia.World
         bool m_hasBounds;
         float m_appliedDist = -1f;
 
-        public float DofStart => distance + dofStartOffset;
-        public float DofEnd => distance + dofEndOffset;
+        [Tooltip("縦持ちでも 横に これだけの 升が 入るよう カメラを 下げる(横長の画面では 変わらない)")]
+        public float minTilesWide = 8f;
+        /// <summary>縦持ちで カメラを 下げる 倍率(1..2.2)。</summary>
+        public static float PortraitK(float aspect, float fovDeg, float dist, float minTiles) =>
+            Mathf.Clamp(minTiles / Mathf.Max(0.1f, 2f * Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad) * dist * aspect), 1f, 2.2f);
+        /// <summary>画面の 縦横に 合わせた 基本の 距離。</summary>
+        public float BaseDistance => distance * PortraitK(m_cam != null ? m_cam.aspect : 16f / 9f, fieldOfView, distance, minTilesWide);
+        /// <summary>縦持ちで 下げた 分(霧の 距離を ずらす)。</summary>
+        public float PortraitExtra => BaseDistance - distance;
+
+        public float DofStart => BaseDistance + dofStartOffset;
+        public float DofEnd => BaseDistance + dofEndOffset;
 
         void Awake()
         {
@@ -140,10 +150,10 @@ namespace DentalRegalia.World
                 float hh = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) * EffectiveDistance, hw = hh * (m_cam != null ? m_cam.aspect : 1.78f);
                 transform.position += transform.right * ((Random.value - 0.5f) * 12f / 816f * 2f * hw) + transform.up * ((Random.value - 0.5f) * 8f / 624f * 2f * hh);
             }
-            if (driveDepthOfField && !Mathf.Approximately(m_appliedDist, distance)) ApplyDof();
+            if (driveDepthOfField && !Mathf.Approximately(m_appliedDist, BaseDistance)) ApplyDof();
         }
 
-        float EffectiveDistance => distance / Mathf.Max(0.5f, storyZoom.dur == 0f && storyZoom.a == 0f && storyZoom.b == 0f ? 1f : storyZoom.Get(Time.unscaledTime));
+        float EffectiveDistance => BaseDistance / Mathf.Max(0.5f, storyZoom.dur == 0f && storyZoom.a == 0f && storyZoom.b == 0f ? 1f : storyZoom.Get(Time.unscaledTime));
 
         Vector3 Desired()
         {
@@ -256,7 +266,7 @@ namespace DentalRegalia.World
                     if (t == null || !t.gameObject.activeInHierarchy) continue;
                     var ch = t.GetComponent<WorldCharacter>(); if (ch != null && (!ch.Visible || ch.Alpha <= 0.05f)) continue;
                     low = Mathf.Max(low, ViewTop(f, dist, t.position));
-                    high = Mathf.Min(high, ViewTop(f, dist, t.position + Vector3.up * (ch != null ? ch.FigureHeight : 1f)));
+                    high = Mathf.Min(high, ViewTop(f, dist, t.position + (ch != null ? ch.HeadTopLocal : Vector3.up)));
                 }
                 if (low <= lim) break;
                 // 注目点を 1 マス 手前へ ずらした ときの 動きから 要る 量を 出す
@@ -281,7 +291,7 @@ namespace DentalRegalia.World
         /// <summary>シーン中の Volume の DepthOfField(Gaussian)へ、カメラ距離に合わせた開始/終了を入れる(実行時の複製に対して)。</summary>
         public void ApplyDof()
         {
-            m_appliedDist = distance;
+            m_appliedDist = BaseDistance;
             foreach (var v in FindObjectsByType<Volume>())
             {
                 if (v.sharedProfile == null) continue;

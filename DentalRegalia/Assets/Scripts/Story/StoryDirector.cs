@@ -18,6 +18,8 @@ namespace DentalRegalia.Story
         public static string RoamGoal => StoryRoam.Active ? StoryRoam.Goal : null;
         /// <summary>メニューを 開かせない(場面の 途中で 操作を 返して いる 間)。</summary>
         public static bool MenuBlocked => StoryRoam.Active;
+        /// <summary>段の 目的の 代わりに 出す 文(王城の 地下を 歩く あいだ)。無ければ null。</summary>
+        public static string GoalOverride => StoryWalk.GoalText();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void HookWorld() { World.WorldManager.MenuBlocked = () => MenuBlocked; }
 
@@ -32,6 +34,7 @@ namespace DentalRegalia.Story
             if (t["step"] != null && t["step"].Type == JTokenType.Integer && S.step != (int)t["step"]) return false;
             if (t["minStep"] != null && t["minStep"].Type == JTokenType.Integer && S.step < (int)t["minStep"]) return false;
             if (t["maxStep"] != null && t["maxStep"].Type == JTokenType.Integer && S.step > (int)t["maxStep"]) return false;
+            if (t["cond"] != null && !StoryText.Cond(t["cond"])) return false;
             if (t["party"] is JArray p && p.Any(id => !StoryState.InParty((string)id))) return false;
             return true;
         }
@@ -90,6 +93,7 @@ namespace DentalRegalia.Story
             // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
             StoryKz.OnMapEnter(mapId);   // nakama.js:1380(T・I の 地図)
             if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());
+            StoryWalk.OnMapEnter(mapId);
             if (StoryRunner.IsRunning) return;
             if (IsNewGame) { StartNewGame(); return; }
             if (!S.HasFlag("prologue") && !S.HasFlag("kid") && S.step == 0) { StoryRunner.Start("opening"); return; }
@@ -162,10 +166,11 @@ namespace DentalRegalia.Story
             }
 
             // 0) 依頼主・届け先(nakama.js:4420 talkGiver / talkRecv。人は StoryQuest.ExtraPeople で 置いた もの)
-            if (e["qid"] != null || e["rq"] != null)
+            if (e["s2"] != null) return StoryWalk.Handle(e);
+            if (e["qid"] != null || e["rq"] != null || e["pole"] != null || e["prop"] != null)
             {
                 var body = StoryQuest.TalkFor(e);
-                if (body != null) return StoryRunner.StartRoutine("qx_" + (string)(e["qid"] ?? e["rq"]), body);
+                if (body != null) return StoryRunner.StartRoutine("qx_" + (string)(e["qid"] ?? e["rq"] ?? "prop"), body);
             }
 
             // 0) 交流:仲間でない 人(王・女王・隊長・巫女・ルナ)に 町で 話しかけた(nakama.js:1391)
@@ -302,7 +307,8 @@ namespace DentalRegalia.Story
         public static List<string> ExtraPeople(string mapId)
         {
             var o = new List<string>();
-            o.AddRange(StoryRoam.People(mapId));
+            if (StoryRecall.On || StoryRoam.Active) { o.AddRange(StoryRoam.People(mapId)); return o; }
+            o.AddRange(StoryWalk.People(mapId));
             try { o.AddRange(StorySide.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
             try { o.AddRange(StoryQuest.ExtraPeople(mapId)); } catch (Exception ex) { Debug.LogException(ex); }
             return o;
@@ -316,6 +322,7 @@ namespace DentalRegalia.Story
             {
                 var e = JObject.Parse(eventJson ?? "{}");
                 if (e["roam"] != null) return StoryRoam.Mark(e);
+                if (e["s2"] != null) return StoryWalk.Mark(e);
                 var qm = StoryQuest.Mark(e); if (qm != null) return qm;
                 var cid = StoryKz.NpcOf(e, mapId);
                 return cid != null && StoryKz.Mark(cid) ? "♥" : null;

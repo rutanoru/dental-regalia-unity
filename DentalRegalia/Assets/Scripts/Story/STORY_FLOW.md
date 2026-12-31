@@ -1,6 +1,6 @@
 # 物語の進行(STORY_FLOW)
 
-TK(`/home/user/work/dr_tk`)の本編 step 0〜18 と後日譚を、Unity でどう進めるかをまとめる。
+TK(`/home/user/work/dr_tk2`。物語を作り直した版)の本編 step 0〜18 と後日譚を、Unity でどう進めるかをまとめる。
 幼いころの序章〈禁裏の森〉(K1→K2→K3→K0)も扱う。
 文はすべて TK を Playwright で実際に動かして記録したもので、Story 担当が書いた文は 1 つもない。
 記録した時点で TK の実行時の書き換え(`fmt` の FIX、カリオス→カリオストロ、ボーンドラゴン→ボルカース)は済んでいる。
@@ -120,7 +120,6 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 
 - 禁裏の森で Story が移していないもの:森の敵の中身(`kid:puruFoes` `kid:grin` `kid:rot` `kid:iwao` `kid:lux` `kid:crow`。TK の KID_FOES・CROW。Battle の受け持ち)、森の雑魚と「森のクイズ」、森で負けたとき(kinri の gameOver の上書き:その階の入口で目を覚ます)、仲間の魔物の歩く絵、連れ歩き。森の中で仲間と話す(talk)・LOOKS の文。出来事を隠す(`IsEventVisible` を World が使う必要あり)。
 - 幼いころの台本の中の戦闘も逃げられず、負ければ打ち切り(TK の森の負けは入口に戻る)。
-- 登場人物の歩き、向き、感情の吹き出し、カメラ、画面の光と揺れは移していない(BGM・ME・効果音は鳴らす)。`pic`(TK には pic/ の画像が無く黒い画面になる)と `fade` 1.0 は黒幕にしている。0.7 の薄暗がりは使わない。
 - 選択によって変わる文は記録してあり、分岐ごとに流れる。ただし、仲間の顔ぶれで変わる文は、記録したときの順当な顔ぶれのものだけ。
 - 台本の中の戦闘は逃げられない(マーシャを助ける戦闘も同じ。TK にある「逃げる」分岐は無い)。負けたときは TK の gameOver(お金を半分にして宿へ)ではなく、Battle と GameFlow の負けの処理に任せている。
 - 章が変わるときの幕は出さない(TK にも無い。章はメニューのあらすじで見る)。
@@ -145,6 +144,31 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 
 ### TK との 違い
 - 交流の台本で、列の頭に置いた 'n' を TK はそのまま「n」と表示する(書きもれ)。ここでは次の文を語りにしている。
-- 一枚絵(pic)は出さない(台本と同じ)。
 - 人の立ち位置は TK を一人ずつ動かした結果。同時に何人も出ると、TK では少しずれることがある。
 - 刀匠ボルトの色の並びは TK と同じく毎回ばらばら(乱数は Unity のもの)。
+
+## 作り直した物語(TK story2)
+
+### 足した台本の操作
+| op | 中身 |
+|---|---|
+| `art`(key)/ `unart` | 挿絵の頁。`World.SceneArt.Show(key)` / `Hide()`。頁は TK がその場で選んだ絵の記録どおり |
+| `view`(pan) | 町を見わたすカメラ |
+| `roam` | 途中で操作を返す(goal、need、lock、spots、zones)。StoryRoam.cs。試験の同期実行では全部の spot と zone を順に済ませる |
+| `case`(flag、of、ops) | 値のある旗(`s2_kr#2` の形)で枝を選ぶ。無ければ ops |
+| `if`(c、ops、els) | 条件の式(StoryText.Cond)で枝を選ぶ |
+| `recall`(on) | 遊べる回想「あの夜」。StoryRecall.cs が仲間・持ち物・旗を控えて、終わりに戻す。回想の間は保存しない |
+| `heroSpr` | 主人公の見た目の差しかえ |
+| `bgs` / `lullaby` | 場面の環境音 / 子守歌 |
+| `battle` の `soft` | 負けても続く戦い(`s2:duel`=必ず負ける。`s2:shadow`=4回まで) |
+
+### 文の差しかえの層(StoryText.cs、fix.json)
+依頼・交流・きずな・サイド・町の人の文は「もとの文」を持ち、出す直前に `StoryText.Final` / `Pages` / `Folk` が TK の RP・A・B・X と fmt の残りを順に当てる。本編の台本は当てた後の文を記録しているので通さない。条件は `["and",…] ["has",id] ["val",旗,値]` の式。
+
+### コード
+- StoryWalk.cs:迷宮の掛け合い(fix.json の walk、30組)、調べもの(王妃の肖像画・薬屋の戸口の札・診療室の札。story_events.json の `s2spots`)、蝕の日の後のろうそく、地下を歩く間の目的の文(`StoryDirector.GoalOverride`)
+- StoryEpilogue.cs:「それぞれの その後」で話の場所の景色を見せる(story_events.json の `epi`)
+- StoryQuest.cs:選ぶ依頼 4件(`choose`)、結果で町に残る物(`props`)、平原の杭(`poles`)、討伐の目当て(`BattleSystem.HuntTargets`)
+
+### 作り方
+`Tools~/rerecord.sh` が rec_main → rec_extra → rec_kid → rec_nk → rec_s2 → build_story の順に取り直す(約1時間)。文の差しかえは `fix_patch.js`(条件に札を付ける)→ `dump_fix0.js` / `dump_folk.js` → `build_fix.js`。

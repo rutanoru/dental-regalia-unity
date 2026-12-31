@@ -124,27 +124,42 @@ namespace DentalRegalia.Battle.Tests
         public void FullBattleReplay(string name)
         {
             var rep = ((JArray)fx["replays"]).First(r => (string)r["scenario"]["name"] == name);
+            Assert.IsNull(rep["error"], "TK 側の 取り込みが しくじっている");
             var sc = rep["scenario"];
-            var p = new BattleParty(data) { HeroName = (string)sc["hero"] ?? "ミオ", Gold = sc["gold"] != null ? (long)sc["gold"] : 40 };
+            var p = new BattleParty(data) { HeroName = (string)sc["hero"] ?? "ミオ", Gold = sc["gold"] != null ? (long)sc["gold"] : 40, StoryStep = (int?)sc["step"] ?? 0 };
             foreach (var pm in (JArray)sc["party"]) p.AddMember((string)pm[0], (int)pm[1]);
+            if (sc["eq"] is JObject eqs) foreach (var kv in eqs.Properties())
+                {
+                    var m = p.Member(kv.Name); foreach (var w in ((JObject)kv.Value).Properties()) { m.Eq[w.Name] = (string)w.Value; if ((string)w.Value == BattleSystem.GZ) p.Gzm = true; }
+                    m.Hp = p.Mhp(m); m.Mp = p.Mmp(m);
+                }
+            if (sc["tac"] != null) foreach (var m in p.Members) p.SetTac(m.Id, (string)sc["tac"]);
+            if (sc["sk"] is JObject sk) p.Kz["sk"] = sk.DeepClone();
             if (sc["items"] is JObject its) foreach (var kv in its.Properties()) p.Items[kv.Name] = (int)kv.Value; else p.Items["gum"] = 3;
-            string diff = (string)sc["diff"] ?? "normal"; int r = (int)sc["r"];
+            string diff = (string)sc["diff"] ?? "normal"; int r = (int)sc["r"]; int seed = (int)sc["seed"];
             int mr = sc["mr"] != null ? (int)sc["mr"] : r;   // ヴァイス:mkEnemy(VX.BOSS, 7)・戦闘は r:3
-            var troop = ((JArray)sc["enemies"]).Select(n => BattleSystem.MkEnemy(data, data.FindMonster((string)n) ?? throw new Exception("敵が ない: " + n), mr, diff)).ToList();
-            var bs = new BattleSystem(data, p, troop, new BattleOptions { Region = r, Boss = (bool?)sc["boss"] ?? false, Diff = diff }, new Mulberry32((uint)(int)sc["seed"]));
+            var ura = UraData.Load();
+            MonsterDef Find(string n) => data.FindMonster(n) ?? ura.Boss.Values.FirstOrDefault(m => m.Name == n) ?? ura.Mon.Values.FirstOrDefault(m => m.Name == n) ?? throw new Exception("敵が ない: " + n);
+            var troop = (bool?)sc["gen"] == true ? BattleSystem.MakeTroop(data, p, r, new Mulberry32((uint)(seed + 5000)), diff) : ((JArray)sc["enemies"]).Select(n => BattleSystem.MkEnemy(data, Find((string)n), mr, diff)).ToList();
+            var bs = new BattleSystem(data, p, troop, new BattleOptions { Region = r, Boss = (bool?)sc["boss"] ?? false, Diff = diff }, new Mulberry32((uint)seed));
             var escape = sc["escape"] is JArray ea ? ea.Select(x => (int)x).ToList() : new List<int>();
-            string policy = (string)sc["policy"];
+            string policy = (string)sc["policy"], ask = (string)sc["ask"] ?? "-", hold = (string)sc["hold"]; int swap = (int?)sc["swap"] ?? 0;
 
             var log = new List<string>();
             void Take(BattleStep s) => log.AddRange(s.Events.Where(e => e.Kind == BattleEventKind.Log).Select(e => e.Text));
             Take(bs.Start());
             while (bs.Result == BattleResult.None)
             {
-                int T = bs.Turn + 1;
-                Assert.Less(T, 80, "長すぎる");
+                int T = bs.Turn;
+                Assert.LessOrEqual(T, 80, "長すぎる");
+                log.Add($"#{T} kt{bs.Kt} {string.Join(" ", p.Members.Select(m => $"{m.Id}:{m.Hp}/{m.Mp}"))} | {string.Join(" ", bs.En.Select(e => $"{e.Name}:{e.Hp}{(e.Alive ? "" : "x")}"))}");
                 if (escape.Contains(T)) { Take(bs.TryEscape()); continue; }
-                var cmds = bs.CommandableMembers().Select(m => Policy.Decide(bs, m, T, policy)).ToList();
-                Take(bs.RunTurn(cmds));
+                if (bs.NobodyCanAct) { Take(bs.RunTurn(new List<BattleCommand>())); continue; }
+                if (swap > 0 && T % swap == 0 && bs.SwapOk) { var o = bs.SwapOuts(); var n = bs.SwapIns(); Take(bs.Swap(o.FirstOrDefault(m => m.Hp <= 0) ?? o[T % o.Count], n[T % n.Count])); if (bs.AliveE().Count == 0) { Take(bs.RunTurn(null)); continue; } }
+                if (diff == "patient") Assert.IsFalse(bs.AskNeeded("turn"));
+                else { char a = ask[(T - 1) % ask.Length]; if (a != '-') bs.KtAnswer(a == 'o' || a == 'O', a == 'O' || a == 'X'); }
+                if (hold != null) bs.KtHold = hold[(T - 1) % hold.Length] == 'h'; else if (policy == "tac") bs.KtHold = bs.KtAutoHold();
+                Take(bs.RunTurn(policy == "tac" ? null : bs.CommandableMembers().Select(m => Policy.Decide(bs, m, T, policy)).ToList()));
             }
             var exp = ((JArray)rep["log"]).Select(x => (string)x).ToList();
             for (int i = 0; i < Math.Min(exp.Count, log.Count); i++)
@@ -162,8 +177,10 @@ namespace DentalRegalia.Battle.Tests
                 Assert.AreEqual((int)m["lv"], pm.Lv, $"{name} {pm.Id} lv"); Assert.AreEqual((long)m["exp"], pm.Exp, $"{name} {pm.Id} exp");
                 Assert.AreEqual((int)m["hp"], pm.Hp, $"{name} {pm.Id} hp"); Assert.AreEqual((int)m["mp"], pm.Mp, $"{name} {pm.Id} mp");
             }
-            var en = (JArray)rep["enemies"];
-            for (int i = 0; i < en.Count; i++) { Assert.AreEqual((string)en[i]["name"], troop[i].Name); Assert.AreEqual((int)en[i]["hp"], troop[i].Hp, $"{name} 敵{i} hp"); Assert.AreEqual((bool)en[i]["alive"], troop[i].Alive); }
+            foreach (var kv in ((JObject)rep["ans"]).Properties()) Assert.AreEqual((int)kv.Value, p.Ans.TryGetValue(kv.Name, out var an) ? an : 0, name + " 応手 " + kv.Name);
+            CollectionAssert.AreEquivalent(((JArray)rep["wk"]).Select(x => (string)x).ToList(), p.Wk.ToList(), name + " 弱点の 覚え");
+            var en = (JArray)rep["enemies"]; Assert.AreEqual(en.Count, bs.En.Count, name + " 敵の 数");
+            for (int i = 0; i < en.Count; i++) { Assert.AreEqual((string)en[i]["name"], bs.En[i].Name); Assert.AreEqual((int)en[i]["hp"], bs.En[i].Hp, $"{name} 敵{i} hp"); Assert.AreEqual((bool)en[i]["alive"], bs.En[i].Alive); }
         }
 
         /// <summary>fixtures.js の policy() と 同じ 選び方</summary>

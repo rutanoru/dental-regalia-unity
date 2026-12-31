@@ -7,7 +7,7 @@ const { boot, record } = require('./rec_lib');
   const { b, p, errs } = await boot();
   const out = { scripts: {}, info: {}, log: [] };
   const L = (s) => { out.log.push(s); console.log(s); };
-  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); L(`${id}: ops=${rec.ops.length} runs=${rec.runs}`); fs.writeFileSync('rec_extra.json', JSON.stringify(out, null, 1)); };
+  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); out.scripts[id].reads = rec.reads; L(`${id}: ops=${rec.ops.length} runs=${rec.runs} t=${process.uptime()|0}`); fs.writeFileSync('rec_extra.json', JSON.stringify(out, null, 1)); };
   const load = async (f) => { const j = fs.readFileSync(f, 'utf8'); await p.evaluate((j) => { rmAllWins(); BUSY = 0; S = JSON.parse(j); SCENE = 'map'; IN.stack.length = 0; IN.stack.push(MAPH); }, j); };
 
   // ---- 地図の 情報(通行止め・塔・魔城) ----
@@ -64,6 +64,18 @@ const { boot, record } = require('./rec_lib');
   {
     const ex = await p.evaluate(() => { const m = getMap('U5'); return m.exitAt; });
     put('ura_exit', await record(p, `const e = EVS.find(v => v.x === ${ex.x} && v.y === ${ex.y} && v.touch); await e.touch(e);`, { keep: false, before: "{ const m = getMap('U5'); setMap('U5', m.up.x, m.up.y, 'down'); }" }), { trigger: 'event', map: 'U5', x: ex.x, y: ex.y });
+  }
+  // 「それぞれの その後」の 場所の 景色(nakama.js EPAT / epiTo):場所ごとに 1つ、その 頁の 直前に 起きる 操作を 控える
+  await load('state_s17b.json');
+  {
+    const T = { m0: 'ミラの 眠る 墓', 0: '王都の 学院に', pic: 'それぞれの その後', n0: '〈門守の日〉と 呼ばれる', 5: 'ホワイトニア', 2: 'オアシス', 3: 'カスト', 4: 'ジンジバ', 1: 'フロッシュ', 6: 'オステオ', 7: '最果て' };
+    const keys = ['m0', '0', 'pic', 'n0', '5', '2', '3', '4', '1', '6', '7'];
+    const r = await p.evaluate(async ([keys, T]) => { S.flags.clear = true; S.flags.boss8 = true; S.flags.broken = true; { const e = townEntry(0); setMap('T0', e[0], e[1], 'up'); } __SREC.inject = keys.map(k => T[k]); return await __SREC.run('await SIDESTORY.epilogue();', []); }, [keys, T]);
+    if (r.err) throw new Error(r.err);
+    out.epi = { views: {}, src: 'nakama.js EPAT / epiTo' }; let cur = [];
+    for (const o of r.ops) { if (o.op === 'narr') { const k = keys.find(k => T[k] === o.t && !out.epi.views[k]); if (k) out.epi.views[k] = cur; cur = []; } else cur.push(o); }
+    out.epi.end = cur; L('epi views ' + Object.entries(out.epi.views).map(([k, v]) => k + ':' + v.length).join(' '));
+    fs.writeFileSync('rec_extra.json', JSON.stringify(out, null, 1));
   }
   console.log('errors:', errs.slice(0, 10));
   await b.close();

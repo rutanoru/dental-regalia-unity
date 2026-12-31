@@ -17,9 +17,12 @@ namespace DentalRegalia.Story
         static List<Rule> s_whole, s_list;
         static Dictionary<string, string> s_post;
         static Dictionary<string, string[]> s_folk;
+        static JArray s_walk;
+        /// <summary>迷宮の 掛け合い(StoryWalk)。</summary>
+        public static JArray Walk { get { Load(); return s_walk ?? new JArray(); } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_whole = s_list = null; s_post = null; s_folk = null; InEpilogue = false; MapId = null; }
+        static void ResetStatics() { s_whole = s_list = null; s_post = null; s_folk = null; s_walk = null; InEpilogue = false; MapId = null; }
 
         /// <summary>「それぞれの その後」を 流して いる あいだ。</summary>
         public static bool InEpilogue;
@@ -34,6 +37,7 @@ namespace DentalRegalia.Story
             var j = JObject.Parse(ta.text);
             foreach (var e in (JArray)j["whole"]) s_whole.Add(new Rule { k = (string)e[0], v = (string)e[1], w = e[2] });
             foreach (var e in (JArray)j["list"]) s_list.Add(new Rule { t = (string)e[0], k = (string)e[1], v = (string)e[2], w = e[3] });
+            s_walk = j["walk"] as JArray;
             foreach (var p in ((JObject)j["post"]).Properties()) s_post[p.Name] = (string)p.Value;
             foreach (var p in ((JObject)j["folk"]).Properties()) s_folk[p.Name] = p.Value.Select(x => (string)x).ToArray();
         }
@@ -70,6 +74,7 @@ namespace DentalRegalia.Story
                 case "stpge": return Stp >= N(1);
                 case "stpeq": return Stp == N(1);
                 case "epi": return InEpilogue;
+                case "alone": return PartyStore.Current.Members.Count <= 1;
                 case "map": { var id = MapId ?? S.mapId; return id != null && System.Text.RegularExpressions.Regex.IsMatch(id, A(1)); }
             }
             return false;   // mur(壁画の 何枚目か)は 書き出しの 文が すでに 直って いる

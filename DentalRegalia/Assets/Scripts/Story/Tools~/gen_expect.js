@@ -1,8 +1,8 @@
-// TK を 動かして 記録した 状態(rec_main.log の「->」行・state_ura.json・story_runtime.json)から、
+// TK を 動かして 記録した 状態(rec_main.log の「->」行・state_ura.json・rec_extra.json の STORY)から、
 // Unity の 試験が 比べる 期待値(C#)を 作る。
 const fs=require('fs');
 const log=fs.readFileSync('rec_main.log','utf8').split('\n');
-const rt=require('./story_runtime.json');
+const rt=require('./rec_extra.json').info.STORY;
 const DROP=new Set(['ss','qx']);   // kinri は 記録で「序章は 済み(いいえ)」に した 印。Unity でも 選択で 立つ
 const rows=[];let cur=null;
 for(const l of log){const m=l.match(/^(\w+): ops=/);if(m)cur=m[1];const s=l.match(/^  -> (.*)$/);if(s&&cur){const o=JSON.parse(s[1]);rows.push({id:cur,step:o.step,party:o.party,flags:o.flags.filter(f=>!DROP.has(f)),keys:o.keys});}}
@@ -10,14 +10,14 @@ const ura=require('./state_ura.json');
 rows.push({id:'ura_U5_king',step:ura.step,party:ura.party,flags:Object.keys(ura.flags).filter(k=>ura.flags[k]&&typeof ura.flags[k]!=='object'&&!DROP.has(k)),keys:ura.keys});
 // 加入の レベル(TK joinParty の 実際の 値)
 const rec=require('./rec_main.json');const joins=[];
-const walk=(ops,id)=>{for(const o of ops){if(o.op==='join')joins.push([id,o.id,o.gotLv||o.lv]);if(o.branches)o.branches.forEach(b=>walk(b,id));}};
+let rc=false;/* 回想の 中の 加入は 仮の もの */const walk=(ops,id)=>{for(const o of ops){if(o.op==='recall')rc=!!o.on;if(o.op==='join'&&!rc)joins.push([id,o.id,o.gotLv||o.lv]);if(o.branches)o.branches.forEach(b=>walk(b,id));}};
 for(const id in rec.scripts)walk(rec.scripts[id].ops,id);{const seen=new Set();for(let i=joins.length-1;i>=0;i--){const k=joins[i].join('/');if(seen.has(k))joins.splice(i,1);else seen.add(k);}}
 const q=s=>JSON.stringify(s);
 // 幼いころの 序章(rec_kid.json の log)
 const nkr=require('./rec_nk.json');const kid=require('./rec_kid.json');const krows=[];{let c=null;for(const l of kid.log){const m=l.match(/^(\w+): ops=/);if(m)c=m[1];const s2=l.match(/^  -> (.*)$/);if(s2&&c){const o=JSON.parse(s2[1]);krows.push({id:c,party:o.party,lv:o.lv,flags:o.flags.filter(f=>!DROP.has(f)),map:o.map});}}}
 const arr=a=>'new[]{'+a.map(q).join(',')+'}';
 let cs=`// 自動生成(TK を Playwright で 実際に 動かした 記録から。手で 直さない)
-// 生成: Assets/Scripts/Story/Tools~/gen_expect.js  元: TK rec_main.log / state_ura.json / story_runtime.json
+// 生成: Assets/Scripts/Story/Tools~/gen_expect.js  元: TK rec_main.log / state_ura.json / rec_extra.json の STORY
 namespace DentalRegalia.Story.Tests
 {
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]

@@ -128,6 +128,7 @@ namespace DentalRegalia.World
             else { tex.filterMode = FilterMode.Point; tex.wrapMode = M > 0 ? TextureWrapMode.Mirror : TextureWrapMode.Clamp; }
             var mat = Own(WorldAssets.MakeGround(groundTemplate, tex != null ? tex : Texture2D.grayTexture));
             var go = MakeRenderer("Ground", mesh, mat, ShadowCastingMode.Off);
+            NoReveal(go);
             go.transform.SetParent(Root, false);
             RendererCount++;
             if (M > 0) BuildEdgeFade(W, H, M);
@@ -337,6 +338,14 @@ namespace DentalRegalia.World
                 flat.Add(new Vector3(x0, lift, zA), new Vector3(x1, lift, zA), new Vector3(x1, lift, zB), new Vector3(x0, lift, zB),
                     uvf(0, fyA), uvf(1, fyA), uvf(1, 1), uvf(0, 1), Vector3.up);
             }
+        }
+
+        /// <summary>地面は 主人公より手前でも 網目に抜かない(WorldReveal.shader)。</summary>
+        public static void NoReveal(GameObject go)
+        {
+            var b = new MaterialPropertyBlock();
+            b.SetFloat("_DRNoReveal", 1f);
+            go.GetComponent<Renderer>().SetPropertyBlock(b);
         }
 
         public static GameObject MakeRenderer(string name, Mesh mesh, Material mat, ShadowCastingMode shadows)

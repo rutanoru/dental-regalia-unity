@@ -239,6 +239,7 @@ namespace DentalRegalia.Story
 
         public static IEnumerator Talk(string id)
         {
+            if (!S.HasFlag("s2_tipB")) { S.SetFlag("s2_tipB", true); yield return Say("(〈きずな〉は、魔物の 仲間との 絆。\n 望みを かなえると 深まり、強く なる。\n 人の 仲間とは、〈交流〉で 話せる)"); }
             var ex = Extra(); var s = Bs(ex, id); var st = StageOf(s, id); var name = Nm(id);
             if (st == null) { yield return Say((string)Root["talk"]?[id]); yield break; }
             // いま その 町に いれば 訪れた ことに する(TK curTown:迷宮で なければ)
@@ -273,6 +274,9 @@ namespace DentalRegalia.Story
                 if ((bool?)ch[r[0]]["ok"] != true) yield break;
             }
             yield return SayAll(st["done"]);
+            // シエルと ルクスが そろい、どちらの 話も 終わった とき 一度だけ(TK story2 89_side3 HIDE)
+            if (st["done"] is JObject dh && dh["hide"] is JObject hd && !S.HasFlag("s2_hide") && Has((string)hd["has"]) && Lv((string)hd["has"]) >= (int)hd["bl"])
+            { S.SetFlag("s2_hide", true); yield return SayAll(hd["page"]); }
             // 絆が 深まる
             ex = Extra(); s = Bs(ex, id);
             var rw = st["rew"] as JObject ?? new JObject();

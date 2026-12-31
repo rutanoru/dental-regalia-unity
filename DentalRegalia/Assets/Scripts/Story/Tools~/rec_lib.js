@@ -9,6 +9,7 @@ async function boot() {
   const errs = [];
   p.on('pageerror', e => errs.push(String(e.stack || e)));
   p.on('console', m => { if (m.type() === 'error' && !/404|Failed to load|読めず/.test(m.text())) errs.push('console: ' + m.text()); });
+  await patchTk(p);
   await p.goto(TK_URL);
   await p.waitForFunction(() => typeof KIN === 'object' && SCENE === 'title', null, { timeout: 60000 });
   await p.evaluate(() => MV.ready);
@@ -16,6 +17,23 @@ async function boot() {
   await p.waitForFunction(() => document.querySelector('.tcmd'), null, { timeout: 20000 }); await p.waitForTimeout(300);
   await p.evaluate(installRecorder);
   return { b, p, errs };
+}
+
+// 配る 途中の 本文だけを 書きかえる(TK の ファイルは 変えない)。上に かさなった 層(文の 差しかえ・BEAT・挿絵・音)を そのまま 働かせる ため、
+// 表示の いちばん 底(core.js の msgPage)と、操作を 返す ROAM・子守歌・自動カメラ だけを 記録の 側へ つなぐ
+async function patchTk(p) {
+  const sub = async (url, list) => p.route(url, async (route) => {
+    const r = await route.fetch(); let t = await r.text();
+    for (const [a, b] of list) { if (t.split(a).length !== 2) throw new Error('patch: ' + a + ' が ' + (t.split(a).length - 1) + ' か所'); t = t.replace(a, () => b); }
+    await route.fulfill({ response: r, body: t });
+  });
+  await sub('**/js/core.js*', [['function msgPage(text, o) {', 'function msgPage(text, o) { if (window.__SREC && __SREC.page) return __SREC.page(text, o); return msgPage__0(text, o); }\nfunction msgPage__0(text, o) {']]);
+  await sub('**/js/nakama.js*', (process.env.TKFIX ? require('./fix_patch').list : []).concat([
+    ['async function ROAM(o) {', 'async function ROAM(o) { if (window.__SREC && __SREC.ops) return __SREC.roam(o, { spotAt, freeAt });'],
+    ["if (!CAMX.script && SCENE === 'map' && BUSY && OPT.cam !== false) {", "if (!window.__SREC && !CAMX.script && SCENE === 'map' && BUSY && OPT.cam !== false) {"],
+    ["if (!o || !o.name || CAMX.script || SCENE !== 'map' || !BUSY || OPT.cam === false || o.name === heroName()) return;", "if (window.__SREC || !o || !o.name || CAMX.script || SCENE !== 'map' || !BUSY || OPT.cam === false || o.name === heroName()) return;"],
+    ['function lullaby(mode, o) {', 'function lullaby(mode, o) { if (window.__SREC) return __SREC.lullaby(mode, o);']
+  ]));
 }
 
 // ---- ページ内で動く ----
@@ -87,6 +105,8 @@ function installRecorder() {
   R.sync = function () {
     if (!R.ops || R.depth !== 0 || !R.act || !PL) return;
     const A = R.act;
+    // 遊べる 回想(STORY2.RC):始めと 終わり、主人公の 見た目の 差しかえ
+    { const C = window.STORY2 && STORY2.RC; if (C) { if (!!C.on !== !!A.rcOn) { A.rcOn = !!C.on; R.ops.push(C.on ? { op: 'recall', on: true, id: 'lux', lv: 40, items: { gum: 5, xgum: 3 } } : { op: 'recall', on: false }); } const h = C.on && C.spr ? sprKey(C.spr) : null; if (h !== (A.rcSpr || null)) { A.rcSpr = h; R.ops.push({ op: 'heroSpr', spr: h ? sprClean(C.spr) : null }); } } }
     if (CUR && CUR.id !== A.cur) { A.cur = CUR.id; R.ops.push({ op: 'stage', id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir }); A.plX = PL.x; A.plY = PL.y; A.plDir = PL.dir; }
     if (PL.x !== A.plX || PL.y !== A.plY) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); }
     if (!!PL.hidden !== A.plHid) { A.plHid = !!PL.hidden; R.ops.push({ op: 'heroHide', v: A.plHid }); }
@@ -177,13 +197,48 @@ function installRecorder() {
     };
   }
   // 表示
-  msgPage = window.msgPage = function (text, o) {
+  R.page = async function (text, o) {
+    if (R.inject) { const L = R.inject; R.inject = null; for (const t of L) await msgPage(t, { dim: true }); }
     o = o || {};
     R.partyCheck(); if (R.sync) R.sync();
     if (R.ops) { R.ops.push(o.dim ? { op: 'narr', t: String(text) } : { op: 'say', t: (o.name ? o.name : '') + String(text) }); if (R.ops.length > 3000) throw new Error('too many ops: ' + JSON.stringify(R.ops.slice(-6))); }
     return R.read();
   };
-  closeMsg = function () { };
+  R.lullaby = function (mode, o) { o = o || {}; push({ op: 'lullaby', mode, reps: o.reps || 1, from: o.from || 0, wait: o.wait != null ? o.wait : 0.7, back: o.back !== false }); return null; };
+  // 途中で 操作を 返す 所(ROAM)。調べる 物(spots)と 踏む 所(zones)の 中身を、入れ子の 操作列に する
+  R.roam = async function (o, H) {
+    if (R.sync) R.sync();
+    const A = R.act, node = { op: 'roam', goal: o.goal || null, lock: o.lock || null, out: !!o.out, need: o.need == null ? (o.spots || []).length : o.need, spots: [], zones: [] };
+    const quiet = (x, y) => { PL.x = x; PL.y = y; PL.mv = null; A.plX = x; A.plY = y; };
+    const nest = async (f) => { const keep = R.ops, sub = R.newOps(); R.ops = sub; const n0 = R.ai; try { await f(); R.sync(); } finally { R.ops = keep; } if (R.ai !== n0) throw new Error('ROAM の 中に 選択が ある: ' + (o.goal || '')); return sub; };
+    if (window.CAMX) { CAMX.script = false; CAMX.auto = false; CAMX.reset(400); CAMX.lb.to(0, 300); }
+    R.sync();
+    const taken = [], evs = [];
+    for (const s of o.spots || []) {
+      let p = s.x != null ? { x: s.x, y: s.y } : H.spotAt(s.min || 4, s.max || 11, taken, s.side); if (!p) throw new Error('ROAM: 置く 所が ない ' + s.name);
+      taken.push(p);
+      const e = { x: p.x, y: p.y, dir: s.dir || 'down', temp: true, npc: true, block: s.block !== false, spr: s.spr || { type: 'glow', col: s.col || '255,220,140' }, s2: 1 };
+      A.start.add(e); EVS.push(e); evs.push([s, e]);   // start に 入れて、舞台の 人物(actor)として 二重に 数えない
+    }
+    const back = [PL.x, PL.y];
+    for (const [s, e] of evs) {
+      const n = { x: e.x, y: e.y, dir: e.dir, spr: sprClean(e.spr), name: s.name || null, mark: s.mark === undefined ? '!' : s.mark, block: e.block, count: s.count !== false, gone: !!s.gone, face: e.spr.type === 'person' };
+      if (s.x == null) n.near = { min: s.min || 4, max: s.max || 11, side: s.side || null, dx: e.x - back[0], dy: e.y - back[1] };
+      const q = H.freeAt(e.x, e.y); if (q) quiet(q.x, q.y); PL.dir = dirTo(e.x - PL.x, e.y - PL.y); A.plDir = PL.dir;
+      const k0 = sprKey(e.spr); n.first = await nest(() => s.act(e, true)); if (sprKey(e.spr) !== k0) n.sprAfter = sprClean(e.spr);
+      if (e.gone || s.gone) n.gone = true; else n.again = await nest(() => s.act(e, false));
+      node.spots.push(n);
+    }
+    for (const z of o.zones || []) {
+      let best = null; for (let y = Math.max(0, z.y0); y <= Math.min(CUR.h - 1, z.y1); y++) for (let x = Math.max(0, z.x0); x <= Math.min(CUR.w - 1, z.x1); x++) if (passable(x, y, PL)) { const d = Math.abs(x - PL.x) + Math.abs(y - PL.y); if (!best || d < best.d) best = { x, y, d }; }
+      if (best) quiet(best.x, best.y); A.plDir = PL.dir;
+      node.zones.push({ x0: z.x0, y0: z.y0, x1: z.x1, y1: z.y1, end: !!z.end, ops: z.act ? await nest(() => z.act()) : [] });
+    }
+    for (const [, e] of evs) if (!o.keep) e.gone = true;
+    node.at0 = back; node.map = CUR.id;
+    R.ops.push(node);
+    return { goal: o.goal, zones: o.zones || [], seen: node.need, need: node.need, out: !!o.out, left: true };
+  };
   ask = window.ask = async function (text, choices, o) {
     o = o || {}; if (R.sync) R.sync();
     const pages = fmt(text).split('\f');
@@ -200,12 +255,24 @@ function installRecorder() {
     if (R.ops) R.ops.push({ op: 'choice', q, opts: choices.map(c => fmt(c)), pick: a, cancel: o.cancel !== false, cancelIdx: o.cancelIdx != null ? o.cancelIdx : -1 });
     return a;
   };
-  confirmYN = window.confirmYN = async function (text) { return (await ask(text, ['はい', 'いいえ'], { cancelIdx: 1 })) === 0; };
   fadeTo = function (a, ms, col) { push({ op: 'fade', a, col: col || null, ms: ms == null ? null : ms }); FADE.a = a; return R.ops && ms ? new Promise(r => window.setTimeout(r, ms)) : Promise.resolve(); };
-  showPic = function (n) { push({ op: 'pic', n }); };
-  hidePic = function () { push({ op: 'pic', n: null }); };
+  // 一枚絵:名前(n)は 台本どおり、k は TK が その場で 選んだ 絵('s:…'・ancient・fire・view など)
+  { const s0 = showPic, h0 = hidePic, C0 = () => { if (R.act) R.act.cam = camSnap(); };
+    showPic = window.showPic = function (n) {
+      if (!R.ops) return s0.apply(this, arguments);
+      if (n === 'bg24' && S && S.flags && S.flags.clear && S.flags.broken && (S.step || 0) < 18 && CUR && CUR.kind !== 'town') { push({ op: 'pic', n, k: 'dawn' }); R.dawn = 1; return; }
+      if (R.sync) R.sync(); VIS.picNow = null; R.depth++; try { s0.apply(this, arguments); } finally { R.depth--; }
+      const d = document.getElementById('pic'), k = VIS.picNow, o = { op: 'pic', n, k: k || null };
+      if (!k && !(d && d.classList.contains('on'))) { C0(); return; }          // TK が 出さない ことに した 絵
+      if (k === 'view') { const f = CAMX.focus, t = VT.now, P = () => [+(f.x / TS - 0.5).toFixed(2), +(f.y / TS - 0.5).toFixed(2)]; o.pan = P(); VT.now = t + 5200; o.pan = o.pan.concat(P()); VT.now = t; }
+      C0(); R.ops.push(o);
+    };
+    hidePic = window.hidePic = function () {
+      if (!R.ops) return h0.apply(this, arguments);
+      if (R.sync) R.sync(); R.dawn = 0; VIS.picNow = null; R.depth++; try { h0.apply(this, arguments); } finally { R.depth--; } C0(); push({ op: 'pic', n: null }); };
+  }
   bgm = function (n) { push({ op: 'bgm', n: n || null }); };
-  bgs = function (n) { };
+  bgs = window.bgs = function (n) { push({ op: 'bgs', n: n || null }); };
   me = function (n) { push({ op: 'me', n }); };
   se = function (n) { if (n) push({ op: 'se', n: String(n) }); };
   flash = function (col, ms) { push({ op: 'flash', col: col || '#fff', ms: ms == null ? null : ms }); };
@@ -219,7 +286,9 @@ function installRecorder() {
   battle = window.battle = async function (troop, o) {
     o = o || {};
     const en = (troop || []).map(e => { const d = e.def || e; const bi = GD.BOSSES.indexOf(d); return { name: e.name || d.name, boss: bi }; });
-    push({ op: 'battle', boss: !!o.boss, r: o.r != null ? o.r : null, bgm: o.bgm || null, enemies: en });
+    if (document.body.classList.contains('scn')) hidePic();
+    const al = window.STORY2 && STORY2.RC && STORY2.RC.on ? { alias: (STORY2.RC.alias || []).slice(), duel: !!STORY2.RC.duel, recall: true, stat: troop.map(e => ({ ml: (e.def || e).ml, hp: e.mhp, atk: e.atk, acts: (e.def || e).acts })) } : null;
+    push({ op: 'battle', ...(al || {}), boss: !!o.boss, r: o.r != null ? o.r : null, bgm: o.bgm || null, enemies: en });
     return 'win';
   };
   // 場所
@@ -242,6 +311,7 @@ function installRecorder() {
     if (S.__rec) return;
     const flags = S.flags;
     const fp = new Proxy(flags, {
+      get(t, k) { if (R.ops && typeof k === 'string') R.reads.add(k); return t[k]; },
       set(t, k, v) { const old = t[k]; t[k] = v; if (!!old !== !!v || (typeof v === 'number' && old !== v)) push({ op: 'flag', k: String(k), v: v }); return true; },
       deleteProperty(t, k) { if (k in t) { delete t[k]; push({ op: 'flag', k: String(k), v: false }); } return true; }
     });
@@ -270,6 +340,7 @@ function installRecorder() {
   // 1回の 実行(answers の通りに選ぶ)
   R.run = async function (code, answers, menu) {
     R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = R.newOps(); R.t0 = R.VT.now; R.depth = 0;
+    R.reads = new Set(); BUSY = 1; if (window.CAMX) { CAMX.script = false; CAMX.auto = false; CAMX.hard(); CAMX.tintC = '#000'; } try { B2.hint = () => null; } catch (e) { }
     R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden), start: new Set(EVS), evSpr: new Map(), cur: CUR ? CUR.id : null, cam: null };
     R.act.evBase = R.evBase(); R.act.evKey = JSON.stringify(evsOf(R.act)); R.act.seeKey = null; R.act.seeFirst = false;
     for (const e of EVS) if (e && e.spr && !e.temp) R.act.evSpr.set(e, JSON.stringify(Object.fromEntries(Object.keys(e.spr).sort().filter(k => !['t0', 'dy', 'openT'].includes(k)).map(k => [k, e.spr[k]]))));
@@ -286,59 +357,127 @@ function installRecorder() {
     R.act = null;
     const ops = R.ops; R.ops = null;
     R.unwrapState();
-    return { ops, err };
+    BUSY = 0; return { ops, err, reads: [...R.reads] };
   };
 }
 
-// 選択肢を 全部たどって 木にする。終わったら「すべて 0 番」で 状態を 進めておく。
+// ---- 選択と 旗で 分かれる 台本を 1つに まとめる ----
+// 選択は 1つずつ 外して 流し(ほかは 0 番)、元の 道との 差を とる。
+//   選んだ すぐ あとの 差        → choice の branches
+//   ずっと 後の 差(旗で 変わる 文)→ {op:'case', flag, of:{ 値: [操作列] }, ops:[それ以外]}
+// 前の 台本で 決まる 旗(WATCH)は、その 台本が 読んだ ときだけ 値を かえて 流し直し、同じく case に する。
+const WATCH = { s2_kr: [2, 3], s2_king: [2], s2_nox: [2], s2_lux: [2, 3], s2_first: [2] };
+const SEE = new Set(['see', 'evs']);
+const KEY = (o) => JSON.stringify(o, (k, v) => (k === 'at' || k === 'pick' || k === 'reads') ? undefined : v);
+// 文の 差(LCS)。差の かたまり [a0,a1,b0,b1] の 列を 返す
+function hunks(A, B) {
+  const ka = A.map(o => SEE.has(o.op) ? 'see' : KEY(o)), kb = B.map(o => SEE.has(o.op) ? 'see' : KEY(o));
+  let s = 0; while (s < ka.length && s < kb.length && ka[s] === kb[s]) s++;
+  let ea = ka.length, eb = kb.length; while (ea > s && eb > s && ka[ea - 1] === kb[eb - 1]) { ea--; eb--; }
+  const n = ea - s, m = eb - s, H = [];
+  if (n * m > 9e6) throw new Error('長すぎる 差');
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = ka[s + i] === kb[s + j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, cur = null;
+  const open = () => { if (!cur) { cur = [s + i, s + i, s + j, s + j]; H.push(cur); } };
+  while (i < n || j < m) {
+    if (i < n && j < m && ka[s + i] === kb[s + j]) { cur = null; i++; j++; continue; }
+    open(); if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) { i++; cur[1] = s + i; } else { j++; cur[3] = s + j; }
+  }
+  // 文を はさまない ほど 近い かたまりは 1つに
+  const TXT = new Set(['say', 'narr', 'choice']), out = [];
+  for (const h of H) { const p = out[out.length - 1]; if (p && !A.slice(p[1], h[0]).some(o => TXT.has(o.op))) { p[1] = h[1]; p[3] = h[3]; } else out.push(h.slice()); }
+  return out;
+}
+const flagsIn = (ops) => { const f = {}; for (const o of ops) if (o.op === 'flag') f[o.k] = o.v; return f; };
+const diffFlag = (x, y) => { const a = flagsIn(x), b = flagsIn(y); for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if (a[k] !== b[k]) return [k, b[k] === undefined ? false : b[k]]; return null; };
+
 async function record(p, code, opts) {
   opts = opts || {};
-  const snap = await p.evaluate(() => __SREC.snap());
-  const runs = [];
-  async function explore(prefix) {
+  const snap = await p.evaluate(() => __SREC.snap()); let runs = 0; const reads = new Set(), notes = [];
+  const run = async (ans, flags) => {
     await p.evaluate((j) => __SREC.restore(j), snap);
     if (opts.before) await p.evaluate(opts.before);
-    const r = await p.evaluate(([c, a, m]) => __SREC.run(c, a, m), [code, prefix, opts.menu || null]);
+    if (flags) await p.evaluate((f) => { Object.assign(S.flags, f); }, flags);
+    const r = await p.evaluate(([c, a, m]) => __SREC.run(c, a, m), [code, ans, opts.menu || null]); runs++;
     if (r.err) throw new Error('record error in ' + code + ': ' + r.err);
-    runs.push(prefix.join(''));
-    // prefix より 後の 最初の 選択
-    let ci = 0; const ops = r.ops;
-    const out = [];
-    for (let i = 0; i < ops.length; i++) {
-      const o = ops[i];
-      if (o.op === 'choice') {
-        if (ci < prefix.length) { ci++; continue; }
-        // ここで 枝分かれ
-        const n = o.opts.length; const branches = [];
-        for (let k = 0; k < n; k++) {
-          const sub = await explore(prefix.concat([k]));
-          branches.push(sub);
-        }
-        return { ops, at: i, branches, choice: o };
+    r.reads.forEach(k => reads.add(k)); return r.ops;
+  };
+  const after = (ops, n) => { if (!n) return ops; let c = 0; for (let i = 0; i < ops.length; i++) if (ops[i].op === 'choice' && ++c === n) return ops.slice(i + 1); throw new Error('選択の 数が 合わない'); };
+  const zeros = (n) => Array(n).fill(0);
+  // raw: 生の 操作列。cases: 場所(raw の 番号)ごとの 旗の 差
+  const addCase = (cases, h, flag, val, seg, why) => {
+    let c = cases.find(c => c.a === h[0] && c.b === h[1] && c.flag === flag);
+    if (!c) { const ov = cases.find(c => c.a < h[1] && h[0] < c.b && !(c.a === h[0] && c.b === h[1])); if (ov) notes.push(`重なる 差 ${flag} と ${ov.flag}(${why})`); c = { a: h[0], b: h[1], flag, of: {} }; cases.push(c); }
+    c.of[String(val)] = seg;
+  };
+  async function expand(prefix, tail, upto) {
+    const ex = tail.map(o => o), cases = [], cut = new Map(); let n = 0; const pos = [];
+    tail.forEach((o, i) => { if (o.op === 'choice') pos.push([i, n++]); });
+    for (const [i, idx] of pos.reverse()) {
+      if (i >= upto) continue;
+      const c = tail[i], base = tail.slice(i + 1), pre = prefix.concat(zeros(idx)), alts = [];
+      for (let k = 1; k < c.opts.length; k++) { const t = after(await run(pre.concat([k])), pre.length + 1); alts.push({ k, t, H: hunks(base, t) }); }
+      // すぐ あとの 差の 長さ(元の 道の 側)を そろえる
+      let B = 0; const at0 = (o) => ['flag', 'see', 'evs', 'fol', 'face'].includes(o.op);
+      for (const a of alts) { const h = a.H[0]; if (h && base.slice(0, h[0]).every(at0)) B = Math.max(B, h[1]); }
+      for (let ch = true; ch;) { ch = false; for (const a of alts) for (const h of a.H) if (h[0] < B && h[1] > B) { B = h[1]; ch = true; } }
+      const branches = [null];
+      for (const a of alts) {
+        let d = 0; const rest = []; for (const h of a.H) { if (h[0] < B || (h[0] === B && h[1] === B && B === 0 && h === a.H[0])) d = h[3] - h[1]; else rest.push(h); }
+        const e = B + d, df = diffFlag(base.slice(0, B), a.t.slice(0, e));
+        if (rest.length && !df) { notes.push(`旗の ない 後の 差:「${c.q.slice(0, 20)}」${a.k} → 枝を そのまま ` + JSON.stringify(rest.slice(0, 3).map(h => [base.slice(h[0], h[1]).slice(0, 4), a.t.slice(h[2], h[3]).slice(0, 4)])).slice(0, 700)); B = -1; break; }
+        a.e = e; a.rest = rest; a.df = df;
       }
+      if (B < 0) { // まるごと 分ける
+        branches[0] = null; for (const a of alts) branches.push(render(await expand(pre.concat([a.k]), a.t, 1e9))); cut.set(i, { len: base.length, branches }); continue;
+      }
+      for (const a of alts) {
+        const x = await expand(pre.concat([a.k]), a.t, a.e); branches.push(render(x, 0, a.e));
+        for (const h of a.rest) addCase(cases, [h[0] + i + 1, h[1] + i + 1], a.df[0], a.df[1], a.t.slice(h[2], h[3]), c.q.slice(0, 16));
+      }
+      cut.set(i, { len: B, branches });
     }
-    return { ops };
+    return { tail: ex, cases, cut };
   }
-  // 木の 形へ(共通の 前半を 1つに)
-  function toTree(node, prefixLen) {
-    // node.ops の うち、prefix の選択を 過ぎた 所から
-    const ops = node.ops; let start = 0, ci = 0;
-    if (prefixLen > 0) { for (let i = 0; i < ops.length; i++) if (ops[i].op === 'choice') { ci++; if (ci === prefixLen) { start = i + 1; break; } } }
-    if (node.branches == null) return ops.slice(start);
-    const head = ops.slice(start, node.at);
-    const c = node.choice;
-    head.push({ op: 'choice', q: c.q, opts: c.opts, cancelIdx: c.cancelIdx, branches: node.branches.map(b => toTree(b, prefixLen + 1)) });
-    return head;
+  function render(x, from, to) {
+    const out = []; const { tail, cases, cut } = x; from = from || 0; to = to == null ? tail.length : to;
+    const body = (a, b) => { for (let i = a; i < b;) i = one(i, b, out); };
+    const one = (i, lim, L, skip) => {
+      const cs = cases.filter(c => c.a === i && c !== skip && !(skip && skip.has && skip.has(c)));
+      if (cs.length) {
+        // 同じ 所の 差(旗が 2つ以上 なら 入れ子)
+        const c = cs[0], done = new Set(skip ? [...skip] : []); done.add(c); const in_ = [];
+        if (c.b > c.a) { let j = i; let first = true; while (j < c.b) { j = one(j, c.b, in_, first ? done : done); first = false; } } 
+        const node = { op: 'case', flag: c.flag, of: c.of, ops: in_ }; if (tail[i] && tail[i].at != null) node.at = tail[i].at; L.push(node);
+        if (c.b > c.a) return c.b;
+        // 足すだけの 差:続けて 元の 物を 出す
+        return i < lim ? one(i, lim, L, done) : i;
+      }
+      const o = tail[i];
+      if (o && o.op === 'choice' && cut.has(i)) {
+        const { len, branches } = cut.get(i), b0 = []; for (let j = i + 1; j < i + 1 + len;) j = one(j, i + 1 + len, b0, skip);
+        L.push({ op: 'choice', q: o.q, opts: o.opts, cancelIdx: o.cancelIdx, at: o.at, branches: [b0].concat(branches.slice(1)) }); return i + 1 + len;
+      }
+      if (o) L.push(o); return i + 1;
+    };
+    body(from, to);
+    for (const c of cases) if (c.a === to && c.a === c.b && to === tail.length) out.push({ op: 'case', flag: c.flag, of: c.of, ops: [] });
+    return out;
   }
-  const root = await explore([]);
-  const tree = toTree(root, 0);
-  // 状態を 0 番の 道で 進める
-  await p.evaluate((j) => __SREC.restore(j), snap);
-  if (opts.before) await p.evaluate(opts.before);
-  const fin = await p.evaluate(([c, m]) => __SREC.run(c, [], m), [code, opts.menu || null]);
-  if (fin.err) throw new Error(fin.err);
+  const base = await run([]), baseReads = new Set(reads), x = await expand([], base, 1e9);
+  // 前の 台本で 決まった 旗
+  const init = await p.evaluate((j) => JSON.parse(j).S.flags, snap);
+  for (const k of Object.keys(WATCH)) {
+    if (!baseReads.has(k) || init[k] === undefined) continue;
+    for (const v of WATCH[k]) { if (v === init[k]) continue; const t = await run([], { [k]: v }); for (const h of hunks(base, t)) addCase(x.cases, h, k, v, t.slice(h[2], h[3]), 'WATCH'); }
+  }
+  const tree = render(x);
+  // 状態を 0番の 道で 進める
+  await run([]);
   if (opts.keep === false) await p.evaluate((j) => __SREC.restore(j, true), snap);
-  return { ops: tree, runs: runs.length };
+  notes.forEach(n => console.log('  * ' + n));
+  return { ops: tree, runs, reads: [...reads], notes };
 }
 
-module.exports = { boot, record };
+module.exports = { boot, record, hunks };

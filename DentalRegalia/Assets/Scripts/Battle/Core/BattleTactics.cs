@@ -1,6 +1,6 @@
-// 作戦(仲間ごとの オート戦闘)。TK js/battle.js 484-646 の 移植。
+// 作戦(仲間ごとの オート戦闘)。TK js/battle.js「作戦」の 移植。
 //  行動は 順番が 回ってきた ときに 決める(TacDecide)。だから 直前に 誰かが 傷ついたら 治し、倒れた 敵は 狙わない。
-//  道具は〈いのちだいじに〉と〈いろいろやろうぜ〉だけが 使う。乱数は 使わない(期待値で 見積もる)。
+//  道具は〈いのちだいじに〉と〈いろいろやろうぜ〉だけが 使う(〈バッチリ〉は ボス戦の 灯もどしだけ)。乱数は 使わない(期待値で 見積もる)。
 //  並べ替えは JS の sort と 同じく 安定(LINQ の OrderBy)。
 using System;
 using System.Collections.Generic;
@@ -8,12 +8,12 @@ using System.Linq;
 
 namespace DentalRegalia.Battle
 {
-    /// <summary>TAC の 1行。heal: 回復に まわる HPの割合 / cost: MPを 惜しむ 強さ / buff: 強化・弱体 / st: 状態異常 / item: 道具</summary>
+    /// <summary>TAC の 1行。heal: 回復に まわる HPの割合 / cost: MPを 惜しむ 強さ / buff: 強化・弱体 / st: 状態異常 / item: 道具 / grd: 予兆の 一撃で HPの この割合を こえて 減りそうなら 身を 守る / tail: ボス戦で 灯もどしを 使う</summary>
     public sealed class TacticDef
     {
         public string Key, N, S, D;
-        public double Heal, Cost;
-        public int Buff, St, Item, Rev, Cure;
+        public double Heal, Cost, Grd;
+        public int Buff, St, Item, Rev, Cure, Tail;
         public bool NoMp;
     }
 
@@ -24,12 +24,12 @@ namespace DentalRegalia.Battle
         public static readonly IReadOnlyList<TacticDef> All = new[]
         {
             new TacticDef { Key = "man", N = "めいれいさせろ", S = "", D = "行動を ひとつずつ 自分で 選ぶ。" },
-            new TacticDef { Key = "all", N = "ガンガンいこうぜ", S = "ガンガン", D = "MPを 惜しまず 強い 技で 攻める。回復は 危ない ときだけ。", Heal = 0.22, Cost = 0 },
-            new TacticDef { Key = "bal", N = "バッチリがんばれ", S = "バッチリ", D = "攻撃・回復・補助を ほどよく。MPは 敵に 合わせて 使う。", Heal = 0.45, Cost = 1, Buff = 1, Rev = 1, Cure = 1 },
-            new TacticDef { Key = "sav", N = "MPせつやく", S = "せつやく", D = "ふだんは 通常攻撃。回復と 大事な 技にだけ MPを 使う。", Heal = 0.35, Cost = 5, Rev = 1, Cure = 1 },
-            new TacticDef { Key = "nomp", N = "MPつかうな", S = "MPなし", D = "MPを まったく 使わずに 戦う。", Heal = 0, Cost = 0, NoMp = true },
-            new TacticDef { Key = "life", N = "いのちだいじに", S = "いのち", D = "回復と 守りを 最優先。道具も 使い、危なければ 身を 守る。", Heal = 0.7, Cost = 1.5, Buff = 2, Item = 1, Rev = 1, Cure = 2 },
-            new TacticDef { Key = "any", N = "いろいろやろうぜ", S = "いろいろ", D = "状態異常や 弱体、強化を 積極的に。道具も 使う。", Heal = 0.45, Cost = 0.7, Buff = 2, St = 1, Item = 1, Rev = 1, Cure = 2 },
+            new TacticDef { Key = "all", N = "ガンガンいこうぜ", S = "ガンガン", D = "MPを 惜しまず 強い 技で 攻める。回復は 危ない ときだけ。倒れた 仲間は 起こす。", Heal = 0.22, Cost = 0, Rev = 1, Grd = 1 },
+            new TacticDef { Key = "bal", N = "バッチリがんばれ", S = "バッチリ", D = "攻撃・回復・補助を ほどよく。倒れた 仲間は 起こす(ボス戦では 道具も 使う)。", Heal = 0.45, Cost = 1, Buff = 1, Rev = 1, Cure = 1, Tail = 1, Grd = 0.9 },
+            new TacticDef { Key = "sav", N = "MPせつやく", S = "せつやく", D = "ふだんは 通常攻撃。回復と 大事な 技にだけ MPを 使う。", Heal = 0.35, Cost = 5, Rev = 1, Cure = 1, Grd = 0.9 },
+            new TacticDef { Key = "nomp", N = "MPつかうな", S = "MPなし", D = "MPを まったく 使わずに 戦う。", Heal = 0, Cost = 0, NoMp = true, Grd = 0.9 },
+            new TacticDef { Key = "life", N = "いのちだいじに", S = "いのち", D = "回復と 守りを 最優先。道具も 使い、危なければ 身を 守る。", Heal = 0.7, Cost = 1.5, Buff = 2, Item = 1, Rev = 1, Cure = 2, Grd = 0.45 },
+            new TacticDef { Key = "any", N = "いろいろやろうぜ", S = "いろいろ", D = "状態異常や 弱体、強化を 積極的に。敵の「ため」も つぶしに いく。道具も 使う。", Heal = 0.45, Cost = 0.7, Buff = 2, St = 1, Item = 1, Rev = 1, Cure = 2, Grd = 0.9 },
         };
         public static readonly IReadOnlyList<string> Keys = All.Select(t => t.Key).ToArray();
         public static TacticDef Get(string k) => k == null ? null : All.FirstOrDefault(t => t.Key == k);
@@ -45,7 +45,10 @@ namespace DentalRegalia.Battle
             if (ms == null || ms.Count == 0) return Man;
             var k = p.TacOf(ms[0]); return ms.All(m => p.TacOf(m) == k) ? k : "bal";
         }
-        public const string AllHelp = "全員の 作戦を まとめて 決める。";
+        public const string AllHelp = "全員の 作戦を まとめて 決める。", BagHelp = "仲間が 自分の 判断で 使ってよい 道具を 決める。とっておきたい ものは 印を 外す。", BookHelp = "戦いで 教わった ことを 読み返す。";
+        static readonly string[] BAG_KINDS = { "heal", "mp", "elixir", "revive", "cure" };
+        /// <summary>tacBag:作戦の 仲間が 使える 道具(持っている 物)</summary>
+        public static List<string> Bag(BattleParty p) => p.Items.Where(kv => kv.Value > 0 && p.D.Items.TryGetValue(kv.Key, out var it) && BAG_KINDS.Contains(it.Kind)).Select(kv => kv.Key).ToList();
     }
 
     public sealed partial class BattleSystem
@@ -106,24 +109,26 @@ namespace DentalRegalia.Battle
         /// <summary>542 攻撃の 候補(得点の 高い 順。同じなら MPの 少ない 方)</summary>
         List<Scored> TacAttacks(PartyMember m, TacticDef T, List<TacEntry> list)
         {
-            var E = AliveE(); double atk = S.P(m, "atk") * Bmul(m.BufAtk), intM = 1 + S.P(m, "int") / 400;
+            var E = AliveE(); double atk = S.P(m, "atk") * Bmul(m.BufAtk), intM = 1 + S.P(m, "int") / 220;
+            string wel = S.EqEl(m); double prc = S.HasTr(m, "pierce") ? 1.15 : 1, dbl = S.HasTr(m, "dbl") ? 1.3 : 1; Func<Enemy, double> wk = e => EqElMul(e, wel) * prc;
             var o = new List<Scored>();
-            foreach (var e in E) o.Add(new Scored { Sc = TacGain(e, TacPhys(atk, e, 1) * TacLockMul(m, e)), Cmd = BattleCommand.Attack(m, e), Mp = 0 });
+            foreach (var e in E) o.Add(new Scored { Sc = TacGain(e, TacPhys(atk, e, 1) * TacLockMul(m, e) * HitMul(e, "phys", wel) * wk(e) * dbl), Cmd = BattleCommand.Attack(m, e), Mp = 0 });
             double bse = Math.Max(1, o.Count > 0 ? o.Max(x => x.Sc) : 1);
             bool boss = E.Any(e => e.Boss); double mmax = Math.Max(1, S.Mmp(m));
-            Func<ActionDef, double> pay = s => T.Cost * bse * (boss ? 3 : 7) * s.Mp / mmax;
+            double low = boss ? 1 : 1 + 1.6 * Math.Max(0, 0.6 - m.Mp / mmax) / 0.6;   // 雑魚戦では、残りが 少ないほど 惜しむ
+            Func<ActionDef, double> pay = s => T.Cost * bse * (boss ? 3 : 7) * low * s.Mp / mmax;
             if (!T.NoMp) foreach (var x in list)
                 {
                     var s = x.S;
                     if (s.Kind != "dmg" && s.Kind != "phys" && s.Kind != "multi") continue;
                     Func<Enemy, double> one = e =>
                     {
-                        if (s.Kind == "dmg") return (e.Metal ? 0.25 : (s.Pw[0] + s.Pw[1]) / 2 * intM * ElemMul(e, s.Elem)) * TacLockMul(m, e);
+                        if (s.Kind == "dmg") return (e.Metal ? 0.25 : (s.Pw[0] + s.Pw[1]) / 2 * intM * ElemMul(e, s.Elem)) * TacLockMul(m, e) * HitMul(e, "mag", s.Elem);
                         double hits = s.Hits != null && s.Hits.Length >= 2 ? (s.Hits[0] + s.Hits[1]) / 2.0 : 1;
                         double sm = s.Mul ?? 0;
-                        double d = TacPhys(atk, e, e.Metal ? 1 : (sm == 0 ? 1 : sm)) * hits * TacLockMul(m, e);
+                        double d = TacPhys(atk, e, e.Metal ? 1 : (sm == 0 ? 1 : sm)) * hits * TacLockMul(m, e) * HitMul(e, "phys", wel) * wk(e) * (s.Prey && (e.St.Has("poison") || e.St.Has("sleep")) ? 1.4 : 1);
                         double ko = s.Ko ?? 0;
-                        if (ko != 0 && !e.Boss) d += ko * e.Hp;
+                        if (ko != 0 && !e.Boss && e.Part == null && e.Bones == 0) d += ko * e.Hp;
                         return d;
                     };
                     if (s.Tgt == "enemy") foreach (var e in E) { var c = Cmd(x, m); c.TargetEnemy = e; o.Add(new Scored { Sc = TacGain(e, one(e)) - pay(s), Cmd = c, Mp = s.Mp }); }
@@ -137,10 +142,11 @@ namespace DentalRegalia.Battle
         List<PartyMember> TacHurt(double heal) =>
             AliveM().Where(a => { double r = a.Hp / (double)S.Mhp(a); return r < heal || (heal >= 0.4 && r < 0.8 && a.Hp <= MaxHit * 1.05); }).ToList();
         /// <summary>570</summary>
-        List<string> TacFreeItems(string kind) =>
-            S.Items.Keys.Where(id => D.Items.TryGetValue(id, out var it) && it != null && it.Kind == kind && S.Items[id] - (Resv.TryGetValue(id, out var r) ? r : 0) > 0).ToList();
+        List<string> TacFreeItems(string kind) =>   // 雑魚戦では 600G以上の 薬と 灯もどしを 使わない
+            S.Items.Keys.Where(id => D.Items.TryGetValue(id, out var it) && it != null && !S.NoUse.Contains(id) && (TacBig || (kind != "revive" && (it.Price == 0 ? 999 : it.Price) < 600)) && it.Kind == kind && S.Items[id] - (Resv.TryGetValue(id, out var r) ? r : 0) > 0).ToList();
 
-        /// <summary>571</summary>
+        bool TacBig => Boss || AliveE().Any(e => e.Boss);
+        /// <summary>tacHealCmd</summary>
         BattleCommand TacHealCmd(PartyMember m, TacticDef T, List<TacEntry> list)
         {
             var hurt = TacHurt(T.Heal); if (hurt.Count == 0) return null;
@@ -158,6 +164,7 @@ namespace DentalRegalia.Battle
                 }
             if (T.Item != 0) foreach (var id in TacFreeItems("heal")) foreach (var a in hurt)
                     {
+                        if (!TacBig && a.Hp >= S.Mhp(a) * 0.35) continue;
                         double pw = D.Items[id].Pw ?? 0;
                         cand.Add(new Scored { Sc = val(a, pw >= 9999 ? S.Mhp(a) : pw) - 12 - (pw >= 9999 ? 25 : 0), Cmd = new BattleCommand { Type = BattleCommandType.Item, Actor = m, Id = id, TargetAlly = a } });
                     }
@@ -172,7 +179,8 @@ namespace DentalRegalia.Battle
             dead = dead.OrderBy(a => (Array.IndexOf(pri, a.Id) + 9) % 9).ToList();
             var sp = list.Where(x => x.S.Kind == "revive").OrderByDescending(x => { double r = x.S.Rate ?? 0; return r == 0 ? 1 : r; }).FirstOrDefault();
             if (sp != null) { var c = Cmd(sp, m); c.TargetAlly = dead[0]; return c; }
-            if (T.Item != 0) { var id = TacFreeItems("revive").FirstOrDefault(); if (id != null) return new BattleCommand { Type = BattleCommandType.Item, Actor = m, Id = id, TargetAlly = dead[0] }; }
+            bool other = AliveM().Any(a => a != m && !a.St.Has("silence") && S.TacOf(a) != "nomp" && S.KnownSpells(a).Any(x => D.Spells.TryGetValue(x, out var sx) && sx.Kind == "revive" && a.Mp >= sx.Mp));
+            if (T.Item != 0 || (T.Tail != 0 && TacBig && !other)) { var id = TacFreeItems("revive").FirstOrDefault(); if (id != null) return new BattleCommand { Type = BattleCommandType.Item, Actor = m, Id = id, TargetAlly = dead[0] }; }
             return null;
         }
         /// <summary>596</summary>
@@ -228,7 +236,14 @@ namespace DentalRegalia.Battle
             if (T.St != 0) foreach (var x in list)
                 {
                     var s = x.S; if (s.Kind != "status") continue;
-                    Func<Enemy, bool> ok = e => !e.Boss && !e.Metal && !e.St.Has(s.St) && !(e.St.Has("sleep") || e.St.Has("paralyze")) && !(s.St == "silence" && !(e.Mp > 0));
+                    // 力を ためている 敵は、眠らせる・転ばせて つぶす
+                    var ce = E.FirstOrDefault(e => e.Charge != null && e.Bones == 0 && !e.St.Has(s.St) && (s.St != "silence" || EA0(e.Charge.Id).Spell != null));
+                    if (ce != null)
+                    {
+                        var c = Cmd(x, m); if (s.Tgt == "enemy") c.TargetEnemy = ce; else if (s.Tgt == "group") c.TargetGroup = E.Where(y => y.Def.Name == ce.Def.Name).ToList();
+                        o.Add(new Scored { Sc = 8 + (s.Rate ?? 0), Cmd = c }); continue;
+                    }
+                    Func<Enemy, bool> ok = e => !e.Boss && e.Part == null && e.Bones == 0 && !e.Metal && !e.St.Has(s.St) && !(e.St.Has("sleep") || e.St.Has("paralyze")) && !(s.St == "silence" && !(e.Mp > 0));
                     double rate = s.Rate ?? 0;
                     if (s.Tgt == "enemy")
                     {
@@ -245,12 +260,64 @@ namespace DentalRegalia.Battle
             var best = o.OrderByDescending(y => y.Sc).ToList();
             return best.Count > 0 ? best[0].Cmd : null;
         }
-        /// <summary>628 いのちだいじに で 危ない とき 身を守るか</summary>
+        /// <summary>chargeEst:予兆の 技で 受けそうな 被害(防御なしの 見積もり)</summary>
+        double ChargeEst(Enemy e, PartyMember m)
+        {
+            var c = e.Charge; if (c == null || !D.EActs.TryGetValue(c.Id, out var A) || c.Miss || e.St.Has("sleep") || e.St.Has("paralyze") || e.Stun >= Turn) return 0;
+            if (AnsOf(c.Id) == "wd" && !KtHold && (Kt >= 2 || KtN >= 2)) return 0;
+            var one = AliveM().FirstOrDefault(a => a.Wall >= Turn) ?? c.T; double mlM = (1 + e.Ml / 300) * (e.MagM == 0 ? 1 : e.MagM), atkE = e.Atk * Bmul(e.BufAtk), d;
+            if (A.Spell != null) { var s = D.Spells[A.Spell]; if (s.Tgt == "enemy" && one != m) return 0; d = (s.Pw[0] + s.Pw[1]) / 2 * mlM * (s.Tgt == "enemies" ? 0.75 : s.Tgt == "group" ? 0.85 : 1) * (1 - Math.Min(0.4, S.P(m, "imm") / 600)) * (1 - S.ResOf(m, s.Elem)); }
+            else if (A.Breath != null) d = (A.Breath[0] + A.Breath[1]) / 2 * mlM * (1 - S.ResOf(m, A.Elem));
+            else if (JsMath.Or(A.Mul, 0) != 0) { if (!A.Pall && one != m) return 0; d = Math.Max(1, atkE / 2 - S.P(m, "def") * Bmul(m.BufDef) / 4) * A.Mul.Value; if (c.Id == "power") d = Math.Max(d, atkE * 0.55); }
+            else if (A.Guard) return S.Mhp(m) * 0.5;
+            else d = 0;
+            return d * 1.25 * (m.Wall >= Turn ? 0.5 : 1);
+        }
+        /// <summary>tacBreakCmd:ためている 技を 弱点の 属性で 打ち消せる 手</summary>
+        BattleCommand TacBreakCmd(PartyMember m)
+        {
+            var T = BattleTactics.Get(S.TacOf(m));
+            foreach (var e in AliveE())
+            {
+                var A = e.Charge != null ? EA0(e.Charge.Id) : null; if (A == null || A.Brk == null || e.Bones != 0 || e.St.Has("sleep") || e.St.Has("paralyze")) continue;
+                if (S.EqEl(m) == A.Brk) return BattleCommand.Attack(m, e); if (T.NoMp) continue;
+                var L = TacSkills(m).Where(x => x.S.Kind == "dmg" && x.S.Elem == A.Brk).OrderBy(x => x.S.Mp).FirstOrDefault(); if (L == null) continue;
+                var c = Cmd(L, m); if (L.S.Tgt == "enemy") c.TargetEnemy = e; else if (L.S.Tgt == "group") c.TargetGroup = En.Where(x => x.Alive && x.Def.Name == e.Def.Name).ToList(); return c;
+            }
+            return null;
+        }
+        PartyMember TacBreaker()
+        {
+            var E = AliveE().FirstOrDefault(e => e.Charge != null); if (E == null) return null;
+            return AliveM().Where(m => S.TacOf(m) != BattleTactics.Man && !m.St.Has("sleep") && !m.St.Has("paralyze") && HeldOf(m) == null && S.P(m, "spd") > E.Spd * 0.9 && TacBreakCmd(m) != null).OrderByDescending(m => S.P(m, "spd")).FirstOrDefault();
+        }
+        /// <summary>tacWantsGuard:予兆の 一撃が 重い とき・いのちだいじに で 危ない とき 身を守るか</summary>
         public bool TacWantsGuard(PartyMember m)
         {
+            if (HeldOf(m) != null || TacBreaker() == m) return false;
+            var T = BattleTactics.Get(S.TacOf(m)); if (T.Grd != 0) { double d = AliveE().Sum(e => ChargeEst(e, m)); if (d > 0 && d >= m.Hp * T.Grd) return true; }
             if (S.TacOf(m) != "life") return false;
             double r = m.Hp / (double)S.Mhp(m); if (r >= 0.3) return false;
             return TacHealCmd(m, BattleTactics.Get("life"), TacSkills(m)) == null;
+        }
+        /// <summary>tacAllAuto:動ける 全員が 作戦で 動く</summary>
+        public bool AllAuto { get { var f = BattleM().Where(Awake).ToList(); return f.Count > 0 && f.All(m => S.TacOf(m) != BattleTactics.Man); } }
+        /// <summary>ktAutoHold:作戦に まかせた ときの 言霊の 使いどき(true=ためる)</summary>
+        public bool KtAutoHold()
+        {
+            var F = AliveE(); var L = AliveM(); if (!Boss || F.Count == 0) return false;
+            if (F.All(e => e.Bones != 0 || e.Stance >= Turn || e.Shell || e.Armor >= Turn)) return true;
+            if (F.Any(e => e.Charge != null && AnsOf(e.Charge.Id) == "wd")) return Kt < 2;      // 呪文は 2つ 重ねて 打ち消す
+            if (F.Any(e => e.Stun >= Turn)) return false;
+            if (Kt >= KT_MAX) return false;
+            if (L.Count(TacWantsGuard) * 2 >= L.Count) return true;
+            bool Hit(BattleCommand c)
+            {
+                if (c == null) return false; if (c.Type == BattleCommandType.Attack) return true;
+                string k = c.Type == BattleCommandType.Skill ? (D.Skills.TryGetValue(c.Id ?? "", out var a) ? a.Kind : null) : c.Type == BattleCommandType.Spell ? (D.Spells.TryGetValue(c.Id ?? "", out var b) ? b.Kind : null) : null;
+                return k == "dmg" || k == "phys" || k == "multi";
+            }
+            return L.All(m => S.TacOf(m) != BattleTactics.Man) && !L.Any(m => Hit(TacDecide(m)));            // だれも 攻めない ターンには 放たない
         }
         /// <summary>633 作戦の 人の 行動を 決める</summary>
         public BattleCommand TacDecide(PartyMember m)
@@ -265,6 +332,9 @@ namespace DentalRegalia.Battle
                     var e = AliveE().FirstOrDefault(x => x.HolyLock);
                     if (e != null && Turn >= e.PoreUntil && TacHurt(Math.Min(T.Heal, 0.3)).Count == 0) return BattleCommand.Attack(m, e);
                 }
+                // 膜の 内へ とどめを 入れられるのは 聖剣だけ:届く ときは 迷わず 斬る
+                if (GzOf(m)) { var e = AliveE().FirstOrDefault(x => x.HolyLock && Turn <= x.PoreUntil); if (e != null && e.Hp <= TacPhys(S.P(m, "atk") * Bmul(m.BufAtk), e, 1) * 0.9) return BattleCommand.Attack(m, e); }
+                { var bc = TacBreakCmd(m); if (bc != null) return bc; }
                 var c = TacReviveCmd(m, T, list) ?? TacHealCmd(m, T, list) ?? TacCureCmd(m, T, list); if (c != null) return c;
                 var atk = TacAttacks(m, T, list);
                 // とどめを させるなら 補助より 先に

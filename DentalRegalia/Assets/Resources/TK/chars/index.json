@@ -4491,6 +4491,34 @@
    "usedIn": [
     "story"
    ]
+  },
+  "uraW_dr": {
+   "file": "chars/uraW_dr",
+   "fw": 80,
+   "fh": 82,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "dr"
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "uraW_kr2": {
+   "file": "chars/uraW_kr2",
+   "fw": 148,
+   "fh": 144,
+   "cols": 3,
+   "rows": 4,
+   "src": {
+    "type": "uraW",
+    "k": "kr2"
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

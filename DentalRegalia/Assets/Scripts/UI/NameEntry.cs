@@ -12,7 +12,6 @@ using UnityEngine;
 public static class NameEntry
 {
     public const int MaxLen = 6;
-    const int Cols = 10;
 
     // 文字表(空文字は空き)。かな・カナ・英数の3つ
     static readonly string[] Hira =
@@ -37,7 +36,7 @@ public static class NameEntry
         "4","5","6","7","8","9","&","~","☆","♪",
         "","","","","","","","","","",
     };
-    static readonly string[] Controls = { "かな", "カナ", "英数", "", "", "", "ー", "消す", "", "決定" };
+    static readonly string[] Controls = { "かな", "カナ", "英数", "次の字", "", "", "ー", "消す", "", "決定" };
 
     static string[] Kata => Hira.Select(h => h.Length == 1 && h[0] >= 'ぁ' && h[0] <= 'ゖ' ? ((char)(h[0] + 0x60)).ToString() : h).ToArray();
 
@@ -55,21 +54,26 @@ public static class NameEntry
         string name = initial ?? "";
         int page = 1;   // 0=かな 1=カナ 2=英数(初期値 アリア に合わせてカナ)
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "NameEntry"); UIModal.Track(st);
-        var w = UIKit.Win(st, UIKit.SW / 2 - 370, 24, 740, 576, "Name");
-        UIKit.Text(w.transform, UIKit.Esc(title), 22, 20, 14, 700, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
-        var err = UIKit.Text(w.transform, note != null ? UIKit.Dim(UIKit.Esc(note)) : "", 16, 20, 116, 700, 26);
+        // 縦持ちは 5列。指の端末では 1マス 44px 以上に し、入りきらない 字は「次の字」で めくる
+        bool port = UILayout.Portrait; int Cols = port ? 5 : 10; float WW = port ? UIKit.SW - 12 : 740, WH = port ? UIKit.SH - 12 : 576;
+        float rh = Mathf.Max(47f, UILayout.Hit); int cRows = Controls.Length / Cols, per = Cols * Mathf.Max(1, Mathf.Min(80 / Cols, Mathf.FloorToInt((WH - 148f) / rh) - cRows)), sub = 0;
+        var w = UIKit.Win(st, (UIKit.SW - WW) / 2, port ? 6 : 24, WW, WH, "Name");
+        UIKit.Text(w.transform, UIKit.Esc(title), 22, 20, 14, WW - 40, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
+        var err = UIKit.Text(w.transform, note != null ? UIKit.Dim(UIKit.Esc(note)) : "", port ? 14 : 16, 20, 114, WW - 40, 26);
+        err.enableAutoSizing = true; err.fontSizeMin = 11; err.fontSizeMax = 16;
+        float sw = Mathf.Min(60f, (WW - 24) / MaxLen);
         // 名前の欄(6マス)
         var slots = new TextMeshProUGUI[MaxLen];
         for (int i = 0; i < MaxLen; i++)
         {
             var bg = UIStyle.MakeImage("Slot" + i, w.transform, UIStyle.SelectSprite, new Color(0, 0, 0.1f, 0.6f));
             bg.type = UnityEngine.UI.Image.Type.Sliced;
-            UIKit.PlaceTL(bg.rectTransform, 370 - MaxLen * 30 + i * 60, 56, 54, 56);
+            UIKit.PlaceTL(bg.rectTransform, WW / 2 - MaxLen * sw / 2 + i * sw, 56, sw - 6, 56);
             slots[i] = UIStyle.MakeText("Ch", bg.transform, "", 34, TextAlignmentOptions.Center);
             UIStyle.Stretch(slots[i].rectTransform);
         }
-        var area = UIStyle.NewRect("Grid", w.transform); UIStyle.Stretch(area, 20, 16, 20, 128);
-        var menu = MenuList.Create(area, Cols, 47f, 28f);
+        var area = UIStyle.NewRect("Grid", w.transform); UIStyle.Stretch(area, port ? 8 : 20, 8, port ? 8 : 20, 140);
+        var menu = MenuList.Create(area, Cols, rh, 28f);
         System.Action draw = () =>
         {
             for (int i = 0; i < MaxLen; i++)
@@ -83,15 +87,18 @@ public static class NameEntry
         while (true)
         {
             draw();
-            var chars = table();
+            var full = table(); int subs = Mathf.CeilToInt(full.Count(x => x.Length > 0) / (float)per); if (sub >= subs) sub = 0;
+            var chars = full.Skip(sub * per).Take(per).ToArray(); if (chars.Length < per) chars = chars.Concat(Enumerable.Repeat("", (Cols - chars.Length % Cols) % Cols)).ToArray();
             var items = new List<MenuEntry>();
             foreach (var c in chars) items.Add(new MenuEntry(c.Length > 0 ? "<align=center>" + c + "</align>" : "", c.Length > 0));
             for (int i = 0; i < Controls.Length; i++)
             {
-                var c = Controls[i];
+                var c = Controls[i]; if (c == "次の字" && subs < 2) c = "";
                 bool cur = (i == 0 && page == 0) || (i == 1 && page == 1) || (i == 2 && page == 2);
-                items.Add(new MenuEntry(c.Length == 0 ? "" : "<align=center><size=20>" + (cur ? "<color=#ffe9a0>" + c + "</color>" : c) + "</size></align>", c.Length > 0));
+                items.Add(new MenuEntry(c.Length == 0 ? "" : "<align=center><size=19>" + (cur ? "<color=#ffe9a0>" + c + "</color>" : c) + "</size></align>", c.Length > 0));
             }
+            if (idx == -1000) idx = chars.Length + 3;   // めくったら、また「次の字」の 上に
+            idx = Mathf.Clamp(idx, 0, items.Count - 1);
             var pick = new Box<int>(-1);
             bool canceled = false;
             var sel = UIKit.Select(menu, items, pick, new UIKit.SelectOpts { index = idx, tapOnce = true });
@@ -103,11 +110,12 @@ public static class NameEntry
                 break;
             }
             idx = pick.v;
-            if (pick.v < chars.Length) { if (name.Length < MaxLen) name += chars[pick.v]; else UIKit.Se("buzzer"); if (name.Length >= MaxLen) idx = chars.Length + 9; continue; }
+            if (pick.v < chars.Length) { if (name.Length < MaxLen) name += chars[pick.v]; else UIKit.Se("buzzer"); if (name.Length >= MaxLen) idx = chars.Length + Controls.Length - 1; continue; }
             var ctl = Controls[pick.v - chars.Length];
-            if (ctl == "かな") page = 0;
-            else if (ctl == "カナ") page = 1;
-            else if (ctl == "英数") page = 2;
+            if (ctl == "かな") { page = 0; sub = 0; }
+            else if (ctl == "カナ") { page = 1; sub = 0; }
+            else if (ctl == "英数") { page = 2; sub = 0; }
+            else if (ctl == "次の字") { sub = subs > 0 ? (sub + 1) % subs : 0; idx = -1000; }
             else if (ctl == "ー") { if (name.Length < MaxLen) name += "ー"; }
             else if (ctl == "消す") { if (name.Length > 0) name = name.Substring(0, name.Length - 1); }
             else if (ctl == "決定")

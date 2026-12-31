@@ -63,7 +63,7 @@ namespace DentalRegalia.World
                 m_prop != null && m_prop.fx ? ShadowCastingMode.Off : ShadowCastingMode.On);
             m_board = go.transform;
             m_board.SetParent(transform, false);
-            m_board.localRotation = Quaternion.Euler(-tilt, 0, 0); // 上端を奥(+Z)へ倒す
+            m_board.localRotation = Quaternion.Euler(tilt, 0, 0); // 上端を奥(+Z)へ倒す(家や木の板と同じ向き。Unity は x の正の回転で 上が +Z へ)
             m_board.localScale = new Vector3(fw, fh, 1);
             // 歩行シートの下の余白(feet.json、px)の分だけ板を下げ、足を地面につける
             m_footDrop = m_prop != null ? m_prop.dy / tileSize : placeholder ? 0f : WorldAssets.FeetPad(sheet.name) / (float)tileSize;

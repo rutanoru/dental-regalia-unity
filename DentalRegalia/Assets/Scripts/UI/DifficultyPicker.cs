@@ -41,20 +41,24 @@ public static class DifficultyPicker
     {
         string cur = string.IsNullOrEmpty(GameFlow.State.difficulty) ? "normal" : GameFlow.State.difficulty;
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "Difficulty"); UIModal.Track(st);
-        var head = UIKit.Win(st, 60, 34, UIKit.SW - 120, 92, "Head");
-        UIKit.Text(head.transform, "難易度を えらんでください", 22, 16, 12, UIKit.SW - 152, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
-        UIKit.Text(head.transform, first ? "あとから いつでも オプションで 変えられます。" : "いまの難易度:<b>" + Name(cur) + "</b>(変えても 進み具合は そのまま)",
-            18, 16, 48, UIKit.SW - 152, 30);
-        var w = UIKit.Win(st, 60, 132, 300, 232, "List");
-        var info = UIKit.Win(st, 372, 132, UIKit.SW - 432, 268, "Info");
+        bool port = UILayout.Portrait; float SW = UIKit.SW, mx = port ? 6 : 60, hh = port ? 118 : 92, rh = Mathf.Max(50f, UILayout.Hit), lh = Order.Length * rh + 26;
+        var head = UIKit.Win(st, mx, port ? 8 : 34, SW - mx * 2, hh, "Head");
+        UIKit.Text(head.transform, "難易度を えらんでください", 22, 16, 12, SW - mx * 2 - 32, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
+        var sub = UIKit.Text(head.transform, first ? "あとから いつでも オプションで 変えられます。" : "いまの難易度:<b>" + Name(cur) + "</b>(変えても 進み具合は そのまま)",
+            19, 16, 46, SW - mx * 2 - 32, hh - 54);
+        sub.textWrappingMode = TextWrappingModes.Normal;
+        float ly = port ? 8 + hh + 6 : 132, iy = port ? ly + lh + 6 : 132, ix = port ? mx : 392;
+        var w = UIKit.Win(st, mx, ly, port ? SW - mx * 2 : 324, lh, "List");
+        var info = UIKit.Win(st, ix, iy, SW - ix - mx, UIKit.SH - iy - (port ? 6 : 20), "Info");
         var infoT = UIStyle.MakeText("Text", info.transform, "", 21); UIStyle.Stretch(infoT.rectTransform, 16, 12, 16, 12);
-        var menu = MenuList.Create(UIKit.Body(w, 12, 12, 12, 12), 1, 50f, 24f);
-        var items = Order.Select(k => new MenuEntry((k == cur && !first ? "▶ " : "") + Name(k), true, "<size=13>" + Tags[Index(k)] + "</size>")).ToList();
+        infoT.textWrappingMode = TextWrappingModes.Normal; infoT.enableAutoSizing = true; infoT.fontSizeMin = 14; infoT.fontSizeMax = 21;
+        var menu = MenuList.Create(UIKit.Body(w, 12, 12, 12, 12), 1, rh, 24f);
+        var items = Order.Select(k => new MenuEntry((k == cur && !first ? "▶ " : "") + Name(k), true, "<size=17>" + Tags[Index(k)] + "</size>")).ToList();
         var c = new Box<int>(-1);
         yield return UIKit.Select(menu, items, c, new UIKit.SelectOpts
         {
             index = Index(first ? "normal" : cur),
-            onSel = i => { infoT.text = "<color=#ffe9a0><size=22>《" + Names[i] + "》</size></color>\n" + string.Join("\n", Descs[i].Select(s => "<size=13>・" + s + "</size>")); },
+            onSel = i => { infoT.text = "<color=#ffe9a0><size=110%>《" + Names[i] + "》</size></color>\n" + string.Join("\n", Descs[i].Select(s => "<indent=1em><space=-1em>・" + DialogueWindow.KeepAll(s) + "</indent>")); },
         });
         UIKit.Destroy(st);
         r.v = c.v < 0 ? null : Order[c.v];

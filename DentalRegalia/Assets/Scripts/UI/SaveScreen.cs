@@ -19,7 +19,7 @@ public static class SaveScreen
         var st = UIKit.MenuStage(loadMode ? "Load" : "Save");
         var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, 72, loadMode ? "どのファイルをロードしますか?" : "どのファイルにセーブしますか?");
         var lw = UIKit.Win(st, 0, 72, UIKit.SW, UIKit.SH - 72, "Slots");
-        var menu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), 1, 124f, 24f);
+        var menu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), 1, RowH, 24f);
         int n = loadMode ? GameFlow.SlotCount : GameFlow.FileSlots;
         var infos = new SaveData[n];
         menu.RowDecorator = (i, area) => BuildRow(area, i, infos[i]);
@@ -48,15 +48,18 @@ public static class SaveScreen
         if (r != null) r.v = result;
     }
 
+    static float RowH => UILayout.Portrait ? 132f : 124f;
+
     static void BuildRow(RectTransform area, int i, SaveData d)
     {
         string lb = i == GameFlow.AutoSlot ? "オート" : "ファイル" + (i + 1);
-        UIKit.Text(area, UIKit.Sys(lb), 24, 12, 0, 120, 124, TextAlignmentOptions.MidlineLeft);
+        bool port = UILayout.Portrait; float W = UIKit.SW - 24, H = RowH;
+        UIKit.Text(area, UIKit.Sys(lb), port ? 21 : 24, port ? 8 : 12, port ? 6 : 0, 120, port ? 30 : H, TextAlignmentOptions.MidlineLeft);
         // 区切り線(TK .msave .row の border-bottom)
         var line = UIStyle.MakeImage("Line", area, UIStyle.WhiteSprite, new Color(1, 1, 1, 0.08f));
         line.rectTransform.anchorMin = new Vector2(0, 0); line.rectTransform.anchorMax = new Vector2(1, 0); line.rectTransform.pivot = new Vector2(0.5f, 0);
         line.rectTransform.sizeDelta = new Vector2(0, 1); line.rectTransform.anchoredPosition = Vector2.zero;
-        if (d == null) { UIKit.Text(area, UIKit.Dim("ー 空き ー"), 24, 140, 0, 400, 124, TextAlignmentOptions.MidlineLeft); return; }
+        if (d == null) { UIKit.Text(area, UIKit.Dim("ー 空き ー"), 24, 140, 0, W - 150, H, TextAlignmentOptions.MidlineLeft); return; }
         // 仲間の顔(TK svp: 72px)と 主人公の Lv
         var ids = new List<string>(); int lv = 1;
         try
@@ -67,12 +70,12 @@ public static class SaveScreen
         }
         catch { }
         if (ids.Count == 0) ids.Add("hero");
-        float fx = 140;
-        foreach (var id in ids.Take(4)) { UIKit.Face(area, id, fx, 26, 72); fx += 76; }
-        float tx = Mathf.Max(fx + 14, 140 + 250 + 18);
+        float fx = port ? 8 : 140, fs = port ? 56 : 72;
+        foreach (var id in ids.Take(4)) { UIKit.Face(area, id, fx, port ? 48 : 26, fs); fx += fs + (port ? 2 : 4); }
+        float tx = port ? 252 : Mathf.Max(fx + 14, 140 + 250 + 18);
         string place = !string.IsNullOrEmpty(d.placeName) ? d.placeName : UIData.MapName(d.mapId);
         var t = UIKit.Text(area, "<b>" + UIKit.Esc(d.heroName) + "</b> Lv" + lv + "\n<size=18>" + UIKit.Esc(UIData.StepChapter(d.step)) + "</size>\n<size=18>" +
-            UIKit.Esc(place) + "　" + GameFlow.FormatTime(d.playSeconds) + "</size>", 20, tx, 14, 760 - tx, 100, TextAlignmentOptions.MidlineLeft);
+            UIKit.Esc(place) + "　" + GameFlow.FormatTime(d.playSeconds) + "</size>", 20, tx, port ? 8 : 14, W - 8 - tx, port ? 116 : 100, TextAlignmentOptions.MidlineLeft);
         t.lineSpacing = 4;
     }
 }

@@ -111,7 +111,8 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 
     CanvasGroup m_group;
     RectTransform m_stage, m_box;
-    Image m_boxImg, m_face;
+    Image m_boxImg, m_face, m_bust;
+    string m_bustKey; float m_bustT = 1f, m_bustX;
     TextMeshProUGUI m_text, m_name, m_pause;
     GameObject m_namePlate, m_log;
     int m_ver = -1; bool m_art, m_narrate, m_faceOn;
@@ -134,6 +135,9 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         var w = root.gameObject.AddComponent<DialogueWindow>();
         w.m_group = root.gameObject.AddComponent<CanvasGroup>();
         w.m_stage = UIKit.Stage(root, "DialogueStage");
+
+        // 立ち絵(TK npc2.js #bust: 窓のうしろの右側)
+        w.m_bust = UIStyle.MakeImage("Bust", w.m_stage, null, Color.white); w.m_bust.preserveAspect = true; w.m_bust.enabled = false;
 
         // 窓: TK msgWin は (0, SH-186, SW, 186)、padding 16px 24px
         var box = UIStyle.MakeWindow("Window", w.m_stage);
@@ -193,7 +197,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             if (narrate) { UIKit.PlaceTL(m_box, 0, 170, W, 260); UIStyle.Stretch(m_text.rectTransform, 24, 16, 24, 16); }
             else { UIKit.PlaceTL(m_box, 0, H - 186, W, 186); UIStyle.Stretch(m_text.rectTransform, face ? 24 + 146 : 24, 12, 24, 16); }
         }
-        LayoutLog(W);
+        LayoutLog(W); LayoutBust();
         PushCamera(narrate);
         if (narrate)
         {
@@ -217,6 +221,30 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     {
         float h = Mathf.Max(44f, UILayout.Hit), w = Mathf.Max(92f, h);
         UIKit.PlaceTL((RectTransform)m_log.transform, W - w - 8, Mathf.Max(4, Top - h - 6), w, h);
+    }
+
+    // TK: 横は 右1%・下端・高さ90%・幅は 半分まで。縦は 会話窓の 上に 高さ46%・幅62%まで
+    void LayoutBust()
+    {
+        var sp = m_bust.sprite; bool on = m_bustKey != null && sp != null && !m_art && !m_narrate;
+        m_bust.enabled = on; if (!on) return;
+        float W = UIKit.SW, H = UILayout.Portrait ? UILayout.FullH : UIKit.SH, a = sp.rect.width / sp.rect.height;
+        float h = H * (UILayout.Portrait ? 0.46f : 0.9f), mw = W * (UILayout.Portrait ? 0.62f : 0.5f);
+        if (h * a > mw) h = mw / a;
+        m_bustX = W * 0.99f - h * a;
+        UIKit.PlaceTL(m_bust.rectTransform, m_bustX, (UILayout.Portrait ? Top : H) - h, h * a, h);
+        SlideBust();
+    }
+    void SlideBust()
+    {
+        float k = 1f - (1f - m_bustT) * (1f - m_bustT);
+        m_bust.color = new Color(1, 1, 1, k); var p = m_bust.rectTransform.anchoredPosition; p.x = m_bustX + 40f * (1f - k); m_bust.rectTransform.anchoredPosition = p;
+    }
+    void SetBust(string key)
+    {
+        var sp = key != null ? UIData.StandSprite(key) : null; if (sp == null) key = null;
+        if (key != null && key != m_bustKey) { m_bust.sprite = sp; m_bustT = 0f; }
+        m_bustKey = key;
     }
 
     // 注目する 人が 窓の うしろに 隠れないよう、カメラへ 窓の 上端を 知らせる
@@ -281,7 +309,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     void ShowPage()
     {
         string raw = m_job.pages[m_page] ?? "";
-        string speaker = null, body = raw, face = null;
+        string speaker = null, body = raw, face = null, bust = null;
         if (!m_job.narrate)
         {
             var m = SpeakerRe.Match(raw);
@@ -289,9 +317,12 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
             {
                 speaker = m.Groups[1].Value.Trim();
                 body = "「" + m.Groups[2].Value;
+                bust = UIData.BustKeyForName(speaker);
                 face = UIData.FaceKeyForName(speaker);
             }
         }
+        SetBust(bust);
+        if (m_bustKey != null) face = null;   // 立ち絵を 出す 人は 顔を 出さない(TK)
         MusicCue.OnPage(body, speaker);
         LogScreen.Add(speaker, body);
         var faceSprite = face != null ? UIData.FaceSprite(face) : null;
@@ -426,6 +457,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 
     void Update()
     {
+        if (m_bustT < 1f) { m_bustT = Mathf.Min(1f, m_bustT + Time.unscaledDeltaTime / 0.25f); if (m_bust.enabled) SlideBust(); }
         if (IsBusy && (m_ver != UILayout.Version || m_art != SceneArt.IsShowing)) Relayout();
         if (m_log.activeSelf == ChoiceService.IsOpen) m_log.SetActive(!m_narrate && !ChoiceService.IsOpen);
         if (LogScreen.IsOpen) { m_tapped = false; return; }
@@ -481,6 +513,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
     void SetVisible(bool on)
     {
         m_group.alpha = on ? 1 : 0;
+        if (!on) { m_bustKey = null; m_bust.enabled = false; }
         m_group.blocksRaycasts = on;
         m_group.interactable = on;
     }

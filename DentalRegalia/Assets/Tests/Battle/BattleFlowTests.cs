@@ -111,7 +111,7 @@ namespace DentalRegalia.Battle.Tests
             Assert.AreEqual(3, vice.Region, "nakama.js 538 battle(..., { r: 3 })");
             Assert.AreEqual("field_3", vice.Back.Name);
             Assert.AreEqual(TroopResult.BgmDemon, vice.Bgm);
-            Assert.AreEqual("[dark]", vice.Troop[0].Resist, "TK は resist:['dark'](配列)なので 属性の 比較には 一致しない");
+            Assert.AreEqual("dark", vice.Troop[0].Resist, "TK の resist:['dark']");
             var viceFall = TroopFactory.Make(data, new BattleParty(data), "vice", null, false, false, "normal", new FixedBattleRandom(0.5), fall: true);
             Assert.AreEqual("field_3_fall", viceFall.Back.Name);
             var crow = TroopFactory.Make(data, new BattleParty(data), "kid:crow", null, true, true, "normal", new FixedBattleRandom(0.5));
@@ -152,7 +152,7 @@ namespace DentalRegalia.Battle.Tests
         public void KidQuiz_MatchesTk()
         {
             // kinri_story.js 564 KQ(capture_tk_bond.js → tk_kidquiz.json)と QuizBank.Kid(kid.json)が 同じ
-            var tk = JArray.Parse(System.IO.File.ReadAllText("Assets/Tests/Battle/Fixtures/tk_kidquiz.json"));
+            var tk = JArray.Parse(System.IO.File.ReadAllText(Path.Combine(Application.dataPath, "Tests/Battle/Fixtures/tk_kidquiz.json")));
             Assert.AreEqual(tk.Count, QuizBank.Kid.Count);
             for (int i = 0; i < tk.Count; i++)
             {
@@ -285,7 +285,7 @@ namespace DentalRegalia.Battle.Tests
         {
             var bs = FinalBoss(false, out var boss, out var hero, out var salt);
             Assert.IsTrue(boss.HolyLock);
-            boss.Hp = 5;
+            boss.Hp = 1;
             var step = bs.RunTurn(new List<BattleCommand> { BattleCommand.Attack(hero, boss), BattleCommand.Attack(salt, boss) });
             Assert.IsTrue(boss.Alive, "膜が 閉じている 間は 倒れない");
             Assert.GreaterOrEqual(boss.Hp, 1);
@@ -382,14 +382,53 @@ namespace DentalRegalia.Battle.Tests
             var p = new BattleParty(data); var h = p.AddMember("hero", 5);
             var e = BattleSystem.MkEnemy(data, data.Monsters[0], 0, "normal");
             var bs = new BattleSystem(data, p, new List<Enemy> { e }, new BattleOptions { Diff = "normal" }, new Mulberry32(1));
-            var atk = new List<BattleCommand> { BattleCommand.Attack(h, e) };
-            var def = new List<BattleCommand> { BattleCommand.Defend(h) };
-            Assert.IsTrue(bs.NeedsQuiz(atk, "turn")); Assert.IsFalse(bs.NeedsQuiz(def, "turn"));
-            Assert.IsFalse(bs.NeedsQuiz(atk, "off")); Assert.IsFalse(bs.NeedsQuiz(atk, "boss"));
-            Assert.IsTrue(bs.NeedsQuiz(atk, "half"), "1ターン目(TK は BT.turn=1)");
+            bs.Start();
+            Assert.AreEqual(1, bs.Turn, "TK は 最初の 入力で BT.turn=1");
+            Assert.IsTrue(bs.QuizNow("std"), "雑魚は 最初だけ"); Assert.IsTrue(bs.QuizNow("turn")); Assert.IsTrue(bs.QuizNow("half"));
+            Assert.IsFalse(bs.QuizNow("off")); Assert.IsFalse(bs.QuizNow("boss"));
+            Assert.IsTrue(bs.AskNeeded("std")); Assert.IsFalse(bs.AskNeeded("std"), "1ターンに 1回だけ");
+            Assert.AreEqual(0, bs.Kt); bs.KtAnswer(true, false); Assert.AreEqual(1, bs.Kt); bs.KtAnswer(true, true); Assert.AreEqual(3, bs.Kt); bs.KtAnswer(false, true); Assert.AreEqual(2, bs.Kt);
+            Assert.AreEqual(1.7, bs.KtMul(1)); Assert.AreEqual(2.3, bs.KtMul(2)); Assert.AreEqual(3, bs.KtMul(3));
+            foreach (var m in p.Members) m.St.Clear(); h.Hp = p.Mhp(h); bs.KtHold = true; bs.RunTurn(new List<BattleCommand> { BattleCommand.Defend(h) });
+            if (bs.Result == BattleResult.None) { Assert.AreEqual(2, bs.Kt, "ためると 残る"); Assert.IsFalse(bs.QuizNow("std"), "雑魚の 2ターン目"); }
             var pt = new BattleSystem(data, p, new List<Enemy> { e }, new BattleOptions { Diff = "patient" }, new Mulberry32(1));
-            Assert.IsFalse(pt.NeedsQuiz(atk, "turn"));
-            Assert.AreEqual(1.5, bs.QuizMul(true)); Assert.AreEqual(0.7, bs.QuizMul(false));
+            Assert.IsFalse(pt.AskNeeded("turn"));
+        }
+
+        // ---------------- 回想の 2 戦(nakama.js 5595-5650) ----------------
+        [Test]
+        public void Recall_ShadowAndDuel()
+        {
+            var p = new BattleParty(data) { HeroName = "ルクス" }; p.AddMember("lux", 40);
+            var sh = TroopFactory.Make(data, p, "s2:shadow", null, false, true, "normal", new Mulberry32(1));
+            Assert.IsNull(sh.Error); Assert.IsTrue(sh.Recall); Assert.IsFalse(sh.Boss); Assert.AreEqual(2, sh.Troop.Count);
+            Assert.IsTrue(sh.Troop.All(e => e.Name == "おどる影" && e.Ml == 24 && e.Def.ArtName != null));
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                p.HealAll();
+                var du = TroopFactory.Make(data, p, "s2:duel", null, false, true, "normal", new Mulberry32(1)); var e = du.Troop[0];
+                Assert.IsTrue(du.Duel && du.Recall); Assert.AreEqual("兜の騎士", e.Name); Assert.AreEqual(99999, e.Hp); Assert.AreEqual(0, e.Exp);
+                var bs = new BattleSystem(data, p, du.Troop, new BattleOptions { Region = 0, NoEscape = true, NoQuiz = true, Duel = true, Diff = "normal" }, new Mulberry32((uint)seed));
+                var log = new List<string>(); void Take(BattleStep st) => log.AddRange(st.Events.Where(x => x.Kind == BattleEventKind.Log).Select(x => x.Text));
+                Take(bs.Start()); Assert.IsFalse(bs.AskNeeded("turn"));
+                while (bs.Result == BattleResult.None) { Assert.LessOrEqual(bs.Turn, 4); Take(bs.RunTurn(bs.AutoCommands())); }
+                Assert.AreEqual(BattleResult.Lose, bs.Result);
+                if (bs.Turn == 4) Assert.IsTrue(log.Contains("槍が、喉当ての すき間を 抜けた。"));
+                Assert.IsFalse(log.Any(t => t.Contains("ヴァイス")), "名前は 言いかえる");
+            }
+        }
+
+        // ---------------- もう一度(箱を 保つ) ----------------
+        [Test]
+        public void Retry_RestoresIntoSameBoxes()
+        {
+            var p = PartySave.NewGame(data, "ミオ"); p.JoinParty("rin", 5); p.Items["gum"] = 4; p.SetTac("rin", "bal"); p.Members[0].Hp -= 3;
+            var hero = p.Members[0]; var items = p.Items; long gold = p.Gold; var snap = PartySave.ToJson(p, "normal");
+            p.Items["gum"] = 0; p.Items["aed"] = 2; hero.Lv = 9; hero.Hp = 0; hero.St.Set("poison", 1); p.Gold = 3; p.Members.Reverse();
+            Assert.IsTrue(PartySave.RestoreInto(p, snap, gold, false));
+            Assert.AreSame(hero, p.Members[0]); Assert.AreSame(items, p.Items); Assert.AreEqual(snap, PartySave.ToJson(p, "normal")); Assert.AreEqual(gold, p.Gold);
+            Assert.AreEqual(p.Mhp(hero) - 3, hero.Hp); Assert.IsFalse(hero.St.Has("poison"));
+            PartySave.RestoreInto(p, snap, gold, true); Assert.AreEqual(p.Mhp(hero), hero.Hp);
         }
     }
 }

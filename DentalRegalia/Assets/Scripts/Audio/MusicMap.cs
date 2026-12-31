@@ -11,39 +11,14 @@ public struct MusicTrack
 
 /// <summary>
 /// 曲の割り当て。TK の js/nakama.js「土地の 曲」(FIELD / TOWN / DUN / DARK・tuneMap・dawnBgm・darkBgm・fallTone)と
-/// 場面・戦闘の曲の決まりを写した表。名前はすべて TK の名前で書き、鳴らすファイルへは <see cref="File"/> だけで直す。
+/// 場面・戦闘の曲の決まりを写した表。名前はすべて TK の名前。
 /// </summary>
 public static class MusicMap
 {
-    /// <summary>
-    /// 差しかえ表:出どころと配布の可否を確かめていない曲 → この作品のために書いた代役。
-    /// 許可が出た曲は、StreamingAssets/audio に TK と同じ名前の mp3 を置き、ここの行を消せば TK と同じ曲が鳴る
-    /// (音量・くり返しの位置は DrAudio.jslib の表に TK の値が入っている)。値が "" の物は鳴らさない。
-    /// </summary>
-    public static readonly Dictionary<string, string> Substitute = new Dictionary<string, string>
-    {
-        // 曲
-        { "Theme1", "title" }, { "Theme2", "or_memory" },
-        { "Town1", "or_town" }, { "Town2", "or_town" }, { "Town3", "or_town3" }, { "town", "or_town2" }, { "Castle1", "or_castle" },
-        { "Field1", "or_field" }, { "Field2", "or_field2" }, { "field", "or_field" },
-        { "Dungeon1", "or_dungeon" }, { "Dungeon2", "or_dungeon2" }, { "Dungeon3", "or_dungeon3" }, { "dungeon", "or_dungeon3" },
-        { "battle", "or_battle" }, { "boss", "or_boss" }, { "03_Battle_Against_the_Demon", "or_lastboss" },
-        { "03_Fountain_of_Solace", "or_solace" }, { "03_Otherworldly_Corridor", "or_abyss" }, { "03_Party_at_the_Royal_Palace", "or_castle" },
-        // 短い曲
-        { "Victory1", "or_victory" }, { "Fanfare1", "or_fanfare" }, { "Inn", "inn" }, { "Gameover1", "gameover" }, { "Mystery", "" },
-        // 環境音
-        { "Wind", "wind" }, { "River", "river" }, { "Night", "night" }, { "Darkness", "darkness" }, { "Drips", "drips" }, { "Quake", "quake" },
-        { "Fire", "~fire" },
-    };
+    /// <summary>TK の名前(.mp3 つきでも可)→ 鳴らすファイルの名前(StreamingAssets/audio に TK と同じ名前で入っている)。「Fire」だけはその場で作る音。</summary>
+    public static string File(string tk) { tk = Key(tk); return tk == "Fire" ? "~fire" : tk; }
 
-    /// <summary>TK の名前(.mp3 つきでも可)→ 鳴らすファイルの名前。</summary>
-    public static string File(string tk)
-    {
-        tk = Key(tk);
-        return Substitute.TryGetValue(tk, out var f) ? f : tk;
-    }
-
-    /// <summary>TK auKey。旧 Unity 版の名前(town・battle など)は TK の名前とぶつかるので使わない。</summary>
+    /// <summary>TK auKey。</summary>
     public static string Key(string n)
     {
         if (string.IsNullOrEmpty(n)) return "";

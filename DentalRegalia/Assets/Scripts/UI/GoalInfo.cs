@@ -23,7 +23,7 @@ public static class GoalInfo
     public static string DungeonName(int r) => (string)UIData.Regions?[r]?["dungeon"] ?? "";
 
     static JToken StepT(int i) => UIData.StepTarget(i);
-    public static string Text() => GameFlow.State == null ? "" : UIData.StepGoal(GameFlow.State.step).Replace("\n", " ");
+    public static string Text() => GameFlow.State == null ? "" : UIData.GoalNow(GameFlow.State.step).Replace("\n", " ");
 
     public static Spot? Target()
     {

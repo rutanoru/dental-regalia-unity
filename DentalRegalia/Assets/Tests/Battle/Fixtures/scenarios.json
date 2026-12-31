@@ -1,1254 +1,11592 @@
 [
- {
-  "name": "r0_attack_1",
-  "seed": 1,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_attack_2",
-  "seed": 2,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_attack_3",
-  "seed": 3,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_attack_4",
-  "seed": 4,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_attack_5",
-  "seed": 5,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_attack_6",
-  "seed": 6,
-  "party": [
-   [
-    "hero",
-    3
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "ナイトバット"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r0_lose",
-  "seed": 7,
-  "party": [
-   [
-    "hero",
-    1
-   ]
-  ],
-  "enemies": [
-   "ゴブリン",
-   "ゴブリン",
-   "ツツキドリ"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "r1_mixed_11",
-  "seed": 11,
-  "party": [
-   [
-    "hero",
-    12
-   ],
-   [
-    "rin",
-    12
-   ],
-   [
-    "ganz",
-    12
-   ],
-   [
-    "salt",
-    12
-   ]
-  ],
-  "enemies": [
-   "グリーンスネーク",
-   "グリーンスネーク",
-   "マンイーター",
-   "ヨルノメダマ"
-  ],
-  "r": 1,
-  "policy": "mixed"
- },
- {
-  "name": "r1_mixed_12",
-  "seed": 12,
-  "party": [
-   [
-    "hero",
-    12
-   ],
-   [
-    "rin",
-    12
-   ],
-   [
-    "ganz",
-    12
-   ],
-   [
-    "salt",
-    12
-   ]
-  ],
-  "enemies": [
-   "グリーンスネーク",
-   "グリーンスネーク",
-   "マンイーター",
-   "ヨルノメダマ"
-  ],
-  "r": 1,
-  "policy": "mixed"
- },
- {
-  "name": "r1_mixed_13",
-  "seed": 13,
-  "party": [
-   [
-    "hero",
-    12
-   ],
-   [
-    "rin",
-    12
-   ],
-   [
-    "ganz",
-    12
-   ],
-   [
-    "salt",
-    12
-   ]
-  ],
-  "enemies": [
-   "グリーンスネーク",
-   "グリーンスネーク",
-   "マンイーター",
-   "ヨルノメダマ"
-  ],
-  "r": 1,
-  "policy": "mixed"
- },
- {
-  "name": "r3_ronin_21",
-  "seed": 21,
-  "diff": "ronin",
-  "party": [
-   [
-    "hero",
-    26
-   ],
-   [
-    "rin",
-    26
-   ],
-   [
-    "ganz",
-    26
-   ],
-   [
-    "salt",
-    26
-   ]
-  ],
-  "enemies": [
-   "ブレイズゴースト",
-   "ブレイズゴースト",
-   "ロックゴーレム",
-   "サラマンダー"
-  ],
-  "r": 3,
-  "policy": "mixed"
- },
- {
-  "name": "r3_ronin_22",
-  "seed": 22,
-  "diff": "ronin",
-  "party": [
-   [
-    "hero",
-    26
-   ],
-   [
-    "rin",
-    26
-   ],
-   [
-    "ganz",
-    26
-   ],
-   [
-    "salt",
-    26
-   ]
-  ],
-  "enemies": [
-   "ブレイズゴースト",
-   "ブレイズゴースト",
-   "ロックゴーレム",
-   "サラマンダー"
-  ],
-  "r": 3,
-  "policy": "mixed"
- },
- {
-  "name": "escape_31",
-  "seed": 31,
-  "party": [
-   [
-    "hero",
-    10
-   ],
-   [
-    "nox",
-    10
-   ]
-  ],
-  "enemies": [
-   "ホネツワモノ",
-   "サソリグモ"
-  ],
-  "r": 2,
-  "policy": "mixed",
-  "escape": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8
-  ]
- },
- {
-  "name": "escape_32",
-  "seed": 32,
-  "party": [
-   [
-    "hero",
-    10
-   ],
-   [
-    "nox",
-    10
-   ]
-  ],
-  "enemies": [
-   "ホネツワモノ",
-   "サソリグモ"
-  ],
-  "r": 2,
-  "policy": "mixed",
-  "escape": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8
-  ]
- },
- {
-  "name": "boss_hydra",
-  "seed": 41,
-  "diff": "easy",
-  "boss": true,
-  "party": [
-   [
-    "hero",
-    36
-   ],
-   [
-    "rin",
-    36
-   ],
-   [
-    "ganz",
-    36
-   ],
-   [
-    "salt",
-    36
-   ]
-  ],
-  "enemies": [
-   "ヒュドラ"
-  ],
-  "r": 4,
-  "policy": "mixed"
- },
- {
-  "name": "boss_escape",
-  "seed": 42,
-  "boss": true,
-  "party": [
-   [
-    "hero",
-    10
-   ]
-  ],
-  "enemies": [
-   "ゼリーキング"
-  ],
-  "r": 0,
-  "policy": "attack",
-  "escape": [
-   1
-  ]
- },
- {
-  "name": "metal",
-  "seed": 51,
-  "party": [
-   [
-    "hero",
-    20
-   ],
-   [
-    "nox",
-    20
-   ]
-  ],
-  "enemies": [
-   "ミスリルゼリー",
-   "プルゼリー"
-  ],
-  "r": 1,
-  "policy": "mixed"
- },
- {
-  "name": "patient",
-  "seed": 61,
-  "diff": "patient",
-  "party": [
-   [
-    "hero",
-    8
-   ],
-   [
-    "rin",
-    8
-   ]
-  ],
-  "enemies": [
-   "ゴブリン",
-   "キノコロ",
-   "キノコロ"
-  ],
-  "r": 0,
-  "policy": "mixed"
- },
- {
-  "name": "reserve",
-  "seed": 71,
-  "party": [
-   [
-    "hero",
-    15
-   ],
-   [
-    "rin",
-    15
-   ],
-   [
-    "ganz",
-    15
-   ],
-   [
-    "salt",
-    15
-   ],
-   [
-    "nox",
-    3
-   ]
-  ],
-  "enemies": [
-   "フォレストウルフ",
-   "モリグモ",
-   "ネムリダケ"
-  ],
-  "r": 1,
-  "policy": "attack"
- },
- {
-  "name": "r7_mixed",
-  "seed": 81,
-  "party": [
-   [
-    "hero",
-    48
-   ],
-   [
-    "rin",
-    48
-   ],
-   [
-    "ganz",
-    48
-   ],
-   [
-    "salt",
-    48
-   ]
-  ],
-  "enemies": [
-   "ダークメイジ",
-   "デーモンバット",
-   "ヴァンパイア",
-   "ブラックドラゴン"
-  ],
-  "r": 7,
-  "policy": "mixed"
- },
- {
-  "name": "wide_91",
-  "seed": 91,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "items": {
-   "aed": 2,
-   "elixir": 1,
-   "asaliva": 2,
-   "fgel": 2,
-   "gum": 3
-  },
-  "enemies": [
-   "アークデーモン",
-   "メイジロード",
-   "デスアイ",
-   "ガーディアン"
-  ],
-  "r": 8,
-  "policy": "wide"
- },
- {
-  "name": "wide_92",
-  "seed": 92,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "items": {
-   "aed": 2,
-   "elixir": 1,
-   "asaliva": 2,
-   "fgel": 2,
-   "gum": 3
-  },
-  "enemies": [
-   "アークデーモン",
-   "メイジロード",
-   "デスアイ",
-   "ガーディアン"
-  ],
-  "r": 8,
-  "policy": "wide"
- },
- {
-  "name": "wide_93",
-  "seed": 93,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "items": {
-   "aed": 2,
-   "elixir": 1,
-   "asaliva": 2,
-   "fgel": 2,
-   "gum": 3
-  },
-  "enemies": [
-   "アークデーモン",
-   "メイジロード",
-   "デスアイ",
-   "ガーディアン"
-  ],
-  "r": 8,
-  "policy": "wide"
- },
- {
-  "name": "wide_94",
-  "seed": 94,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "items": {
-   "aed": 2,
-   "elixir": 1,
-   "asaliva": 2,
-   "fgel": 2,
-   "gum": 3
-  },
-  "enemies": [
-   "アークデーモン",
-   "メイジロード",
-   "デスアイ",
-   "ガーディアン"
-  ],
-  "r": 8,
-  "policy": "wide"
- },
- {
-  "name": "wide_nox_95",
-  "seed": 95,
-  "party": [
-   [
-    "hero",
-    45
-   ],
-   [
-    "rin",
-    45
-   ],
-   [
-    "nox",
-    50
-   ],
-   [
-    "salt",
-    45
-   ]
-  ],
-  "items": {
-   "aed": 1,
-   "asaliva": 2,
-   "fgel": 1
-  },
-  "enemies": [
-   "ドクグモクイーン",
-   "フハイダケ",
-   "スワンプアイ",
-   "ゾンビナイト"
-  ],
-  "r": 4,
-  "policy": "wide"
- },
- {
-  "name": "wide_nox_96",
-  "seed": 96,
-  "party": [
-   [
-    "hero",
-    45
-   ],
-   [
-    "rin",
-    45
-   ],
-   [
-    "nox",
-    50
-   ],
-   [
-    "salt",
-    45
-   ]
-  ],
-  "items": {
-   "aed": 1,
-   "asaliva": 2,
-   "fgel": 1
-  },
-  "enemies": [
-   "ドクグモクイーン",
-   "フハイダケ",
-   "スワンプアイ",
-   "ゾンビナイト"
-  ],
-  "r": 4,
-  "policy": "wide"
- },
- {
-  "name": "levelup_111",
-  "seed": 111,
-  "party": [
-   [
-    "hero",
-    2
-   ],
-   [
-    "rin",
-    2
-   ],
-   [
-    "ganz",
-    25
-   ]
-  ],
-  "enemies": [
-   "ゴブリン",
-   "ゴブリン",
-   "ドクゼリー"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "levelup_112",
-  "seed": 112,
-  "party": [
-   [
-    "hero",
-    2
-   ],
-   [
-    "rin",
-    2
-   ],
-   [
-    "ganz",
-    25
-   ]
-  ],
-  "enemies": [
-   "ゴブリン",
-   "ゴブリン",
-   "ドクゼリー"
-  ],
-  "r": 0,
-  "policy": "attack"
- },
- {
-  "name": "revive_121",
-  "seed": 121,
-  "party": [
-   [
-    "hero",
-    5
-   ],
-   [
-    "rin",
-    40
-   ],
-   [
-    "ganz",
-    40
-   ],
-   [
-    "salt",
-    40
-   ]
-  ],
-  "items": {
-   "aed": 1,
-   "asaliva": 1
-  },
-  "enemies": [
-   "キマイラ",
-   "ワイバーン",
-   "ストーンアイ"
-  ],
-  "r": 6,
-  "policy": "wide"
- },
- {
-  "name": "revive_122",
-  "seed": 122,
-  "party": [
-   [
-    "hero",
-    5
-   ],
-   [
-    "rin",
-    40
-   ],
-   [
-    "ganz",
-    40
-   ],
-   [
-    "salt",
-    40
-   ]
-  ],
-  "items": {
-   "aed": 1,
-   "asaliva": 1
-  },
-  "enemies": [
-   "キマイラ",
-   "ワイバーン",
-   "ストーンアイ"
-  ],
-  "r": 6,
-  "policy": "wide"
- },
- {
-  "name": "revive_123",
-  "seed": 123,
-  "party": [
-   [
-    "hero",
-    5
-   ],
-   [
-    "rin",
-    40
-   ],
-   [
-    "ganz",
-    40
-   ],
-   [
-    "salt",
-    40
-   ]
-  ],
-  "items": {
-   "aed": 1,
-   "asaliva": 1
-  },
-  "enemies": [
-   "キマイラ",
-   "ワイバーン",
-   "ストーンアイ"
-  ],
-  "r": 6,
-  "policy": "wide"
- },
- {
-  "name": "steal_101",
-  "seed": 101,
-  "party": [
-   [
-    "hero",
-    20
-   ],
-   [
-    "nox",
-    20
-   ]
-  ],
-  "enemies": [
-   "サンドゼリー",
-   "ハーピー"
-  ],
-  "r": 2,
-  "policy": "mixed"
- },
- {
-  "name": "steal_102",
-  "seed": 102,
-  "party": [
-   [
-    "hero",
-    20
-   ],
-   [
-    "nox",
-    20
-   ]
-  ],
-  "enemies": [
-   "サンドゼリー",
-   "ハーピー"
-  ],
-  "r": 2,
-  "policy": "mixed"
- },
- {
-  "name": "steal_103",
-  "seed": 103,
-  "party": [
-   [
-    "hero",
-    20
-   ],
-   [
-    "nox",
-    20
-   ]
-  ],
-  "enemies": [
-   "サンドゼリー",
-   "ハーピー"
-  ],
-  "r": 5,
-  "policy": "mixed"
- },
- {
-  "name": "steal_104",
-  "seed": 104,
-  "party": [
-   [
-    "hero",
-    20
-   ],
-   [
-    "nox",
-    20
-   ]
-  ],
-  "enemies": [
-   "サンドゼリー",
-   "ハーピー"
-  ],
-  "r": 5,
-  "policy": "mixed"
- },
- {
-  "name": "vice_1",
-  "seed": 201,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "mixed",
-  "diff": "normal",
-  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
- },
- {
-  "name": "vice_2",
-  "seed": 202,
-  "party": [
-   [
-    "hero",
-    50
-   ],
-   [
-    "rin",
-    50
-   ],
-   [
-    "ganz",
-    50
-   ],
-   [
-    "salt",
-    50
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "attack",
-  "diff": "normal",
-  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
- },
- {
-  "name": "vice_3",
-  "seed": 203,
-  "party": [
-   [
-    "hero",
-    46
-   ],
-   [
-    "rin",
-    46
-   ],
-   [
-    "ganz",
-    46
-   ],
-   [
-    "salt",
-    46
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "mixed",
-  "diff": "ronin",
-  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
- },
- {
-  "name": "vice_4",
-  "seed": 204,
-  "party": [
-   [
-    "hero",
-    32
-   ],
-   [
-    "rin",
-    32
-   ],
-   [
-    "ganz",
-    32
-   ],
-   [
-    "salt",
-    32
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "attack",
-  "diff": "normal",
-  "note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
- },
- {
-  "name": "crow_1",
-  "seed": 211,
-  "party": [
-   [
-    "hero",
-    4
-   ],
-   [
-    "ganz",
-    4
-   ]
-  ],
-  "enemies": [
-   "ヤミガラス"
-  ],
-  "r": 0,
-  "boss": true,
-  "policy": "attack",
-  "diff": "normal",
-  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
- },
- {
-  "name": "crow_2",
-  "seed": 212,
-  "party": [
-   [
-    "hero",
-    6
-   ],
-   [
-    "ganz",
-    6
-   ]
-  ],
-  "enemies": [
-   "ヤミガラス"
-  ],
-  "r": 0,
-  "boss": true,
-  "policy": "attack",
-  "diff": "normal",
-  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
- },
- {
-  "name": "crow_3",
-  "seed": 213,
-  "party": [
-   [
-    "hero",
-    3
-   ],
-   [
-    "ganz",
-    3
-   ]
-  ],
-  "enemies": [
-   "ヤミガラス"
-  ],
-  "r": 0,
-  "boss": true,
-  "policy": "attack",
-  "diff": "ronin",
-  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
- },
- {
-  "name": "crow_4",
-  "seed": 214,
-  "party": [
-   [
-    "hero",
-    8
-   ],
-   [
-    "ganz",
-    8
-   ]
-  ],
-  "enemies": [
-   "ヤミガラス"
-  ],
-  "r": 0,
-  "boss": true,
-  "policy": "attack",
-  "diff": "easy",
-  "note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
- },
- {
-  "name": "masha_1",
-  "seed": 221,
-  "party": [
-   [
-    "hero",
-    1
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "プルゼリー"
-  ],
-  "r": 0,
-  "policy": "attack",
-  "note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
- },
- {
-  "name": "masha_2",
-  "seed": 222,
-  "party": [
-   [
-    "hero",
-    2
-   ]
-  ],
-  "enemies": [
-   "プルゼリー",
-   "プルゼリー"
-  ],
-  "r": 0,
-  "policy": "attack",
-  "note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
- },
- {
-  "name": "vice_5",
-  "seed": 205,
-  "party": [
-   [
-    "hero",
-    68
-   ],
-   [
-    "rin",
-    68
-   ],
-   [
-    "ganz",
-    68
-   ],
-   [
-    "salt",
-    68
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "mixed",
-  "diff": "normal"
- },
- {
-  "name": "vice_6",
-  "seed": 206,
-  "party": [
-   [
-    "hero",
-    75
-   ],
-   [
-    "rin",
-    75
-   ],
-   [
-    "ganz",
-    75
-   ],
-   [
-    "salt",
-    75
-   ]
-  ],
-  "enemies": [
-   "黒槍のヴァイス"
-  ],
-  "r": 3,
-  "mr": 7,
-  "boss": true,
-  "policy": "attack",
-  "diff": "easy"
- },
- {
-  "name": "crow_5",
-  "seed": 215,
-  "party": [
-   [
-    "hero",
-    11
-   ],
-   [
-    "ganz",
-    11
-   ]
-  ],
-  "enemies": [
-   "ヤミガラス"
-  ],
-  "r": 0,
-  "boss": true,
-  "policy": "attack",
-  "diff": "normal"
- }
+{
+"name": "r0_attack_1",
+"seed": 1,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_attack_2",
+"seed": 2,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_attack_3",
+"seed": 3,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_attack_4",
+"seed": 4,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_attack_5",
+"seed": 5,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_attack_6",
+"seed": 6,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [
+"プルゼリー",
+"ナイトバット"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r0_lose",
+"seed": 7,
+"party": [
+[
+"hero",
+1
+]
+],
+"enemies": [
+"ゴブリン",
+"ゴブリン",
+"ツツキドリ"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "r1_mixed_11",
+"seed": 11,
+"party": [
+[
+"hero",
+12
+],
+[
+"rin",
+12
+],
+[
+"ganz",
+12
+],
+[
+"salt",
+12
+]
+],
+"enemies": [
+"グリーンスネーク",
+"グリーンスネーク",
+"マンイーター",
+"ヨルノメダマ"
+],
+"r": 1,
+"policy": "mixed"
+},
+{
+"name": "r1_mixed_12",
+"seed": 12,
+"party": [
+[
+"hero",
+12
+],
+[
+"rin",
+12
+],
+[
+"ganz",
+12
+],
+[
+"salt",
+12
+]
+],
+"enemies": [
+"グリーンスネーク",
+"グリーンスネーク",
+"マンイーター",
+"ヨルノメダマ"
+],
+"r": 1,
+"policy": "mixed"
+},
+{
+"name": "r1_mixed_13",
+"seed": 13,
+"party": [
+[
+"hero",
+12
+],
+[
+"rin",
+12
+],
+[
+"ganz",
+12
+],
+[
+"salt",
+12
+]
+],
+"enemies": [
+"グリーンスネーク",
+"グリーンスネーク",
+"マンイーター",
+"ヨルノメダマ"
+],
+"r": 1,
+"policy": "mixed"
+},
+{
+"name": "r3_ronin_21",
+"seed": 21,
+"diff": "ronin",
+"party": [
+[
+"hero",
+26
+],
+[
+"rin",
+26
+],
+[
+"ganz",
+26
+],
+[
+"salt",
+26
+]
+],
+"enemies": [
+"ブレイズゴースト",
+"ブレイズゴースト",
+"ロックゴーレム",
+"サラマンダー"
+],
+"r": 3,
+"policy": "mixed"
+},
+{
+"name": "r3_ronin_22",
+"seed": 22,
+"diff": "ronin",
+"party": [
+[
+"hero",
+26
+],
+[
+"rin",
+26
+],
+[
+"ganz",
+26
+],
+[
+"salt",
+26
+]
+],
+"enemies": [
+"ブレイズゴースト",
+"ブレイズゴースト",
+"ロックゴーレム",
+"サラマンダー"
+],
+"r": 3,
+"policy": "mixed"
+},
+{
+"name": "escape_31",
+"seed": 31,
+"party": [
+[
+"hero",
+10
+],
+[
+"nox",
+10
+]
+],
+"enemies": [
+"ホネツワモノ",
+"サソリグモ"
+],
+"r": 2,
+"policy": "mixed",
+"escape": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8
+]
+},
+{
+"name": "escape_32",
+"seed": 32,
+"party": [
+[
+"hero",
+10
+],
+[
+"nox",
+10
+]
+],
+"enemies": [
+"ホネツワモノ",
+"サソリグモ"
+],
+"r": 2,
+"policy": "mixed",
+"escape": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8
+]
+},
+{
+"name": "boss_hydra",
+"seed": 41,
+"diff": "easy",
+"boss": true,
+"party": [
+[
+"hero",
+36
+],
+[
+"rin",
+36
+],
+[
+"ganz",
+36
+],
+[
+"salt",
+36
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"policy": "mixed"
+},
+{
+"name": "boss_escape",
+"seed": 42,
+"boss": true,
+"party": [
+[
+"hero",
+10
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"policy": "attack",
+"escape": [
+1
+]
+},
+{
+"name": "metal",
+"seed": 51,
+"party": [
+[
+"hero",
+20
+],
+[
+"nox",
+20
+]
+],
+"enemies": [
+"ミスリルゼリー",
+"プルゼリー"
+],
+"r": 1,
+"policy": "mixed"
+},
+{
+"name": "patient",
+"seed": 61,
+"diff": "patient",
+"party": [
+[
+"hero",
+8
+],
+[
+"rin",
+8
+]
+],
+"enemies": [
+"ゴブリン",
+"キノコロ",
+"キノコロ"
+],
+"r": 0,
+"policy": "mixed"
+},
+{
+"name": "reserve",
+"seed": 71,
+"party": [
+[
+"hero",
+15
+],
+[
+"rin",
+15
+],
+[
+"ganz",
+15
+],
+[
+"salt",
+15
+],
+[
+"nox",
+3
+]
+],
+"enemies": [
+"フォレストウルフ",
+"モリグモ",
+"ネムリダケ"
+],
+"r": 1,
+"policy": "attack"
+},
+{
+"name": "r7_mixed",
+"seed": 81,
+"party": [
+[
+"hero",
+48
+],
+[
+"rin",
+48
+],
+[
+"ganz",
+48
+],
+[
+"salt",
+48
+]
+],
+"enemies": [
+"ダークメイジ",
+"デーモンバット",
+"ヴァンパイア",
+"ブラックドラゴン"
+],
+"r": 7,
+"policy": "mixed"
+},
+{
+"name": "wide_91",
+"seed": 91,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"items": {
+"aed": 2,
+"elixir": 1,
+"asaliva": 2,
+"fgel": 2,
+"gum": 3
+},
+"enemies": [
+"アークデーモン",
+"メイジロード",
+"デスアイ",
+"ガーディアン"
+],
+"r": 8,
+"policy": "wide"
+},
+{
+"name": "wide_92",
+"seed": 92,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"items": {
+"aed": 2,
+"elixir": 1,
+"asaliva": 2,
+"fgel": 2,
+"gum": 3
+},
+"enemies": [
+"アークデーモン",
+"メイジロード",
+"デスアイ",
+"ガーディアン"
+],
+"r": 8,
+"policy": "wide"
+},
+{
+"name": "wide_93",
+"seed": 93,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"items": {
+"aed": 2,
+"elixir": 1,
+"asaliva": 2,
+"fgel": 2,
+"gum": 3
+},
+"enemies": [
+"アークデーモン",
+"メイジロード",
+"デスアイ",
+"ガーディアン"
+],
+"r": 8,
+"policy": "wide"
+},
+{
+"name": "wide_94",
+"seed": 94,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"items": {
+"aed": 2,
+"elixir": 1,
+"asaliva": 2,
+"fgel": 2,
+"gum": 3
+},
+"enemies": [
+"アークデーモン",
+"メイジロード",
+"デスアイ",
+"ガーディアン"
+],
+"r": 8,
+"policy": "wide"
+},
+{
+"name": "wide_nox_95",
+"seed": 95,
+"party": [
+[
+"hero",
+45
+],
+[
+"rin",
+45
+],
+[
+"nox",
+50
+],
+[
+"salt",
+45
+]
+],
+"items": {
+"aed": 1,
+"asaliva": 2,
+"fgel": 1
+},
+"enemies": [
+"ドクグモクイーン",
+"フハイダケ",
+"スワンプアイ",
+"ゾンビナイト"
+],
+"r": 4,
+"policy": "wide"
+},
+{
+"name": "wide_nox_96",
+"seed": 96,
+"party": [
+[
+"hero",
+45
+],
+[
+"rin",
+45
+],
+[
+"nox",
+50
+],
+[
+"salt",
+45
+]
+],
+"items": {
+"aed": 1,
+"asaliva": 2,
+"fgel": 1
+},
+"enemies": [
+"ドクグモクイーン",
+"フハイダケ",
+"スワンプアイ",
+"ゾンビナイト"
+],
+"r": 4,
+"policy": "wide"
+},
+{
+"name": "levelup_111",
+"seed": 111,
+"party": [
+[
+"hero",
+2
+],
+[
+"rin",
+2
+],
+[
+"ganz",
+25
+]
+],
+"enemies": [
+"ゴブリン",
+"ゴブリン",
+"ドクゼリー"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "levelup_112",
+"seed": 112,
+"party": [
+[
+"hero",
+2
+],
+[
+"rin",
+2
+],
+[
+"ganz",
+25
+]
+],
+"enemies": [
+"ゴブリン",
+"ゴブリン",
+"ドクゼリー"
+],
+"r": 0,
+"policy": "attack"
+},
+{
+"name": "revive_121",
+"seed": 121,
+"party": [
+[
+"hero",
+5
+],
+[
+"rin",
+40
+],
+[
+"ganz",
+40
+],
+[
+"salt",
+40
+]
+],
+"items": {
+"aed": 1,
+"asaliva": 1
+},
+"enemies": [
+"キマイラ",
+"ワイバーン",
+"ストーンアイ"
+],
+"r": 6,
+"policy": "wide"
+},
+{
+"name": "revive_122",
+"seed": 122,
+"party": [
+[
+"hero",
+5
+],
+[
+"rin",
+40
+],
+[
+"ganz",
+40
+],
+[
+"salt",
+40
+]
+],
+"items": {
+"aed": 1,
+"asaliva": 1
+},
+"enemies": [
+"キマイラ",
+"ワイバーン",
+"ストーンアイ"
+],
+"r": 6,
+"policy": "wide"
+},
+{
+"name": "revive_123",
+"seed": 123,
+"party": [
+[
+"hero",
+5
+],
+[
+"rin",
+40
+],
+[
+"ganz",
+40
+],
+[
+"salt",
+40
+]
+],
+"items": {
+"aed": 1,
+"asaliva": 1
+},
+"enemies": [
+"キマイラ",
+"ワイバーン",
+"ストーンアイ"
+],
+"r": 6,
+"policy": "wide"
+},
+{
+"name": "steal_101",
+"seed": 101,
+"party": [
+[
+"hero",
+20
+],
+[
+"nox",
+20
+]
+],
+"enemies": [
+"サンドゼリー",
+"ハーピー"
+],
+"r": 2,
+"policy": "mixed"
+},
+{
+"name": "steal_102",
+"seed": 102,
+"party": [
+[
+"hero",
+20
+],
+[
+"nox",
+20
+]
+],
+"enemies": [
+"サンドゼリー",
+"ハーピー"
+],
+"r": 2,
+"policy": "mixed"
+},
+{
+"name": "steal_103",
+"seed": 103,
+"party": [
+[
+"hero",
+20
+],
+[
+"nox",
+20
+]
+],
+"enemies": [
+"サンドゼリー",
+"ハーピー"
+],
+"r": 5,
+"policy": "mixed"
+},
+{
+"name": "steal_104",
+"seed": 104,
+"party": [
+[
+"hero",
+20
+],
+[
+"nox",
+20
+]
+],
+"enemies": [
+"サンドゼリー",
+"ハーピー"
+],
+"r": 5,
+"policy": "mixed"
+},
+{
+"name": "vice_1",
+"seed": 201,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "mixed",
+"diff": "normal",
+"note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+},
+{
+"name": "vice_2",
+"seed": 202,
+"party": [
+[
+"hero",
+50
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+50
+],
+[
+"salt",
+50
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "attack",
+"diff": "normal",
+"note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+},
+{
+"name": "vice_3",
+"seed": 203,
+"party": [
+[
+"hero",
+46
+],
+[
+"rin",
+46
+],
+[
+"ganz",
+46
+],
+[
+"salt",
+46
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "mixed",
+"diff": "ronin",
+"note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+},
+{
+"name": "vice_4",
+"seed": 204,
+"party": [
+[
+"hero",
+32
+],
+[
+"rin",
+32
+],
+[
+"ganz",
+32
+],
+[
+"salt",
+32
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "attack",
+"diff": "normal",
+"note": "nakama.js 538 battle([mkEnemy(VX.BOSS, 7)], { boss: true, r: 3 })"
+},
+{
+"name": "crow_1",
+"seed": 211,
+"party": [
+[
+"hero",
+4
+],
+[
+"ganz",
+4
+]
+],
+"enemies": [
+"ヤミガラス"
+],
+"r": 0,
+"boss": true,
+"policy": "attack",
+"diff": "normal",
+"note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+},
+{
+"name": "crow_2",
+"seed": 212,
+"party": [
+[
+"hero",
+6
+],
+[
+"ganz",
+6
+]
+],
+"enemies": [
+"ヤミガラス"
+],
+"r": 0,
+"boss": true,
+"policy": "attack",
+"diff": "normal",
+"note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+},
+{
+"name": "crow_3",
+"seed": 213,
+"party": [
+[
+"hero",
+3
+],
+[
+"ganz",
+3
+]
+],
+"enemies": [
+"ヤミガラス"
+],
+"r": 0,
+"boss": true,
+"policy": "attack",
+"diff": "ronin",
+"note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+},
+{
+"name": "crow_4",
+"seed": 214,
+"party": [
+[
+"hero",
+8
+],
+[
+"ganz",
+8
+]
+],
+"enemies": [
+"ヤミガラス"
+],
+"r": 0,
+"boss": true,
+"policy": "attack",
+"diff": "easy",
+"note": "kinri_story.js 720 battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })"
+},
+{
+"name": "masha_1",
+"seed": 221,
+"party": [
+[
+"hero",
+1
+]
+],
+"enemies": [
+"プルゼリー",
+"プルゼリー"
+],
+"r": 0,
+"policy": "attack",
+"note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
+},
+{
+"name": "masha_2",
+"seed": 222,
+"party": [
+[
+"hero",
+2
+]
+],
+"enemies": [
+"プルゼリー",
+"プルゼリー"
+],
+"r": 0,
+"policy": "attack",
+"note": "npc2.js 150 mashaRescue battle(troop, { r: 0 })"
+},
+{
+"name": "vice_5",
+"seed": 205,
+"party": [
+[
+"hero",
+68
+],
+[
+"rin",
+68
+],
+[
+"ganz",
+68
+],
+[
+"salt",
+68
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "mixed",
+"diff": "normal"
+},
+{
+"name": "vice_6",
+"seed": 206,
+"party": [
+[
+"hero",
+75
+],
+[
+"rin",
+75
+],
+[
+"ganz",
+75
+],
+[
+"salt",
+75
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"mr": 7,
+"boss": true,
+"policy": "attack",
+"diff": "easy"
+},
+{
+"name": "crow_5",
+"seed": 215,
+"party": [
+[
+"hero",
+11
+],
+[
+"ganz",
+11
+]
+],
+"enemies": [
+"ヤミガラス"
+],
+"r": 0,
+"boss": true,
+"policy": "attack",
+"diff": "normal"
+},
+{
+"name": "b0_0",
+"seed": 20001,
+"party": [
+[
+"hero",
+9
+],
+[
+"rin",
+9
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "boltBlade"
+},
+"rin": {
+"w": "masamune"
+}
+},
+"step": 1
+},
+{
+"name": "b0_1",
+"seed": 20002,
+"party": [
+[
+"hero",
+6
+],
+[
+"masha",
+7
+],
+[
+"puru",
+4
+],
+[
+"vice",
+7
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1
+},
+{
+"name": "b0_2",
+"seed": 20003,
+"party": [
+[
+"hero",
+9
+],
+[
+"rin",
+6
+],
+[
+"ganz",
+10
+],
+[
+"salt",
+6
+],
+[
+"nox",
+5
+],
+[
+"masha",
+6
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "ooxx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"rin": {
+"w": "cbctRod"
+},
+"ganz": {
+"w": "piezo"
+},
+"salt": {
+"w": "kukri"
+},
+"nox": {
+"w": "kukri"
+},
+"masha": {
+"w": "curette"
+}
+},
+"step": 1
+},
+{
+"name": "b0_3",
+"seed": 20004,
+"party": [
+[
+"hero",
+11
+],
+[
+"kohaku",
+8
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"hold": "r"
+},
+{
+"name": "b0_4",
+"seed": 20005,
+"party": [
+[
+"hero",
+11
+],
+[
+"rin",
+6
+],
+[
+"ganz",
+6
+],
+[
+"salt",
+8
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"rin": {
+"w": "turbineW"
+},
+"ganz": {
+"w": "micromotor"
+},
+"salt": {
+"w": "mbHammer"
+}
+},
+"step": 1
+},
+{
+"name": "b0_5",
+"seed": 20006,
+"party": [
+[
+"hero",
+12
+],
+[
+"yata",
+6
+],
+[
+"grin",
+4
+],
+[
+"ciel",
+8
+],
+[
+"kohaku",
+4
+],
+[
+"nox",
+9
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"swap": 2,
+"hold": "hhr"
+},
+{
+"name": "b0_6",
+"seed": 20007,
+"party": [
+[
+"hero",
+11
+],
+[
+"rin",
+9
+]
+],
+"enemies": [
+"ゼリーキング"
+],
+"r": 0,
+"boss": true,
+"policy": "mixed",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "assassinD"
+},
+"rin": {
+"w": "cbctRod"
+}
+},
+"step": 1
+},
+{
+"name": "b1_0",
+"seed": 20008,
+"party": [
+[
+"hero",
+12
+],
+[
+"rin",
+18
+],
+[
+"ganz",
+11
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "cbctRod"
+}
+},
+"step": 2
+},
+{
+"name": "b1_1",
+"seed": 20009,
+"party": [
+[
+"hero",
+16
+],
+[
+"puru",
+11
+],
+[
+"lux",
+17
+],
+[
+"iwao",
+12
+],
+[
+"rin",
+14
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"swap": 3
+},
+{
+"name": "b1_2",
+"seed": 20010,
+"party": [
+[
+"hero",
+17
+],
+[
+"rin",
+13
+],
+[
+"ganz",
+16
+],
+[
+"salt",
+15
+],
+[
+"nox",
+12
+],
+[
+"masha",
+15
+],
+[
+"vice",
+16
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "waxknife"
+},
+"nox": {
+"w": "laser"
+},
+"masha": {
+"w": "kukri"
+},
+"vice": {
+"w": "masamune"
+}
+},
+"step": 2
+},
+{
+"name": "b1_3",
+"seed": 20011,
+"party": [
+[
+"hero",
+18
+],
+[
+"ciel",
+13
+],
+[
+"nox",
+11
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"hold": "hhr"
+},
+{
+"name": "b1_4",
+"seed": 20012,
+"party": [
+[
+"hero",
+19
+],
+[
+"rin",
+16
+],
+[
+"ganz",
+14
+],
+[
+"salt",
+13
+],
+[
+"nox",
+13
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "assassinD"
+},
+"salt": {
+"w": "waxknife"
+},
+"nox": {
+"w": "kukri"
+}
+},
+"step": 2,
+"swap": 2
+},
+{
+"name": "b1_5",
+"seed": 20013,
+"party": [
+[
+"hero",
+16
+],
+[
+"ciel",
+18
+],
+[
+"kohaku",
+17
+],
+[
+"ganz",
+13
+],
+[
+"grin",
+12
+],
+[
+"vice",
+17
+],
+[
+"nox",
+13
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"swap": 2,
+"hold": "r"
+},
+{
+"name": "b1_6",
+"seed": 20014,
+"party": [
+[
+"hero",
+14
+],
+[
+"rin",
+12
+],
+[
+"ganz",
+18
+]
+],
+"enemies": [
+"樹海の番人ドリュアス"
+],
+"r": 1,
+"boss": true,
+"policy": "mixed",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "boltBlade"
+}
+},
+"step": 2
+},
+{
+"name": "b2_0",
+"seed": 20015,
+"party": [
+[
+"hero",
+23
+],
+[
+"rin",
+18
+],
+[
+"ganz",
+22
+],
+[
+"salt",
+17
+],
+[
+"nox",
+21
+],
+[
+"masha",
+22
+],
+[
+"vice",
+21
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mbHammer"
+},
+"rin": {
+"w": "piezo"
+},
+"ganz": {
+"w": "micromotor"
+},
+"salt": {
+"w": "boltBlade"
+},
+"nox": {
+"w": "masamune"
+},
+"masha": {
+"w": "masamune"
+},
+"vice": {
+"w": "micromotor"
+}
+},
+"step": 3,
+"swap": 3
+},
+{
+"name": "b2_1",
+"seed": 20016,
+"party": [
+[
+"hero",
+23
+],
+[
+"ciel",
+23
+],
+[
+"puru",
+22
+],
+[
+"ganz",
+19
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3
+},
+{
+"name": "b2_2",
+"seed": 20017,
+"party": [
+[
+"hero",
+25
+],
+[
+"rin",
+22
+],
+[
+"ganz",
+22
+],
+[
+"salt",
+19
+],
+[
+"nox",
+19
+],
+[
+"masha",
+20
+],
+[
+"vice",
+22
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mbHammer"
+},
+"rin": {
+"w": "piezo"
+},
+"ganz": {
+"w": "micromotor"
+},
+"salt": {
+"w": "masamune"
+},
+"nox": {
+"w": "waxknife"
+},
+"masha": {
+"w": "masamune"
+},
+"vice": {
+"w": "laser"
+}
+},
+"step": 3
+},
+{
+"name": "b2_3",
+"seed": 20018,
+"party": [
+[
+"hero",
+20
+],
+[
+"kohaku",
+20
+],
+[
+"nox",
+19
+],
+[
+"lux",
+17
+],
+[
+"yata",
+24
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "oxoOx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"swap": 1,
+"hold": "hhr"
+},
+{
+"name": "b2_4",
+"seed": 20019,
+"party": [
+[
+"hero",
+19
+],
+[
+"rin",
+22
+],
+[
+"ganz",
+19
+],
+[
+"salt",
+24
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "curette"
+},
+"salt": {
+"w": "assassinD"
+}
+},
+"step": 3
+},
+{
+"name": "b2_5",
+"seed": 20020,
+"party": [
+[
+"hero",
+24
+],
+[
+"masha",
+18
+],
+[
+"yata",
+22
+],
+[
+"ciel",
+17
+],
+[
+"lux",
+21
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"swap": 2,
+"hold": "hr"
+},
+{
+"name": "b2_6",
+"seed": 20021,
+"party": [
+[
+"hero",
+23
+],
+[
+"rin",
+21
+],
+[
+"ganz",
+22
+],
+[
+"salt",
+19
+],
+[
+"nox",
+23
+],
+[
+"masha",
+23
+],
+[
+"vice",
+22
+]
+],
+"enemies": [
+"砂の古王セトラ"
+],
+"r": 2,
+"boss": true,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "kukri"
+},
+"salt": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "assassinD"
+},
+"masha": {
+"w": "cbctRod"
+},
+"vice": {
+"w": "piezo"
+}
+},
+"step": 3,
+"swap": 1
+},
+{
+"name": "b3_0",
+"seed": 20022,
+"party": [
+[
+"hero",
+25
+],
+[
+"rin",
+28
+],
+[
+"ganz",
+23
+],
+[
+"salt",
+29
+],
+[
+"nox",
+24
+],
+[
+"masha",
+28
+],
+[
+"vice",
+25
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"rin": {
+"w": "laser"
+},
+"ganz": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "assassinD"
+},
+"nox": {
+"w": "assassinD"
+},
+"masha": {
+"w": "assassinD"
+},
+"vice": {
+"w": "mirrorRod"
+}
+},
+"step": 4,
+"swap": 2
+},
+{
+"name": "b3_1",
+"seed": 20023,
+"party": [
+[
+"hero",
+31
+],
+[
+"yata",
+27
+],
+[
+"vice",
+25
+],
+[
+"ganz",
+30
+],
+[
+"rin",
+23
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"swap": 3
+},
+{
+"name": "b3_2",
+"seed": 20024,
+"party": [
+[
+"hero",
+31
+],
+[
+"rin",
+26
+],
+[
+"ganz",
+27
+],
+[
+"salt",
+23
+],
+[
+"nox",
+25
+],
+[
+"masha",
+29
+],
+[
+"vice",
+23
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "ooooo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "burner"
+},
+"salt": {
+"w": "micromotor"
+},
+"nox": {
+"w": "mirrorRod"
+},
+"masha": {
+"w": "piezo"
+},
+"vice": {
+"w": "boltBlade"
+}
+},
+"step": 4
+},
+{
+"name": "b3_3",
+"seed": 20025,
+"party": [
+[
+"hero",
+28
+],
+[
+"ganz",
+27
+],
+[
+"kohaku",
+28
+],
+[
+"nox",
+27
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"hold": "hr"
+},
+{
+"name": "b3_4",
+"seed": 20026,
+"party": [
+[
+"hero",
+31
+],
+[
+"rin",
+28
+],
+[
+"ganz",
+28
+],
+[
+"salt",
+25
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "curette"
+},
+"rin": {
+"w": "curette"
+},
+"ganz": {
+"w": "micromotor"
+},
+"salt": {
+"w": "burner"
+}
+},
+"step": 4
+},
+{
+"name": "b3_5",
+"seed": 20027,
+"party": [
+[
+"hero",
+27
+],
+[
+"pokkle",
+27
+],
+[
+"salt",
+30
+],
+[
+"lux",
+24
+],
+[
+"vice",
+27
+],
+[
+"ciel",
+23
+],
+[
+"yata",
+29
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"swap": 2,
+"hold": "hr"
+},
+{
+"name": "b3_6",
+"seed": 20028,
+"party": [
+[
+"hero",
+28
+],
+[
+"rin",
+25
+],
+[
+"ganz",
+25
+],
+[
+"salt",
+30
+],
+[
+"nox",
+30
+]
+],
+"enemies": [
+"ラーヴァタイタン"
+],
+"r": 3,
+"boss": true,
+"policy": "mixed",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "kukri"
+},
+"salt": {
+"w": "assassinD"
+},
+"nox": {
+"w": "cbctRod"
+}
+},
+"step": 4,
+"swap": 1
+},
+{
+"name": "b4_0",
+"seed": 20029,
+"party": [
+[
+"hero",
+32
+],
+[
+"rin",
+32
+],
+[
+"ganz",
+29
+],
+[
+"salt",
+29
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"rin": {
+"w": "curette"
+},
+"ganz": {
+"w": "turbineW"
+},
+"salt": {
+"w": "masamune"
+}
+},
+"step": 5
+},
+{
+"name": "b4_1",
+"seed": 20030,
+"party": [
+[
+"hero",
+31
+],
+[
+"lux",
+30
+],
+[
+"salt",
+30
+],
+[
+"ciel",
+34
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5
+},
+{
+"name": "b4_2",
+"seed": 20031,
+"party": [
+[
+"hero",
+30
+],
+[
+"rin",
+31
+],
+[
+"ganz",
+28
+],
+[
+"salt",
+29
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "oooX",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"rin": {
+"w": "assassinD"
+},
+"ganz": {
+"w": "masamune"
+},
+"salt": {
+"w": "waxknife"
+}
+},
+"step": 5
+},
+{
+"name": "b4_3",
+"seed": 20032,
+"party": [
+[
+"hero",
+34
+],
+[
+"vice",
+28
+],
+[
+"masha",
+30
+],
+[
+"kohaku",
+32
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "oxoOx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"hold": "hr"
+},
+{
+"name": "b4_4",
+"seed": 20033,
+"party": [
+[
+"hero",
+33
+],
+[
+"rin",
+31
+],
+[
+"ganz",
+32
+],
+[
+"salt",
+29
+],
+[
+"nox",
+31
+],
+[
+"masha",
+32
+],
+[
+"vice",
+32
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "burner"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "mirrorRod"
+},
+"nox": {
+"w": "mbHammer"
+},
+"masha": {
+"w": "turbineW"
+},
+"vice": {
+"w": "piezo"
+}
+},
+"step": 5,
+"swap": 2
+},
+{
+"name": "b4_5",
+"seed": 20034,
+"party": [
+[
+"hero",
+36
+],
+[
+"lux",
+35
+],
+[
+"grin",
+33
+],
+[
+"pokkle",
+29
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"hold": "hr"
+},
+{
+"name": "b4_6",
+"seed": 20035,
+"party": [
+[
+"hero",
+35
+],
+[
+"rin",
+28
+],
+[
+"ganz",
+30
+],
+[
+"salt",
+34
+]
+],
+"enemies": [
+"ヒュドラ"
+],
+"r": 4,
+"boss": true,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "mirrorRod"
+},
+"salt": {
+"w": "masamune"
+}
+},
+"step": 5
+},
+{
+"name": "b5_0",
+"seed": 20036,
+"party": [
+[
+"hero",
+42
+],
+[
+"rin",
+37
+],
+[
+"ganz",
+36
+],
+[
+"salt",
+40
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"rin": {
+"w": "mbHammer"
+},
+"ganz": {
+"w": "mirrorRod"
+},
+"salt": {
+"w": "micromotor"
+}
+},
+"step": 6
+},
+{
+"name": "b5_1",
+"seed": 20037,
+"party": [
+[
+"hero",
+38
+],
+[
+"ganz",
+36
+],
+[
+"rin",
+40
+],
+[
+"yata",
+35
+],
+[
+"pokkle",
+35
+],
+[
+"nox",
+34
+],
+[
+"grin",
+34
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"swap": 1
+},
+{
+"name": "b5_2",
+"seed": 20038,
+"party": [
+[
+"hero",
+35
+],
+[
+"rin",
+41
+],
+[
+"ganz",
+41
+],
+[
+"salt",
+39
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "curette"
+},
+"rin": {
+"w": "assassinD"
+},
+"ganz": {
+"w": "piezo"
+},
+"salt": {
+"w": "micromotor"
+}
+},
+"step": 6
+},
+{
+"name": "b5_3",
+"seed": 20039,
+"party": [
+[
+"hero",
+36
+],
+[
+"lux",
+38
+],
+[
+"iwao",
+36
+],
+[
+"puru",
+38
+],
+[
+"masha",
+37
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"swap": 2,
+"hold": "hhr"
+},
+{
+"name": "b5_4",
+"seed": 20040,
+"party": [
+[
+"hero",
+40
+],
+[
+"rin",
+39
+],
+[
+"ganz",
+34
+],
+[
+"salt",
+34
+],
+[
+"nox",
+41
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"rin": {
+"w": "mbHammer"
+},
+"ganz": {
+"w": "kukri"
+},
+"salt": {
+"w": "waxknife"
+},
+"nox": {
+"w": "boltBlade"
+}
+},
+"step": 6,
+"swap": 2
+},
+{
+"name": "b5_5",
+"seed": 20041,
+"party": [
+[
+"hero",
+39
+],
+[
+"puru",
+36
+],
+[
+"vice",
+41
+],
+[
+"ciel",
+39
+],
+[
+"grin",
+38
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"swap": 3,
+"hold": "hr"
+},
+{
+"name": "b5_6",
+"seed": 20042,
+"party": [
+[
+"hero",
+37
+],
+[
+"rin",
+37
+],
+[
+"ganz",
+36
+],
+[
+"salt",
+37
+],
+[
+"nox",
+34
+]
+],
+"enemies": [
+"氷竜グレイシア"
+],
+"r": 5,
+"boss": true,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"rin": {
+"w": "cbctRod"
+},
+"ganz": {
+"w": "assassinD"
+},
+"salt": {
+"w": "masamune"
+},
+"nox": {
+"w": "micromotor"
+}
+},
+"step": 6,
+"swap": 2
+},
+{
+"name": "b6_0",
+"seed": 20043,
+"party": [
+[
+"hero",
+48
+],
+[
+"rin",
+46
+],
+[
+"ganz",
+42
+],
+[
+"salt",
+40
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "curette"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "mbHammer"
+},
+"salt": {
+"w": "mbHammer"
+}
+},
+"step": 7
+},
+{
+"name": "b6_1",
+"seed": 20044,
+"party": [
+[
+"hero",
+41
+],
+[
+"puru",
+40
+],
+[
+"salt",
+44
+],
+[
+"masha",
+46
+],
+[
+"lux",
+47
+],
+[
+"grin",
+44
+],
+[
+"rin",
+40
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"swap": 1
+},
+{
+"name": "b6_2",
+"seed": 20045,
+"party": [
+[
+"hero",
+47
+],
+[
+"rin",
+43
+],
+[
+"ganz",
+43
+],
+[
+"salt",
+41
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "waxknife"
+},
+"salt": {
+"w": "waxknife"
+}
+},
+"step": 7
+},
+{
+"name": "b6_3",
+"seed": 20046,
+"party": [
+[
+"hero",
+43
+],
+[
+"grin",
+40
+],
+[
+"ciel",
+44
+],
+[
+"vice",
+47
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "ooxx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"hold": "hhr"
+},
+{
+"name": "b6_4",
+"seed": 20047,
+"party": [
+[
+"hero",
+42
+],
+[
+"rin",
+42
+],
+[
+"ganz",
+44
+],
+[
+"salt",
+47
+],
+[
+"nox",
+41
+],
+[
+"masha",
+44
+],
+[
+"vice",
+46
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "kukri"
+},
+"salt": {
+"w": "burner"
+},
+"nox": {
+"w": "waxknife"
+},
+"masha": {
+"w": "piezo"
+},
+"vice": {
+"w": "mirrorRod"
+}
+},
+"step": 7,
+"swap": 1
+},
+{
+"name": "b6_5",
+"seed": 20048,
+"party": [
+[
+"hero",
+42
+],
+[
+"grin",
+46
+],
+[
+"puru",
+45
+],
+[
+"ciel",
+46
+],
+[
+"salt",
+40
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"swap": 3,
+"hold": "hhr"
+},
+{
+"name": "b6_6",
+"seed": 20049,
+"party": [
+[
+"hero",
+41
+],
+[
+"rin",
+47
+],
+[
+"ganz",
+42
+],
+[
+"salt",
+40
+],
+[
+"nox",
+40
+],
+[
+"masha",
+46
+],
+[
+"vice",
+44
+]
+],
+"enemies": [
+"骨竜ボルカース"
+],
+"r": 6,
+"boss": true,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "assassinD"
+},
+"nox": {
+"w": "burner"
+},
+"masha": {
+"w": "kukri"
+},
+"vice": {
+"w": "turbineW"
+}
+},
+"step": 7,
+"swap": 2
+},
+{
+"name": "b7_0",
+"seed": 20050,
+"party": [
+[
+"hero",
+47
+],
+[
+"rin",
+48
+],
+[
+"ganz",
+51
+],
+[
+"salt",
+49
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"rin": {
+"w": "curette"
+},
+"ganz": {
+"w": "waxknife"
+},
+"salt": {
+"w": "burner"
+}
+},
+"step": 8
+},
+{
+"name": "b7_1",
+"seed": 20051,
+"party": [
+[
+"hero",
+47
+],
+[
+"yata",
+49
+],
+[
+"iwao",
+47
+],
+[
+"puru",
+49
+],
+[
+"pokkle",
+49
+],
+[
+"masha",
+44
+],
+[
+"lux",
+46
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"swap": 3
+},
+{
+"name": "b7_2",
+"seed": 20052,
+"party": [
+[
+"hero",
+46
+],
+[
+"rin",
+48
+],
+[
+"ganz",
+46
+],
+[
+"salt",
+46
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "x",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "assassinD"
+},
+"salt": {
+"w": "boltBlade"
+}
+},
+"step": 8
+},
+{
+"name": "b7_3",
+"seed": 20053,
+"party": [
+[
+"hero",
+46
+],
+[
+"pokkle",
+46
+],
+[
+"ciel",
+50
+],
+[
+"masha",
+44
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "oxoOx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"hold": "hhr"
+},
+{
+"name": "b7_4",
+"seed": 20054,
+"party": [
+[
+"hero",
+48
+],
+[
+"rin",
+51
+],
+[
+"ganz",
+49
+],
+[
+"salt",
+50
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"rin": {
+"w": "mirrorRod"
+},
+"ganz": {
+"w": "mirrorRod"
+},
+"salt": {
+"w": "micromotor"
+}
+},
+"step": 8
+},
+{
+"name": "b7_5",
+"seed": 20055,
+"party": [
+[
+"hero",
+47
+],
+[
+"lux",
+46
+],
+[
+"salt",
+47
+],
+[
+"yata",
+51
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"hold": "hhr"
+},
+{
+"name": "b7_6",
+"seed": 20056,
+"party": [
+[
+"hero",
+47
+],
+[
+"rin",
+50
+],
+[
+"ganz",
+45
+],
+[
+"salt",
+48
+]
+],
+"enemies": [
+"魔将アビス"
+],
+"r": 7,
+"boss": true,
+"policy": "mixed",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"rin": {
+"w": "boltBlade"
+},
+"ganz": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "boltBlade"
+}
+},
+"step": 8
+},
+{
+"name": "b8_0",
+"seed": 20057,
+"party": [
+[
+"hero",
+58
+],
+[
+"rin",
+51
+],
+[
+"ganz",
+53
+],
+[
+"salt",
+56
+],
+[
+"nox",
+50
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"rin": {
+"w": "burner"
+},
+"ganz": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "cbctRod"
+}
+},
+"step": 9,
+"swap": 2
+},
+{
+"name": "b8_1",
+"seed": 20058,
+"party": [
+[
+"hero",
+53
+],
+[
+"salt",
+56
+],
+[
+"kohaku",
+55
+],
+[
+"ganz",
+50
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9
+},
+{
+"name": "b8_2",
+"seed": 20059,
+"party": [
+[
+"hero",
+54
+],
+[
+"rin",
+54
+],
+[
+"ganz",
+54
+],
+[
+"salt",
+51
+],
+[
+"nox",
+50
+],
+[
+"masha",
+51
+],
+[
+"vice",
+55
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "ooooo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"rin": {
+"w": "cbctRod"
+},
+"ganz": {
+"w": "mbHammer"
+},
+"salt": {
+"w": "boltBlade"
+},
+"nox": {
+"w": "masamune"
+},
+"masha": {
+"w": "assassinD"
+},
+"vice": {
+"w": "micromotor"
+}
+},
+"step": 9
+},
+{
+"name": "b8_3",
+"seed": 20060,
+"party": [
+[
+"hero",
+52
+],
+[
+"salt",
+53
+],
+[
+"iwao",
+55
+],
+[
+"ciel",
+56
+],
+[
+"pokkle",
+56
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"swap": 3,
+"hold": "r"
+},
+{
+"name": "b8_4",
+"seed": 20061,
+"party": [
+[
+"hero",
+53
+],
+[
+"rin",
+53
+],
+[
+"ganz",
+55
+],
+[
+"salt",
+56
+],
+[
+"nox",
+55
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"rin": {
+"w": "mbHammer"
+},
+"ganz": {
+"w": "masamune"
+},
+"salt": {
+"w": "burner"
+},
+"nox": {
+"w": "masamune"
+}
+},
+"step": 9,
+"swap": 2
+},
+{
+"name": "b8_5",
+"seed": 20062,
+"party": [
+[
+"hero",
+57
+],
+[
+"pokkle",
+56
+],
+[
+"yata",
+53
+],
+[
+"puru",
+56
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"hold": "hr"
+},
+{
+"name": "b8_6",
+"seed": 20063,
+"party": [
+[
+"hero",
+54
+],
+[
+"rin",
+54
+],
+[
+"ganz",
+56
+],
+[
+"salt",
+54
+],
+[
+"nox",
+51
+],
+[
+"masha",
+55
+],
+[
+"vice",
+52
+]
+],
+"enemies": [
+"蝕の魔王カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "mixed",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "assassinD"
+},
+"rin": {
+"w": "curette"
+},
+"ganz": {
+"w": "kukri"
+},
+"salt": {
+"w": "waxknife"
+},
+"nox": {
+"w": "micromotor"
+},
+"masha": {
+"w": "cbctRod"
+},
+"vice": {
+"w": "burner"
+}
+},
+"step": 9,
+"swap": 3
+},
+{
+"name": "b9_0",
+"seed": 20064,
+"party": [
+[
+"hero",
+61
+],
+[
+"rin",
+57
+],
+[
+"salt",
+59
+],
+[
+"ganz",
+55
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "perforin"
+},
+"ganz": {
+"w": "turbineW"
+}
+},
+"step": 10
+},
+{
+"name": "b9_1",
+"seed": 20065,
+"party": [
+[
+"hero",
+56
+],
+[
+"rin",
+54
+],
+[
+"salt",
+57
+],
+[
+"lux",
+56
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"salt": {
+"w": "perforin"
+}
+},
+"step": 10
+},
+{
+"name": "b9_2",
+"seed": 20066,
+"party": [
+[
+"hero",
+60
+],
+[
+"rin",
+56
+],
+[
+"salt",
+59
+],
+[
+"ganz",
+55
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "oooX",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "perforin"
+},
+"ganz": {
+"w": "masamune"
+}
+},
+"step": 10
+},
+{
+"name": "b9_3",
+"seed": 20067,
+"party": [
+[
+"hero",
+57
+],
+[
+"rin",
+61
+],
+[
+"salt",
+55
+],
+[
+"ciel",
+57
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "x",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"salt": {
+"w": "perforin"
+}
+},
+"step": 10,
+"hold": "hr"
+},
+{
+"name": "b9_4",
+"seed": 20068,
+"party": [
+[
+"hero",
+61
+],
+[
+"rin",
+54
+],
+[
+"salt",
+55
+],
+[
+"ganz",
+59
+],
+[
+"nox",
+56
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "curette"
+},
+"salt": {
+"w": "perforin"
+},
+"ganz": {
+"w": "assassinD"
+},
+"nox": {
+"w": "turbineW"
+}
+},
+"step": 10,
+"swap": 1
+},
+{
+"name": "b9_5",
+"seed": 20069,
+"party": [
+[
+"hero",
+59
+],
+[
+"rin",
+61
+],
+[
+"salt",
+55
+],
+[
+"nox",
+55
+],
+[
+"pokkle",
+58
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"salt": {
+"w": "perforin"
+}
+},
+"step": 10,
+"swap": 2,
+"hold": "hhr"
+},
+{
+"name": "b9_6",
+"seed": 20070,
+"party": [
+[
+"hero",
+61
+],
+[
+"rin",
+54
+],
+[
+"salt",
+57
+],
+[
+"ganz",
+60
+],
+[
+"nox",
+57
+],
+[
+"masha",
+58
+],
+[
+"vice",
+55
+]
+],
+"enemies": [
+"蝕神カリオストロ"
+],
+"r": 8,
+"boss": true,
+"policy": "mixed",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "micromotor"
+},
+"salt": {
+"w": "perforin"
+},
+"ganz": {
+"w": "burner"
+},
+"nox": {
+"w": "piezo"
+},
+"masha": {
+"w": "assassinD"
+},
+"vice": {
+"w": "kukri"
+}
+},
+"step": 10,
+"swap": 2
+},
+{
+"name": "b10_0",
+"seed": 20071,
+"party": [
+[
+"hero",
+65
+],
+[
+"rin",
+70
+],
+[
+"ganz",
+68
+],
+[
+"salt",
+65
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "boltBlade"
+},
+"rin": {
+"w": "waxknife"
+},
+"ganz": {
+"w": "curette"
+},
+"salt": {
+"w": "mbHammer"
+}
+},
+"step": 11
+},
+{
+"name": "b10_1",
+"seed": 20072,
+"party": [
+[
+"hero",
+71
+],
+[
+"ganz",
+63
+],
+[
+"salt",
+70
+],
+[
+"puru",
+64
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 11
+},
+{
+"name": "b10_2",
+"seed": 20073,
+"party": [
+[
+"hero",
+71
+],
+[
+"rin",
+63
+],
+[
+"ganz",
+63
+],
+[
+"salt",
+65
+],
+[
+"nox",
+69
+],
+[
+"masha",
+69
+],
+[
+"vice",
+63
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "ooxx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"rin": {
+"w": "curette"
+},
+"ganz": {
+"w": "assassinD"
+},
+"salt": {
+"w": "boltBlade"
+},
+"nox": {
+"w": "masamune"
+},
+"masha": {
+"w": "assassinD"
+},
+"vice": {
+"w": "boltBlade"
+}
+},
+"step": 11
+},
+{
+"name": "b10_3",
+"seed": 20074,
+"party": [
+[
+"hero",
+67
+],
+[
+"iwao",
+67
+],
+[
+"grin",
+65
+],
+[
+"lux",
+70
+],
+[
+"ganz",
+68
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 11,
+"swap": 1,
+"hold": "hr"
+},
+{
+"name": "b10_4",
+"seed": 20075,
+"party": [
+[
+"hero",
+65
+],
+[
+"rin",
+65
+],
+[
+"ganz",
+70
+],
+[
+"salt",
+64
+],
+[
+"nox",
+64
+],
+[
+"masha",
+69
+],
+[
+"vice",
+63
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "assassinD"
+},
+"rin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "mirrorRod"
+},
+"salt": {
+"w": "laser"
+},
+"nox": {
+"w": "curette"
+},
+"masha": {
+"w": "masamune"
+},
+"vice": {
+"w": "mbHammer"
+}
+},
+"step": 11,
+"swap": 2
+},
+{
+"name": "b10_5",
+"seed": 20076,
+"party": [
+[
+"hero",
+69
+],
+[
+"ciel",
+68
+],
+[
+"masha",
+66
+],
+[
+"grin",
+65
+],
+[
+"puru",
+67
+],
+[
+"iwao",
+64
+],
+[
+"pokkle",
+67
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "tac",
+"tac": "sav",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 11,
+"swap": 1,
+"hold": "hr"
+},
+{
+"name": "b10_6",
+"seed": 20077,
+"party": [
+[
+"hero",
+69
+],
+[
+"rin",
+67
+],
+[
+"ganz",
+68
+],
+[
+"salt",
+70
+],
+[
+"nox",
+70
+]
+],
+"enemies": [
+"虚無の王ゼロ"
+],
+"r": 9,
+"boss": true,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mbHammer"
+},
+"rin": {
+"w": "mirrorRod"
+},
+"ganz": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "kukri"
+},
+"nox": {
+"w": "micromotor"
+}
+},
+"step": 11,
+"swap": 3
+},
+{
+"name": "u0_0",
+"seed": 20078,
+"party": [
+[
+"hero",
+80
+],
+[
+"rin",
+80
+],
+[
+"salt",
+80
+],
+[
+"nox",
+80
+],
+[
+"kohaku",
+80
+],
+[
+"iwao",
+80
+],
+[
+"puru",
+80
+]
+],
+"enemies": [
+"門送りの祖 ガイウス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "mirrorRod"
+},
+"salt": {
+"w": "perforin"
+},
+"nox": {
+"w": "masamune"
+},
+"kohaku": {
+"w": "cbctRod"
+},
+"iwao": {
+"w": "mirrorRod"
+},
+"puru": {
+"w": "boltBlade"
+}
+},
+"step": 20,
+"swap": 1
+},
+{
+"name": "u0_1",
+"seed": 20079,
+"party": [
+[
+"hero",
+80
+],
+[
+"rin",
+80
+],
+[
+"salt",
+80
+],
+[
+"yata",
+80
+],
+[
+"kohaku",
+80
+],
+[
+"nox",
+80
+],
+[
+"pokkle",
+80
+]
+],
+"enemies": [
+"門送りの祖 ガイウス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "laser"
+},
+"salt": {
+"w": "perforin"
+},
+"yata": {
+"w": "turbineW"
+},
+"kohaku": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "burner"
+},
+"pokkle": {
+"w": "micromotor"
+}
+},
+"step": 20,
+"swap": 2
+},
+{
+"name": "u0_2",
+"seed": 20080,
+"party": [
+[
+"hero",
+80
+],
+[
+"rin",
+80
+],
+[
+"salt",
+80
+],
+[
+"vice",
+80
+],
+[
+"yata",
+80
+],
+[
+"masha",
+80
+],
+[
+"pokkle",
+80
+]
+],
+"enemies": [
+"門送りの祖 ガイウス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "masamune"
+},
+"salt": {
+"w": "perforin"
+},
+"vice": {
+"w": "burner"
+},
+"yata": {
+"w": "cbctRod"
+},
+"masha": {
+"w": "assassinD"
+},
+"pokkle": {
+"w": "waxknife"
+}
+},
+"step": 20
+},
+{
+"name": "u0_3",
+"seed": 20081,
+"party": [
+[
+"hero",
+80
+],
+[
+"rin",
+80
+],
+[
+"salt",
+80
+],
+[
+"nox",
+80
+],
+[
+"kohaku",
+80
+],
+[
+"lux",
+80
+],
+[
+"ciel",
+80
+]
+],
+"enemies": [
+"門送りの祖 ガイウス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "piezo"
+},
+"salt": {
+"w": "perforin"
+},
+"nox": {
+"w": "curette"
+},
+"kohaku": {
+"w": "masamune"
+},
+"lux": {
+"w": "waxknife"
+},
+"ciel": {
+"w": "waxknife"
+}
+},
+"step": 20,
+"swap": 4
+},
+{
+"name": "u1_0",
+"seed": 20082,
+"party": [
+[
+"hero",
+88
+],
+[
+"rin",
+88
+],
+[
+"salt",
+88
+],
+[
+"grin",
+88
+],
+[
+"pokkle",
+88
+],
+[
+"kohaku",
+88
+],
+[
+"lux",
+88
+]
+],
+"enemies": [
+"齲蝕神カリエス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "micromotor"
+},
+"salt": {
+"w": "perforin"
+},
+"grin": {
+"w": "kukri"
+},
+"pokkle": {
+"w": "laser"
+},
+"kohaku": {
+"w": "boltBlade"
+},
+"lux": {
+"w": "mirrorRod"
+}
+},
+"step": 20,
+"swap": 1
+},
+{
+"name": "u1_1",
+"seed": 20083,
+"party": [
+[
+"hero",
+88
+],
+[
+"rin",
+88
+],
+[
+"salt",
+88
+],
+[
+"grin",
+88
+],
+[
+"nox",
+88
+],
+[
+"vice",
+88
+],
+[
+"yata",
+88
+]
+],
+"enemies": [
+"齲蝕神カリエス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "masamune"
+},
+"salt": {
+"w": "perforin"
+},
+"grin": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "piezo"
+},
+"vice": {
+"w": "laser"
+},
+"yata": {
+"w": "mbHammer"
+}
+},
+"step": 20,
+"swap": 2
+},
+{
+"name": "u1_2",
+"seed": 20084,
+"party": [
+[
+"hero",
+88
+],
+[
+"rin",
+88
+],
+[
+"salt",
+88
+],
+[
+"pokkle",
+88
+],
+[
+"ciel",
+88
+],
+[
+"masha",
+88
+],
+[
+"iwao",
+88
+]
+],
+"enemies": [
+"齲蝕神カリエス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "masamune"
+},
+"salt": {
+"w": "perforin"
+},
+"pokkle": {
+"w": "masamune"
+},
+"ciel": {
+"w": "waxknife"
+},
+"masha": {
+"w": "masamune"
+},
+"iwao": {
+"w": "laser"
+}
+},
+"step": 20
+},
+{
+"name": "u1_3",
+"seed": 20085,
+"party": [
+[
+"hero",
+88
+],
+[
+"rin",
+88
+],
+[
+"salt",
+88
+],
+[
+"vice",
+88
+],
+[
+"kohaku",
+88
+],
+[
+"masha",
+88
+],
+[
+"ciel",
+88
+]
+],
+"enemies": [
+"齲蝕神カリエス"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "assassinD"
+},
+"salt": {
+"w": "perforin"
+},
+"vice": {
+"w": "micromotor"
+},
+"kohaku": {
+"w": "micromotor"
+},
+"masha": {
+"w": "piezo"
+},
+"ciel": {
+"w": "micromotor"
+}
+},
+"step": 20,
+"swap": 4
+},
+{
+"name": "u2_0",
+"seed": 20086,
+"party": [
+[
+"hero",
+90
+],
+[
+"rin",
+90
+],
+[
+"salt",
+90
+],
+[
+"grin",
+90
+],
+[
+"lux",
+90
+],
+[
+"puru",
+90
+],
+[
+"masha",
+90
+]
+],
+"enemies": [
+"齲蝕神カリエス〈冠〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "waxknife"
+},
+"salt": {
+"w": "perforin"
+},
+"grin": {
+"w": "turbineW"
+},
+"lux": {
+"w": "waxknife"
+},
+"puru": {
+"w": "laser"
+},
+"masha": {
+"w": "assassinD"
+}
+},
+"step": 20,
+"swap": 1
+},
+{
+"name": "u2_1",
+"seed": 20087,
+"party": [
+[
+"hero",
+90
+],
+[
+"rin",
+90
+],
+[
+"salt",
+90
+],
+[
+"puru",
+90
+],
+[
+"ciel",
+90
+],
+[
+"yata",
+90
+],
+[
+"lux",
+90
+]
+],
+"enemies": [
+"齲蝕神カリエス〈冠〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "kukri"
+},
+"salt": {
+"w": "perforin"
+},
+"puru": {
+"w": "micromotor"
+},
+"ciel": {
+"w": "cbctRod"
+},
+"yata": {
+"w": "piezo"
+},
+"lux": {
+"w": "burner"
+}
+},
+"step": 20,
+"swap": 2
+},
+{
+"name": "u2_2",
+"seed": 20088,
+"party": [
+[
+"hero",
+90
+],
+[
+"rin",
+90
+],
+[
+"salt",
+90
+],
+[
+"nox",
+90
+],
+[
+"kohaku",
+90
+],
+[
+"pokkle",
+90
+],
+[
+"yata",
+90
+]
+],
+"enemies": [
+"齲蝕神カリエス〈冠〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "x",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "micromotor"
+},
+"salt": {
+"w": "perforin"
+},
+"nox": {
+"w": "turbineW"
+},
+"kohaku": {
+"w": "mbHammer"
+},
+"pokkle": {
+"w": "burner"
+},
+"yata": {
+"w": "micromotor"
+}
+},
+"step": 20
+},
+{
+"name": "u2_3",
+"seed": 20089,
+"party": [
+[
+"hero",
+90
+],
+[
+"rin",
+90
+],
+[
+"salt",
+90
+],
+[
+"pokkle",
+90
+],
+[
+"puru",
+90
+],
+[
+"vice",
+90
+],
+[
+"grin",
+90
+]
+],
+"enemies": [
+"齲蝕神カリエス〈冠〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "perforin"
+},
+"pokkle": {
+"w": "assassinD"
+},
+"puru": {
+"w": "kukri"
+},
+"vice": {
+"w": "laser"
+},
+"grin": {
+"w": "turbineW"
+}
+},
+"step": 20,
+"swap": 4
+},
+{
+"name": "u3_0",
+"seed": 20090,
+"party": [
+[
+"hero",
+95
+],
+[
+"rin",
+95
+],
+[
+"salt",
+95
+],
+[
+"iwao",
+95
+],
+[
+"vice",
+95
+],
+[
+"pokkle",
+95
+],
+[
+"lux",
+95
+]
+],
+"enemies": [
+"齲蝕神カリエス〈真〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "waxknife"
+},
+"salt": {
+"w": "perforin"
+},
+"iwao": {
+"w": "waxknife"
+},
+"vice": {
+"w": "kukri"
+},
+"pokkle": {
+"w": "curette"
+},
+"lux": {
+"w": "waxknife"
+}
+},
+"step": 20,
+"swap": 1
+},
+{
+"name": "u3_1",
+"seed": 20091,
+"party": [
+[
+"hero",
+95
+],
+[
+"rin",
+95
+],
+[
+"salt",
+95
+],
+[
+"masha",
+95
+],
+[
+"puru",
+95
+],
+[
+"yata",
+95
+],
+[
+"kohaku",
+95
+]
+],
+"enemies": [
+"齲蝕神カリエス〈真〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "waxknife"
+},
+"salt": {
+"w": "perforin"
+},
+"masha": {
+"w": "burner"
+},
+"puru": {
+"w": "turbineW"
+},
+"yata": {
+"w": "turbineW"
+},
+"kohaku": {
+"w": "waxknife"
+}
+},
+"step": 20,
+"swap": 2
+},
+{
+"name": "u3_2",
+"seed": 20092,
+"party": [
+[
+"hero",
+95
+],
+[
+"rin",
+95
+],
+[
+"salt",
+95
+],
+[
+"iwao",
+95
+],
+[
+"pokkle",
+95
+],
+[
+"kohaku",
+95
+],
+[
+"yata",
+95
+]
+],
+"enemies": [
+"齲蝕神カリエス〈真〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "x",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "waxknife"
+},
+"salt": {
+"w": "perforin"
+},
+"iwao": {
+"w": "micromotor"
+},
+"pokkle": {
+"w": "burner"
+},
+"kohaku": {
+"w": "piezo"
+},
+"yata": {
+"w": "mbHammer"
+}
+},
+"step": 20
+},
+{
+"name": "u3_3",
+"seed": 20093,
+"party": [
+[
+"hero",
+95
+],
+[
+"rin",
+95
+],
+[
+"salt",
+95
+],
+[
+"kohaku",
+95
+],
+[
+"lux",
+95
+],
+[
+"ciel",
+95
+],
+[
+"puru",
+95
+]
+],
+"enemies": [
+"齲蝕神カリエス〈真〉"
+],
+"r": 0,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "x",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "micromotor"
+},
+"salt": {
+"w": "perforin"
+},
+"kohaku": {
+"w": "mbHammer"
+},
+"lux": {
+"w": "laser"
+},
+"ciel": {
+"w": "piezo"
+},
+"puru": {
+"w": "micromotor"
+}
+},
+"step": 20,
+"swap": 4
+},
+{
+"name": "u4_0",
+"seed": 20094,
+"party": [
+[
+"hero",
+49
+],
+[
+"rin",
+49
+],
+[
+"salt",
+49
+],
+[
+"pokkle",
+49
+],
+[
+"grin",
+49
+],
+[
+"vice",
+49
+],
+[
+"masha",
+49
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "bal",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "masamune"
+},
+"salt": {
+"w": "perforin"
+},
+"pokkle": {
+"w": "waxknife"
+},
+"grin": {
+"w": "kukri"
+},
+"vice": {
+"w": "cbctRod"
+},
+"masha": {
+"w": "mirrorRod"
+}
+},
+"step": 20,
+"mr": 7,
+"swap": 1
+},
+{
+"name": "u4_1",
+"seed": 20095,
+"party": [
+[
+"hero",
+49
+],
+[
+"rin",
+49
+],
+[
+"salt",
+49
+],
+[
+"puru",
+49
+],
+[
+"kohaku",
+49
+],
+[
+"yata",
+49
+],
+[
+"iwao",
+49
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "all",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "laser"
+},
+"salt": {
+"w": "perforin"
+},
+"puru": {
+"w": "boltBlade"
+},
+"kohaku": {
+"w": "masamune"
+},
+"yata": {
+"w": "piezo"
+},
+"iwao": {
+"w": "waxknife"
+}
+},
+"step": 20,
+"mr": 7,
+"swap": 2
+},
+{
+"name": "u4_2",
+"seed": 20096,
+"party": [
+[
+"hero",
+49
+],
+[
+"rin",
+49
+],
+[
+"salt",
+49
+],
+[
+"lux",
+49
+],
+[
+"grin",
+49
+],
+[
+"ciel",
+49
+],
+[
+"vice",
+49
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "any",
+"ask": "ooooo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "mbHammer"
+},
+"salt": {
+"w": "perforin"
+},
+"lux": {
+"w": "cbctRod"
+},
+"grin": {
+"w": "micromotor"
+},
+"ciel": {
+"w": "cbctRod"
+},
+"vice": {
+"w": "turbineW"
+}
+},
+"step": 20,
+"mr": 7
+},
+{
+"name": "u4_3",
+"seed": 20097,
+"party": [
+[
+"hero",
+49
+],
+[
+"rin",
+49
+],
+[
+"salt",
+49
+],
+[
+"pokkle",
+49
+],
+[
+"kohaku",
+49
+],
+[
+"yata",
+49
+],
+[
+"nox",
+49
+]
+],
+"enemies": [
+"黒槍のヴァイス"
+],
+"r": 3,
+"boss": true,
+"policy": "tac",
+"tac": "life",
+"ask": "ooxx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "granzyme"
+},
+"rin": {
+"w": "masamune"
+},
+"salt": {
+"w": "perforin"
+},
+"pokkle": {
+"w": "curette"
+},
+"kohaku": {
+"w": "piezo"
+},
+"yata": {
+"w": "kukri"
+},
+"nox": {
+"w": "micromotor"
+}
+},
+"step": 20,
+"mr": 7,
+"swap": 4
+},
+{
+"name": "m0_0",
+"seed": 20098,
+"party": [
+[
+"hero",
+3
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "mixed",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"swap": 2
+},
+{
+"name": "m0_1",
+"seed": 20099,
+"party": [
+[
+"hero",
+3
+],
+[
+"puru",
+3
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"puru": {
+"w": "mbHammer"
+}
+},
+"step": 1,
+"tac": "any"
+},
+{
+"name": "m0_2",
+"seed": 20100,
+"party": [
+[
+"hero",
+5
+],
+[
+"pokkle",
+6
+],
+[
+"grin",
+4
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"tac": "all"
+},
+{
+"name": "m0_3",
+"seed": 20101,
+"party": [
+[
+"hero",
+8
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "kukri"
+}
+},
+"step": 1,
+"tac": "any",
+"swap": 2
+},
+{
+"name": "m0_4",
+"seed": 20102,
+"party": [
+[
+"hero",
+2
+],
+[
+"iwao",
+7
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "mixed",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m0_5",
+"seed": 20103,
+"party": [
+[
+"hero",
+5
+],
+[
+"masha",
+2
+],
+[
+"salt",
+4
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "assassinD"
+},
+"masha": {
+"w": "kukri"
+},
+"salt": {
+"w": "boltBlade"
+}
+},
+"step": 1,
+"tac": "bal"
+},
+{
+"name": "m0_6",
+"seed": 20104,
+"party": [
+[
+"hero",
+7
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"tac": "nomp",
+"swap": 2
+},
+{
+"name": "m0_7",
+"seed": 20105,
+"party": [
+[
+"hero",
+3
+],
+[
+"iwao",
+8
+]
+],
+"enemies": [],
+"gen": true,
+"r": 0,
+"policy": "tac",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"iwao": {
+"w": "laser"
+}
+},
+"step": 1,
+"tac": "bal"
+},
+{
+"name": "m1_0",
+"seed": 20106,
+"party": [
+[
+"hero",
+15
+],
+[
+"ciel",
+14
+],
+[
+"lux",
+13
+],
+[
+"grin",
+16
+],
+[
+"yata",
+16
+],
+[
+"nox",
+12
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "mixed",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"swap": 2
+},
+{
+"name": "m1_1",
+"seed": 20107,
+"party": [
+[
+"hero",
+11
+],
+[
+"iwao",
+13
+],
+[
+"ganz",
+13
+],
+[
+"grin",
+14
+],
+[
+"puru",
+13
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"iwao": {
+"w": "piezo"
+},
+"ganz": {
+"w": "micromotor"
+},
+"grin": {
+"w": "waxknife"
+},
+"puru": {
+"w": "mbHammer"
+}
+},
+"step": 1,
+"tac": "life"
+},
+{
+"name": "m1_2",
+"seed": 20108,
+"party": [
+[
+"hero",
+12
+],
+[
+"masha",
+16
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"tac": "all"
+},
+{
+"name": "m1_3",
+"seed": 20109,
+"party": [
+[
+"hero",
+13
+],
+[
+"salt",
+12
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "waxknife"
+}
+},
+"step": 1,
+"tac": "sav",
+"swap": 2
+},
+{
+"name": "m1_4",
+"seed": 20110,
+"party": [
+[
+"hero",
+10
+],
+[
+"iwao",
+12
+],
+[
+"yata",
+16
+],
+[
+"vice",
+11
+],
+[
+"grin",
+12
+],
+[
+"rin",
+15
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m1_5",
+"seed": 20111,
+"party": [
+[
+"hero",
+14
+],
+[
+"grin",
+14
+],
+[
+"lux",
+10
+],
+[
+"masha",
+16
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "assassinD"
+},
+"grin": {
+"w": "laser"
+},
+"lux": {
+"w": "mirrorRod"
+},
+"masha": {
+"w": "cbctRod"
+}
+},
+"step": 1,
+"tac": "sav"
+},
+{
+"name": "m1_6",
+"seed": 20112,
+"party": [
+[
+"hero",
+13
+],
+[
+"iwao",
+11
+],
+[
+"grin",
+15
+],
+[
+"masha",
+12
+],
+[
+"pokkle",
+10
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 1,
+"tac": "life",
+"swap": 2
+},
+{
+"name": "m1_7",
+"seed": 20113,
+"party": [
+[
+"hero",
+11
+],
+[
+"grin",
+15
+]
+],
+"enemies": [],
+"gen": true,
+"r": 1,
+"policy": "tac",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mbHammer"
+},
+"grin": {
+"w": "piezo"
+}
+},
+"step": 1,
+"tac": "life"
+},
+{
+"name": "m2_0",
+"seed": 20114,
+"party": [
+[
+"hero",
+19
+],
+[
+"grin",
+19
+],
+[
+"puru",
+22
+],
+[
+"pokkle",
+19
+],
+[
+"masha",
+18
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"swap": 2
+},
+{
+"name": "m2_1",
+"seed": 20115,
+"party": [
+[
+"hero",
+19
+],
+[
+"ganz",
+20
+],
+[
+"grin",
+20
+],
+[
+"lux",
+19
+],
+[
+"kohaku",
+16
+],
+[
+"pokkle",
+18
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"ganz": {
+"w": "mbHammer"
+},
+"grin": {
+"w": "mirrorRod"
+},
+"lux": {
+"w": "laser"
+},
+"kohaku": {
+"w": "assassinD"
+},
+"pokkle": {
+"w": "mirrorRod"
+}
+},
+"step": 2,
+"tac": "sav"
+},
+{
+"name": "m2_2",
+"seed": 20116,
+"party": [
+[
+"hero",
+16
+],
+[
+"lux",
+17
+],
+[
+"nox",
+19
+],
+[
+"puru",
+16
+],
+[
+"yata",
+18
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"tac": "bal"
+},
+{
+"name": "m2_3",
+"seed": 20117,
+"party": [
+[
+"hero",
+16
+],
+[
+"salt",
+17
+],
+[
+"iwao",
+16
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "boltBlade"
+},
+"salt": {
+"w": "masamune"
+},
+"iwao": {
+"w": "cbctRod"
+}
+},
+"step": 2,
+"tac": "nomp",
+"swap": 2
+},
+{
+"name": "m2_4",
+"seed": 20118,
+"party": [
+[
+"hero",
+22
+],
+[
+"iwao",
+16
+],
+[
+"lux",
+22
+],
+[
+"pokkle",
+18
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "mixed",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m2_5",
+"seed": 20119,
+"party": [
+[
+"hero",
+17
+],
+[
+"vice",
+16
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"vice": {
+"w": "turbineW"
+}
+},
+"step": 2,
+"tac": "all"
+},
+{
+"name": "m2_6",
+"seed": 20120,
+"party": [
+[
+"hero",
+19
+],
+[
+"iwao",
+17
+],
+[
+"nox",
+21
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 2,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m2_7",
+"seed": 20121,
+"party": [
+[
+"hero",
+17
+],
+[
+"salt",
+22
+]
+],
+"enemies": [],
+"gen": true,
+"r": 2,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "cbctRod"
+}
+},
+"step": 2,
+"tac": "life"
+},
+{
+"name": "m3_0",
+"seed": 20122,
+"party": [
+[
+"hero",
+27
+],
+[
+"vice",
+27
+],
+[
+"rin",
+27
+],
+[
+"salt",
+24
+],
+[
+"ciel",
+26
+],
+[
+"puru",
+25
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "mixed",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"swap": 2
+},
+{
+"name": "m3_1",
+"seed": 20123,
+"party": [
+[
+"hero",
+25
+],
+[
+"ganz",
+26
+],
+[
+"vice",
+26
+],
+[
+"lux",
+27
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"ganz": {
+"w": "mbHammer"
+},
+"vice": {
+"w": "curette"
+},
+"lux": {
+"w": "piezo"
+}
+},
+"step": 3,
+"tac": "bal"
+},
+{
+"name": "m3_2",
+"seed": 20124,
+"party": [
+[
+"hero",
+26
+],
+[
+"kohaku",
+23
+],
+[
+"lux",
+22
+],
+[
+"ganz",
+26
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"tac": "nomp"
+},
+{
+"name": "m3_3",
+"seed": 20125,
+"party": [
+[
+"hero",
+23
+],
+[
+"salt",
+26
+],
+[
+"kohaku",
+28
+],
+[
+"grin",
+27
+],
+[
+"rin",
+24
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"salt": {
+"w": "assassinD"
+},
+"kohaku": {
+"w": "cbctRod"
+},
+"grin": {
+"w": "boltBlade"
+},
+"rin": {
+"w": "cbctRod"
+}
+},
+"step": 3,
+"tac": "sav",
+"swap": 2
+},
+{
+"name": "m3_4",
+"seed": 20126,
+"party": [
+[
+"hero",
+28
+],
+[
+"salt",
+28
+],
+[
+"grin",
+25
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "mixed",
+"ask": "x",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m3_5",
+"seed": 20127,
+"party": [
+[
+"hero",
+28
+],
+[
+"ganz",
+27
+],
+[
+"ciel",
+23
+],
+[
+"yata",
+22
+],
+[
+"masha",
+25
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"ganz": {
+"w": "boltBlade"
+},
+"ciel": {
+"w": "curette"
+},
+"yata": {
+"w": "mbHammer"
+},
+"masha": {
+"w": "boltBlade"
+}
+},
+"step": 3,
+"tac": "bal"
+},
+{
+"name": "m3_6",
+"seed": 20128,
+"party": [
+[
+"hero",
+28
+],
+[
+"iwao",
+27
+],
+[
+"masha",
+26
+],
+[
+"ciel",
+24
+],
+[
+"nox",
+22
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 3,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m3_7",
+"seed": 20129,
+"party": [
+[
+"hero",
+26
+],
+[
+"yata",
+25
+],
+[
+"lux",
+25
+],
+[
+"salt",
+23
+],
+[
+"kohaku",
+24
+]
+],
+"enemies": [],
+"gen": true,
+"r": 3,
+"policy": "tac",
+"ask": "x",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"yata": {
+"w": "turbineW"
+},
+"lux": {
+"w": "assassinD"
+},
+"salt": {
+"w": "curette"
+},
+"kohaku": {
+"w": "turbineW"
+}
+},
+"step": 3,
+"tac": "bal"
+},
+{
+"name": "m4_0",
+"seed": 20130,
+"party": [
+[
+"hero",
+31
+],
+[
+"salt",
+31
+],
+[
+"puru",
+32
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "mixed",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"swap": 2
+},
+{
+"name": "m4_1",
+"seed": 20131,
+"party": [
+[
+"hero",
+30
+],
+[
+"vice",
+32
+],
+[
+"nox",
+30
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "waxknife"
+},
+"vice": {
+"w": "micromotor"
+},
+"nox": {
+"w": "mbHammer"
+}
+},
+"step": 4,
+"tac": "life"
+},
+{
+"name": "m4_2",
+"seed": 20132,
+"party": [
+[
+"hero",
+29
+],
+[
+"iwao",
+27
+],
+[
+"grin",
+30
+],
+[
+"nox",
+30
+],
+[
+"salt",
+31
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"tac": "any"
+},
+{
+"name": "m4_3",
+"seed": 20133,
+"party": [
+[
+"hero",
+31
+],
+[
+"iwao",
+28
+],
+[
+"puru",
+32
+],
+[
+"salt",
+32
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "burner"
+},
+"iwao": {
+"w": "burner"
+},
+"puru": {
+"w": "turbineW"
+},
+"salt": {
+"w": "mirrorRod"
+}
+},
+"step": 4,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m4_4",
+"seed": 20134,
+"party": [
+[
+"hero",
+28
+],
+[
+"grin",
+28
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "mixed",
+"ask": "ooxx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m4_5",
+"seed": 20135,
+"party": [
+[
+"hero",
+27
+],
+[
+"iwao",
+28
+],
+[
+"salt",
+30
+],
+[
+"yata",
+31
+],
+[
+"puru",
+33
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"iwao": {
+"w": "turbineW"
+},
+"salt": {
+"w": "mirrorRod"
+},
+"yata": {
+"w": "laser"
+},
+"puru": {
+"w": "waxknife"
+}
+},
+"step": 4,
+"tac": "nomp"
+},
+{
+"name": "m4_6",
+"seed": 20136,
+"party": [
+[
+"hero",
+27
+],
+[
+"masha",
+30
+],
+[
+"vice",
+29
+],
+[
+"lux",
+32
+],
+[
+"rin",
+29
+],
+[
+"kohaku",
+33
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 4,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m4_7",
+"seed": 20137,
+"party": [
+[
+"hero",
+30
+],
+[
+"ganz",
+31
+],
+[
+"nox",
+30
+],
+[
+"yata",
+29
+],
+[
+"pokkle",
+31
+],
+[
+"puru",
+29
+]
+],
+"enemies": [],
+"gen": true,
+"r": 4,
+"policy": "tac",
+"ask": "x",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mbHammer"
+},
+"ganz": {
+"w": "mirrorRod"
+},
+"nox": {
+"w": "cbctRod"
+},
+"yata": {
+"w": "kukri"
+},
+"pokkle": {
+"w": "boltBlade"
+},
+"puru": {
+"w": "masamune"
+}
+},
+"step": 4,
+"tac": "bal"
+},
+{
+"name": "m5_0",
+"seed": 20138,
+"party": [
+[
+"hero",
+37
+],
+[
+"masha",
+33
+],
+[
+"lux",
+36
+],
+[
+"iwao",
+35
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"swap": 2
+},
+{
+"name": "m5_1",
+"seed": 20139,
+"party": [
+[
+"hero",
+38
+],
+[
+"lux",
+36
+],
+[
+"iwao",
+35
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"lux": {
+"w": "kukri"
+},
+"iwao": {
+"w": "cbctRod"
+}
+},
+"step": 5,
+"tac": "all"
+},
+{
+"name": "m5_2",
+"seed": 20140,
+"party": [
+[
+"hero",
+33
+],
+[
+"ganz",
+36
+],
+[
+"pokkle",
+39
+],
+[
+"vice",
+34
+],
+[
+"rin",
+37
+],
+[
+"masha",
+33
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"tac": "sav"
+},
+{
+"name": "m5_3",
+"seed": 20141,
+"party": [
+[
+"hero",
+38
+],
+[
+"nox",
+37
+],
+[
+"masha",
+38
+],
+[
+"salt",
+35
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "assassinD"
+},
+"masha": {
+"w": "masamune"
+},
+"salt": {
+"w": "kukri"
+}
+},
+"step": 5,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m5_4",
+"seed": 20142,
+"party": [
+[
+"hero",
+38
+],
+[
+"nox",
+36
+],
+[
+"ganz",
+36
+],
+[
+"rin",
+37
+],
+[
+"kohaku",
+37
+],
+[
+"iwao",
+39
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "mixed",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m5_5",
+"seed": 20143,
+"party": [
+[
+"hero",
+36
+],
+[
+"nox",
+33
+],
+[
+"grin",
+36
+],
+[
+"yata",
+37
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "oooX",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "boltBlade"
+},
+"nox": {
+"w": "laser"
+},
+"grin": {
+"w": "cbctRod"
+},
+"yata": {
+"w": "micromotor"
+}
+},
+"step": 5,
+"tac": "bal"
+},
+{
+"name": "m5_6",
+"seed": 20144,
+"party": [
+[
+"hero",
+38
+],
+[
+"pokkle",
+39
+],
+[
+"masha",
+37
+],
+[
+"puru",
+38
+],
+[
+"salt",
+34
+],
+[
+"rin",
+39
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 5,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m5_7",
+"seed": 20145,
+"party": [
+[
+"hero",
+37
+],
+[
+"iwao",
+38
+],
+[
+"pokkle",
+36
+]
+],
+"enemies": [],
+"gen": true,
+"r": 5,
+"policy": "tac",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"iwao": {
+"w": "waxknife"
+},
+"pokkle": {
+"w": "mirrorRod"
+}
+},
+"step": 5,
+"tac": "bal"
+},
+{
+"name": "m6_0",
+"seed": 20146,
+"party": [
+[
+"hero",
+42
+],
+[
+"puru",
+45
+],
+[
+"masha",
+39
+],
+[
+"grin",
+42
+],
+[
+"salt",
+40
+],
+[
+"nox",
+41
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "mixed",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"swap": 2
+},
+{
+"name": "m6_1",
+"seed": 20147,
+"party": [
+[
+"hero",
+40
+],
+[
+"salt",
+41
+],
+[
+"ganz",
+41
+],
+[
+"kohaku",
+44
+],
+[
+"masha",
+44
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "x",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"salt": {
+"w": "micromotor"
+},
+"ganz": {
+"w": "assassinD"
+},
+"kohaku": {
+"w": "waxknife"
+},
+"masha": {
+"w": "waxknife"
+}
+},
+"step": 6,
+"tac": "bal"
+},
+{
+"name": "m6_2",
+"seed": 20148,
+"party": [
+[
+"hero",
+40
+],
+[
+"rin",
+40
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"tac": "all"
+},
+{
+"name": "m6_3",
+"seed": 20149,
+"party": [
+[
+"hero",
+44
+],
+[
+"yata",
+40
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"yata": {
+"w": "turbineW"
+}
+},
+"step": 6,
+"tac": "nomp",
+"swap": 2
+},
+{
+"name": "m6_4",
+"seed": 20150,
+"party": [
+[
+"hero",
+44
+],
+[
+"masha",
+39
+],
+[
+"nox",
+43
+],
+[
+"puru",
+41
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "mixed",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m6_5",
+"seed": 20151,
+"party": [
+[
+"hero",
+45
+],
+[
+"puru",
+39
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"puru": {
+"w": "turbineW"
+}
+},
+"step": 6,
+"tac": "all"
+},
+{
+"name": "m6_6",
+"seed": 20152,
+"party": [
+[
+"hero",
+39
+],
+[
+"masha",
+44
+],
+[
+"lux",
+41
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m6_7",
+"seed": 20153,
+"party": [
+[
+"hero",
+44
+],
+[
+"masha",
+41
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"masha": {
+"w": "laser"
+}
+},
+"step": 6,
+"tac": "nomp"
+},
+{
+"name": "m6_8",
+"seed": 20154,
+"party": [
+[
+"hero",
+41
+],
+[
+"masha",
+45
+],
+[
+"nox",
+40
+],
+[
+"ciel",
+39
+],
+[
+"pokkle",
+42
+],
+[
+"rin",
+39
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6
+},
+{
+"name": "m6_9",
+"seed": 20155,
+"party": [
+[
+"hero",
+41
+],
+[
+"iwao",
+45
+],
+[
+"salt",
+45
+],
+[
+"pokkle",
+44
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "oooX",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"iwao": {
+"w": "laser"
+},
+"salt": {
+"w": "assassinD"
+},
+"pokkle": {
+"w": "curette"
+}
+},
+"step": 6,
+"tac": "bal",
+"swap": 2,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m6_10",
+"seed": 20156,
+"party": [
+[
+"hero",
+44
+],
+[
+"kohaku",
+42
+],
+[
+"ciel",
+42
+],
+[
+"pokkle",
+45
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"tac": "life"
+},
+{
+"name": "m6_11",
+"seed": 20157,
+"party": [
+[
+"hero",
+45
+],
+[
+"ciel",
+41
+],
+[
+"kohaku",
+43
+],
+[
+"ganz",
+41
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"ciel": {
+"w": "boltBlade"
+},
+"kohaku": {
+"w": "kukri"
+},
+"ganz": {
+"w": "micromotor"
+}
+},
+"step": 6,
+"tac": "bal"
+},
+{
+"name": "m6_12",
+"seed": 20158,
+"party": [
+[
+"hero",
+44
+],
+[
+"rin",
+42
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 6,
+"swap": 2
+},
+{
+"name": "m6_13",
+"seed": 20159,
+"party": [
+[
+"hero",
+40
+],
+[
+"rin",
+42
+],
+[
+"vice",
+41
+],
+[
+"ciel",
+42
+]
+],
+"enemies": [],
+"gen": true,
+"r": 6,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"rin": {
+"w": "kukri"
+},
+"vice": {
+"w": "micromotor"
+},
+"ciel": {
+"w": "masamune"
+}
+},
+"step": 6,
+"tac": "all"
+},
+{
+"name": "m7_0",
+"seed": 20160,
+"party": [
+[
+"hero",
+48
+],
+[
+"lux",
+49
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "mixed",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"swap": 2
+},
+{
+"name": "m7_1",
+"seed": 20161,
+"party": [
+[
+"hero",
+47
+],
+[
+"ciel",
+44
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "x",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"ciel": {
+"w": "turbineW"
+}
+},
+"step": 7,
+"tac": "life"
+},
+{
+"name": "m7_2",
+"seed": 20162,
+"party": [
+[
+"hero",
+49
+],
+[
+"rin",
+47
+],
+[
+"pokkle",
+49
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"tac": "any"
+},
+{
+"name": "m7_3",
+"seed": 20163,
+"party": [
+[
+"hero",
+45
+],
+[
+"masha",
+49
+],
+[
+"yata",
+47
+],
+[
+"iwao",
+46
+],
+[
+"grin",
+49
+],
+[
+"ganz",
+50
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"masha": {
+"w": "piezo"
+},
+"yata": {
+"w": "turbineW"
+},
+"iwao": {
+"w": "laser"
+},
+"grin": {
+"w": "kukri"
+},
+"ganz": {
+"w": "waxknife"
+}
+},
+"step": 7,
+"tac": "life",
+"swap": 2
+},
+{
+"name": "m7_4",
+"seed": 20164,
+"party": [
+[
+"hero",
+50
+],
+[
+"pokkle",
+45
+],
+[
+"puru",
+44
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m7_5",
+"seed": 20165,
+"party": [
+[
+"hero",
+47
+],
+[
+"masha",
+44
+],
+[
+"grin",
+50
+],
+[
+"ganz",
+50
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"masha": {
+"w": "mbHammer"
+},
+"grin": {
+"w": "mbHammer"
+},
+"ganz": {
+"w": "micromotor"
+}
+},
+"step": 7,
+"tac": "all"
+},
+{
+"name": "m7_6",
+"seed": 20166,
+"party": [
+[
+"hero",
+50
+],
+[
+"salt",
+47
+],
+[
+"ciel",
+47
+],
+[
+"vice",
+45
+],
+[
+"lux",
+45
+],
+[
+"masha",
+46
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"tac": "life",
+"swap": 2
+},
+{
+"name": "m7_7",
+"seed": 20167,
+"party": [
+[
+"hero",
+46
+],
+[
+"rin",
+46
+],
+[
+"ciel",
+49
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "mirrorRod"
+},
+"rin": {
+"w": "laser"
+},
+"ciel": {
+"w": "curette"
+}
+},
+"step": 7,
+"tac": "any"
+},
+{
+"name": "m7_8",
+"seed": 20168,
+"party": [
+[
+"hero",
+50
+],
+[
+"yata",
+45
+],
+[
+"vice",
+46
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "mixed",
+"ask": "x",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7
+},
+{
+"name": "m7_9",
+"seed": 20169,
+"party": [
+[
+"hero",
+49
+],
+[
+"lux",
+44
+],
+[
+"kohaku",
+46
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "kukri"
+},
+"lux": {
+"w": "mbHammer"
+},
+"kohaku": {
+"w": "boltBlade"
+}
+},
+"step": 7,
+"tac": "any",
+"swap": 2,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m7_10",
+"seed": 20170,
+"party": [
+[
+"hero",
+44
+],
+[
+"iwao",
+50
+],
+[
+"puru",
+44
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"tac": "bal"
+},
+{
+"name": "m7_11",
+"seed": 20171,
+"party": [
+[
+"hero",
+50
+],
+[
+"ciel",
+46
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "kukri"
+},
+"ciel": {
+"w": "mirrorRod"
+}
+},
+"step": 7,
+"tac": "any"
+},
+{
+"name": "m7_12",
+"seed": 20172,
+"party": [
+[
+"hero",
+44
+],
+[
+"ciel",
+47
+],
+[
+"yata",
+50
+],
+[
+"lux",
+45
+],
+[
+"puru",
+45
+],
+[
+"masha",
+46
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 7,
+"swap": 2
+},
+{
+"name": "m7_13",
+"seed": 20173,
+"party": [
+[
+"hero",
+50
+],
+[
+"vice",
+48
+],
+[
+"lux",
+50
+]
+],
+"enemies": [],
+"gen": true,
+"r": 7,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"vice": {
+"w": "boltBlade"
+},
+"lux": {
+"w": "mbHammer"
+}
+},
+"step": 7,
+"tac": "life"
+},
+{
+"name": "m8_0",
+"seed": 20174,
+"party": [
+[
+"hero",
+51
+],
+[
+"pokkle",
+56
+],
+[
+"kohaku",
+53
+],
+[
+"masha",
+55
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "mixed",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"swap": 2
+},
+{
+"name": "m8_1",
+"seed": 20175,
+"party": [
+[
+"hero",
+57
+],
+[
+"puru",
+53
+],
+[
+"vice",
+57
+],
+[
+"kohaku",
+52
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "x",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "curette"
+},
+"puru": {
+"w": "turbineW"
+},
+"vice": {
+"w": "kukri"
+},
+"kohaku": {
+"w": "waxknife"
+}
+},
+"step": 8,
+"tac": "sav"
+},
+{
+"name": "m8_2",
+"seed": 20176,
+"party": [
+[
+"hero",
+52
+],
+[
+"nox",
+54
+],
+[
+"grin",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"tac": "bal"
+},
+{
+"name": "m8_3",
+"seed": 20177,
+"party": [
+[
+"hero",
+56
+],
+[
+"pokkle",
+55
+],
+[
+"masha",
+53
+],
+[
+"rin",
+51
+],
+[
+"ganz",
+56
+],
+[
+"vice",
+53
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "oooX",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "burner"
+},
+"pokkle": {
+"w": "assassinD"
+},
+"masha": {
+"w": "cbctRod"
+},
+"rin": {
+"w": "waxknife"
+},
+"ganz": {
+"w": "curette"
+},
+"vice": {
+"w": "burner"
+}
+},
+"step": 8,
+"tac": "nomp",
+"swap": 2
+},
+{
+"name": "m8_4",
+"seed": 20178,
+"party": [
+[
+"hero",
+51
+],
+[
+"grin",
+54
+],
+[
+"puru",
+52
+],
+[
+"rin",
+52
+],
+[
+"iwao",
+55
+],
+[
+"nox",
+52
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "mixed",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m8_5",
+"seed": 20179,
+"party": [
+[
+"hero",
+51
+],
+[
+"grin",
+55
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "curette"
+},
+"grin": {
+"w": "micromotor"
+}
+},
+"step": 8,
+"tac": "all"
+},
+{
+"name": "m8_6",
+"seed": 20180,
+"party": [
+[
+"hero",
+55
+],
+[
+"masha",
+54
+],
+[
+"kohaku",
+53
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "oooX",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"tac": "any",
+"swap": 2
+},
+{
+"name": "m8_7",
+"seed": 20181,
+"party": [
+[
+"hero",
+52
+],
+[
+"nox",
+54
+],
+[
+"vice",
+56
+],
+[
+"rin",
+51
+],
+[
+"salt",
+53
+],
+[
+"ganz",
+53
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"nox": {
+"w": "laser"
+},
+"vice": {
+"w": "piezo"
+},
+"rin": {
+"w": "cbctRod"
+},
+"salt": {
+"w": "masamune"
+},
+"ganz": {
+"w": "burner"
+}
+},
+"step": 8,
+"tac": "any"
+},
+{
+"name": "m8_8",
+"seed": 20182,
+"party": [
+[
+"hero",
+53
+],
+[
+"rin",
+51
+],
+[
+"yata",
+51
+],
+[
+"pokkle",
+52
+],
+[
+"nox",
+53
+],
+[
+"ganz",
+54
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "mixed",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8
+},
+{
+"name": "m8_9",
+"seed": 20183,
+"party": [
+[
+"hero",
+54
+],
+[
+"puru",
+54
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"puru": {
+"w": "cbctRod"
+}
+},
+"step": 8,
+"tac": "sav",
+"swap": 2,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m8_10",
+"seed": 20184,
+"party": [
+[
+"hero",
+51
+],
+[
+"vice",
+52
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"tac": "bal"
+},
+{
+"name": "m8_11",
+"seed": 20185,
+"party": [
+[
+"hero",
+57
+],
+[
+"ciel",
+55
+],
+[
+"rin",
+57
+],
+[
+"salt",
+55
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "burner"
+},
+"ciel": {
+"w": "mirrorRod"
+},
+"rin": {
+"w": "turbineW"
+},
+"salt": {
+"w": "boltBlade"
+}
+},
+"step": 8,
+"tac": "nomp"
+},
+{
+"name": "m8_12",
+"seed": 20186,
+"party": [
+[
+"hero",
+55
+],
+[
+"pokkle",
+53
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 8,
+"swap": 2
+},
+{
+"name": "m8_13",
+"seed": 20187,
+"party": [
+[
+"hero",
+56
+],
+[
+"nox",
+55
+],
+[
+"vice",
+55
+]
+],
+"enemies": [],
+"gen": true,
+"r": 8,
+"policy": "tac",
+"ask": "ooxx",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"nox": {
+"w": "assassinD"
+},
+"vice": {
+"w": "assassinD"
+}
+},
+"step": 8,
+"tac": "bal"
+},
+{
+"name": "m9_0",
+"seed": 20188,
+"party": [
+[
+"hero",
+55
+],
+[
+"ganz",
+59
+],
+[
+"ciel",
+59
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "mixed",
+"ask": "-",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"swap": 2
+},
+{
+"name": "m9_1",
+"seed": 20189,
+"party": [
+[
+"hero",
+55
+],
+[
+"nox",
+61
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "oooX",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "masamune"
+},
+"nox": {
+"w": "piezo"
+}
+},
+"step": 9,
+"tac": "all"
+},
+{
+"name": "m9_2",
+"seed": 20190,
+"party": [
+[
+"hero",
+56
+],
+[
+"lux",
+59
+],
+[
+"rin",
+58
+],
+[
+"vice",
+55
+],
+[
+"iwao",
+57
+],
+[
+"nox",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"tac": "life"
+},
+{
+"name": "m9_3",
+"seed": 20191,
+"party": [
+[
+"hero",
+58
+],
+[
+"lux",
+61
+],
+[
+"vice",
+58
+],
+[
+"yata",
+61
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "ooooo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "turbineW"
+},
+"lux": {
+"w": "waxknife"
+},
+"vice": {
+"w": "mbHammer"
+},
+"yata": {
+"w": "laser"
+}
+},
+"step": 9,
+"tac": "bal",
+"swap": 2
+},
+{
+"name": "m9_4",
+"seed": 20192,
+"party": [
+[
+"hero",
+55
+],
+[
+"kohaku",
+60
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "mixed",
+"ask": "-",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m9_5",
+"seed": 20193,
+"party": [
+[
+"hero",
+56
+],
+[
+"lux",
+61
+],
+[
+"nox",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "piezo"
+},
+"lux": {
+"w": "mirrorRod"
+},
+"nox": {
+"w": "mbHammer"
+}
+},
+"step": 9,
+"tac": "bal"
+},
+{
+"name": "m9_6",
+"seed": 20194,
+"party": [
+[
+"hero",
+60
+],
+[
+"nox",
+61
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "oxoOx",
+"diff": "easy",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"tac": "nomp",
+"swap": 2
+},
+{
+"name": "m9_7",
+"seed": 20195,
+"party": [
+[
+"hero",
+60
+],
+[
+"rin",
+59
+],
+[
+"vice",
+57
+],
+[
+"grin",
+61
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "-",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "kukri"
+},
+"rin": {
+"w": "burner"
+},
+"vice": {
+"w": "curette"
+},
+"grin": {
+"w": "mirrorRod"
+}
+},
+"step": 9,
+"tac": "nomp"
+},
+{
+"name": "m9_8",
+"seed": 20196,
+"party": [
+[
+"hero",
+57
+],
+[
+"yata",
+55
+],
+[
+"nox",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "mixed",
+"ask": "ooooo",
+"diff": "patient",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9
+},
+{
+"name": "m9_9",
+"seed": 20197,
+"party": [
+[
+"hero",
+59
+],
+[
+"lux",
+59
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "laser"
+},
+"lux": {
+"w": "masamune"
+}
+},
+"step": 9,
+"tac": "life",
+"swap": 2,
+"escape": [
+1,
+2,
+3
+]
+},
+{
+"name": "m9_10",
+"seed": 20198,
+"party": [
+[
+"hero",
+58
+],
+[
+"kohaku",
+56
+],
+[
+"rin",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "oooX",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"tac": "nomp"
+},
+{
+"name": "m9_11",
+"seed": 20199,
+"party": [
+[
+"hero",
+57
+],
+[
+"lux",
+59
+],
+[
+"nox",
+56
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "-",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "micromotor"
+},
+"lux": {
+"w": "cbctRod"
+},
+"nox": {
+"w": "boltBlade"
+}
+},
+"step": 9,
+"tac": "nomp"
+},
+{
+"name": "m9_12",
+"seed": 20200,
+"party": [
+[
+"hero",
+56
+],
+[
+"vice",
+61
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "mixed",
+"ask": "oxoOx",
+"diff": "ronin",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {},
+"step": 9,
+"swap": 2
+},
+{
+"name": "m9_13",
+"seed": 20201,
+"party": [
+[
+"hero",
+56
+],
+[
+"lux",
+55
+],
+[
+"vice",
+57
+],
+[
+"salt",
+55
+],
+[
+"pokkle",
+56
+],
+[
+"kohaku",
+57
+]
+],
+"enemies": [],
+"gen": true,
+"r": 9,
+"policy": "tac",
+"ask": "OoxOo",
+"diff": "normal",
+"items": {
+"gum": 5,
+"xgum": 4,
+"aed": 2,
+"fgel": 2,
+"gargle": 3,
+"asaliva": 2
+},
+"eq": {
+"hero": {
+"w": "cbctRod"
+},
+"lux": {
+"w": "kukri"
+},
+"vice": {
+"w": "masamune"
+},
+"salt": {
+"w": "micromotor"
+},
+"pokkle": {
+"w": "micromotor"
+},
+"kohaku": {
+"w": "curette"
+}
+},
+"step": 9,
+"tac": "sav"
+}
 ]

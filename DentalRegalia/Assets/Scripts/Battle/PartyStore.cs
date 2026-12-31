@@ -31,6 +31,7 @@ namespace DentalRegalia.Battle
                 s_party.HeroName = string.IsNullOrEmpty(st.heroName) ? "アリア" : st.heroName;
                 s_party.BondSkillSource = id => DentalRegalia.Story.StoryBond.Skills(id);   // 絆の 記録と 数えは Story(extraJson "bond")
                 s_party.Kid = st.HasFlag("kid");   // 序章の 間は 絆・交流の 技を 使わない(nakama.js 335/1386 kidOn)
+                s_party.StoryStep = st.step; s_party.Gzm = st.HasFlag("gzm");   // 群れの 顔ぶれ・ボスの 数値が 見る
                 return s_party;
             }
         }
@@ -118,6 +119,9 @@ namespace DentalRegalia.Battle
         /// <summary>全滅して 宿屋(序章は 森の 入口)で 目を覚ました ときの 台詞(TK main.js 167 / kinri_story.js 532)。
         /// Battle が 入れ、World が DialogueService.Show で 出したあと 空にする。</summary>
         public static string PendingWakeMessage { get; set; } = "";
+        /// <summary>目を 覚ます 所:"inn"(宿の 前)/ "academy"(学院の 門。文の あと 学院を 開く)/ "spring"(裏 U4 の 花の 泉)/ "castle"(王の間の 階段の 前)。
+        /// PendingWakeMessage と 一緒に 入れる。World が 読んだら 空にする</summary>
+        public static string PendingWakeAt { get; set; } = "";
         /// <summary>直前の 戦闘で 倒した 敵の 名前(倒した 数だけ。クエストの 討伐数え nakama.js 4550 用)。勝ち以外でも 倒した 分は 入る</summary>
         public static System.Collections.Generic.List<string> LastDefeated { get; internal set; } = new System.Collections.Generic.List<string>();
         /// <summary>前の 戦闘で 倒した 敵の 種族ごとの 数(fam → 数)。Story の 絆(「〜の 魔物を n 体 倒す」)が 読む</summary>
@@ -127,6 +131,6 @@ namespace DentalRegalia.Battle
         public static void Clear() { s_party = null; s_state = null; s_json = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; LastDefeated = new System.Collections.Generic.List<string>(); LastKillFams = new System.Collections.Generic.Dictionary<string, int>(); }
+        static void ResetStatics() { Clear(); LastTroopId = ""; LastBossIndex = -1; PendingWakeMessage = ""; PendingWakeAt = ""; LastDefeated = new System.Collections.Generic.List<string>(); LastKillFams = new System.Collections.Generic.Dictionary<string, int>(); }
     }
 }

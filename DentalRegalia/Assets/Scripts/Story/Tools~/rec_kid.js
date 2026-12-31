@@ -8,7 +8,7 @@ const { boot, record } = require('./rec_lib');
   const out = { meta: { source: 'TK dr_tk 幼いころの 序章(Playwright で実行して記録)', recordedAt: new Date().toISOString() }, scripts: {}, info: {}, log: [] };
   const L = (s) => { out.log.push(s); console.log(s); };
   const save = () => fs.writeFileSync('rec_kid.json', JSON.stringify(out, null, 1));
-  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); L(`${id}: ops=${rec.ops.length} runs=${rec.runs}`); save(); };
+  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); out.scripts[id].reads = rec.reads; L(`${id}: ops=${rec.ops.length} runs=${rec.runs} t=${process.uptime()|0}`); save(); };
   const state = () => p.evaluate(() => ({ step: S.step, party: S.party.slice(), lv: S.party.map(i => S.mem[i] && S.mem[i].lv), flags: Object.keys(S.flags).filter(k => S.flags[k] && typeof S.flags[k] !== 'object'), keys: S.keys.slice(), gold: S.gold, items: Object.assign({}, S.items), map: CUR && CUR.id }));
 
   await p.evaluate(() => {

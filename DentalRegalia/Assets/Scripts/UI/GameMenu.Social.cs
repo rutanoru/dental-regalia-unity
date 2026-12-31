@@ -35,18 +35,20 @@ public static partial class GameMenu
             if (rows.Count == 0) { yield return Say(empty); yield break; }
             at = Mathf.Min(at, rows.Count - 1);
             var st = UIKit.MenuStage("Bond");
-            var lw = UIKit.Win(st, 0, 0, leftW, UIKit.SH, "BondList");
-            var hw = UIKit.Win(st, leftW, 0, UIKit.SW - leftW, UIKit.SH, "BondInfo");
+            // 縦持ち:上に 一覧、下に ようす
+            bool port = UILayout.Portrait; float lW = port ? UIKit.SW : leftW, lH = port ? Mathf.Min(UIKit.SH * 0.42f, rows.Count * Mathf.Max(40f, UILayout.Hit) + (head != null ? 66 : 26)) : UIKit.SH;
+            var lw = UIKit.Win(st, 0, 0, lW, lH, "BondList");
+            var hw = port ? UIKit.Win(st, 0, lH, UIKit.SW, UIKit.SH - lH, "BondInfo") : UIKit.Win(st, leftW, 0, UIKit.SW - leftW, UIKit.SH, "BondInfo");
             var lb = UIKit.Body(lw, 12, 10, 12, 10);
             float top = 0;
-            if (head != null) { var ht = UIKit.Text(lb, "<b>" + UIKit.Esc(head) + "</b>", 22, 0, 0, leftW - 24, 34); ht.color = UIStyle.TitleColor; top = 40; }
+            if (head != null) { var ht = UIKit.Text(lb, "<b>" + UIKit.Esc(head) + "</b>", 22, 0, 0, lW - 24, 34); ht.color = UIStyle.TitleColor; top = 40; }
             var area = UIStyle.NewRect("Area", lb); UIStyle.Stretch(area, 0, 0, 0, top);
             var menu = MenuList.Create(area, 1, 40f, 22f);
-            var hb = UIKit.Body(hw, 18, 14, 18, 14);
-            float hwW = UIKit.SW - leftW - 36;
-            var info = UIKit.Text(hb, "", 20, 0, 0, hwW, UIKit.SH - 28 - 70);
-            info.textWrappingMode = TextWrappingModes.Normal; info.lineSpacing = 8;
-            var foot = UIKit.Text(hb, "", 16, 0, UIKit.SH - 28 - 66, hwW, 62);
+            var hb = UIKit.Body(hw, port ? 14 : 18, port ? 10 : 14, port ? 14 : 18, port ? 10 : 14);
+            float hwW = port ? UIKit.SW - 28 : UIKit.SW - leftW - 36, ih = port ? UIKit.SH - lH - 20 : UIKit.SH - 28;
+            var info = UIKit.Text(hb, "", 20, 0, 0, hwW, ih - 70);
+            info.textWrappingMode = TextWrappingModes.Normal; info.lineSpacing = 8; info.enableAutoSizing = true; info.fontSizeMin = 14; info.fontSizeMax = 20;
+            var foot = UIKit.Text(hb, "", 16, 0, ih - 66, hwW, 62);
             foot.color = UIStyle.DimColor;
             Action<int> show = j =>
             {
@@ -150,9 +152,10 @@ public static partial class GameMenu
             var all = MenuBridge.Call(MenuBridge.QuestRows, null) ?? new List<QuestRow>();
             var list = all.Where(x => tab == 2 || (tab == 1 ? x.done : !x.done)).ToList();
             var st = UIKit.MenuStage("Quest");
-            const float LW = 344;
-            var lw = UIKit.Win(st, 0, 0, LW, UIKit.SH, "QuestList");
-            var hw = UIKit.Win(st, LW, 0, UIKit.SW - LW, UIKit.SH, "QuestInfo");
+            bool port = UILayout.Portrait; float LW = port ? UIKit.SW : 344, th = Mathf.Max(32f, UILayout.Hit);
+            float lH = port ? Mathf.Min(UIKit.SH * 0.44f, Mathf.Max(1, list.Count) * Mathf.Max(36f, UILayout.Hit) + th + 52) : UIKit.SH;
+            var lw = UIKit.Win(st, 0, 0, LW, lH, "QuestList");
+            var hw = port ? UIKit.Win(st, 0, lH, LW, UIKit.SH - lH, "QuestInfo") : UIKit.Win(st, LW, 0, UIKit.SW - LW, UIKit.SH, "QuestInfo");
             var lb = UIKit.Body(lw, 12, 10, 12, 10);
             // タブ(押しても 切りかわる)
             int tabMove = 0; MenuList menu = null;
@@ -160,16 +163,17 @@ public static partial class GameMenu
             for (int i = 0; i < 3; i++)
             {
                 int ti = i;
-                var b = UIKit.Button(lb, QTabs[i], i * (tw + 6), 0, tw, 32, () => { tabMove = ti - tab; if (tabMove != 0 && menu != null) menu.ForceFinish(-99); }, 17);
+                var b = UIKit.Button(lb, QTabs[i], i * (tw + 6), 0, tw, th, () => { tabMove = ti - tab; if (tabMove != 0 && menu != null) menu.ForceFinish(-99); }, 17);
                 if (i == tab) { var img = b.GetComponent<UnityEngine.UI.Image>(); if (img != null) img.color = new Color(1f, 224 / 255f, 138 / 255f, 0.45f); }
             }
-            UIKit.Text(lb, "<color=#b8c4ff>" + list.Count + " 件 ・ ←→ で 切りかえ</color>", 15, 0, 36, LW - 24, 24);
-            var area = UIStyle.NewRect("Area", lb); UIStyle.Stretch(area, 0, 0, 0, 64);
+            UIKit.Text(lb, "<color=#b8c4ff>" + list.Count + " 件 ・ ←→ で 切りかえ</color>", 15, 0, th + 4, LW - 24, 24);
+            var area = UIStyle.NewRect("Area", lb); UIStyle.Stretch(area, 0, 0, 0, th + 32);
             menu = MenuList.Create(area, 1, 36f, 19f);
             menu.EmptyText = "なし";
-            var hb = UIKit.Body(hw, 18, 14, 18, 14);
-            float hwW = UIKit.SW - LW - 36;
-            var info = UIKit.Text(hb, "", 17, 0, 0, hwW, UIKit.SH - 28);
+            var hb = UIKit.Body(hw, port ? 14 : 18, port ? 10 : 14, port ? 14 : 18, port ? 10 : 14);
+            float hwW = port ? LW - 28 : UIKit.SW - LW - 36, ih = port ? UIKit.SH - lH - 20 : UIKit.SH - 28;
+            var sc = ScrollArea.Create(hb, 0, 0, hwW, ih);
+            var info = UIKit.Text(sc.Content, "", 17, 0, 0, hwW - 8, ih);
             info.textWrappingMode = TextWrappingModes.Normal; info.lineSpacing = 6;
             Action<int> show = j =>
             {
@@ -185,6 +189,7 @@ public static partial class GameMenu
                 foreach (var l in (x.lines ?? new List<string>()).Where(l => !string.IsNullOrEmpty(l))) sb.Append(K(l)).Append('\n');
                 sb.Append("</size>");
                 info.text = sb.ToString(); DialogueWindow.FixWidows(info);
+                float ph = info.preferredHeight + 6; info.rectTransform.sizeDelta = new Vector2(hwW - 8, ph); sc.SetHeight(ph); sc.By(-1e6f);
             };
             var items = list.Select(x =>
             {

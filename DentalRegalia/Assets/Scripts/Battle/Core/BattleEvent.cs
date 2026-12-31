@@ -25,6 +25,10 @@ namespace DentalRegalia.Battle
         Flash,          // 画面の点滅(Color = CSS の色文字列、Ms)
         Refresh,        // 状態表示の 更新(TK refreshStatus)
         LevelUp,        // レベルが 上がった(Member、Amount = 新レベル)
+        Se,             // 効果音(Text = TK の se の 名前)
+        Pop,            // 頭上の 字(Enemy か Member、Text。中断! / 見切り / 捕)
+        EnemyJoined,    // 敵が 増えた(分裂・指笛・ヒュドラの首)。Enemy
+        Swap,           // 入れ替え(Member = 入った 人、Other = 下がった 人)
         Result,         // 戦闘の結果が 決まった(Text = win/lose/escape)
     }
 
@@ -43,8 +47,34 @@ namespace DentalRegalia.Battle
         /// <summary>Refresh のときの 戦う4人の HP / MP / 状態の短い字(TK ST_ICON)。</summary>
         public int[] PartyHp, PartyMp;
         public string[] PartyStatus;
+        /// <summary>Refresh のときの 戦う4人(入れ替えで 並びが 変わる)・傷が わからない 状態か・敵の 印</summary>
+        public PartyMember[] Party;
+        public PartyMember Other;
+        public bool HpHidden;
+        public EnemyMark[] Marks;
+        /// <summary>LevelUp の 札</summary>
+        public LevelCard Card;
 
         public override string ToString() => Kind == BattleEventKind.Log ? Text : $"<{Kind}{(Enemy != null ? " " + Enemy.Name : "")}{(Member != null ? " " + Member.Id : "")}{(Amount != 0 ? " " + Amount : "")}>";
+    }
+
+    /// <summary>敵の 上の 印の 写し(battle.js drawMarks / drawBones / drawPart)</summary>
+    public struct EnemyMark
+    {
+        public Enemy Enemy;
+        public int Hp;
+        public bool Alive, Armor, Shell, Guard, Charge, Bones, Burnt;
+        public string ChargeElem, Eye, Status;
+    }
+
+    /// <summary>レベルアップの 札(battle.js levelCard)</summary>
+    public sealed class LevelCard
+    {
+        public struct Skill { public string Name, Desc; public int? Mp; }
+        public PartyMember Member;
+        public int LvFrom, LvTo;
+        public Dictionary<string, int> Before, After;
+        public List<Skill> Learned = new List<Skill>();
     }
 
     public enum BattleResult { None, Win, Lose, Escape }

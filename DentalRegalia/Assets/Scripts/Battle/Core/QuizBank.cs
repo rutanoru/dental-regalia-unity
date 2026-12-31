@@ -22,10 +22,10 @@ namespace DentalRegalia.Battle
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class QuizBank
     {
-        /// <summary>OPT.quiz(turn / half / boss / off)。TK の 初期値は turn</summary>
+        /// <summary>OPT.quiz(std=雑魚は 最初だけ・ボスは 毎ターン / turn / half / boss / off)。TK の 初期値は std</summary>
         public static string Mode
         {
-            get => SaveStore.GetString("DR_OPT_QUIZ", "turn");
+            get => SaveStore.GetString("DR_OPT_QUIZ", "std");
             set { SaveStore.SetString("DR_OPT_QUIZ", value); SaveStore.Save(); }
         }
         /// <summary>OPT.pool(all / kako / orig)</summary>

@@ -43,6 +43,16 @@ namespace DentalRegalia.Battle
         public double ExpKA = 0.66, ExpKB = 0.68;
         public Dictionary<string, StatFix> BossFix = new Dictionary<string, StatFix>();
         public Dictionary<int, StatFix> RegFix = new Dictionary<int, StatFix>();
+        /// <summary>KIN.PACE / PACE_R / GOLD_R(kinri.js):遭遇を 減らした ぶん、ふつうの敵 1戦の 経験値・お金を 増やす</summary>
+        public double Pace = 1.4;
+        public Dictionary<int, double> PaceR = new Dictionary<int, double> { { 3, 1.45 }, { 5, 1.35 }, { 7, 1.55 }, { 8, 1.12 } };
+        public Dictionary<int, double> GoldR = new Dictionary<int, double> { { 2, 1.95 }, { 3, 1.5 }, { 4, 1.2 }, { 5, 1.6 }, { 6, 1 }, { 7, 0.95 }, { 8, 0.9 } };
+        /// <summary>GD.FORMS:地方ごとの 決まった 組</summary>
+        public Dictionary<int, List<string[]>> Forms = new Dictionary<int, List<string[]>>();
+        /// <summary>GD.STEAL:系統ごとの 盗める 品(boss は GD.BOSSES の 順)</summary>
+        public Dictionary<string, string[]> Steal = new Dictionary<string, string[]>();
+        /// <summary>GD.EQTR:武器の 性格の 説明</summary>
+        public Dictionary<string, string> EqTr = new Dictionary<string, string>();
         public Dictionary<string, string> MemberNames = new Dictionary<string, string>();
         public Dictionary<string, Dictionary<string, string>> StartEq = new Dictionary<string, Dictionary<string, string>>();
         /// <summary>state.js 6 EQ_LETTER(+ nakama.js / npc2.js の 追加分)。装備できる字</summary>
@@ -226,7 +236,7 @@ namespace DentalRegalia.Battle
                 if (ta != null)
                 {
                     var bt = JObject.Parse(ta.text);
-                    foreach (var k in new[] { "DIFFS", "EXPK", "BOSS_FIX", "REG_FIX", "MEMBER_NAME", "START_EQ" })
+                    foreach (var k in new[] { "DIFFS", "EXPK", "BOSS_FIX", "REG_FIX", "PACE", "PACE_R", "GOLD_R", "MEMBER_NAME", "START_EQ" })
                         if (root[k] == null && bt[k] != null) root[k] = bt[k];
                 }
             }
@@ -281,8 +291,8 @@ namespace DentalRegalia.Battle
             foreach (var p in o.Properties()) if (string.Equals(p.Name, key, StringComparison.OrdinalIgnoreCase)) return p.Value;
             return null;
         }
-        /// <summary>属性(weak/resist)。TK は 文字で 比べるので、配列(VX.BOSS の resist:['dark'])は どの 属性とも 一致しない 印 "[dark]" に する</summary>
-        static string SE(JToken o, string k) { var t = o?[k]; if (t == null || t.Type == JTokenType.Null) return null; if (t is JArray a) return "[" + string.Join(",", a.Select(x => (string)x)) + "]"; return (string)t; }
+        /// <summary>属性(weak/resist)。配列(VX.BOSS の resist:['dark'])は「,」で つなぐ(battle.js elemMul の [].concat(..).includes)</summary>
+        static string SE(JToken o, string k) { var t = o?[k]; if (t == null || t.Type == JTokenType.Null) return null; if (t is JArray a) return string.Join(",", a.Select(x => (string)x)); return (string)t; }
         static string S(JToken o, string k) { var t = o?[k]; return t == null || t.Type == JTokenType.Null ? null : (string)t; }
         static double? Dn(JToken o, string k) { var t = o?[k]; if (t == null || t.Type == JTokenType.Null) return null; if (t.Type == JTokenType.Boolean) return (bool)t ? 1 : 0; return (double)t; }
         static double D(JToken o, string k, double d) => Dn(o, k) ?? d;
@@ -316,13 +326,13 @@ namespace DentalRegalia.Battle
                 foreach (var p in its.Properties())
                 {
                     var v = p.Value;
-                    d.Items[p.Name] = new ItemDef { Id = p.Name, Name = S(v, "name"), Kind = S(v, "kind"), Stat = S(v, "stat"), Desc = S(v, "desc"), Price = (int)D(v, "price", 0), Pw = Dn(v, "pw"), Ratio = Dn(v, "ratio"), Cure = SA(v, "cure"), FieldOnly = B(v, "fieldOnly") };
+                    d.Items[p.Name] = new ItemDef { Id = p.Name, Name = S(v, "name"), Kind = S(v, "kind"), Stat = S(v, "stat"), Desc = S(v, "desc"), Price = (int)D(v, "price", 0), Pw = Dn(v, "pw"), Ratio = Dn(v, "ratio"), Cure = SA(v, "cure"), FieldOnly = B(v, "fieldOnly"), Keep = B(v, "keep") };
                 }
             if (K(r, "EQUIPS") is JObject eqs)
                 foreach (var p in eqs.Properties())
                 {
                     var v = p.Value;
-                    var e = new EquipDef { Id = p.Name, Name = S(v, "name"), Slot = S(v, "slot"), Eq = S(v, "eq") ?? "", Price = (int)D(v, "price", 0) };
+                    var e = new EquipDef { Id = p.Name, Name = S(v, "name"), Slot = S(v, "slot"), Eq = S(v, "eq") ?? "", Tr = S(v, "tr"), El = S(v, "el"), Price = (int)D(v, "price", 0) };
                     foreach (var k in new[] { "hp", "mp", "atk", "def", "int", "imm", "spd" }) { var n = Dn(v, k); if (n.HasValue) e.Stats[k] = n.Value; }
                     if (v["res"] is JObject res) foreach (var q in res.Properties()) e.Res[q.Name] = (double)q.Value;
                     d.Equips[p.Name] = e;
@@ -340,7 +350,9 @@ namespace DentalRegalia.Battle
                     d.EActs[p.Name] = new EActDef
                     {
                         Id = p.Name, Name = S(v, "name"), Msg = S(v, "msg"), St = S(v, "st"), Selfbuff = S(v, "selfbuff"), Elem = S(v, "elem"), Spell = S(v, "spell"),
-                        Mul = Dn(v, "mul"), Rate = Dn(v, "rate"), Drain = B(v, "drain"), All = B(v, "all"), Flee = B(v, "flee"), Breath = DA(v, "breath"), Heal = DA(v, "heal")
+                        Mul = Dn(v, "mul"), Rate = Dn(v, "rate"), Drain = B(v, "drain"), All = B(v, "all"), Flee = B(v, "flee"), Breath = DA(v, "breath"), Heal = DA(v, "heal"),
+                        Ch = S(v, "ch"), Brk = S(v, "brk"), Pack = S(v, "pack"), Grab = S(v, "grab"), Gim = S(v, "gim"),
+                        Wd = B(v, "wd"), Pall = B(v, "pall"), Trail = B(v, "trail"), Fly = B(v, "fly"), Guard = B(v, "guard"), Call = B(v, "call"), Cover = B(v, "cover")
                     };
                 }
             if (K(r, "DIFFS") is JObject df)
@@ -350,13 +362,19 @@ namespace DentalRegalia.Battle
                     d.Diffs[p.Name] = new DiffDef
                     {
                         Key = p.Name, Name = S(v, "name"), Tag = S(v, "tag"), Ehp = D(v, "ehp", 1), Eatk = D(v, "eatk", 1), Bhp = D(v, "bhp", 1), Batk = D(v, "batk", 1),
-                        Exp = D(v, "exp", 1), Gold = D(v, "gold", 1), Study = D(v, "study", 0), QOk = D(v, "qOk", 1.5), QNg = D(v, "qNg", 0.7), QFix = Dn(v, "qFix"),
+                        Exp = D(v, "exp", 1), Gold = D(v, "gold", 1), Study = D(v, "study", 0), QNg = D(v, "qNg", 1), Kt = DA(v, "kt") ?? new[] { 1.7, 2.3, 3 },
                         Esc = D(v, "esc", 0), Lose = D(v, "lose", 0), NoQuiz = B(v, "noQuiz")
                     };
                 }
             if (K(r, "EXPK") is JObject ek) { d.ExpKA = D(ek, "a", 0.66); d.ExpKB = D(ek, "b", 0.68); }
-            if (K(r, "BOSS_FIX") is JObject bf) foreach (var p in bf.Properties()) d.BossFix[p.Name] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk") };
-            if (K(r, "REG_FIX") is JObject rf) foreach (var p in rf.Properties()) d.RegFix[int.Parse(p.Name)] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk") };
+            if (K(r, "BOSS_FIX") is JObject bf) foreach (var p in bf.Properties()) d.BossFix[p.Name] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk"), Mag = Dn(p.Value, "mag") };
+            if (K(r, "REG_FIX") is JObject rf) foreach (var p in rf.Properties()) d.RegFix[int.Parse(p.Name)] = new StatFix { Hp = Dn(p.Value, "hp"), Atk = Dn(p.Value, "atk"), Mag = Dn(p.Value, "mag") };
+            if (K(r, "PACE") is JValue pc) d.Pace = (double)pc;
+            if (K(r, "PACE_R") is JObject pr) { d.PaceR.Clear(); foreach (var p in pr.Properties()) d.PaceR[int.Parse(p.Name)] = (double)p.Value; }
+            if (K(r, "GOLD_R") is JObject gr) { d.GoldR.Clear(); foreach (var p in gr.Properties()) d.GoldR[int.Parse(p.Name)] = (double)p.Value; }
+            if (K(r, "FORMS") is JObject fo) foreach (var p in fo.Properties()) d.Forms[int.Parse(p.Name)] = p.Value.Select(f => f.Select(x => (string)x).ToArray()).ToList();
+            if (K(r, "STEAL") is JObject stl) foreach (var p in stl.Properties()) d.Steal[p.Name] = p.Value.Select(x => (string)x).ToArray();
+            if (K(r, "EQTR") is JObject et) foreach (var p in et.Properties()) d.EqTr[p.Name] = (string)p.Value;
             if (K(r, "MEMBER_NAME") is JObject mn) foreach (var p in mn.Properties()) d.MemberNames[p.Name] = p.Value.Type == JTokenType.Null ? null : (string)p.Value;
             if (K(r, "EQ_LETTER") is JObject el) foreach (var p in el.Properties()) d.EqLetter[p.Name] = (string)p.Value;
             if (K(r, "START_EQ") is JObject se)
@@ -377,7 +395,8 @@ namespace DentalRegalia.Battle
                 Id = id, IsSpell = spell, Name = S(v, "name"), Kind = S(v, "kind"), Tgt = S(v, "tgt"), Elem = S(v, "elem"), St = S(v, "st"), Buff = S(v, "buff"), Stat = S(v, "stat"), Desc = S(v, "desc"),
                 Mp = (int)D(v, "mp", 0), Pw = DA(v, "pw"), Hits = hits?.Select(x => (int)x).ToArray(),
                 Rate = Dn(v, "rate"), Mul = Dn(v, "mul"), Ko = Dn(v, "ko"), Ratio = Dn(v, "ratio"),
-                Twice = B(v, "twice"), CureAll = B(v, "cureAll"), FieldOnly = B(v, "fieldOnly"), Field = B(v, "field"), Fixed = B(v, "fixed"), Cure = SA(v, "cure")
+                Twice = B(v, "twice"), CureAll = B(v, "cureAll"), FieldOnly = B(v, "fieldOnly"), Field = B(v, "field"), Fixed = B(v, "fixed"), Cure = SA(v, "cure"),
+                First = B(v, "first"), Prey = B(v, "prey"), Regen = (int)D(v, "regen", 0), BossRate = Dn(v, "bossRate")
             };
         }
 
@@ -386,7 +405,14 @@ namespace DentalRegalia.Battle
         {
             Name = S(v, "name"), Fam = S(v, "fam"), Weak = SE(v, "weak"), Resist = SE(v, "resist"), Nk = S(v, "nk"), Pal = (int)D(v, "pal", 0), Reg = (int)D(v, "reg", 0), Ml = D(v, "ml", 0),
             Acts = SA(v, "acts") ?? new string[0], Boss = B(v, "boss"), Metal = B(v, "metal"),
-            HpM = Dn(v, "hpM"), AtkM = Dn(v, "atkM"), DefM = Dn(v, "defM"), ExpM = Dn(v, "expM"), GoldM = Dn(v, "goldM"), Size = Dn(v, "size")
+            HpM = Dn(v, "hpM"), AtkM = Dn(v, "atkM"), DefM = Dn(v, "defM"), ExpM = Dn(v, "expM"), GoldM = Dn(v, "goldM"), Size = Dn(v, "size"), Rise = Dn(v, "rise"), Ai = ParseAi(v?["ai"] as JObject)
         };
+        static BossAi ParseAi(JObject o)
+        {
+            if (o == null) return null;
+            var a = new BossAi { Dbl = Dn(o, "dbl"), Ex = S(o, "ex"), Heads = B(o, "heads"), Eye = B(o, "eye") };
+            if (o["phases"] is JArray ph) foreach (var x in ph) a.Phases.Add(new BossAi.Phase { Hp = D(x, "hp", 1), On = S(x, "on"), Say = S(x, "say"), Seq = SA(x, "seq") ?? new string[0] });
+            return a.Phases.Count > 0 ? a : null;
+        }
     }
 }

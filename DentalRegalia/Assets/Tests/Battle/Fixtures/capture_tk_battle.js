@@ -1,10 +1,10 @@
 // TK を実際に動かして 戦闘の 期待値を 取り、Unity のテスト用 fixture に書き出す
 // 実行: export NODE_PATH=$(npm root -g); node Assets/Tests/Battle/Fixtures/capture_tk_battle.js(TK を 127.0.0.1:8791 で 配信中に)
 const path0 = require('path');
-const { boot } = require(path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
+const { boot } = require(process.env.LIB || path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
 const { chromium } = require('playwright'); const fs = require('fs');
-const OUT = path0.join(__dirname, 'tk_expected.json');
-const SCEN = require(path0.join(__dirname, 'scenarios.json'));
+const OUT = process.env.OUT || path0.join(__dirname, 'tk_expected.json');
+const SCEN = require(process.env.SCEN || path0.join(__dirname, 'scenarios.json'));
 
 (async () => {
   const b = await chromium.launch(); const errs = [];
@@ -53,21 +53,27 @@ const SCEN = require(path0.join(__dirname, 'scenarios.json'));
     const res = await p.evaluate(async (sc) => {
       const LOG = [];
       // 入力・待ち・表示を 止める
-      const T0 = { se: window.se, st: window.setTimeout, rnd: Math.random, blog: window.blog, ip: window.inputPhase, fadeTo: window.fadeTo };
+      const NM = ['se', 'setTimeout', 'blog', 'inputPhase', 'fadeTo', 'levelCard', 'tip', 'ask', 'say', 'narrate', 'autoSave', 'encounterWipe'], T0 = {}, rnd0 = Math.random; for (const n of NM) T0[n] = window[n];
       try {
-        rmAllWins(); newGame(sc.hero || 'ミオ'); S.diff = sc.diff || 'normal'; S.party = []; S.mem = {};
+        rmAllWins(); newGame(sc.hero || 'ミオ'); S.diff = sc.diff || 'normal'; S.party = []; S.mem = {}; if (sc.sk) S.kz = { sk: sc.sk }; S.step = sc.step || 0;
         for (const [id, lv] of sc.party) { S.mem[id] = mkMember(id, lv); S.party.push(id); }
+        for (const id in sc.eq || {}) { Object.assign(S.mem[id].eq, sc.eq[id]); S.mem[id].hp = mhp(S.mem[id]); S.mem[id].mp = mmp(S.mem[id]); }
+        if (Object.values(sc.eq || {}).some(e => e.w === 'granzyme')) Object.assign(S.flags, { gzm: 1, gzmTalk8: 1, gzmTalk9: 1 });
+        for (const id of S.party) if (sc.tac) setTac(id, sc.tac);
         S.items = Object.assign({}, sc.items || { gum: 3 }); S.gold = sc.gold != null ? sc.gold : 40;
-        if (!CUR) CUR = { id: 'X', r: sc.r, kind: 'field', bgm: null };
+        if (!CUR || CUR.ura) CUR = { id: 'X', r: sc.r, kind: 'field', bgm: null };
+        for (const k in BONES) delete BONES[k]; BT._hk = null; BT._spT = -1; BT._gT = 0;
         OPT.quiz = 'off'; OPT.sv = true;
-        const find = n => GD.MONSTERS.concat(GD.BOSSES).concat([GD.RARE, window.VX && VX.BOSS, window.KINRI && KINRI.CROW].filter(Boolean)).find(m => m.name === n);   // 物語の ボス(ヴァイス・ヤミガラス)も
-        const troop = sc.enemies.map(n => mkEnemy(find(n), sc.mr != null ? sc.mr : sc.r));   // mr: 敵の 強さの 地方(ヴァイスは mkEnemy(VX.BOSS, 7) で 戦闘は r:3)
+        const find = n => GD.MONSTERS.concat(GD.BOSSES).concat([GD.RARE, window.VX && VX.BOSS, window.KINRI && KINRI.CROW].filter(Boolean)).concat(Object.values(URA.BOSS), Object.values(URA.MON)).find(m => m.name === n);   // 物語の ボス(ヴァイス・ヤミガラス)も
+        window.se = function () { }; if (sc.gen) Math.random = srand(sc.seed + 5000);
+        const troop = sc.gen ? makeTroop(sc.r) : sc.enemies.map(n => mkEnemy(find(n), sc.mr != null ? sc.mr : sc.r));   // mr: 敵の 強さの 地方(ヴァイスは mkEnemy(VX.BOSS, 7) で 戦闘は r:3)
         // 方針(C# の テストと 同じ もの)
         const firstAlive = () => aliveE()[0];
         const lowAlly = () => { const al = aliveM(); let b = al[0]; for (const m of al) if (m.hp < b.hp) b = m; return b; };
         const groups = () => { const gs = []; for (const e of aliveE()) { let g = gs.find(x => x[0].def.name === e.def.name); if (!g) gs.push(g = []); g.push(e); } return gs; };
         const has = (m, id, kind) => (kind === 'skill' ? knownSkills(m) : knownSpells(m)).includes(id) && m.mp >= (kind === 'skill' ? GD.SKILLS : GD.SPELLS)[id].mp;
         const policy = (m, T) => {
+          if (sc.policy === 'tac') return tacWantsGuard(m) ? { type: 'defend', m } : { type: 'auto', m };
           if (sc.policy === 'attack') return { type: 'attack', m, t: firstAlive() };
           const atk = { type: 'attack', m, t: firstAlive() };
           if (sc.policy === 'wide') {
@@ -130,31 +136,40 @@ const SCEN = require(path0.join(__dirname, 'scenarios.json'));
         window.inputPhase = async function () {
           const T = BT.turn;
           if (T > 80) throw new Error('長すぎる');
+          LOG.push('#' + T + ' kt' + BT.kt + ' ' + partyM().map(m => m.id + ':' + m.hp + '/' + m.mp).join(' ') + ' | ' + BT.en.map(e => e.name + ':' + e.hp + (e.alive ? '' : 'x')).join(' '));
           if ((sc.escape || []).includes(T)) return 'escape';
+          const awake = m => m.hp > 0 && !m.st.sleep && !m.st.paralyze && !heldOf(m);
+          if (!swapOK() && !battleM().some(awake)) { BT.ktHold = true; return []; }
+          if (sc.swap && T % sc.swap === 0 && swapOK()) { const o = battleM().filter(m => m.id !== 'hero' && !heldOf(m)), n = swapIns(); await swapDo((o.find(m => m.hp <= 0) || o[T % o.length]), n[T % n.length]); if (!aliveE().length) return []; }
+          // 問い:o=正解 x=不正解 O/X=賭けた -=問わない(ターンごとに くり返す)
+          if (S.diff === 'patient') { if (T % 2 === 1) ktAnswer(true); }
+          else { const a = (sc.ask || '-')[(T - 1) % (sc.ask || '-').length]; if (a !== '-') ktAnswer(/o/i.test(a), /[OX]/.test(a)); }
+          if (sc.hold) BT.ktHold = sc.hold[(T - 1) % sc.hold.length] === 'h';
+          else if (sc.policy === 'tac') BT.ktHold = ktAutoHold();
           const B = battleM(); B.forEach(m => m.defend = false);
           const cmds = [];
-          for (const m of B) if (m.hp > 0 && !m.st.sleep && !m.st.paralyze) cmds.push(policy(m, T));
+          for (const m of B) if (awake(m) && m._ent !== T) cmds.push(policy(m, T));
           return cmds;
         };
-        window.blog = async function (t) { LOG.push(t); };
+        window.levelCard = async () => { }; window.tip = async () => { }; window.say = async () => { }; window.narrate = async () => { }; window.autoSave = () => { };
+        window.encounterWipe = async () => { };
+        let end = null; const shot = () => ({ gold: S.gold, items: JSON.parse(JSON.stringify(S.items)), members: S.party.map(id => { const m = S.mem[id]; return { id, lv: m.lv, exp: m.exp, hp: m.hp, mp: m.mp }; }), enemies: BT.en.map(e => ({ name: e.name, hp: e.hp, alive: e.alive })), ans: S.ans || {}, wk: Object.keys(S.wk || {}).sort(), turns: BT.turn });
+        window.ask = async (t, ch) => ch.length - 1;      // ボスに 敗れた ときの「もう一度」は 選ばない
+        window.blog = async function (t) { LOG.push(t); if (/全滅してしまった……$/.test(t)) end = shot(); };
         window.se = function () { };   // 合成音の ノイズ作りが Math.random を 消費するので 止める
         window.fadeTo = function (a) { FADE.a = a; return Promise.resolve(); };
         window.setTimeout = function (f) { queueMicrotask(() => { try { f(); } catch (e) { } }); return 0; };
         battleBack(Math.min(sc.r, 9), false);   // 背景の 絵作り(pick)で 乱数を 使うので 先に 作っておく
         Math.random = srand(sc.seed);
         const result = await battle(troop, { r: sc.r, boss: !!sc.boss, dun: false });
-        return {
-          result, log: LOG, gold: S.gold, items: S.items, turns: BT.turn,
-          members: S.party.map(id => { const m = S.mem[id]; return { id, lv: m.lv, exp: m.exp, hp: m.hp, mp: m.mp }; }),
-          enemies: troop.map(e => ({ name: e.name, hp: e.hp, alive: e.alive }))
-        };
+        return Object.assign({ result, log: LOG }, end || shot());
       } catch (e) { return { error: String(e && e.stack || e) }; }
-      finally { window.se = T0.se; window.setTimeout = T0.st; Math.random = T0.rnd; window.blog = T0.blog; window.inputPhase = T0.ip; window.fadeTo = T0.fadeTo; }
+      finally { for (const n of NM) window[n] = T0[n]; Math.random = rnd0; }
     }, sc);
     if (res.error) console.log('ERR', sc.name, res.error);
     replays.push(Object.assign({ scenario: sc }, res));
     console.log(sc.name, res.result, res.turns, (res.log || []).length);
   }
-  fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: 'http://127.0.0.1:8791/index.html (TK)', tables, replays }, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: 'http://127.0.0.1:8791/index.html (TK)', tables, replays }));
   console.log('errors:', errs.length ? errs.slice(0, 5).join('\n') : 'none'); await b.close();
 })();

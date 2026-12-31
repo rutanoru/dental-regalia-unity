@@ -167,6 +167,19 @@ Shader "DentalRegalia/WorldReveal"
             )
             {
                 DRRevealClip(input.positionCS);
+                if (_DRDark.y > 0.5)
+                {
+                    // 迷宮: 光の計算は使わず、TK と同じ 暗さと 穴
+                    half4 a = SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)) * _BaseColor;
+                #ifdef _ALPHATEST_ON
+                    clip(a.a - _Cutoff);
+                #endif
+                    outColor = half4(DRDarken(a.rgb, input.positionWS), 1.0);
+                #ifdef _WRITE_RENDERING_LAYERS
+                    outRenderingLayers = EncodeMeshRenderingLayer();
+                #endif
+                    return;
+                }
                 LitPassFragmentSimple(input, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers

@@ -1,0 +1,3 @@
+process.env.TKFIX='1';const fs=require('fs');const {boot}=require('./rec_lib');(async()=>{const {b,p,errs}=await boot();
+const r=await p.evaluate(()=>{const L=STORY2.LIST.map(e=>({t:e.t,k:e.k,v:e.v,w:__TOF(e.w)})),W=STORY2.WHOLE.map(e=>({k:e[0],v:e[2],w:__TOF(e[1])}));return {L,W};});
+fs.writeFileSync('fix_raw.json',JSON.stringify(r,null,1));const bad=new Set();const wk=x=>{if(Array.isArray(x)){if(x[0]==='?')bad.add(x[1]);x.forEach(wk)}};r.L.concat(r.W).forEach(e=>wk(e.w));console.log(r.L.length,r.W.length,'bad',bad.size);for(const x of bad)console.log(x.slice(0,200));console.log(errs.slice(0,3));await b.close();})().catch(e=>{console.error(e);process.exit(1)});

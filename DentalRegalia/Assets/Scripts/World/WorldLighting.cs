@@ -129,18 +129,72 @@ namespace DentalRegalia.World
             public float vignette; public Color vignetteColor;   // vignette < 0 = プロファイルのまま
         }
 
-        /// <summary>主人公の灯りの高さと前(カメラ側)へのずらし。高さ 3.5・前へ 0.5・半径 1.05 倍が TK の穴(r*0.18 から r へ線形)に近い(全 56 迷宮、0〜6 マスで誤差 0.032 以内)。</summary>
-        static readonly int MaxLitId = Shader.PropertyToID("_DRMaxLit");
-        public const float FlatLightHeight = 3.5f, FlatLightForward = 0.5f, FlatRangeK = 1.05f;
+        static readonly int MaxLitId = Shader.PropertyToID("_DRMaxLit"), DarkId = Shader.PropertyToID("_DRDark"), DarkColId = Shader.PropertyToID("_DRDarkCol"),
+            HoleCountId = Shader.PropertyToID("_DRHoleCount"), HolesId = Shader.PropertyToID("_DRHoles");
 
-        /// <summary>灯りの中心(主人公の真下の床)で 線形の明るさ need を足すのに要る強さ。URP の点光源: 1/d² × (1-(d²/range²)²)² × N·L。</summary>
-        public static float FlatLightIntensity(float need, float range, Color color)
+        // ---------------- 迷宮の穴(TK dungeon2.js dgAmbient) ----------------
+        public const int MaxHoles = 16;   // WorldReveal.hlsl の _DRHoles と同じ数
+        /// <summary>迷宮の灯り(TK の m._lights)。x,z = ワールド、r = 半径(升。1.2 倍ずみ)。</summary>
+        struct Hole { public float x, z, r, seed; }
+        readonly List<Hole> m_holes = new List<Hole>();
+        readonly Vector4[] m_holeBuf = new Vector4[MaxHoles];
+        readonly List<Vector2> m_holeOrder = new List<Vector2>();   // (距離, 番号)
+        bool m_flat; float m_flatPr; Vector4 m_darkVec;
+        public int HoleCount { get; private set; }
+
+        /// <summary>穴の濃さ(中心 1、r で 0。r*0.18 までは 1)。シェーダと同じ式。</summary>
+        public static float HoleShape(float d, float r) => Mathf.Clamp01((1f - d / Mathf.Max(0.01f, r)) / 0.82f);
+
+        void ApplyHoles(Mood md, MapData map, float tiltDeg)
         {
-            float d2 = FlatLightHeight * FlatLightHeight + FlatLightForward * FlatLightForward;
-            float ndl = FlatLightHeight / Mathf.Sqrt(d2);
-            float f = d2 / (range * range); float sm = Mathf.Clamp01(1f - f * f); sm *= sm;
-            var lc = color.linear; float lum = 0.2126f * lc.r + 0.7152f * lc.g + 0.0722f * lc.b;
-            return Mathf.Max(0f, need) * d2 / Mathf.Max(1e-3f, ndl * sm * lum);
+            m_flat = md.flat; m_holes.Clear();
+            Vector4 dark = Vector4.zero;
+            if (md.flat)
+            {
+                float t = tiltDeg * Mathf.Deg2Rad;
+                dark = new Vector4(md.dark, 1f, map.region >= 7 ? 0.18f : 0f, (1f - Mathf.Sin(t)) / Mathf.Cos(t));
+                m_flatPr = md.pr / Mathf.Max(1f, map.ts);
+                int i = 0;
+                foreach (var l in map.lights) m_holes.Add(new Hole { x = l.x / map.ts, z = -l.y / map.ts, r = l.r * 1.2f / map.ts, seed = i++ * 1.7f });
+            }
+            m_darkVec = dark; Shader.SetGlobalVector(DarkId, dark);
+            Shader.SetGlobalVector(DarkColId, new Vector4(md.dc.r, md.dc.g, md.dc.b, 1f));
+            if (md.flat) UpdateHoles(); else { HoleCount = 0; Shader.SetGlobalFloat(HoleCountId, 0f); }
+        }
+
+        void UpdateHoles()
+        {
+            // TK: 主人公の升の 横の真ん中・上から 14px を中心に 半径 pr、95% 抜く。物の灯りは 85%、半径が 5% ゆらぐ
+            Vector3 c = m_player != null ? m_player.position : Vector3.zero;
+            int n = 0;
+            if (m_player != null) m_holeBuf[n++] = new Vector4(c.x, c.z + 10f / 48f, m_flatPr, 0.95f);
+            m_holeOrder.Clear();
+            for (int i = 0; i < m_holes.Count; i++)
+            {
+                float dx = m_holes[i].x - c.x, dz = m_holes[i].z - c.z, d = Mathf.Sqrt(dx * dx + dz * dz) - m_holes[i].r;
+                if (d < 24f) m_holeOrder.Add(new Vector2(d, i));
+            }
+            if (m_holeOrder.Count > MaxHoles - n) m_holeOrder.Sort((a, b) => a.x.CompareTo(b.x));
+            float now = Time.time * 1000f / 140f;
+            for (int k = 0; k < m_holeOrder.Count && n < MaxHoles; k++)
+            {
+                var h = m_holes[(int)m_holeOrder[k].y];
+                m_holeBuf[n++] = new Vector4(h.x, h.z, h.r * (1f + 0.05f * Mathf.Sin(now + h.seed)), 0.85f);
+            }
+            HoleCount = n;
+            Shader.SetGlobalVectorArray(HolesId, m_holeBuf);
+            Shader.SetGlobalFloat(HoleCountId, n);
+        }
+
+        void OnDisable()
+        {
+            // 迷宮の暗さを ほかの場面(戦闘の 3D など)へ 残さない
+            Shader.SetGlobalVector(DarkId, Vector4.zero); Shader.SetGlobalFloat(MaxLitId, 0f);
+        }
+
+        void OnEnable()
+        {
+            if (m_flat && m_player != null) Shader.SetGlobalVector(DarkId, m_darkVec);
         }
 
         /// <summary>迷宮の暗さ。書き出しの dg が無い時の代わり(TK: kinri_story.js 329、nakama.js 2564〜、DGT のテーマ)。</summary>
@@ -181,17 +235,6 @@ namespace DentalRegalia.World
             return new Vector2(ka, sunLinGround > 1e-4f ? Mathf.Clamp01(rest / sunLinGround) : 1f);
         }
 
-        /// <summary>迷宮の物の灯り: TK の穴(暗さを a だけ抜く、半径 rTiles)の中心に合う強さ(高さ h の真下で)。</summary>
-        public static float HoleLightIntensity(float dark, float a, float h, float range, Color col)
-        {
-            float need = Mathf.Pow(1f - dark + a * dark, 2.2f) - Mathf.Pow(1f - dark, 2.2f);
-            float d2 = h * h, f = d2 / (range * range), sm = Mathf.Clamp01(1f - f * f); sm *= sm;
-            return Mathf.Max(0f, need) * d2 / Mathf.Max(1e-3f, sm * Lum(col));
-        }
-
-        /// <summary>確認用: 迷宮の灯りの外と中心の明るさ(元の絵に対する割合、sRGB)。</summary>
-        public static Vector2 PredictFlat(float dark) => new Vector2(1f - dark, 1f - 0.05f * dark);
-
         static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
 
         /// <summary>TK dungeon2.js DGT の dark(画面の暗さ)/ dc(暗がりの色)/ pr(灯りの半径 px)。r=0..9 の順。</summary>
@@ -207,7 +250,7 @@ namespace DentalRegalia.World
             var md = new Mood
             {
                 name = kind + r, sunTint = Color.white, sunMul = 1f, sunEuler = new Vector2(55f, 145f), ambTint = Color.white, ambMul = 1f,
-                filter = Color.white, saturation = 8f, postExposure = 0.1f, contrast = 10f, part = Part.None, playerLightColor = new Color(1f, 0.75f, 0.45f),
+                filter = Color.white, saturation = 2f, postExposure = 0.1f, contrast = 10f, part = Part.None, playerLightColor = new Color(1f, 0.75f, 0.45f),
                 vignette = -1f,
             };
             if (kind == "dungeon")
@@ -220,19 +263,16 @@ namespace DentalRegalia.World
                 md.flat = true; md.dark = Mathf.Clamp01(dark); md.pr = pr; md.dc = dc;
                 md.fog = false; md.sunMul = 0f;
                 md.postExposure = 0f; md.contrast = 0f; md.tonemapNone = true; md.vignette = 0f;
-                md.playerLightColor = new Color(1f, 0.94f, 0.84f);
+                md.saturation = 0f;   // 色は TK の絵のまま(暗さ・灯り・r>=7 の紫は WorldReveal.shader の DRDarken)
                 switch (r)
                 {
-                    case 0: md.part = Part.Dust; break;
-                    case 1: md.part = Part.Fireflies; md.filter = new Color(0.92f, 1f, 0.9f); break;
-                    case 2: md.part = Part.Dust; md.filter = new Color(1f, 0.95f, 0.85f); break;
-                    case 3: md.part = Part.Embers; md.filter = new Color(1f, 0.88f, 0.8f); md.playerLightColor = new Color(1f, 0.8f, 0.6f); break;
-                    case 4: md.part = Part.Fog; md.filter = new Color(0.9f, 1f, 0.92f); break;
-                    case 5: md.part = Part.Snow; md.filter = new Color(0.9f, 0.96f, 1.05f); md.playerLightColor = new Color(0.8f, 0.9f, 1f); break;
-                    case 6: md.part = Part.Motes; md.filter = new Color(1f, 0.97f, 0.9f); break;
-                    case 7: md.part = Part.Wisps; md.filter = new Color(0.88f, 0.82f, 1f); md.saturation = 0f; break;   // TK: r>=7 は紫を重ねる
-                    case 8: md.part = Part.Wisps; md.filter = new Color(0.86f, 0.8f, 0.98f); md.saturation = -5f; break;
-                    case 9: md.part = Part.Motes; md.filter = new Color(0.98f, 0.98f, 1.04f); break;
+                    case 0: case 2: md.part = Part.Dust; break;
+                    case 1: md.part = Part.Fireflies; break;
+                    case 3: md.part = Part.Embers; break;
+                    case 4: md.part = Part.Fog; break;
+                    case 5: md.part = Part.Snow; break;
+                    case 7: case 8: md.part = Part.Wisps; break;
+                    default: md.part = Part.Motes; break;
                 }
             }
             else if (outdoor || kind == "castle")
@@ -273,6 +313,13 @@ namespace DentalRegalia.World
             return md;
         }
 
+        /// <summary>
+        /// 地方・時刻の色は TK の絵(地面・家)に もう焼いてある。光とフィルタで同じ色を もう一度掛けると 黄や橙に沈む
+        /// (途中版の画面で F6 の青が TK の 0.42 倍)ので、光の色は 7 割 白へ戻し、HD-2D の 日なた・日かげの 色の差だけを残す。
+        /// </summary>
+        public const float TintToWhite = 0.7f;
+        static Color Desat(Color c) { float g = 0.3f * c.r + 0.59f * c.g + 0.11f * c.b; return Color.Lerp(c, new Color(g, g, g, c.a), TintToWhite); }
+
         // ---------------- 当てる ----------------
         public void Apply(MapData map, Transform player, Transform mapRoot)
         {
@@ -285,11 +332,14 @@ namespace DentalRegalia.World
             Shader.SetGlobalFloat(MaxLitId, md.flat ? 1f : OutdoorMaxLit);
             md.tonemapNone = true; md.contrast = 0f;
             Vector2 fit = Vector2.one;
+            Color sunCol = Desat(p.sunColor * md.sunTint), ambSky = Desat(p.ambientSky * md.ambTint), ambEq = Desat(p.ambientEquator * md.ambTint), ambGr = Desat(p.ambientGround * md.ambTint);
             if (!md.flat)
             {
+                if (!md.name.EndsWith("+fall")) md.filter = Color.Lerp(md.filter, Color.white, TintToWhite);   // 蝕の落日の紫は TK も画面に重ねる
+                if (p.kind == "room") { md.sunMul *= 1.15f; md.ambMul *= 1.12f; }   // 色を戻したぶん 暗くならないように
                 float pe = md.postExposure; md.postExposure = 0f;   // 露出は光の強さへ畳む
-                float ambLin = Lum(p.ambientSky * md.ambTint * md.ambMul) * Mathf.Pow(2f, pe);
-                float sunLin = Lum(p.sunColor * md.sunTint) * p.sunIntensity * md.sunMul * Mathf.Pow(2f, pe) * Mathf.Sin(md.sunEuler.x * Mathf.Deg2Rad);
+                float ambLin = Lum(ambSky * md.ambMul) * Mathf.Pow(2f, pe);
+                float sunLin = Lum(sunCol) * p.sunIntensity * md.sunMul * Mathf.Pow(2f, pe) * Mathf.Sin(md.sunEuler.x * Mathf.Deg2Rad);
                 fit = FitSunlit(ambLin, sunLin);
                 md.sunMul *= fit.y * Mathf.Pow(2f, pe);
                 // 環境光の色は sRGB で入るので、線形の倍率 k は sRGB で k^(1/2.2)
@@ -299,7 +349,7 @@ namespace DentalRegalia.World
             if (sun != null)
             {
                 sun.type = LightType.Directional;
-                sun.color = p.sunColor * md.sunTint;
+                sun.color = sunCol;
                 sun.intensity = p.sunIntensity * md.sunMul;
                 sun.enabled = sun.intensity > 0f;
                 sun.shadows = LightShadows.Soft;
@@ -317,26 +367,27 @@ namespace DentalRegalia.World
             }
             else
             {
-                RenderSettings.ambientSkyColor = p.ambientSky * md.ambTint * md.ambMul;
-                RenderSettings.ambientEquatorColor = p.ambientEquator * md.ambTint * md.ambMul;
-                RenderSettings.ambientGroundColor = p.ambientGround * md.ambTint * md.ambMul;
+                RenderSettings.ambientSkyColor = ambSky * md.ambMul;
+                RenderSettings.ambientEquatorColor = ambEq * md.ambMul;
+                RenderSettings.ambientGroundColor = ambGr * md.ambMul;
             }
             bool fog = !md.flat && (md.fog || p.fog);   // TK の迷宮に 距離の暗さは無い
             RenderSettings.fog = fog;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = md.fog ? md.fogColor : p.fogColor;
-            RenderSettings.fogStartDistance = md.fog ? md.fogStart : p.fogStart;
-            RenderSettings.fogEndDistance = md.fog ? md.fogEnd : p.fogEnd;
+            m_fogStart = md.fog ? md.fogStart : p.fogStart; m_fogEnd = md.fog ? md.fogEnd : p.fogEnd;
             var cam = Camera.main;
+            m_wcam = cam != null ? cam.GetComponent<WorldCamera>() : null; m_fogShift = -1f; ShiftFog();
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = md.flat ? md.dc : fog ? RenderSettings.fogColor : p.background;
             }
             ApplyVolume(md);
+            ApplyHoles(md, map, WorldManager.Instance != null && WorldManager.Instance.builder != null ? WorldManager.Instance.builder.standTilt : 8f);
 
             // プレイヤーの灯り
-            if ((p.playerLightIntensity > 0f || md.flat) && player != null)
+            if (p.playerLightIntensity > 0f && !md.flat && player != null)
             {
                 if (m_playerLight == null)
                 {
@@ -346,18 +397,6 @@ namespace DentalRegalia.World
                     m_playerLight.shadows = LightShadows.None;
                 }
                 m_playerLight.transform.SetParent(player, false);
-                if (md.flat)
-                {
-                    // TK の穴: 中心(r*0.18 まで)は暗さの 95% を抜き、r で 0。高さ 3.5・前へ 0.5 で その形に合わせる
-                    float rr = md.pr / Mathf.Max(1f, map.ts);
-                    float range = FlatRangeK * Mathf.Sqrt(FlatLightHeight * FlatLightHeight + rr * rr);
-                    float need = Mathf.Pow(1f - 0.05f * md.dark, 2.2f) - Mathf.Pow(1f - md.dark, 2.2f);
-                    m_playerLight.transform.localPosition = new Vector3(0f, FlatLightHeight, -FlatLightForward);
-                    m_playerLight.color = md.playerLightColor;
-                    m_playerLight.range = range;
-                    m_playerLight.intensity = FlatLightIntensity(need, range, md.playerLightColor);
-                }
-                else
                 {
                     m_playerLight.transform.localPosition = new Vector3(0f, 2.0f, -0.4f);   // 高めに置いて人物の白とびを抑える
                     m_playerLight.color = md.playerLightRange > 0f ? md.playerLightColor : p.playerLightColor;
@@ -370,7 +409,7 @@ namespace DentalRegalia.World
 
             // 点光源(マップの lights と、ダンジョンの階段・魔法陣)
             m_points.Clear(); m_baseIntensity.Clear(); m_seed.Clear();
-            if (mapRoot != null)
+            if (mapRoot != null && !md.flat)
             {
                 var parent = new GameObject("Lights").transform;
                 parent.SetParent(mapRoot, false);
@@ -380,15 +419,7 @@ namespace DentalRegalia.World
                     foreach (var ml in map.lights)
                     {
                         if (n++ >= maxMapLights) break;
-                        if (md.flat)
-                        {
-                            // TK: 物の灯りは 暗さを 85% 抜く穴(半径 r*1.2)。色は半分だけ白へ寄せる(穴は色を足さない)
-                            float rr = ml.r * 1.2f / map.ts, h = 2f, range = FlatRangeK * Mathf.Sqrt(h * h + rr * rr);
-                            var col = Color.Lerp(ml.color, Color.white, 0.5f);
-                            AddPoint(parent, "MapLight_" + n, new Vector3(ml.x / map.ts, h, -ml.y / map.ts), col, HoleLightIntensity(md.dark, 0.85f, h, range, col), range);
-                        }
-                        else
-                            AddPoint(parent, "MapLight_" + n, new Vector3(ml.x / map.ts, 1.0f, -ml.y / map.ts), ml.color, p.mapLightIntensity, Mathf.Max(2.5f, ml.r / map.ts * 2.5f));
+                        AddPoint(parent, "MapLight_" + n, new Vector3(ml.x / map.ts, 1.0f, -ml.y / map.ts), ml.color, p.mapLightIntensity, Mathf.Max(2.5f, ml.r / map.ts * 2.5f));
                     }
                 }
                 if (p.eventLightIntensity > 0f)
@@ -398,13 +429,7 @@ namespace DentalRegalia.World
                         bool lit = e.IsTransfer || e.kind == "circle" || e.kind == "light" || e.kind == "torch" || e.kind == "glow";
                         if (!lit) continue;
                         var ecol = e.kind == "circle" ? new Color(1f, 0.94f, 0.63f) : p.eventLightColor;
-                        if (md.flat)
-                        {
-                            float h = 2f, range = FlatRangeK * Mathf.Sqrt(h * h + 1.5f * 1.5f);
-                            AddPoint(parent, "EventLight_" + e.index, MapBuilder.CellCenter(e.x, e.y) + new Vector3(0f, h, 0f), ecol, HoleLightIntensity(md.dark, 0.6f, h, range, ecol), range);
-                        }
-                        else
-                            AddPoint(parent, "EventLight_" + e.index, MapBuilder.CellCenter(e.x, e.y) + new Vector3(0f, 1.2f, 0f), ecol, p.eventLightIntensity, 5f);
+                        AddPoint(parent, "EventLight_" + e.index, MapBuilder.CellCenter(e.x, e.y) + new Vector3(0f, 1.2f, 0f), ecol, p.eventLightIntensity, 5f);
                     }
                 }
             }
@@ -430,8 +455,20 @@ namespace DentalRegalia.World
             m_seed.Add(UnityEngine.Random.value * 10f);
         }
 
+        float m_fogStart, m_fogEnd, m_fogShift; WorldCamera m_wcam;
+        /// <summary>縦持ちで カメラが 下がった 分だけ 霧も 遠くへ(手前まで 霧に 沈まないように)。</summary>
+        void ShiftFog()
+        {
+            float d = m_wcam != null ? m_wcam.PortraitExtra : 0f;
+            if (Mathf.Approximately(d, m_fogShift)) return;
+            m_fogShift = d;
+            RenderSettings.fogStartDistance = m_fogStart + d; RenderSettings.fogEndDistance = m_fogEnd + d;
+        }
+
         void Update()
         {
+            ShiftFog();
+            if (m_flat) { UpdateHoles(); return; }
             if (m_points.Count == 0) return;
             if (Time.time >= m_nextCull) CullLights();
             // TK の火のゆらぎ(interior.js: 0.13 + 0.05 sin(now/130) + 0.03 sin(now/47))

@@ -68,7 +68,7 @@ namespace DentalRegalia.Battle.Tests
                 {
                     var e = new Enemy
                     {
-                        Def = new MonsterDef { Name = (string)ej["dn"] }, Name = (string)ej["n"], Hp = (int)ej["hp"], MHp = (int)ej["mhp"], Mp = (int)ej["mp"], Atk = (int)ej["atk"], Df = (int)ej["df"],
+                        Def = d.FindMonster((string)ej["dn"]) ?? new MonsterDef { Name = (string)ej["dn"] }, Role = (string)ej["role"], Mini = (bool)ej["mini"], MagM = (double)ej["magM"], Name = (string)ej["n"], Hp = (int)ej["hp"], MHp = (int)ej["mhp"], Mp = (int)ej["mp"], Atk = (int)ej["atk"], Df = (int)ej["df"],
                         BufAtk = (int)ej["ba"], BufDef = (int)ej["bd"], Boss = (bool)ej["boss"], Metal = (bool)ej["metal"], Weak = (string)ej["weak"], Resist = (string)ej["resist"], Alive = (bool)ej["alive"]
                     };
                     foreach (var kv in (JObject)ej["st"]) e.St.Set(kv.Key, (int)kv.Value);
@@ -76,8 +76,10 @@ namespace DentalRegalia.Battle.Tests
                 }
                 var sys = new BattleSystem(d, p, en, new BattleOptions { Region = (int)st["r"], Boss = (bool)st["boss"], Diff = (string)sn["diff"] }, new SystemBattleRandom(1));
                 for (int i = 0; i < en.Count; i++) { var ej = (JObject)st["en"][i]; en[i].HolyLock = (bool)ej["hl"]; en[i].PoreUntil = (int)ej["pu"]; }
-                sys.Turn = (int)st["turn"]; sys.MaxHit = (int)st["maxHit"];
+                p.Wk.Clear(); foreach (var w in (JArray)st["wk"]) p.Wk.Add((string)w); p.NoUse.Clear(); foreach (var w in (JArray)st["nouse"]) p.NoUse.Add((string)w);
+                sys.Turn = (int)st["turn"]; sys.Kt = (int)st["kt"]; sys.MaxHit = (int)st["maxHit"];
                 sys.Resv.Clear(); foreach (var kv in (JObject)st["resv"]) sys.Resv[kv.Key] = (int)kv.Value;
+                foreach (var m in p.Members) p.SetTac(m.Id, "bal"); n++; if (sys.KtAutoHold() != (bool)st["hold"]) { bad++; msg.Add($"state{states.IndexOf(st)} 言霊を ためるか"); }
                 foreach (var tp in (JObject)st["dec"])
                 {
                     p.Tac.Clear(); foreach (var m in p.Members) p.SetTac(m.Id, tp.Key);

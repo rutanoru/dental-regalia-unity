@@ -22,6 +22,7 @@ public class TitleScreen : MonoBehaviour
     void Start()
     {
         var canvas = UIStyle.CreateCanvas("TitleCanvas", 10, transform);
+        UILayout.Attach(canvas);
         var root = (RectTransform)canvas.transform;
 
         // 背景: 同じ絵を画面いっぱいに広げて暗く(TK は縮小→拡大でぼかし、rgba(6,8,28,.45) を重ねる)
@@ -38,8 +39,7 @@ public class TitleScreen : MonoBehaviour
 
         // 本体: 画面に収まる大きさで中央
         var pic = UIStyle.MakeImage("Picture", root, titleSprite, Color.white);
-        UIStyle.Stretch(pic.rectTransform);
-        pic.preserveAspect = true;
+        pic.preserveAspect = true; m_pic = pic.rectTransform;
         if (titleSprite == null) pic.enabled = false;
 
         if (titleSprite == null)
@@ -51,24 +51,44 @@ public class TitleScreen : MonoBehaviour
             UIStyle.Place(s.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -180), new Vector2(800, 40));
         }
 
-        var tag = UIStyle.MakeText("Tagline", root, Tagline, 15, TextAlignmentOptions.Center, new Color(1f, 0.97f, 0.88f, 0.82f));
-        UIStyle.Place(tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(800, 26));
+        var tag = m_tag = UIStyle.MakeText("Tagline", root, Tagline, 15, TextAlignmentOptions.Center, new Color(1f, 0.97f, 0.88f, 0.82f));
 
         m_press = UIStyle.MakeText("PressStart", root, PressStart, 24, TextAlignmentOptions.Center);
         m_press.fontStyle = FontStyles.Bold;
-        UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(800, 34));
 
         // メニュー窓: 絵(題字と城)を隠さないよう左下に(TK: mkWin(28, SH-284, 350, null, 'tcmd'))
         var win = UIStyle.MakeWindow("Menu", root);
         m_menuWin = win.rectTransform;
-        UIStyle.Place(m_menuWin, new Vector2(0, 0), new Vector2(28, 60), new Vector2(350, 3 * 44 + 26));
         var area = UIStyle.NewRect("Area", win.transform); UIStyle.Stretch(area, 12, 13, 12, 13);
         m_menu = MenuList.Create(area, 1, 44f, 25f);
+        Place();
         win.gameObject.SetActive(false);
+    }
+
+    RectTransform m_pic; TextMeshProUGUI m_tag; int m_ver = -1;
+
+    // TK titleCmp:縦長では 題字の 幅まで 寄って 大きく、上寄りに
+    void Place()
+    {
+        m_ver = UILayout.Version; bool port = UILayout.Portrait; float W = UILayout.FullW, H = UILayout.FullH, vb = port ? 260f : 0f;
+        if (port && titleSprite != null)
+        {
+            float dw = W * 1.4f, dh = dw * titleSprite.rect.height / titleSprite.rect.width, oy = (H - dh) / 2;
+            UIKit.PlaceTL(m_pic, -dw * 0.152f, Mathf.Clamp((H - vb - dh) * 0.36f, H * 0.04f, Mathf.Max(H * 0.04f, oy)), dw, dh);
+        }
+        else UIStyle.Stretch(m_pic);
+        UIStyle.Place(m_tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(Mathf.Min(800, W - 8), 26));
+        m_press.fontSize = port ? 22 : 24;
+        UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));
+        float mh = m_menu.RowHeight * 4 + 26;
+        // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
+        if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
+        else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(28, 44), new Vector2(350, mh));
     }
 
     void Update()
     {
+        if (m_ver != UILayout.Version) Place();
         if (!m_started)
         {
             if (m_press != null) m_press.alpha = 0.35f + (0.5f + Mathf.Sin(Time.unscaledTime * 1000f / 300f) * 0.5f) * 0.65f;
@@ -86,9 +106,8 @@ public class TitleScreen : MonoBehaviour
     {
         m_menuWin.gameObject.SetActive(true);
         bool has = GameFlow.HasSave;
-        // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション
-        // (Unity 版に じゅもん・学院の問題は無いので出さない)
-        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>オプション</align>") });
+        // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション(Unity 版に じゅもんは 無い)
+        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>学院で学ぶ(学習のみ)</align>"), new MenuEntry("<align=center>オプション</align>") });
         m_menu.Open(OnChoose, false, has ? 1 : 0);
     }
 
@@ -124,7 +143,12 @@ public class TitleScreen : MonoBehaviour
             yield return SaveScreen.Run(true, s);
             if (s.v >= 0 && GameFlow.ContinueGame(s.v)) yield break;
         }
-        else if (i == 2) yield return OptionScreen.Run(false);
+        else if (i == 2)
+        {
+            bool done = false; AcademyService.Open(-1, true, () => done = true);
+            while (!done) yield return null;
+        }
+        else if (i == 3) yield return OptionScreen.Run(false);
         OpenMenu();
     }
 }

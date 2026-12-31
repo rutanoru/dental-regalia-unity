@@ -4,7 +4,7 @@
 //  HP/状態/強化)・ターン・いちばん重い一撃・道具の 取り置き・蝕神の 膜 を 乱数(種 固定)で 変えて 作る。
 // 実行: export NODE_PATH=$(npm root -g); SNAP=<snap の ある dir> node Assets/Tests/Battle/Fixtures/capture_tk_tactics.js(TK を 127.0.0.1:8791 で 配信中に)
 const path0 = require('path');
-const { boot } = require(path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
+const { boot } = require(process.env.LIB || path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
 const { chromium } = require('playwright'); const fs = require('fs');
 const SNAP = process.env.SNAP || '/tmp/claude-0/s/961023552967/scratchpad/bal';
 const PER = +(process.env.PER || 10);
@@ -58,14 +58,14 @@ const PER = +(process.env.PER || 10);
           e.buf = { atk: pk([0, 0, 0, -1, -2, 1]), def: pk([0, 0, 0, -1, -2, 1]) };
         }
         if (en.length > 1 && rnd() < 0.2) { const d = en[en.length - 1]; d.alive = false; d.hp = 0; }
-        BT.en = en; BT.boss = boss; BT.turn = 1 + Math.floor(rnd() * 8);
+        BT.en = en; BT.boss = boss; BT.turn = 1 + Math.floor(rnd() * 8); BT.held = null; BT.numb = null; BT.askT = 0; BT.kt = pk([0, 0, 1, 2, 3]); BT.ktN = 0; BT.lure = 0; BT.ktHold = false; BT.ktBad = 1; BT.swT = 0; BT.ent = {}; for (const m of partyM()) { m._ent = 0; m._tg = null; } S.nouse = rnd() < 0.2 ? { [pk(HEALI)]: 1 } : {}; S.wk = {}; if (rnd() < 0.5) S.wk[en[0].def.name] = 1; for (const k in BONES) delete BONES[k];
         if (holy) { const e = en[0]; e.holyLock = true; const pu = pk([null, BT.turn - 1, BT.turn, BT.turn + 1]); if (pu != null) e._poreUntil = pu; if (rnd() < 0.3) e.hp = 1; }
         BT.maxHit = pk([0, 0, Math.round(mhp(battleM()[0]) * pk([0.1, 0.3, 0.6, 0.9]))]);
         BT.resv = {}; for (const id of Object.keys(S.items)) if (rnd() < 0.15) BT.resv[id] = 1;
         const st = {
-          snap: si, r, boss, turn: BT.turn, maxHit: BT.maxHit, resv: cl(BT.resv), items: cl(S.items), eq: eqOv,
+          snap: si, r, boss, turn: BT.turn, kt: BT.kt, nouse: Object.keys(S.nouse), wk: Object.keys(S.wk), hold: null, maxHit: BT.maxHit, resv: cl(BT.resv), items: cl(S.items), eq: eqOv,
           mem: partyM().map(m => ({ id: m.id, hp: m.hp, mp: m.mp, st: cl(m.st), ba: BT.pbuf[m.id].atk, bd: BT.pbuf[m.id].def })),
-          en: en.map(e => ({ dn: e.def.name, n: e.name, hp: e.hp, mhp: e.mhp, mp: e.mp, atk: e.atk, df: e.df, ba: e.buf.atk, bd: e.buf.def, st: cl(e.st), boss: !!e.boss, metal: !!e.metal, weak: e.weak || null, resist: e.resist || null, alive: e.alive !== false, hl: !!e.holyLock, pu: e._poreUntil == null ? -1 : e._poreUntil })),
+          en: en.map(e => ({ dn: e.def.name, n: e.name, hp: e.hp, mhp: e.mhp, mp: e.mp, atk: e.atk, df: e.df, ba: e.buf.atk, bd: e.buf.def, st: cl(e.st), boss: !!e.boss, metal: !!e.metal, weak: e.weak ? [].concat(e.weak).join(',') : null, resist: e.resist ? [].concat(e.resist).join(',') : null, role: e.role || '', mini: !!e.mini, magM: e.magM || 1, alive: e.alive !== false, hl: !!e.holyLock, pu: e._poreUntil == null ? -1 : e._poreUntil })),
           dec: {}
         };
         for (const tk of TACS) {
@@ -79,6 +79,7 @@ const PER = +(process.env.PER || 10);
           }
           st.dec[tk] = row;
         }
+        S.tac = {}; for (const m of partyM()) setTac(m.id, 'bal'); st.hold = !!ktAutoHold();
         res.states.push(st);
       }
     });

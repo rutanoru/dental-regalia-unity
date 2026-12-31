@@ -305,7 +305,7 @@ public static partial class GameMenu
         var p = PartyStore.Current;
         var mem = p.Members.Skip(1).Where(m => m.Hp > 0).ToList();
         string text;
-        if (mem.Count == 0) text = "{H}は ひとりで 考えた……。\f「" + UIData.StepGoal(q) + "」";
+        if (mem.Count == 0) text = "{H}は ひとりで 考えた……。\f「" + UIData.GoalNow(q) + "」";
         else
         {
             var txt = new List<string>();
@@ -362,7 +362,7 @@ public static partial class GameMenu
         var foot = UIKit.Text(w.transform, sb.ToString(), 20, 16, 0, bw, 10); foot.lineSpacing = 8; foot.ForceMeshUpdate();
         float fh = foot.preferredHeight + 6; UIKit.PlaceTL(foot.rectTransform, 16, UIKit.SH - 14 - fh, bw, fh);
         // 上: 章・目的・あらすじ(長ければ送る)
-        string body = "<size=22><color=" + UIKit.Hex(UIStyle.TitleColor) + ">" + UIKit.Esc(UIData.StepChapter(step)) + "</color></size>\n<size=22>" + UIKit.Sys("目的") + " " + UIKit.Esc(UIData.StepGoal(step)) + "</size>\n<size=10>\n</size>"
+        string body = "<size=22><color=" + UIKit.Hex(UIStyle.TitleColor) + ">" + UIKit.Esc(UIData.StepChapter(step)) + "</color></size>\n<size=22>" + UIKit.Sys("目的") + " " + UIKit.Esc(UIData.GoalNow(step)) + "</size>\n<size=10>\n</size>"
             + (UIData.Story == null ? UIKit.Dim("(物語のデータ story.json が まだ ありません)") : UIKit.Esc(UIData.Synopsis(step)));
         var sc = ScrollArea.Text(w.transform, body, 20, 16, 12, bw - (UILayout.Portrait ? 0 : 40), bh - fh - 14, 14);
         yield return WaitKey(w.gameObject, sc);

@@ -32,6 +32,25 @@ public static class UIData
     /// <summary>立ち絵(TK IMG['stand_'+id])。</summary>
     public static Sprite StandSprite(string id) { id = KidKey(id); return LoadSprite("TK/faces/stand_" + id, "stand_" + id); }
 
+    /// <summary>会話中に右側へ出す立ち絵(TK npc2.js・nakama.js の BUST_BY_NAME)。無ければ null。</summary>
+    public static string BustKeyForName(string name)
+    {
+        var s = GameFlow.State;
+        switch (name)
+        {
+            case "魔女マーシャ": case "マーシャ": return "mashaB";
+            case "シスター・ナタリア": case "ナタリア": return "nataria";
+            case "森の案内人エルフィア": case "エルフィア": return "elfia";
+            case "かぼちゃのジャック": case "ジャック": return "pumpkin";
+            case "王妃セレネ": case "セレネ": return name == GameFlow.HeroName ? null : s != null && s.HasFlag("broken") ? "sel" : "selw";
+            case "ドリュアス": case "樹海の番人ドリュアス": return s != null && s.HasFlag("boss1") ? "dr" : "drd";
+            case "神父": return "priest";
+            case "リリア": return "lilia";
+            case "女の子": { var w = DentalRegalia.World.WorldManager.Instance; return w != null && w.Current != null && w.Current.id == "U4" ? "lilia" : null; }
+        }
+        return null;
+    }
+
     /// <summary>幼いころ(旗 kid)の 間は 主人公と ガンツの 顔・立ち絵を 子どもの 絵に(TK kinri_story.js:28 kidSync)。</summary>
     public static bool KidOn { get { try { return GameFlow.State != null && GameFlow.State.HasFlag("kid"); } catch { return false; } } }
     static string KidKey(string key) => (key == "hero" || key == "ganz") && KidOn ? "kid_" + key : key;
@@ -95,6 +114,8 @@ public static class UIData
 
     /// <summary>STORY.STEPS[step].ch(章の名前)。</summary>
     public static string StepChapter(int step) => (string)(StepObj(step)?["ch"]) ?? "";
+    /// <summary>いま出す目的の文。王城の地下などで物語が文だけを差しかえる時はそちら。</summary>
+    public static string GoalNow(int step) { var o = DentalRegalia.Story.StoryDirector.GoalOverride; return string.IsNullOrEmpty(o) ? StepGoal(step) : Fmt(o); }
     /// <summary>STORY.STEPS[step].goal(目的)。{H} は置き換え済み。</summary>
     public static string StepGoal(int step) => Fmt((string)(StepObj(step)?["goal"]) ?? "");
     /// <summary>STORY.STEPS[step].t(目的の場所。{town:n} / {dun:n} / {tower:1})。</summary>

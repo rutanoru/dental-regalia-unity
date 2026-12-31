@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// いま鳴らすべき曲・環境音を決める係。土地の曲(<see cref="MusicMap"/>)、物語の場面の曲(Override / CueBgm)、戦闘の曲の順を束ね、
-/// <see cref="MusicOut"/> に頼む。名前はすべて TK の名前。ファイルの名前へは MusicMap.File が直す。
+/// <see cref="MusicOut"/> に頼む。名前はすべて TK の名前。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class AudioDirector : MonoBehaviour

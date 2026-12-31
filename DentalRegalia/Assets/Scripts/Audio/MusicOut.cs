@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>
-/// 曲・環境音・短い曲の出口。名前はファイルの名前(<see cref="MusicMap.File"/> で直した後)。
+/// 曲・環境音・短い曲の出口。名前は TK の名前。
 /// WebGL では DrAudio.jslib(TK の音の卓と同じ物)で鳴らす。Editor などでは AudioSource で代わりに鳴らす。
 /// 代わりの鳴らし方に無い物:高い音を切る(cut)・子守唄・「~」で始まるその場で作る環境音・頭打ちの抑え。
 /// </summary>
@@ -21,7 +21,7 @@ public static class MusicOut
     static void ResetStatics() { LastBgm = LastBgs = LastMe = LastLullaby = ""; LastRate = 1f; LastCut = 20000f; }
 
     static string Base => Application.streamingAssetsPath + "/audio/";
-    const string Preload = "me/or_victory,me/inn,me/or_fanfare,me/gameover,bgm/or_battle";
+    const string Preload = "me/Victory1,me/Inn,me/Fanfare1,me/Gameover1,bgm/battle";
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern void DrAudio_Init(string url, string pre);
@@ -74,19 +74,34 @@ public static class MusicOut
 }
 
 #if !UNITY_WEBGL || UNITY_EDITOR
-/// <summary>Editor 用の代わりの鳴らし方。曲のファイルは「本体+余韻」で、本体の長さ(loops.json)ごとに次を重ねる。</summary>
+/// <summary>Editor 用の代わりの鳴らし方。くり返しの位置は TK の AU_LOOP・AU_LEN・AU_TAIL と同じ(戻り先から折り返しまでを重ねてつなぐ)。</summary>
 public class EditorMusic : MonoBehaviour
 {
     class Layer
     {
         public AudioSource[] src = new AudioSource[2];
-        public string want = "", playing = ""; public float fade, gain = 1f; public double nextAt; public int idx; public float loop; public bool loading;
+        public string want = "", playing = ""; public float fade, gain = 1f; public double nextAt; public int idx; public float loop, back; public bool loading;
     }
     readonly Layer m_bgm = new Layer(), m_bgs = new Layer();
     AudioSource m_me;
     public float volBgm, volBgs, rate = 1f;
     float m_duck = 1f;
-    Dictionary<string, float> m_loops;
+    // くり返しの (戻り先, 折り返し)。無い物は頭から終わりまで(TK js/core.js)
+    static readonly Dictionary<string, Vector2> s_loops = new Dictionary<string, Vector2>
+    {
+        { "battle", new Vector2(74.96f, 149.626f) }, { "boss", new Vector2(60.96f, 149.418f) }, { "dungeon", new Vector2(72.58f, 136.58f) },
+        { "field", new Vector2(9.4f, 151.9f) }, { "town", new Vector2(63.86f, 125.862f) }, { "Theme1", new Vector2(67.52f, 127.79f) },
+        { "Town2", new Vector2(2.1f, 67.554f) }, { "Town3", new Vector2(6.54f, 114.814f) }, { "Dungeon1", new Vector2(5.22f, 107.674f) },
+        { "03_Battle_Against_the_Demon", new Vector2(0f, 48.66f) }, { "03_Fountain_of_Solace", new Vector2(0f, 86.4f) }, { "03_Otherworldly_Corridor", new Vector2(0f, 57.43f) },
+        { "03_Party_at_the_Royal_Palace", new Vector2(0f, 64.58f) }, { "Castle1", new Vector2(0f, 64f) }, { "Dungeon2", new Vector2(0f, 68.45f) },
+        { "Dungeon3", new Vector2(0f, 69.818f) }, { "Field1", new Vector2(0f, 69.818f) }, { "Field2", new Vector2(0f, 72f) },
+        { "Theme2", new Vector2(0f, 123.23f) }, { "Town1", new Vector2(0f, 84.156f) }, { "or_town", new Vector2(0f, 51.428571f) },
+        { "or_town2", new Vector2(0f, 37.647059f) }, { "or_town3", new Vector2(0f, 61.276596f) }, { "or_castle", new Vector2(0f, 43.636364f) },
+        { "or_field", new Vector2(0f, 60.952381f) }, { "or_field2", new Vector2(0f, 39.183673f) }, { "or_dungeon", new Vector2(0f, 54.857143f) },
+        { "or_dungeon2", new Vector2(0f, 45.714286f) }, { "or_dungeon3", new Vector2(0f, 49.230769f) }, { "or_memory", new Vector2(0f, 54.0f) },
+        { "or_abyss", new Vector2(0f, 49.655172f) }, { "or_solace", new Vector2(0f, 58.181818f) }, { "or_battle", new Vector2(0f, 46.829268f) },
+        { "or_boss", new Vector2(0f, 50.526316f) }, { "or_lastboss", new Vector2(0f, 40.56338f) }, { "or_ending", new Vector2(0f, 68.571429f) },
+    };
     readonly Dictionary<string, AudioClip> m_clips = new Dictionary<string, AudioClip>();
     readonly List<string> m_order = new List<string>();
     public bool MePlaying => m_me != null && m_me.isPlaying;
@@ -95,7 +110,6 @@ public class EditorMusic : MonoBehaviour
     {
         foreach (var l in new[] { m_bgm, m_bgs }) for (int i = 0; i < 2; i++) l.src[i] = NewSource();
         m_me = NewSource();
-        StartCoroutine(LoadLoops());
     }
     AudioSource NewSource() { var s = gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0; s.priority = 0; return s; }
     public void Bgm(string n) { m_bgm.want = n; rate = 1f; }
@@ -103,17 +117,6 @@ public class EditorMusic : MonoBehaviour
     public void Me(string n) { StartCoroutine(MeRoutine(n)); }
 
     static string Url(string f) { string p = Application.streamingAssetsPath + "/audio/" + f; return p.Contains("://") ? p : "file://" + p; }
-
-    IEnumerator LoadLoops()
-    {
-        using (var q = UnityWebRequest.Get(Url("loops.json")))
-        {
-            yield return q.SendWebRequest();
-            bool ok = q.result == UnityWebRequest.Result.Success;
-            m_loops = ok ? Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, float>>(q.downloadHandler.text) : new Dictionary<string, float>();
-            if (!ok) Debug.LogWarning("[Audio] loops.json: " + q.error);
-        }
-    }
 
     IEnumerator LoadClip(string name, System.Action<AudioClip> done)
     {
@@ -138,7 +141,6 @@ public class EditorMusic : MonoBehaviour
 
     void Update()
     {
-        if (m_loops == null) return;
         m_duck = Mathf.MoveTowards(m_duck, MePlaying ? 0f : 1f, Time.unscaledDeltaTime * (MePlaying ? 6f : 1.2f));
         Tick(m_bgm, volBgm / 100f * 0.7f * m_duck, 1.6f, rate);
         Tick(m_bgs, volBgs / 100f * 0.35f, 1.4f, 1f);
@@ -163,7 +165,7 @@ public class EditorMusic : MonoBehaviour
         {
             l.idx ^= 1; var s = l.src[l.idx]; s.clip = l.src[l.idx ^ 1].clip;
             if (l.nextAt < AudioSettings.dspTime) l.nextAt = AudioSettings.dspTime + 0.05;
-            s.PlayScheduled(l.nextAt); l.nextAt += l.loop / pitch;
+            s.time = l.back; s.PlayScheduled(l.nextAt); l.nextAt += (l.loop - l.back) / pitch;
         }
     }
 
@@ -174,10 +176,10 @@ public class EditorMusic : MonoBehaviour
         l.loading = false;
         if (l.want != name) yield break;
         l.playing = name; l.idx = 0; l.fade = 0f;
-        if (c == null) { l.loop = 0; yield break; }
-        l.loop = m_loops.TryGetValue(name, out float f) ? f : c.length;
+        if (c == null) { l.loop = l.back = 0; yield break; }
+        bool has = s_loops.TryGetValue(name, out var f); l.back = has ? f.x : 0f; l.loop = has ? Mathf.Min(f.y, c.length) : c.length;
         double at = AudioSettings.dspTime + 0.06;
-        l.src[0].clip = c; l.src[0].PlayScheduled(at); l.nextAt = at + l.loop / (l == m_bgm ? rate : 1f);
+        l.src[0].clip = c; l.src[0].time = 0f; l.src[0].PlayScheduled(at); l.nextAt = at + l.loop / (l == m_bgm ? rate : 1f);
     }
 
     IEnumerator MeRoutine(string name)

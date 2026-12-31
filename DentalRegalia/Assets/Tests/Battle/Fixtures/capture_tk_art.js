@@ -3,7 +3,7 @@
 //  → Assets/Scripts/Battle/Resources/BattleArt/ub_gaius.png
 // 実行: export NODE_PATH=$(npm root -g); node Assets/Tests/Battle/Fixtures/capture_tk_art.js(TK を 127.0.0.1:8791 で 配信中に)
 const path0 = require('path');
-const { boot } = require(path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
+const { boot } = require(process.env.LIB || path0.resolve(__dirname, '../../../../../Tools/export/lib.js'));
 const { chromium } = require('playwright'); const fs = require('fs');
 const OUT = path0.resolve(__dirname, '../../../Scripts/Battle/Resources/BattleArt');
 (async () => {

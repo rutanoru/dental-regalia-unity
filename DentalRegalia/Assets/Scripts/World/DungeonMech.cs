@@ -705,6 +705,7 @@ namespace DentalRegalia.World
             p.mesh = mesh;
             var mat = m_wm.builder.Own(WorldAssets.MakeGround(m_wm.builder.groundTemplate, tex));
             var go = MapBuilder.MakeRenderer("Flood_" + f.id, mesh, mat, ShadowCastingMode.Off);
+            MapBuilder.NoReveal(go);
             go.transform.SetParent(transform, false);
             return p;
         }

@@ -277,8 +277,8 @@ namespace DentalRegalia.World.Tests
 
         /// <summary>
         /// 迷宮(kind=dungeon。D・K・U)すべてで WorldLighting.Apply を実際に呼び、床の明るさ(元の絵に対する割合、sRGB)を
-        /// 環境光 + 主人公の灯り(URP の点光源の式)から計算して、TK(dc を dark の濃さで重ね、主人公の所を穴で抜く)と比べる。
-        /// 灯りから 0〜4 マス(横と手前の平均)で差が 0.06 以内であること。霧なし・空と横の環境光が同じことも確かめる。
+        /// シェーダへ渡した暗さと穴の値から計算して、TK(dc を dark の濃さで重ね、主人公の所を穴で抜く)と比べる。
+        /// 灯りから 0〜4 マス(横と手前の平均)で差が 0.005 以内であること。霧なし・空と横の環境光が同じことも確かめる。
         /// </summary>
         [Test]
         public void DungeonBrightnessMatchesTk()
@@ -312,25 +312,14 @@ namespace DentalRegalia.World.Tests
                         n++; if (m.dgDark >= 0f) withDg++;
                         Assert.That(RenderSettings.ambientSkyColor, Is.EqualTo(RenderSettings.ambientEquatorColor), id + " 空と横の環境光は同じ");
                         Assert.That(RenderSettings.fog, Is.False, id + " 霧なし");
-                        var L = pl.GetComponentInChildren<Light>();
-                        Assert.That(L, Is.Not.Null, id + " 主人公の灯り");
-                        var lc = L.color.linear * L.intensity;
-                        float lY = 0.2126f * lc.r + 0.7152f * lc.g + 0.0722f * lc.b;
-                        float dark = m.dgDark >= 0f ? m.dgDark : 1f - Mathf.Pow(ambY, 1f / 2.2f);
-                        float prT = L.range / WorldLighting.FlatRangeK; prT = Mathf.Sqrt(Mathf.Max(0f, prT * prT - WorldLighting.FlatLightHeight * WorldLighting.FlatLightHeight));
-                        var lp = L.transform.position;
-                        report.Append(id).Append(' ').Append(dark.ToString("0.00")).Append(' ').Append((prT * 48f).ToString("0")).Append(" |");
+                        // 主人公の穴(シェーダへ渡した値)を TK の式と比べる
+                        var dk = Shader.GetGlobalVector("_DRDark"); var hs = Shader.GetGlobalVectorArray("_DRHoles");
+                        Assert.That(dk.y, Is.EqualTo(1f), id + " 迷宮の暗さが有効"); Assert.That(lit.HoleCount, Is.GreaterThanOrEqualTo(1), id);
+                        float dark = m.dgDark >= 0f ? m.dgDark : dk.x, prT = m.dgPr > 0f ? m.dgPr / m.ts : hs[0].z;
+                        report.Append(id).Append(' ').Append(dark.ToString("0.00")).Append(' ').Append((prT * 48f).ToString("0")).Append(" 灯り ").Append(lit.HoleCount).Append(" |");
                         foreach (float x in new[] { 30f, 0f, 2f, 4f })
                         {
-                            float u = 0f, t = 0f;
-                            for (int side = 0; side < 2; side++)
-                            {
-                                var q = pl.position + (side == 0 ? new Vector3(x, 0, 0) : new Vector3(0, 0, -x));
-                                var v = lp - q; float d2 = v.sqrMagnitude; float ndl = Mathf.Max(0f, v.y / Mathf.Sqrt(d2));
-                                float f = d2 / (L.range * L.range); float sm = Mathf.Clamp01(1f - f * f); sm *= sm;
-                                u += 0.5f * Mathf.Pow(ambY + lY * ndl / d2 * sm, 1f / 2.2f);
-                                t += 0.5f * TkHole(x, prT, dark);
-                            }
+                            float u = 1f - dk.x * (1f - hs[0].w * WorldLighting.HoleShape(x, hs[0].z)), t = TkHole(x, prT, dark);
                             float diff = Mathf.Abs(u - t);
                             if (diff > worst) { worst = diff; worstId = id + " x=" + x; }
                             report.Append(' ').Append(u.ToString("0.00")).Append('←').Append(t.ToString("0.00"));
@@ -347,7 +336,7 @@ namespace DentalRegalia.World.Tests
             }
             report.Append("迷宮 ").Append(n).Append(" (dg あり ").Append(withDg).Append(") 最大の差 ").Append(worst.ToString("0.000")).Append(" (").Append(worstId).Append(')');
             Debug.Log(report.ToString());
-            Assert.That(worst, Is.LessThan(0.06f), worstId);
+            Assert.That(worst, Is.LessThan(0.005f), worstId);
         }
 
         /// <summary>

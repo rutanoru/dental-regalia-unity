@@ -1,7 +1,7 @@
 // 絆(仲間の 魔物 8体 × 10段階)を Assets/Resources/Story/bond.json に。文は TK の 実行時の 値(dump_bond.js)
 'use strict';
 const fs = require('fs');
-const TK = '/home/user/work/dr_tk/js/nakama.js';
+const TK = '/home/user/work/dr_tk2/js/nakama.js';
 const d = JSON.parse(fs.readFileSync(__dirname + '/bond_dump.json', 'utf8'));
 const src = fs.readFileSync(TK, 'utf8');
 const at = src.indexOf("// ---- 進みぐあい(4〜10段階の 型も 読む) ----");

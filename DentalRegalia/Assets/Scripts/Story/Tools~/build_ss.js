@@ -3,7 +3,7 @@
 const fs = require('fs');
 const { out, bad } = JSON.parse(fs.readFileSync(__dirname + '/ss_code.json', 'utf8'));
 const place = JSON.parse(fs.readFileSync(__dirname + '/ss_place.json', 'utf8'));
-const sh = fs.readFileSync('/home/user/work/dr_tk/js/shinen.js', 'utf8');
+const sh = fs.readFileSync('/home/user/work/dr_tk2/js/shinen.js', 'utf8');
 const lit = (k) => { const i = sh.indexOf('const ' + k + ' = '); const a = sh.indexOf('=', i) + 1; const e = sh.indexOf(';\n', a); return eval('(' + sh.slice(a, e) + ')'); };
 const CH = fs.readdirSync('/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/TK/chars').filter(f => f.endsWith('.bytes')).map(f => f.slice(0, -6));
 const noSheet = new Set();

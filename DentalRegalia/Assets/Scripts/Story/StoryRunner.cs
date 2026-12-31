@@ -94,6 +94,7 @@ namespace DentalRegalia.Story
         }
         public void Save()
         {
+            if (StoryRecall.On) return;   // 回想の あいだは 箱に 残さない(TK S.flags._rec)
             StoryWorldBridge.RecordPosition();
             PartyStore.Commit();
             GameFlow.Save();
@@ -341,6 +342,12 @@ namespace DentalRegalia.Story
                             if (sub != null) yield return RunOps(sub.ToList());
                             break;
                         }
+                    case "if":   // いまの 状態で(交流の 段など)
+                        {
+                            var sub = (StoryText.Cond(o["c"]) ? o["ops"] : o["els"]) as JArray;
+                            if (sub != null) yield return RunOps(sub.ToList());
+                            break;
+                        }
                     case "recall":   // 遊べる 回想「あの夜」:顔ぶれ・持ち物を 控えて 騎士 1人に。終わったら 元に 戻す
                         if ((bool?)o["on"] == true) StoryRecall.Begin(o); else StoryRecall.End();
                         break;
@@ -376,7 +383,7 @@ namespace DentalRegalia.Story
                         break;
                     case "actor": case "move": case "face": case "exit": case "emote": case "heroAt": case "heroHide":
                     case "place": case "alpha": case "spr": case "fol": case "evSpr": case "stage":
-                    case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see": case "heroSpr": case "view":
+                    case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see": case "heroSpr": case "view": case "prop":
                         if (op == "heroSpr") s_heroSpr = o["sheet"] != null && o["sheet"].Type != JTokenType.Null;
                         if (Stage is IStoryActorStage act) yield return act.Act(o);
                         break;

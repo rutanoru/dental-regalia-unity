@@ -64,5 +64,36 @@ namespace DentalRegalia.World.Tests
             foreach (var id in new[] { "I0_s2q", "I0_s2m", "I0_s2c" })
                 Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(Application.streamingAssetsPath, "tk/maps/" + id + ".drmp")), id);
         }
+
+        [Test]
+        public void PropFramesFollowTk()
+        {
+            var fire = WorldAssets.PropOf("s2fire");
+            Assert.IsNotNull(fire);
+            Assert.AreEqual(0, WorldCharacter.PropFrameAt(fire, 0f, 0f));
+            Assert.AreEqual(1, WorldCharacter.PropFrameAt(fire, 0.07f, 0f));
+            Assert.AreEqual(0, WorldCharacter.PropFrameAt(fire, 0.068f * 12 + 0.001f, 0f));
+            var door = new WorldAssets.Prop { cols = 5, rows = 1, n = 5, ms = 0 };
+            Assert.AreEqual(0, WorldCharacter.PropFrameAt(door, 9f, 0f));
+            Assert.AreEqual(4, WorldCharacter.PropFrameAt(door, 0f, 1f));
+            Assert.IsNull(WorldAssets.PropOf("party_hero"));
+        }
+
+        [Test]
+        public void PortraitCameraShowsEnoughTiles()
+        {
+            Assert.AreEqual(1f, WorldCamera.PortraitK(16f / 9f, 24f, 18f, 8f), 1e-4f);
+            float k = WorldCamera.PortraitK(480f / 900f, 24f, 18f, 8f);
+            float wide = 2f * Mathf.Tan(12f * Mathf.Deg2Rad) * 18f * k * 480f / 900f;
+            Assert.That(wide, Is.InRange(7.9f, 8.1f));
+        }
+
+        [Test]
+        public void CharacterLeansAwayFromCamera()
+        {
+            var b = new GameObject("b").AddComponent<MapBuilder>(); var g = new GameObject("c"); var c = g.AddComponent<WorldCharacter>();
+            try { c.Setup(b, null, 48, 8f, Color.white); Assert.Greater(c.HeadTopLocal.z, 0.05f); }
+            finally { Object.DestroyImmediate(g); Object.DestroyImmediate(b.gameObject); }
+        }
     }
 }

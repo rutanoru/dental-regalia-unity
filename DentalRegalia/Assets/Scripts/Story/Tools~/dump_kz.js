@@ -13,6 +13,13 @@ const { boot } = require('./rec_lib');
       if ((m = /^\(\) => fl\('(\w+)'\)$/.exec(s))) return { c: 'fl', k: m[1] };
       if ((m = /^\(\) => !!F\(\)\.(\w+)$/.exec(s))) return { c: 'flag', k: m[1] };
       if ((m = /^\(\) => \(S\.step \|\| 0\) >= (\d+)$/.exec(s))) return { c: 'step', n: +m[1] };
+      if (s === "() => S.flags.s2_recall === 2") return { c: 'x', x: ['val', 's2_recall', 2] };
+      if (s === "() => has('masha') && !kid()") return { c: 'has', id: 'masha' };
+      // ほかの 仲間の 絆の 段で 変わる 文(captain 5段目・queen 4段目):条件を 1つずつ 立てて 評価する
+      if ((m = /BL\('(\w+)', (\d+)\)\(\)/.exec(s))) {
+        const id = m[1], n = +m[2], P0 = S.party.slice(), B0 = NKD.bondLv; const ev = (inP, lv) => { S.party = inP ? ['hero', id] : ['hero']; if (!S.mem[id]) S.mem[id] = {}; NKD.bondLv = () => lv; return f(); };
+        try { return { cases: [[['and', ['has', id], ['bl', id, n]], ev(true, 10)], [['has', id], ev(true, 0)], [['bl', id, n], ev(false, 10)], [null, ev(false, 0)]] }; } finally { S.party = P0; NKD.bondLv = B0; delete S.mem[id]; }
+      }
       const keepP = S.party.slice(), keepG = KZ.flag('ganzAns'), keepY = KZ.yataMallet;
       try {
         if (/ganzAns\(\)/.test(s)) { const v = []; for (let i = 0; i < 3; i++) { KZ.flag('ganzAns', i); v.push(f()); } return { kzflag: 'ganzAns', v }; }

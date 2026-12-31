@@ -33,8 +33,25 @@ namespace DentalRegalia.Battle
         public bool Defend;
         /// <summary>BT.pbuf[id].atk / def(-2..2)</summary>
         public int BufAtk, BufDef;
+        /// <summary>強化・弱体の 残り ターン(battle.js addBuf/tickBuf。-1=未設定)</summary>
+        public int TAtk = -1, TDef = -1;
+        /// <summary>pbuf の 残り:盾(この ターンまで 狙いを 引き受ける)・分身の 残り・回復の 残り・見切り</summary>
+        public int Wall = -1, Dodge, Regen;
+        public bool Edge;
+        /// <summary>_ent:前へ 出た ターン(その ターンは 動けない)</summary>
+        public int EntTurn = -1;
         public int Buf(string k) => k == "atk" ? BufAtk : BufDef;
         public void SetBuf(string k, int v) { if (k == "atk") BufAtk = v; else BufDef = v; }
+        /// <summary>戦いの はじめ・終わりに 戦闘だけの 値を 消す(BT.pbuf)</summary>
+        public void ResetBattle() { BufAtk = BufDef = 0; TAtk = TDef = -1; Wall = -1; Dodge = Regen = 0; Edge = false; EntTurn = -1; Defend = false; }
+    }
+
+    /// <summary>ため(battle.js startCharge の e.charge)</summary>
+    public sealed class Charge
+    {
+        public string Id, Txt = "", Hint = "";
+        public PartyMember T;
+        public bool Miss;
     }
 
     /// <summary>敵1体(battle.js 54-61 mkEnemy の戻り値)。</summary>
@@ -52,7 +69,24 @@ namespace DentalRegalia.Battle
         public int Index;
         /// <summary>nakama.js 3391-3468 蝕の 膜(聖杖パーフォリンで 開き、聖剣グランザイムで とどめ)</summary>
         public bool HolyLock;
-        public int PoreUntil = -1, LockSeq = -1, AbsSeq = -1;
+        public int PoreUntil = -1, LockSeq = -1, AbsSeq = -1, HintT = int.MinValue;
+        /// <summary>息・魔法の 倍率(kinri.js e.magM。ボスだけ)</summary>
+        public double MagM = 1;
+        /// <summary>mkEnemy の r(仲間を 呼ぶ ときに 使う)</summary>
+        public int? R;
+        /// <summary>役割つきの 隊:盾 / 溜 / 癒 と、はじめから ためている 技</summary>
+        public string Role = "", Open;
+        /// <summary>途中で 増えた 敵・ヒュドラの 首(体は Part)</summary>
+        public bool Mini, Burnt, Stolen, Called, Shell, Rose, NoRise, Inited;
+        public Enemy Part;
+        /// <summary>この ターンまで:砂の鎧・構え・かばう・気絶。Bones は 立ちあがる ターン(0=骨では ない)</summary>
+        public int Armor = -1, Stance = -1, Cover = -1, Stun = -1, Bones, BoneHits, CutT, GateT = -1, GuardT = -1;
+        public int Phase = -1, Step;     // e.ai {ph, i}(-1=まだ 無い)
+        public string Eye, Next;
+        public Charge Charge;
+        public int TAtk = -1, TDef = -1;
+        /// <summary>戦う 前の 姿の 写し(「もう一度」)</summary>
+        public Enemy Fresh() { var e = (Enemy)MemberwiseClone(); e.St = new StatusSet(); e.BufAtk = e.BufDef = 0; e.Charge = null; return e; }
         public int Buf(string k) => k == "atk" ? BufAtk : BufDef;
         public void SetBuf(string k, int v) { if (k == "atk") BufAtk = v; else BufDef = v; }
     }
@@ -96,6 +130,31 @@ namespace DentalRegalia.Battle
         /// <summary>battle.js 500 setTac</summary>
         public void SetTac(string id, string k) { if (id == null) return; if (k == BattleTactics.Man || BattleTactics.Get(k) == null) Tac.Remove(id); else Tac[id] = k; }
 
+        /// <summary>S.ans(予兆に こたえた 回数 wd/brk/sw/edge/grd)・S.wk(弱点を 知った 敵の 名前)・S.tips(読んだ 手引き)・S.nouse(作戦で 使わない 道具)</summary>
+        public Dictionary<string, int> Ans = new Dictionary<string, int>();
+        public HashSet<string> Wk = new HashSet<string>(), Tips = new HashSet<string>(), NoUse = new HashSet<string>();
+        /// <summary>S.step(物語の 章。守り刃が なじむ)・S.flags.gzm(聖剣が 生まれ変わった → 技の 名)。PartyStore が 入れる。保存しない</summary>
+        public int StoryStep;
+        /// <summary>battle.js BONES:一度 起きあがられた 骨の 名前(次からは はっきり 教える)。保存しない</summary>
+        public HashSet<string> BonesSeen = new HashSet<string>();
+        public bool Gzm;
+        /// <summary>battle2.js:剣が 生まれ変わったら 技の 名も</summary>
+        public string ActName(ActionDef s) => s == null ? "" : Gzm && s.Id == "implant" ? "聖剣技グランザイム" : s.Name;
+        /// <summary>gd.js boltBlade の get atk()</summary>
+        public double EquipStat(EquipDef e, string k)
+        {
+            if (e == null) return 0;
+            if (e.Id == "boltBlade" && k == "atk") return Math.Min(80, 36 + 3 * Math.Max(0, (StoryStep == 0 ? 5 : StoryStep) - 5));
+            return e.Stats.TryGetValue(k, out var x) ? x : 0;
+        }
+        /// <summary>battle.js eqEl / hasTr(武器の 属性・性格)</summary>
+        public string EqEl(PartyMember m) => m.Eq.TryGetValue("w", out var w) && w != null && D.Equips.TryGetValue(w, out var e) ? e.El : null;
+        public bool HasTr(PartyMember m, string t)
+        {
+            foreach (var s in SLOTS) if (m.Eq.TryGetValue(s, out var id) && id != null && D.Equips.TryGetValue(id, out var e) && e.Tr == t) return true;
+            return false;
+        }
+
         static readonly string[] SLOTS = { "w", "s", "h", "a" };   // state.js 8
 
         // state.js 21-35 newGame / mkMember
@@ -132,7 +191,7 @@ namespace DentalRegalia.Battle
         {
             double v = 0;
             foreach (var s in SLOTS)
-                if (m.Eq.TryGetValue(s, out var id) && id != null && D.Equips.TryGetValue(id, out var e) && e.Stats.TryGetValue(k, out var x) && x != 0) v += x;
+                if (m.Eq.TryGetValue(s, out var id) && id != null && D.Equips.TryGetValue(id, out var e)) v += EquipStat(e, k);
             return v;
         }
         /// <summary>state.js 45 P(m,k)</summary>
@@ -234,7 +293,7 @@ namespace DentalRegalia.Battle
                 if (D.Learn.TryGetValue(m.Id, out var l))
                 {
                     foreach (var x in l.Spells) if (x.Key == m.Lv && D.Spells.TryGetValue(x.Value, out var s)) learned.Add(s.Name);
-                    foreach (var x in l.Skills) if (x.Key == m.Lv && D.Skills.TryGetValue(x.Value, out var s)) learned.Add(s.Name);
+                    foreach (var x in l.Skills) if (x.Key == m.Lv && D.Skills.TryGetValue(x.Value, out var s)) learned.Add(ActName(s));
                 }
             }
             return new ExpResult { Up = m.Lv > before, Lv = m.Lv, Learned = learned };

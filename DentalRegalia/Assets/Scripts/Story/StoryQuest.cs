@@ -79,6 +79,7 @@ namespace DentalRegalia.Story
         public static string Prog(JObject q)
         {
             var s = St((string)q["id"]) ?? new JObject(); var t = q["target"]; var g = (string)q["giver"]["name"];
+            if ((string)q["id"] == PoleQ && I(s["s"]) == 1 && I(s["v"]) == 0) return $"塗りなおした 杭 {3 - PolesLeft()} / 3本(町の 外の 平原)";
             switch ((string)q["type"])
             {
                 case "kill": return $"{(string)t["mon"]}を 倒した数 {Math.Min(I(s["c"]), I(t["n"]))} / {I(t["n"])}";
@@ -130,20 +131,100 @@ namespace DentalRegalia.Story
             var st = Status(q); var r = new int[1]; var g = (string)q["giver"]["name"];
             if (st == "offer")
             {
-                yield return Say((string)q["offer"]);
+                yield return Say((string)(S.HasFlag("boss4") ? q["offer4"] : null) ?? (string)q["offer"]);
                 if ((string)q["type"] == "quiz") { Accept(q); yield return QuizTalk(q); yield break; }
                 yield return StoryRunner.Stage.Ask($"依頼「{(string)q["title"]}」を 引き受けますか?", new[] { "はい", "いいえ" }, 1, r);
                 if (r[0] == 0) { Accept(q); StoryAudio.Se("ok"); }
                 else yield return Say($"{g}「……そう。気が 向いたら、また 声を かけてね。」");
                 yield break;
             }
-            if (st == "active") { if ((string)q["type"] == "quiz") yield return QuizTalk(q); else yield return Say((string)q["progress"]); yield break; }
+            if (st == "active") { if ((string)q["type"] == "quiz") yield return QuizTalk(q); else yield return Say((string)q["id"] == PoleQ ? System.Text.RegularExpressions.Regex.Replace((string)q["progress"], "あと \\d+本", $"あと {PolesLeft()}本") : (string)q["progress"]); yield break; }
+            if (st == "ready" && Root["choose"]?[(string)q["id"]] is JObject ch) { yield return Choose(q, ch); yield break; }
             if (st == "ready")
             {
                 if ((string)q["type"] == "item") PartyStore.AddItem((string)q["target"]["item"], -I(q["target"]["n"]));
                 yield return Say((string)q["complete"]); yield return Finish(q); yield break;
             }
-            if (st == "done") yield return Say((string)q["after"]);
+            if (st == "done") yield return Say(After(q));
+        }
+        /// <summary>済んだ あとの 立ち話。選んだ 答え・結末の あとで 変わる(TK story2 82_quests.js WR の after)。</summary>
+        public static string After(JObject q)
+        {
+            if (q["afterCases"] is JArray cs)
+            {
+                foreach (var c in cs) if (StoryText.Cond(c[0])) return (string)c[1];
+                return (string)cs.Last()[1];
+            }
+            return (string)q["after"];
+        }
+        /// <summary>選ぶ 四件(TK story2 chTalk)。答えは s.ch(1・2)に 残る。</summary>
+        static IEnumerator Choose(JObject q, JObject c)
+        {
+            var id = (string)q["id"]; var r = new int[1];
+            yield return Say((string)c["head"]);
+            yield return StoryRunner.Stage.Ask(StoryText.Final((string)c["q"]), c["opts"].Select(x => (string)x).ToArray(), -1, r);
+            if (r[0] < 0) { yield return Say((string)c["wait"]); yield break; }
+            int i = r[0]; Edit(id, o => o["ch"] = i + 1);
+            if ((string)q["type"] == "item" && !(bool)c["keep"][i]) PartyStore.AddItem((string)q["target"]["item"], -I(q["target"]["n"]));
+            yield return Say((string)c["r"][i]);
+            yield return Finish(q);
+            StorySide.RaisePeopleChanged();
+        }
+        // ---- 道しるべの 杭(TK story2 98_small.js):平原の 三本を 自分の 足で 回る ----
+        const string PoleQ = "q_r4_3";
+        static readonly string[] PoleFirst = { "町に いちばん 近い 杭は、\n泥で まっ黒だった。\n拭って、白く 塗る。\f『マチ ← コッチ』\n……『チ』が、左右 さかさまだ。",
+            "橋の むこうの 杭は、かたむいて いた。\n足で 土を 踏みかためて、白く 塗る。\f『ココ ヌカル。右ヲ アルケ』\n右の 草だけが、きれいに 踏まれて いる。",
+            "東の 杭の 根もとに、小さな 花。\n……まだ、しおれて いない。\f花を よけて、白く 塗る。\n『モウ スコシ』" };
+        static readonly string[] PoleAgain = { "白い 杭。『マチ ← コッチ』\n……さかさまの 字が、遠くから よく 見える。", "白い 杭。『ココ ヌカル。右ヲ アルケ』", "白い 杭。『モウ スコシ』\n根もとの 花が、風に ゆれている。" };
+        static int PolesLeft() { var s = St(PoleQ); int p = s == null ? 0 : I(s["p"]), n = 3; for (int i = 0; i < 3; i++) if ((p & (1 << i)) != 0) n--; return n; }
+        static bool PoleDone(int i) { var s = St(PoleQ); return s != null && (I(s["s"]) >= 2 || I(s["v"]) != 0 || (I(s["p"]) & (1 << i)) != 0); }
+        static IEnumerator TalkPole(int i)
+        {
+            if (PoleDone(i)) { foreach (var p in StoryText.Pages(PoleAgain[i])) yield return StoryRunner.Stage.Narrate(p); yield break; }
+            Edit(PoleQ, o => o["p"] = I(o["p"]) | (1 << i)); StoryAudio.Se("ok");
+            foreach (var p in StoryText.Pages(PoleFirst[i])) yield return StoryRunner.Stage.Narrate(p);
+            if (PolesLeft() == 0)
+            {
+                Edit(PoleQ, o => o["v"] = 1);
+                yield return StoryRunner.Stage.Narrate("ふり返ると、三本の 白が\n町から ここまで、一列に つながって いた。");
+                Toast("郵便屋のパウルに 知らせよう");
+            }
+            else Toast($"塗りなおした 杭 {3 - PolesLeft()} / 3本");
+            StoryRunner.Stage.Save(); StorySide.RaisePeopleChanged();
+        }
+        /// <summary>魔物を 倒す 依頼の あいだ、その 地方で 出やすく する 魔物の 名(戦闘の BattleSystem.HuntTargets に つなぐ)。TK story2 98_small.js makeTroop:六割の 隊に まじる。</summary>
+        public static List<string> HuntTargets(int region)
+        {
+            var o = new List<string>(); if (S == null || Kid()) return o;
+            foreach (var q in Quests)
+            {
+                if ((string)q["type"] != "kill" || I(q["r"]) != region) continue;
+                var s = St((string)q["id"]); if (s == null || I(s["s"]) != 1 || Ready(q)) continue;
+                o.Add((string)q["target"]["mon"]);
+            }
+            return o;
+        }
+        /// <summary>選んだ 結果が 町に 残る 物・平原の 杭。</summary>
+        static void Props(string mapId, List<string> o)
+        {
+            JObject Ev(JToken p, string sheet) => new JObject { ["x"] = p["x"], ["y"] = p["y"], ["dir"] = "down", ["kind"] = "npc", ["npc"] = true, ["block"] = (bool?)p["block"] ?? true, ["onTouch"] = false,
+                ["spr"] = p["spr"] ?? new JObject { ["type"] = "s2pole" }, ["sprite"] = sheet, ["story"] = "qx" };
+            if (mapId == "F4" && St(PoleQ) != null)
+            {
+                int i = 0;
+                foreach (var p in Root["poles"] as JArray ?? new JArray())
+                {
+                    var e = Ev(p, $"chars/s2pole_{i}{(PoleDone(i) ? "_ok" : "")}"); e["pole"] = i; i++; o.Add(e.ToString(Newtonsoft.Json.Formatting.None));
+                }
+                return;
+            }
+            foreach (var p in Root["props"] as JArray ?? new JArray())
+            {
+                if (mapId != "T" + (int)p["r"] || (bool)p["clear"] != S.HasFlag("clear") || !Done((string)p["q"], (int)p["ch"])) continue;
+                var sp = p["spr"]; var ty = (string)sp["type"];
+                var sheet = ty == "glow" ? null : ty == "s2egg" ? "chars/s2egg" + ((bool?)sp["empty"] == true ? "_empty" : "") : ty == "s2lamp" ? "chars/s2lamp" + ((bool?)sp["on"] == true ? "_on" : "") : "chars/" + ty + (sp["n"] != null ? "_" + (int)sp["n"] : "");
+                var e = Ev(p, sheet); e["prop"] = p["text"]; o.Add(e.ToString(Newtonsoft.Json.Formatting.None));
+            }
         }
         static IEnumerator QuizTalk(JObject q)
         {
@@ -181,6 +262,7 @@ namespace DentalRegalia.Story
         {
             var o = new List<string>();
             if (S == null || Kid() || !S.HasFlag("prologue") || mapId == null) return o;
+            Props(mapId, o);
             var m = System.Text.RegularExpressions.Regex.Match(mapId, "^T(\\d+)$"); if (!m.Success) return o;
             int r = int.Parse(m.Groups[1].Value);
             var walkers = Root["walkers"]?[r.ToString()] as JArray ?? new JArray(); int wi = 0;
@@ -215,6 +297,7 @@ namespace DentalRegalia.Story
         public static string Mark(JObject e)
         {
             if (e == null || Kid()) return null;
+            if (e["pole"] != null) return PoleDone((int)e["pole"]) ? null : "!";
             if (e["qid"] != null) { var q = Q((string)e["qid"]); if (q == null) return null; var s = Status(q); return s == "offer" ? "!" : s == "ready" ? "?" : null; }
             if (e["rq"] != null) { var s = St((string)e["rq"]); return s != null && I(s["s"]) == 1 && I(s["d"]) == 0 ? "!" : null; }
             return null;
@@ -222,10 +305,14 @@ namespace DentalRegalia.Story
         /// <summary>TryHandle から:依頼主・届け先なら 話す 流れ。</summary>
         public static IEnumerator TalkFor(JObject e)
         {
+            if (e["pole"] != null) return TalkPole((int)e["pole"]);
+            if (e["prop"] != null) return Prop((string)e["prop"]);
             if (e["qid"] != null) { var q = Q((string)e["qid"]); if (q != null) return TalkGiver(q); }
             if (e["rq"] != null) { var q = Q((string)e["rq"]); if (q != null) return TalkRecv(q); }
             return null;
         }
+
+        static IEnumerator Prop(string t) { foreach (var p in StoryText.Pages(t)) yield return StoryRunner.Stage.Narrate(p); }
 
         // ---------------- 倒した 数・行ってくる(nakama.js:4545,4555)----------------
         public static void OnWin(IEnumerable<string> defeatedNames)
@@ -247,7 +334,7 @@ namespace DentalRegalia.Story
             if (S == null || Kid() || mapId == null) yield break;
             foreach (var q in Quests.ToList())
             {
-                if ((string)q["type"] != "visit") continue;
+                if ((string)q["type"] != "visit" || (string)q["id"] == PoleQ) continue;
                 var s = St((string)q["id"]); if (s == null || I(s["s"]) != 1 || I(s["v"]) != 0) continue;
                 var t = q["target"]; int pr = I(t["pr"]);
                 bool hit = (string)t["place"] == "dungeon" ? System.Text.RegularExpressions.Regex.IsMatch(mapId, "^D" + pr + "_") : mapId == "F" + pr;
@@ -262,7 +349,7 @@ namespace DentalRegalia.Story
             if (S == null || Kid() || mapId == null) return false;
             foreach (var q in Quests)
             {
-                if ((string)q["type"] != "visit") continue;
+                if ((string)q["type"] != "visit" || (string)q["id"] == PoleQ) continue;
                 var s = St((string)q["id"]); if (s == null || I(s["s"]) != 1 || I(s["v"]) != 0) continue;
                 var t = q["target"]; int pr = I(t["pr"]);
                 if ((string)t["place"] == "dungeon" ? System.Text.RegularExpressions.Regex.IsMatch(mapId, "^D" + pr + "_") : mapId == "F" + pr) return true;
@@ -274,6 +361,7 @@ namespace DentalRegalia.Story
         {
             if (s_wired) return; s_wired = true;
             GameFlow.BattleEnded += o => { if (o == BattleOutcome.Win) OnWin(PartyStore.LastDefeated); };
+            BattleSystem.HuntTargets = HuntTargets;
         }
 
         // ---------------- メニュー「クエスト」(nakama.js:4566-4640)----------------
@@ -309,6 +397,7 @@ namespace DentalRegalia.Story
                 var lines = new List<string> { (string)q["summary"] }; var t = q["target"];
                 if ((string)q["type"] == "deliver") lines.Add($"届け先:{(string)t["toName"]}({(string)q["recvWhere"]})");
                 if ((string)q["type"] == "visit") lines.Add($"行き先:{PlaceName(t)}");
+                if (Root["choose"]?[(string)q["id"]] is JObject cq && Done((string)q["id"], -1)) lines.Add("結末: " + (string)cq["out"][I(St((string)q["id"])["ch"]) - 1]);
                 o.Add(new QuestRow { cat = "依頼", title = (string)q["title"], giver = (string)q["giver"]["name"], where = (string)q["giverWhere"], lines = lines,
                     prog = st == "done" ? "達成" : st == "ready" ? "報告できる!" : Prog(q), reward = RewardText(q), done = st == "done", ready = st == "ready" });
             }

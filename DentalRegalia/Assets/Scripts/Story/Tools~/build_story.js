@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const TK = process.env.TK || '/home/user/work/dr_tk';
+const TK = process.env.TK || '/home/user/work/dr_tk2';
 const OUT = process.env.OUT || '/home/user/dental-regalia-unity/DentalRegalia/Assets/Resources/Story/story_events.json';
 const main = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_main.json'), 'utf8'));
 const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_extra.json'), 'utf8'));
@@ -43,13 +43,42 @@ for (const k in T) if (!T[k] || !T[k].text) throw new Error('text missing ' + k)
 
 // ---- 操作列の 整理 ----
 const DROP = new Set(['toast']);
+// 入れ子の 操作列(選択の 枝・旗の 差・途中で 操作を 返す 所)を f で 作り直す
+function nest(o, f) {
+  if (!o || typeof o !== 'object') return o;
+  if (o.op === 'choice') return Object.assign({}, o, { branches: o.branches.map(f) });
+  if (o.op === 'if') return Object.assign({}, o, { ops: f(o.ops) }, o.els ? { els: f(o.els) } : {});
+  if (o.op === 'case') return Object.assign({}, o, { of: Object.fromEntries(Object.entries(o.of).map(([k, v]) => [k, f(v)])), ops: f(o.ops) });
+  if (o.op === 'roam') return Object.assign({}, o, { spots: o.spots.map(s => Object.assign({}, s, { first: f(s.first) }, s.again ? { again: f(s.again) } : {})), zones: o.zones.map(z => Object.assign({}, z, { ops: f(z.ops) })) });
+  return o;
+}
+// 一枚絵:TK が その場で 選んだ 絵(k)→ 挿絵(art / unart)・町を 見わたす(view)
+const ARTS = new Set();
+let picOn = null;
+function pic(o) {
+  if (o.n == null) { const v = picOn; picOn = null; return v === 'view' ? { op: 'view', pan: null, at: o.at } : { op: 'unart', at: o.at }; }
+  if (o.k === 'view') { picOn = 'view'; return { op: 'view', pan: o.pan, at: o.at }; }
+  if (!o.k) throw new Error('絵の 行き先が 無い: ' + JSON.stringify(o));
+  picOn = 'art'; const key = o.k.replace(/^s:/, ''); ARTS.add(key); return { op: 'art', key, at: o.at };
+}
+const RECALL_DROP = new Set(['join', 'leave', 'party', 'item', 'equip', 'gold', 'flag', 'heal', 'save']);
+let inRecall = false;
 function clean(ops) {
   const out = [];
   for (const o of ops) {
+    if (o.op === 'recall') { inRecall = o.on; out.push(o); continue; }
+    if (inRecall && RECALL_DROP.has(o.op)) continue;
+    if (o.op === 'pic') { out.push(pic(o)); continue; }
+    // 旗の 差が 見え方の 記録(see / evs)だけなら 分けない
+    if (o.op === 'case' && [...Object.values(o.of), o.ops].every(L => L.every(x => x.op === 'see' || x.op === 'evs'))) { out.push(...clean(o.ops)); continue; }
+    if (o.op === 'case' || o.op === 'roam') { const r0 = inRecall, p0 = picOn; out.push(nest(o, L => { inRecall = r0; picOn = p0; return clean(L); })); continue; }
+    if (o.op === 'choice') { const r0 = inRecall, p0 = picOn; let r1, p1; const br = o.branches.map((b, i) => { inRecall = r0; picOn = p0; const x = clean(b); if (!i) { r1 = inRecall; p1 = picOn; } return x; }); inRecall = r1; picOn = p1; out.push(Object.assign({}, o, { branches: br })); continue; }
+    if (o.op === 'battle' && o.recall) {
+      out.push(Object.assign({ op: 'battle', boss: false, troopId: o.duel ? 's2:duel' : 's2:shadow', enemies: o.enemies.map(() => o.alias[1]), r: o.r, bgm: o.bgm, at: o.at }, o.duel ? { soft: 1 } : { soft: 4, softSay: ['――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)'] })); continue;
+    }
     if (DROP.has(o.op)) continue;
     if (o.op === 'se' && o.n === 'cursor') continue;   // 登場人物の 吹き出しの 音(演技は 移さない)
     if (o.op === 'flag' && o.v !== null && typeof o.v === 'object') continue;   // qx 等(クエストの 入れ物)
-    if (o.op === 'choice') { out.push(Object.assign({}, o, { branches: o.branches.map(clean) })); continue; }
     if (o.op === 'battle') {
       const e = o.enemies.map(x => x.name);
       let troop = '';
@@ -70,7 +99,7 @@ const SEEOPS = new Set(['see', 'evs']);
 function hoist(ops) {
   const out = [];
   for (const o of ops) {
-    if (o.op !== 'choice') { out.push(o); continue; }
+    if (o.op !== 'choice') { out.push(nest(o, hoist)); continue; }
     const br = o.branches.map(hoist);
     // 見え方の 記録(see / evs)は 枝ごとに 違ってよい: それを 除いて 共通の 後半を 探し、後半は 枝 0 の 物を 使う
     const core = br.map(b => b.map((x, i) => i).filter(i => !(b[i] && SEEOPS.has(b[i].op))));
@@ -88,7 +117,7 @@ function menus(ops) {
   const out = []; let i = 0;
   while (i < ops.length) {
     const o = ops[i];
-    if (o.op === 'choice') { out.push(Object.assign({}, o, { branches: o.branches.map(menus) })); i++; continue; }
+    if (o.op === 'choice' || o.op === 'case' || o.op === 'roam') { out.push(nest(o, menus)); i++; continue; }
     if (o.op !== 'menuPick') { out.push(o); i++; continue; }
     const idx = []; for (let k = i; k < ops.length; k++) if (ops[k].op === 'menuPick') idx.push(k);
     if (idx.length !== 5) throw new Error('menu picks ' + idx.length);
@@ -118,7 +147,7 @@ function holy(ops) {
   for (const o of ops) {
     if (o.op === 'flag' && o.k === 'gzm') { out.push(o, { op: 'holyForge', note: 'nakama.js forge(): holyImp→granzyme(装備中でも袋でも)、perforin をソルト(いなければリン)に' }); skip = true; continue; }
     if (skip && o.op === 'equip') continue;
-    skip = false; out.push(o);
+    skip = false; out.push(nest(o, holy));
   }
   return out;
 }
@@ -130,8 +159,14 @@ function epi(ops) {
     const a = L.findIndex(o => o && o.op === 'narr' && o.t === '―― それぞれの その後 ――');
     if (a >= 0) {
       const b = L.findIndex((o, i) => i > a && o.op === 'narr' && /^ひとつの 旅が 終わった。/.test(o.t));
-      if (a < 1 || b < 0 || L[a - 1].op !== 'pic' || L[b + 1].op !== 'pic') throw new Error('epilogue の 形が ちがう');
-      L.splice(a - 1, b - a + 3, { op: 'sideEpilogue', src: 'sidestory.js:830' }); n++;
+if (a < 1 || b < 0) throw new Error('epilogue の 形が ちがう');
+      // 前:epilogue の showPic(bg40)と「それぞれの その後」へ 移る 分 / 後:hidePic と 元の 町へ 戻る 暗転まで(町の 置き直しは 台本に 残す)
+      let a0 = a; while (a0 > 0 && !(L[a0 - 1].op === 'art' && L[a0 - 1].key === 'forest')) { a0--; if (a - a0 > 12) throw new Error('epilogue の 前'); } a0--;
+      let b0 = b; while (L[b0 + 1].op !== 'map') { b0++; if (b0 - b > 6) throw new Error('epilogue の 後'); }
+      const born = new Set(L.slice(a0, b0 + 1).filter(o => o.op === 'actor').map(o => o.a));
+      const rest = L.slice(b0 + 1).filter(o => !(o.op === 'exit' && born.has(o.a)));
+      L.length = a0; L.push({ op: 'sideEpilogue', src: 'sidestory.js:830' }, ...rest); n++;
+      if (process.env.DBG) console.log('epi', a0, a, b, b0, 'born', born.size, JSON.stringify(L.slice(a0 - 3, a0 + 6)).slice(0, 700));
     }
     for (const o of L) if (o && typeof o === 'object') for (const k in o) if (Array.isArray(o[k])) { if (o[k].length && Array.isArray(o[k][0])) o[k].forEach(walk); else walk(o[k]); }
   };
@@ -148,6 +183,29 @@ for (const [id, s] of Object.entries(main.scripts)) {
   add(id, hoist(ops), { from: s.trigger });
 }
 for (const [id, s] of Object.entries(extra.scripts)) add(id, hoist(clean(s.ops)), { from: s.trigger });
+// story2 の 調べもの(rec_s2.js):肖像画・戸口の 札・診療室の 札。焚き火の「札」の つづきは、話の その 頁の 後に 差しこむ
+const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8'));
+{
+  for (const [id, s] of Object.entries(s2.scripts)) if (id !== 's2_fuda_camp') add(id, hoist(clean(s.ops)), { from: 'story2 75_recall.js / 90_crit4.js(rec_s2.js)' });
+  const camp = s2.scripts.s2_fuda_camp.ops.filter(o => o.op !== 'see' && o.op !== 'evs'), VX7 = ['and', ['has', 'vice'], ['kl', 'vice', 7], ['not', ['f', 's2_fuda']]];
+  let n = 0;
+  const ins = (L) => { for (let i = 0; i < L.length; i++) { const o = L[i]; if ((o.op === 'say' || o.op === 'narr') && /……客が みんな、うなずいて 帰るよ。|……でも、いい 言葉は いい 言葉だ。/.test(o.t)) { L.splice(++i, 0, { op: 'if', c: VX7, ops: JSON.parse(JSON.stringify(hoist(clean(camp)))) }); n++; } else if (o.branches) o.branches.forEach(ins); else if (o.op === 'case') { Object.values(o.of).forEach(ins); ins(o.ops); } } };
+  if (S.dir_ev_f0_epilogue_picnic) ins(S.dir_ev_f0_epilogue_picnic.ops);
+  if (!n) { const m = '焚き火の 札の 差しこみ先が 無い'; if (process.env.ALLOW_MISSING) console.log(m); else throw new Error(m); }
+}
+// 三度とも「許さない」を 選んだ とき だけ、王妃の 文が 前に 足される(80_beats.js NEVER)。旗を 1つずつ 変えた 記録には 出ない ので、文を ソースから 取り出す
+{
+  const t = src('js/nakama.js'), k = "B('王妃セレネ「……泣いて、いいのよ。」', '", a = t.indexOf(k); if (a < 0 || !t.slice(a, a + 400).includes('NEVER)')) throw new Error('NEVER の 文');
+  const b = a + k.length, text = eval("'" + t.slice(b, t.indexOf("'", b)) + "'"); let n = 0;
+  const go = (L) => { for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.op === 'say' && o.t === '王妃セレネ「……泣いて、いいのよ。」') { L.splice(i++, 0, { op: 'if', c: ['and', ['val', 's2_kr', 2], ['val', 's2_king', 2], ['val', 's2_nox', 2]], ops: text.split('\f').map(t => ({ op: 'say', t, at: o.at })) }); n++; } else if (o.branches) o.branches.forEach(go); else if (o.op === 'case') { Object.values(o.of).forEach(go); go(o.ops); } } };
+  go(S.boss8.ops); if (n !== 1) throw new Error('NEVER の 場所 ' + n);
+}
+// 工房に 着いた 1回目の bg37 は TK では 絵を 出さない(story2 VIS.fg):台本から 外す
+{
+  let hit = 0; const L = S.town3_s16.ops, a = L.findIndex(o => o.op === 'art' && o.key === 'forge');
+  if (a >= 0) { const b = L.findIndex((o, i) => i > a && o.op === 'unart'), c = L.findIndex((o, i) => i > b && o.op === 'art' && o.key === 'forge'); if (b > 0 && c > 0) { L.splice(b, 1); L.splice(a, 1); hit = 1; } }
+  if (!hit) throw new Error('forge の 1回目が 見つからない');
+}
 // 王都 段階11(蝕の日の あと、国王との 再会だけが 残った とき): boss5 の 王都へ 移った 後の 部分(TK: townArrival r0 q11 → kingReunion)
 {
   const b5 = S.boss5.ops; const i = b5.findIndex(o => o.op === 'map' && o.id === 'T0');
@@ -282,6 +340,22 @@ for (const [id, d] of Object.entries(info.dungeons)) {
 }
 
 const STORY = info.STORY;
+// 「それぞれの その後」の 景色:文 → 場所(nakama.js EPAT)と、場所へ 移る 操作
+const EPI = (() => {
+  if (!extra.epi) { if (process.env.ALLOW_MISSING) { console.log('epi なし'); return undefined; } throw new Error('epi が 無い'); }
+  const t = src('js/nakama.js'), a = t.indexOf('const EPAT = ') + 13, pat = eval(t.slice(a, t.indexOf('];', a) + 1)).map(([r, k]) => [r.source.split('|'), String(k)]);
+  const views = {}; for (const [k, v] of Object.entries(extra.epi.views)) {
+    // 記録は 前の 場所から 移った 差分なので、どこから 来ても 同じに なる よう そろえる:最後の 暗転から 後、人の 片づけと 見え方の 記録は 除き、薄暗さを 戻し、主人公を 隠す
+    let L = v; const f = L.map((o, i) => o.op === 'fade' && o.a > 0 ? i : -1).filter(i => i >= 0).pop(); L = clean(L.slice(f)).filter(o => !['see', 'evs', 'exit', 'heroHide', 'fol'].includes(o.op));
+    const m = L.findIndex(o => o.op === 'map'), at = L[0].at;
+    if (m >= 0) L.splice(m + 1, 0, { op: 'heroHide', v: true, at: L[m].at }, { op: 'fol', list: [], at: L[m].at });
+    if (!L.some(o => o.op === 'camTint')) L.splice(1, 0, { op: 'camTint', c: '#000', at }, { op: 'cam', k: 'tint', v: 0, ms: 10, at });
+    L = L.filter(o => o.op !== 'unart' && !(o.op === 'view' && !o.pan)); L.splice(1, 0, { op: 'unart', at }, { op: 'view', pan: null, at });
+    views[k] = L;
+  }
+  for (const [, k] of pat) if (!views[k]) throw new Error('epi view ' + k);
+  return { pat, views, src: extra.epi.src };
+})();
 const out = {
   note: 'TK(dr_tk)を Playwright で 実行し、say/narrate/選択/加入/段階/旗 を 記録した 台本(Assets/Scripts/Story/Tools~ の rec_*.js・build_story.js)。文は TK の 表示どおり(fmt 後。{H} は主人公名。カリオス→カリオストロ・ボーンドラゴン→ボルカース の 改名済み)。',
   crownNames: STORY.CROWN_NAMES,
@@ -293,6 +367,8 @@ const out = {
   nkRace: (() => { const t = src('js/nk_data.js'), o = {}; for (const id of nk.info.order) { const m = new RegExp('\\n    ' + id + ": \\{ name: '([^']*)', race: '([^']*)'").exec(t); if (!m) throw new Error('race ' + id); o[id] = m[2]; } return o; })(),
   texts: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, { text: v.text, src: `${v.file}:${v.line}` }])),
   triggers: TR, blocks, gates, exits,
+  s2spots: ['portrait_first', 'fuda_nox', 'clinic_card'].map((k, i) => { const r = s2.scripts['s2_' + k]; return { id: ['portrait', 'fuda', 'clinic'][i], map: r.map, x: r.x, y: r.y, col: ['200,210,255', '255,225,150', null][i] }; }),
+  epi: EPI,
   scripts: S
 };
 // ---- 舞台の 人物(rec_lib.js が 記録した actor/move/face/exit/emote)。World が 同じ 姿を 立たせる ----
@@ -305,6 +381,7 @@ const out = {
   const norm = (o) => { const r = {}; for (const [k, v] of Object.entries(o || {})) if (v !== false && v != null) r[k] = v; return r; };
   const sheetOf = (spr0) => {
     if (!spr0) return null; const spr = norm(spr0);
+    if (spr.type === 'vx') { delete spr.id; if (!spr.helm && !spr.kneel) return 'chars/party_vice'; if (!spr.helm && spr.kneel) return 'chars/vx_kneel'; }   // 兜の ない ヴァイス = 仲間の 姿(TK drawVx)
     if (spr.type === 'person' && CH[spr.kind]) return 'chars/' + spr.kind;
     if (spr.type === 'char' && CH['party_' + spr.id]) return 'chars/party_' + spr.id;
     for (const [k, v] of Object.entries(CH)) { const s = norm(v.src); delete s.openT; if (same(s, spr)) return 'chars/' + k; }
@@ -328,8 +405,19 @@ const out = {
     const packed = packAlpha(ops); ops.length = 0; ops.push(...packed);
     for (const o of ops) {
       if (!o || typeof o !== 'object') continue;
+      if (o.op === 'spr' && o.spr && o.spr.type === 's2door') { o.op = 'prop'; o.open = o.spr.open; delete o.spr; continue; }
       if (o.op === 'spr' || o.op === 'evSpr') { o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(norm(o.spr))); continue; }
+      if (o.op === 'heroSpr') { o.sheet = o.spr == null ? null : o.spr.type === 's2none' ? '' : sheetOf(o.spr); if (o.spr && o.sheet == null) missing.add(JSON.stringify(norm(o.spr))); delete o.spr; continue; }
+      if (o.op === 'case') { for (const v of Object.values(o.of)) prep(v, new Map(alive)); prep(o.ops, alive); continue; }
+      if (o.op === 'roam') {
+        for (const s of o.spots) {
+          for (const [k, q] of [['sheet', s.spr], ['sheetAfter', s.sprAfter]]) if (q && q.type !== 'glow') { s[k] = sheetOf(q); if (!s[k]) missing.add(JSON.stringify(norm(q))); }
+          prep(s.first, new Map(alive)); if (s.again) prep(s.again, new Map(alive));
+        }
+        for (const z of o.zones) prep(z.ops, new Map(alive)); continue;
+      }
       if (o.op === 'actor') {
+        if (o.how === 'near' && !o.near) o.how = 'put';   // 回想から 戻って 置き直した 人(選び直しでは ない):主人公からの ずれの まま
         nAct++; o.sheet = sheetOf(o.spr); if (!o.sheet) missing.add(JSON.stringify(norm(o.spr)));
         if (o.how !== 'near' && o.how !== 'script') {
           for (const b of alive.values()) if ((b.how === 'near' || b.how === 'script') && Math.max(Math.abs(b.x - o.x), Math.abs(b.y - o.y)) <= 1) { o.rel = { a: b.a, dx: o.x - b.x, dy: o.y - b.y }; break; }
@@ -341,6 +429,8 @@ const out = {
     }
   };
   for (const sc of Object.values(S)) if (sc && Array.isArray(sc.ops)) prep(sc.ops, new Map());
+  if (EPI) for (const v of Object.values(EPI.views)) prep(v, new Map());
+  console.log('arts', [...ARTS].sort().join(' '));
   console.log('actors', nAct, 'missing sheets', missing.size, [...missing].join(' '));
   if (missing.size) { fs.writeFileSync(path.join(__dirname, 'missing_sheets.json'), JSON.stringify([...missing].map(x => JSON.parse(x)), null, 1)); if (!process.env.ALLOW_MISSING) throw new Error('歩行シートが 足りない(missing_sheets.json): ' + missing.size); }
 }

@@ -15,6 +15,30 @@ float _DRBoxCount;
 float4 _DRBoxMin[8];    // xyz = 囲みの 小さい 角、w = 薄くする 量(0..1)
 float4 _DRBoxMax[8];    // xyz = 大きい 角、w = 残す 割合
 
+// 迷宮の 暗さ(TK dungeon2.js dgAmbient の 写し)。WorldLighting.cs が 毎フレーム入れる
+float4 _DRDark;          // x = 暗さ(0..1), y = 1 で有効, z = 紫を重ねる濃さ(TK: r>=7 は rgba(20,0,40,0.18)), w = 立てた板の高さを 地図の升へ直す係数
+float4 _DRDarkCol;       // 暗がりの色(sRGB)
+float _DRHoleCount;
+float4 _DRHoles[16];     // xy = ワールドの x,z, z = 半径(升), w = 抜く量(0..1)
+
+// alb(線形)を TK と同じ 計算(sRGB の 重ね)で 暗くする
+half3 DRDarken(half3 alb, float3 ws)
+{
+    float2 q = float2(ws.x, ws.z + ws.y * _DRDark.w);
+    float k = _DRDark.x;
+    for (int i = 0; i < 16; i++)
+    {
+        if ((float)i >= _DRHoleCount) break;
+        float4 h = _DRHoles[i];
+        float d = distance(q, h.xy) / max(h.z, 0.01);
+        k *= 1.0 - h.w * saturate((1.0 - d) / 0.82);
+    }
+    float3 c = LinearToSRGB(saturate(alb));
+    c = lerp(c, _DRDarkCol.rgb, k);
+    c = lerp(c, float3(20.0, 0.0, 40.0) / 255.0, _DRDark.z);
+    return SRGBToLinear(c);
+}
+
 // 4x4 Bayer
 float DRBayer4(uint2 p)
 {
@@ -60,6 +84,7 @@ void DRRevealClip(float4 positionCS)
     float d = length(dpx) / max(rpx, 1.0);
     if (d >= 1.0) return;
     float keep = lerp(_DRRevealParams.y, 1.0, smoothstep(1.0 - _DRRevealParams.w, 1.0, d));
-    clip(keep - DRBayer4((uint2)positionCS.xy));
+    keep *= smoothstep(0.2, 0.5, d);   // 主人公の 真上は まるごと 抜く(網目が 顔に かからないように)
+    clip(keep - DRBayer4((uint2)positionCS.xy) + 1e-4);
 }
 #endif

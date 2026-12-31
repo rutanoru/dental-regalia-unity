@@ -83,7 +83,7 @@ public static class AcademyService
     static int KaiOf(QuizQuestion q) { var m = KaiRe.Match(q.id ?? ""); return m.Success ? int.Parse(m.Groups[1].Value) : 0; }
 
     /// <summary>state.js subjects(): 科目と 問題数(多い順)</summary>
-    static List<KeyValuePair<string, int>> Subjects()
+    internal static List<KeyValuePair<string, int>> Subjects()
     {
         var d = new Dictionary<string, int>(); var order = new List<string>();
         foreach (var q in QuizBank.All) { var s = q.s ?? ""; if (!d.ContainsKey(s)) { d[s] = 0; order.Add(s); } d[s]++; }

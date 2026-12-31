@@ -7,7 +7,7 @@ const { boot, record } = require('./rec_lib');
   const { b, p, errs } = await boot();
   const out = { meta: { source: 'TK dr_tk (Playwright で実行して記録)', recordedAt: new Date().toISOString() }, scripts: {}, log: [] };
   const L = (s) => { out.log.push(s); console.log(s); };
-  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); L(`${id}: ops=${rec.ops.length} runs=${rec.runs}`); fs.writeFileSync('rec_main.json', JSON.stringify(out, null, 1)); };
+  const put = (id, rec, info) => { out.scripts[id] = Object.assign({ id }, info || {}, { ops: rec.ops }); out.scripts[id].reads = rec.reads; L(`${id}: ops=${rec.ops.length} runs=${rec.runs} t=${process.uptime()|0}`); fs.writeFileSync('rec_main.json', JSON.stringify(out, null, 1)); };
   const dumpState = async (tag) => fs.writeFileSync('state_' + tag + '.json', await p.evaluate(() => JSON.stringify(S)));
 
   // 新しいゲーム(主人公名は {H} のまま記録)
@@ -55,6 +55,7 @@ const { boot, record } = require('./rec_lib');
   await doBoss(6);
   await doTown(7, 's14');
   await doBoss(7);
+  await dumpState('s16');
   await doTown(3, 's16');
   await dumpState('s17');
   // 魔城の門

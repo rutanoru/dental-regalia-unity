@@ -234,7 +234,8 @@ namespace DentalRegalia.Story
 
         /// <summary>いま 出て いる 挿絵の 鍵(試験・確認用。無ければ null)。</summary>
         public static string LastArt { get; private set; }
-        static void HideArt() { if (LastArt == null) return; LastArt = null; if (!RunSync && Application.isPlaying) World.SceneArt.Hide(); }
+        /// <summary>挿絵を 片づける(操作を 返す ときにも。TK nakama.js:10763)。</summary>
+        internal static void HideArt() { if (LastArt == null) return; LastArt = null; if (!RunSync && Application.isPlaying) World.SceneArt.Hide(); }
 
         static string[] Strs(JToken t) => t is JArray a ? a.Select(x => (string)x).ToArray() : new string[0];
 

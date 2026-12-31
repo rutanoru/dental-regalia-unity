@@ -33,16 +33,18 @@ Shader "DentalRegalia/WorldSilhouette"
                 half _Cutoff;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float wy : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
             Varyings vert(Attributes v)
             {
                 Varyings o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                float3 ws = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(ws); o.wy = ws.y;
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 return o;
             }
             half4 frag(Varyings i) : SV_Target
             {
+                clip(i.wy - 0.03);   // 足もとが 地面の下へ 少し入った分は 描かない(足の下に 白い線が 出るため)
                 half a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a;
                 clip(a - _Cutoff);
                 return half4(_SilColor.rgb, _SilColor.a);

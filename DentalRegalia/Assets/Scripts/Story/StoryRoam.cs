@@ -54,7 +54,7 @@ namespace DentalRegalia.Story
 
             // 試験の 同期実行・World の 無い 舞台:その場で すべて 済ませる(TK STORY2.auto と 同じ)
             var wm = WorldManager.Instance;
-            if (StoryRunner.RunSync || !(StoryRunner.Stage is IStoryActorStage) || wm == null)
+            if (StoryRunner.RunSync || WorldStoryStage.ForceInstant || !(StoryRunner.Stage is IStoryActorStage) || wm == null)
             {
                 for (int i = 0; i < s_spots.Count; i++) { Count(i); yield return runOps(Ops(s_spots[i]["first"])); }
                 for (int i = 0; i < s_zones.Count; i++) { s_hit[i] = true; yield return runOps(Ops(s_zones[i]["ops"])); }
@@ -108,6 +108,7 @@ namespace DentalRegalia.Story
         static void SetFree(bool v)
         {
             Free = v;
+            if (v) StoryRunner.HideArt();
             if (v && WorldManager.Instance != null) WorldManager.Instance.RefreshEvents();
         }
 

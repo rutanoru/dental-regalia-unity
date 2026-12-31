@@ -51,7 +51,7 @@ namespace DentalRegalia.Story.Tests
                 if (SceneManager.GetActiveScene().name == GameFlow.BattleScene)
                 {
                     if (tb < 0) { tb = Time.realtimeSinceStartup; s_log.AppendLine("  戦闘 " + PartyStore.LastTroopId); }
-                    else if (Time.realtimeSinceStartup - tb > 4f && !GameFlow.IsTransitioning) { GameFlow.EndBattle(BattleOutcome.Win); tb = Time.realtimeSinceStartup + 6; }
+                    else if (Time.realtimeSinceStartup - tb > 4f && !GameFlow.IsTransitioning) { GameFlow.EndBattle(PartyStore.LastTroopId == "s2:duel" ? BattleOutcome.Lose : BattleOutcome.Win); tb = Time.realtimeSinceStartup + 6; }
                     continue;
                 }
                 tb = -1;

@@ -139,7 +139,7 @@ public class BattleHud : MonoBehaviour
             float H = BottomH, cw = CmdW; bool right = UILayout.Touch;
             Bottom(m_status, 6, H, right ? 6 : cw, right ? cw : 6);
             UIStyle.Place(m_cmd, new Vector2(right ? 1 : 0, 0), new Vector2(right ? -6 : 6, 6), new Vector2(cw - 10, H));
-            float ew = Mathf.Max(cw, W * (right ? 0.72f : 0.58f)); UIStyle.Place(m_enemy, Vector2.zero, new Vector2(6, 6), new Vector2(ew, H));
+            Bottom(m_enemy, 6, H, 6, 6);   // TK bsub2:下いっぱい(ステータス窓を おおう)
             Top(m_help, 6, HelpH, 6, 6); Between(m_skill, 6 + HelpH + 4, right ? 6 : H + 10, 6, 6);
             float b = Mathf.Max(50, UILayout.Hit); UIStyle.Place(m_back, new Vector2(1, 1), new Vector2(-8, -8), new Vector2(b, b));
             UIStyle.Place(m_spd, new Vector2(1, 0), new Vector2(-8, H + 12), new Vector2(104, Mathf.Max(36, UILayout.Hit)));
@@ -284,6 +284,7 @@ public class BattleHud : MonoBehaviour
     /// <summary>縦だけ:「敵の 様子」(弱点・状態・控え)。入りきらない ときは 出さない(TK nakama.js .bxi)。</summary>
     public void SetFoes(string rich)
     {
+        if (rich != null && m_logText.text.Length == 0) m_log.gameObject.SetActive(false);   // 命令を 待つ 間、空の ログ窓は 出さない
         if (!Port || string.IsNullOrEmpty(rich)) { m_foes.gameObject.SetActive(false); return; }
         // 数が 多い ときは 字を 縮めて 入れ、それでも だめなら 出さない
         m_foes.gameObject.SetActive(true); m_foeText.text = rich; float room = UILayout.FullH - (PortCmdTop + PortCmdH + 4) - 4 - UILayout.BackBar - 18, h = 0;
@@ -481,14 +482,17 @@ public class BattleHud : MonoBehaviour
     }
 
     /// <summary>窓を 全部 隠す/出す(会話の 間)。縦の 地は 残す。</summary>
-    public void SetVisible(bool on) { m_group.alpha = on ? 1 : 0; m_group.blocksRaycasts = on; }
+    bool m_visible = true;
+    public void SetVisible(bool on) { m_visible = on; m_group.alpha = on ? 1 : 0; m_group.blocksRaycasts = on; }
 
     void Update()
     {
         if (m_ver != UILayout.Version) Arrange();
         bool back = m_cancel && (Port || UILayout.Touch); if (m_back.gameObject.activeSelf != back) { m_back.gameObject.SetActive(back); m_back.SetAsLastSibling(); }
         m_foeCg.alpha = m_skill.gameObject.activeSelf || m_enemy.gameObject.activeSelf || TacticOpen ? 0 : 1;   // 上に 窓が 重なる 間は 隠す
-        m_statCg.alpha = UILayout.Touch && !Port && (m_skill.gameObject.activeSelf || TacticOpen) ? 0 : 1;
+        m_statCg.alpha = !Port && (m_enemy.gameObject.activeSelf || UILayout.Touch && (m_skill.gameObject.activeSelf || TacticOpen)) ? 0 : 1;
+        // 問いの 間は 窓を すべて 隠す(TK は 問いの 窓が 全面を おおう。横長では 端から はみ出して 見えるため)
+        bool quiz = BattleView.Current != null && BattleView.Current.Quiz != null && BattleView.Current.Quiz.IsOpen; m_group.alpha = m_visible && !quiz ? 1 : 0;
         bool spd = !m_skill.gameObject.activeSelf && !TacticOpen; if (m_spd.gameObject.activeSelf != spd) m_spd.gameObject.SetActive(spd);
         if (m_allyBox != null && Time.frameCount != m_allyOpenFrame)
         {

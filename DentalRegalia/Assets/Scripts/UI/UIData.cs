@@ -117,7 +117,9 @@ public static class UIData
     /// <summary>いま出す目的の文。王城の地下などで物語が文だけを差しかえる時はそちら。</summary>
     public static string GoalNow(int step) { var o = DentalRegalia.Story.StoryDirector.GoalOverride; return string.IsNullOrEmpty(o) ? StepGoal(step) : Fmt(o); }
     /// <summary>STORY.STEPS[step].goal(目的)。{H} は置き換え済み。</summary>
-    public static string StepGoal(int step) => Fmt((string)(StepObj(step)?["goal"]) ?? "");
+    public static string StepGoal(int step) => Fmt(Sword((string)(StepObj(step)?["goal"]) ?? ""));
+    // story.json は 剣が 生まれ変わった 後の 呼び名で 書き出されている。TK と 同じく、その前は もとの 名で 呼ぶ
+    internal static string Sword(string t) => t == null || (SaveSystem.Current != null && SaveSystem.Current.HasFlag("gzm")) ? t : t.Replace("聖剣グランザイム", "聖剣レガリア");
     /// <summary>STORY.STEPS[step].t(目的の場所。{town:n} / {dun:n} / {tower:1})。</summary>
     public static JToken StepTarget(int step) { var t = StepObj(step)?["t"]; return t is JObject ? t : null; }
     static JToken StepObj(int step)
@@ -129,7 +131,7 @@ public static class UIData
     public static string Synopsis(int step)
     {
         if (!(StoryKey("SYNOPSIS") is JArray a) || step < 0 || step >= a.Count) return "";
-        return Fmt((string)a[step] ?? "");
+        return Fmt(Sword((string)a[step] ?? ""));
     }
     public static string[] CrownNames
     {

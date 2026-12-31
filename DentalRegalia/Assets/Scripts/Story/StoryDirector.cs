@@ -265,6 +265,8 @@ namespace DentalRegalia.Story
                 var id = (string)spr["id"];
                 return !S.HasFlag("nkBack_" + id) && !S.HasFlag("kid") && !StoryState.InParty(id);
             }
+            // 地下の 鎧の 騎士:送った 後は いない(nakama.js:3016。後は 台本が 立てる 人だけ)
+            if (mapId == "U2" && type == "vx" && e["uraBoss"] != null) return !S.HasFlag("ura_gaius");
             if (!mapId.StartsWith("K")) return null;
             int x = e["x"] != null && e["x"].Type == JTokenType.Integer ? (int)e["x"] : -999, y = e["y"] != null && e["y"].Type == JTokenType.Integer ? (int)e["y"] : -999;
             if (type == "nk" && spr["id"] != null) return !S.HasFlag("nk_" + (string)spr["id"]);

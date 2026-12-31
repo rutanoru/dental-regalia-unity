@@ -36,7 +36,7 @@ public static class NameEntry
         "4","5","6","7","8","9","&","~","☆","♪",
         "","","","","","","","","","",
     };
-    static readonly string[] Controls = { "かな", "カナ", "英数", "次の字", "", "", "ー", "消す", "", "決定" };
+    static readonly string[] Controls = { "かな", "カナ", "英数", "次へ", "", "", "ー", "消す", "", "決定" };
 
     static string[] Kata => Hira.Select(h => h.Length == 1 && h[0] >= 'ぁ' && h[0] <= 'ゖ' ? ((char)(h[0] + 0x60)).ToString() : h).ToArray();
 
@@ -54,7 +54,7 @@ public static class NameEntry
         string name = initial ?? "";
         int page = 1;   // 0=かな 1=カナ 2=英数(初期値 アリア に合わせてカナ)
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "NameEntry"); UIModal.Track(st);
-        // 縦持ちは 5列。指の端末では 1マス 44px 以上に し、入りきらない 字は「次の字」で めくる
+        // 縦持ちは 5列。指の端末では 1マス 44px 以上に し、入りきらない 字は「次へ」で めくる
         bool port = UILayout.Portrait; int Cols = port ? 5 : 10; float WW = port ? UIKit.SW - 12 : 740, WH = port ? UIKit.SH - 12 : 576;
         float rh = Mathf.Max(47f, UILayout.Hit); int cRows = Controls.Length / Cols, per = Cols * Mathf.Max(1, Mathf.Min(80 / Cols, Mathf.FloorToInt((WH - 148f) / rh) - cRows)), sub = 0;
         var w = UIKit.Win(st, (UIKit.SW - WW) / 2, port ? 6 : 24, WW, WH, "Name");
@@ -93,11 +93,11 @@ public static class NameEntry
             foreach (var c in chars) items.Add(new MenuEntry(c.Length > 0 ? "<align=center>" + c + "</align>" : "", c.Length > 0));
             for (int i = 0; i < Controls.Length; i++)
             {
-                var c = Controls[i]; if (c == "次の字" && subs < 2) c = "";
+                var c = Controls[i]; if (c == "次へ" && subs < 2) c = "";
                 bool cur = (i == 0 && page == 0) || (i == 1 && page == 1) || (i == 2 && page == 2);
                 items.Add(new MenuEntry(c.Length == 0 ? "" : "<align=center><size=19>" + (cur ? "<color=#ffe9a0>" + c + "</color>" : c) + "</size></align>", c.Length > 0));
             }
-            if (idx == -1000) idx = chars.Length + 3;   // めくったら、また「次の字」の 上に
+            if (idx == -1000) idx = chars.Length + 3;   // めくったら、また「次へ」の 上に
             idx = Mathf.Clamp(idx, 0, items.Count - 1);
             var pick = new Box<int>(-1);
             bool canceled = false;
@@ -115,7 +115,7 @@ public static class NameEntry
             if (ctl == "かな") { page = 0; sub = 0; }
             else if (ctl == "カナ") { page = 1; sub = 0; }
             else if (ctl == "英数") { page = 2; sub = 0; }
-            else if (ctl == "次の字") { sub = subs > 0 ? (sub + 1) % subs : 0; idx = -1000; }
+            else if (ctl == "次へ") { sub = subs > 0 ? (sub + 1) % subs : 0; idx = -1000; }
             else if (ctl == "ー") { if (name.Length < MaxLen) name += "ー"; }
             else if (ctl == "消す") { if (name.Length > 0) name = name.Substring(0, name.Length - 1); }
             else if (ctl == "決定")

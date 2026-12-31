@@ -109,6 +109,14 @@ namespace DentalRegalia.Story
         public static IEnumerable<string> People(string mapId)
         {
             if (S == null || S.HasFlag("kid")) yield break;
+            // クリア後、連れて いない ノクスは 妹の いる 霧の 町に いる(main.js:45。書き出しは 仲間に いる 状態で 取って いるので、ここで 置く)
+            if (mapId == "T4" && S.HasFlag("clear") && !StoryState.InParty("nox"))
+                yield return new JObject
+                {
+                    ["x"] = 26, ["y"] = 14, ["dir"] = "down", ["kind"] = "npc", ["npc"] = true, ["block"] = true, ["onTouch"] = false,
+                    ["spr"] = new JObject { ["type"] = "char", ["id"] = "nox" }, ["sprite"] = "chars/party_nox", ["name"] = "ノクス",
+                    ["lines"] = new JArray(StoryText.Pages("ノクス「……なんだ、来たのか。\nルナが あんたに会いたがってた。……ゆっくりしていけ。」")),
+                }.ToString(Newtonsoft.Json.Formatting.None);
             foreach (var t in StoryData.Root["s2spots"] as JArray ?? new JArray())
             {
                 if ((string)t["map"] != mapId) continue;

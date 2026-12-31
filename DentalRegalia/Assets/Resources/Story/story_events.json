@@ -3091,7 +3091,7 @@
     },
     {
      "op": "actor",
-     "a": "a1",
+     "a": "ea1",
      "spr": {
       "kind": "m_oldwoman",
       "type": "person"
@@ -3108,7 +3108,7 @@
     },
     {
      "op": "actor",
-     "a": "a2",
+     "a": "ea2",
      "spr": {
       "kind": "m_farmer",
       "type": "person"
@@ -3125,7 +3125,7 @@
     },
     {
      "op": "actor",
-     "a": "a3",
+     "a": "ea3",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3141,7 +3141,7 @@
     },
     {
      "op": "actor",
-     "a": "a4",
+     "a": "ea4",
      "spr": {
       "kind": "m_desM",
       "type": "person"
@@ -3158,7 +3158,7 @@
     },
     {
      "op": "actor",
-     "a": "a5",
+     "a": "ea5",
      "spr": {
       "kind": "m_maid",
       "type": "person"
@@ -3175,7 +3175,7 @@
     },
     {
      "op": "actor",
-     "a": "a6",
+     "a": "ea6",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3191,7 +3191,7 @@
     },
     {
      "op": "actor",
-     "a": "a7",
+     "a": "ea7",
      "spr": {
       "kind": "m_oldman",
       "type": "person"
@@ -3208,7 +3208,7 @@
     },
     {
      "op": "actor",
-     "a": "a8",
+     "a": "ea8",
      "spr": {
       "kind": "m_boy",
       "type": "person"
@@ -3225,7 +3225,7 @@
     },
     {
      "op": "actor",
-     "a": "a9",
+     "a": "ea9",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3241,7 +3241,7 @@
     },
     {
      "op": "actor",
-     "a": "a10",
+     "a": "ea10",
      "spr": {
       "kind": "m_travel",
       "type": "person"
@@ -3258,7 +3258,7 @@
     },
     {
      "op": "actor",
-     "a": "a11",
+     "a": "ea11",
      "spr": {
       "kind": "t5",
       "type": "person"
@@ -3275,7 +3275,7 @@
     },
     {
      "op": "actor",
-     "a": "a12",
+     "a": "ea12",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3291,7 +3291,7 @@
     },
     {
      "op": "actor",
-     "a": "a13",
+     "a": "ea13",
      "spr": {
       "kind": "m_waitress",
       "type": "person"
@@ -3308,7 +3308,7 @@
     },
     {
      "op": "actor",
-     "a": "a14",
+     "a": "ea14",
      "spr": {
       "kind": "m_guard",
       "type": "person"
@@ -3325,7 +3325,7 @@
     },
     {
      "op": "actor",
-     "a": "a15",
+     "a": "ea15",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3341,7 +3341,7 @@
     },
     {
      "op": "actor",
-     "a": "a16",
+     "a": "ea16",
      "spr": {
       "kind": "student2",
       "type": "person"
@@ -3358,7 +3358,7 @@
     },
     {
      "op": "actor",
-     "a": "a17",
+     "a": "ea17",
      "spr": {
       "kind": "m_furG",
       "type": "person"
@@ -3375,7 +3375,7 @@
     },
     {
      "op": "actor",
-     "a": "a18",
+     "a": "ea18",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3391,7 +3391,7 @@
     },
     {
      "op": "actor",
-     "a": "a19",
+     "a": "ea19",
      "spr": {
       "kind": "m_girl",
       "type": "person"
@@ -3408,7 +3408,7 @@
     },
     {
      "op": "actor",
-     "a": "a20",
+     "a": "ea20",
      "spr": {
       "kind": "t6",
       "type": "person"
@@ -3425,7 +3425,7 @@
     },
     {
      "op": "actor",
-     "a": "a21",
+     "a": "ea21",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3441,7 +3441,7 @@
     },
     {
      "op": "actor",
-     "a": "a22",
+     "a": "ea22",
      "spr": {
       "kind": "m_desW",
       "type": "person"
@@ -3458,7 +3458,7 @@
     },
     {
      "op": "actor",
-     "a": "a23",
+     "a": "ea23",
      "spr": {
       "kind": "priest",
       "type": "person"
@@ -3475,7 +3475,7 @@
     },
     {
      "op": "actor",
-     "a": "a24",
+     "a": "ea24",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3491,7 +3491,7 @@
     },
     {
      "op": "actor",
-     "a": "a25",
+     "a": "ea25",
      "spr": {
       "kind": "t9",
       "type": "person"
@@ -3508,7 +3508,7 @@
     },
     {
      "op": "actor",
-     "a": "a26",
+     "a": "ea26",
      "spr": {
       "kind": "m_poorG",
       "type": "person"
@@ -3525,7 +3525,7 @@
     },
     {
      "op": "actor",
-     "a": "a27",
+     "a": "ea27",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3541,7 +3541,7 @@
     },
     {
      "op": "actor",
-     "a": "a28",
+     "a": "ea28",
      "spr": {
       "kind": "m_furM",
       "type": "person"
@@ -3558,7 +3558,7 @@
     },
     {
      "op": "actor",
-     "a": "a29",
+     "a": "ea29",
      "spr": {
       "kind": "t8",
       "type": "person"
@@ -3575,7 +3575,7 @@
     },
     {
      "op": "actor",
-     "a": "a30",
+     "a": "ea30",
      "spr": {
       "type": "s2_lamp"
      },
@@ -3591,7 +3591,7 @@
     },
     {
      "op": "actor",
-     "a": "a31",
+     "a": "ea31",
      "spr": {
       "kind": "m_oldwoman",
       "type": "person"
@@ -3608,7 +3608,7 @@
     },
     {
      "op": "actor",
-     "a": "a32",
+     "a": "ea32",
      "spr": {
       "kind": "m_farmer",
       "type": "person"
@@ -3625,7 +3625,7 @@
     },
     {
      "op": "actor",
-     "a": "a33",
+     "a": "ea33",
      "spr": {
       "type": "s2_lamp"
      },
@@ -28011,6 +28011,14 @@
     },
     {
      "op": "stage",
+     "id": "D8_5",
+     "x": 20,
+     "y": 10,
+     "dir": "up",
+     "at": 514700
+    },
+    {
+     "op": "map",
      "id": "D8_5",
      "x": 20,
      "y": 10,

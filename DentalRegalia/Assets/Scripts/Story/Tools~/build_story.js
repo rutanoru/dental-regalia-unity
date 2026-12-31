@@ -193,6 +193,12 @@ const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8
   if (S.dir_ev_f0_epilogue_picnic) ins(S.dir_ev_f0_epilogue_picnic.ops);
   if (!n) { const m = '焚き火の 札の 差しこみ先が 無い'; if (process.env.ALLOW_MISSING) console.log(m); else throw new Error(m); }
 }
+// 白い 闇(WGATE)から 戻る 先が、いま World の 読んでいる 地図(遊べる U5)と ちがう とき:場所移りを 足す
+{
+  const L = S.boss8.ops; let cur = 'D8_5', n = 0;
+  for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.op === 'map') cur = o.id; else if (o.op === 'stage' && o.id !== 'WGATE' && o.id !== cur) { L.splice(++i, 0, { op: 'map', id: o.id, x: o.x, y: o.y, dir: o.dir, at: o.at }); cur = o.id; n++; } }
+  if (n !== 1) throw new Error('D8_5 への 戻り ' + n);
+}
 // 三度とも「許さない」を 選んだ とき だけ、王妃の 文が 前に 足される(80_beats.js NEVER)。旗を 1つずつ 変えた 記録には 出ない ので、文を ソースから 取り出す
 {
   const t = src('js/nakama.js'), k = "B('王妃セレネ「……泣いて、いいのよ。」', '", a = t.indexOf(k); if (a < 0 || !t.slice(a, a + 400).includes('NEVER)')) throw new Error('NEVER の 文');
@@ -351,6 +357,7 @@ const EPI = (() => {
     if (m >= 0) L.splice(m + 1, 0, { op: 'heroHide', v: true, at: L[m].at }, { op: 'fol', list: [], at: L[m].at });
     if (!L.some(o => o.op === 'camTint')) L.splice(1, 0, { op: 'camTint', c: '#000', at }, { op: 'cam', k: 'tint', v: 0, ms: 10, at });
     L = L.filter(o => o.op !== 'unart' && !(o.op === 'view' && !o.pan)); L.splice(1, 0, { op: 'unart', at }, { op: 'view', pan: null, at });
+    for (const o of L) if (o.op === 'actor') o.a = 'e' + o.a;   // 台本の 人物と 番号が 重ならない ように
     views[k] = L;
   }
   for (const [, k] of pat) if (!views[k]) throw new Error('epi view ' + k);

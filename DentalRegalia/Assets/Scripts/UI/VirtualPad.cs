@@ -113,6 +113,7 @@ public class VirtualPad : MonoBehaviour
         {
             var rt = (RectTransform)transform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var p)) return;
+            p -= rt.rect.center;   // 基準点は 左下。十字の 真ん中から 測る
             float r = rt.rect.width * 0.5f;
             Vector2Int d = Vector2Int.zero;
             if (p.magnitude > r * 0.16f)

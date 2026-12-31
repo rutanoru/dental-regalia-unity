@@ -113,6 +113,13 @@ namespace DentalRegalia.World
             m_propFrame = f;
             float sx = 1f / m_cols, sy = 1f / m_rows;
             var st = new Vector4(sx, sy, f % m_cols * sx, (m_rows - 1 - f / m_cols) * sy);
+            if (m_prop.fx)
+            {
+                // 光の材質(URP の Particles/Unlit)は _BaseMap_ST を見ないので、板の UV を直に変える
+                var mf = m_board != null ? m_board.GetComponent<MeshFilter>() : null;
+                if (mf != null && mf.sharedMesh != null) mf.sharedMesh.uv = new[] { new Vector2(st.z, st.w), new Vector2(st.z, st.w + sy), new Vector2(st.z + sx, st.w + sy), new Vector2(st.z + sx, st.w) };
+                st = new Vector4(1f, 1f, 0f, 0f);
+            }
             m_renderer.GetPropertyBlock(m_mpb);
             m_mpb.SetVector(BaseMapST, st); m_mpb.SetVector("_MainTex_ST", st);
             WriteFx();

@@ -278,13 +278,13 @@ public static class AcademyService
         sb.Append("<align=center><b><size=34>").Append(rec.Count).Append("</size></b> <size=16>解いた問題(全").Append(all.Count).Append("問)</size>　　")
           .Append("<b><size=34>").Append(wrongNow).Append("</size></b> <size=16>復習待ち(最後に誤答)</size>　　")
           .Append("<b><size=34>").Append(days).Append("</size></b> <size=16>学習した日数</size></align>\n\n");
-        sb.Append(UIKit.Sys("科目別")).Append("\n<size=18>").Append(UIKit.Dim("科目<pos=55%>解いた<pos=72%>正答率<pos=88%>復習待ち")).Append("\n");
+        sb.Append(UIKit.Sys("科目別")).Append("\n<size=18>").Append(UIKit.Dim("科目<pos=55%>解いた<pos=69%>正答率<pos=83%>復習待ち")).Append("\n");
         foreach (var x in Subjects())
         {
             per.TryGetValue(x.Key, out var p);
             string r = p != null && p[1] + p[2] > 0 ? Mathf.RoundToInt(p[1] * 100f / (p[1] + p[2])) + "%" : "-";
             sb.Append(UIKit.Esc(x.Key)).Append("<pos=55%>").Append(p != null ? p[0] : 0).Append("/").Append(x.Value)
-              .Append("<pos=72%>").Append(r).Append("<pos=88%>").Append(p != null ? p[3] : 0).Append("\n");
+              .Append("<pos=69%>").Append(r).Append("<pos=83%>").Append(p != null ? p[3] : 0).Append("\n");
         }
         sb.Append("</size>\n").Append(UIKit.Sys("国試過去問(回別:最後の解答が正解の問題数)")).Append("\n<size=18>").Append(UIKit.Dim("回<pos=40%>解いた<pos=70%>正解")).Append("\n");
         foreach (var k in kaiN.Keys.OrderByDescending(k => k))

@@ -91,6 +91,7 @@ namespace DentalRegalia.Story
         public static void OnMapEnter(string mapId)
         {
             if (string.IsNullOrEmpty(mapId)) return;
+            if (!StoryRunner.IsRunning) StoryState.SoloEnd();   // ひとりの 場面の 途中で 終わった 記録を 読んだ とき
             // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
             StoryKz.OnMapEnter(mapId);   // nakama.js:1380(T・I の 地図)
             if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());

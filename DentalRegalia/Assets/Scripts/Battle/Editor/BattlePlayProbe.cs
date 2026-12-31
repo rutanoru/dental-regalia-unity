@@ -36,7 +36,7 @@ namespace DentalRegalia.Battle.EditorTools
             while (st.Count > 0)
             {
                 bool more; try { more = st.Peek().MoveNext(); } catch (Exception e) { Log.Add("例外 " + e); Status = "DONE"; yield break; }
-                if (!more) { st.Pop(); continue; }
+                if (!more) { st.Pop(); if (st.Count == 0) Log.Add($"窓の 照合 {Checked} 回 / 違い {Wrong}"); continue; }
                 if (st.Peek().Current is IEnumerator inner) { st.Push(inner); continue; }
                 yield return st.Peek().Current;
             }
@@ -59,6 +59,29 @@ namespace DentalRegalia.Battle.EditorTools
                 var r = x.rectTransform.rect; var b = x.textBounds.size; bool cut = x.isTextTruncated || b.y > r.height + 7 || (b.x > r.width + 3 && x.textWrappingMode == TextWrappingModes.NoWrap);
                 if (cut) Log.Add($"  {name}: はみ出し「{x.text.Substring(0, Mathf.Min(24, x.text.Length)).Replace("\n", "/")}」 {x.transform.parent.name}/{x.name} 字 {b.x:0}x{b.y:0} 枠 {r.width:0}x{r.height:0}");
             }
+        }
+        /// <summary>演出中の 味方の 窓が、出来事の 運んだ HP / MP と いつも 同じか(先の 値が 見えて いないか)</summary>
+        public static int Checked, Wrong;
+        static void Watch()
+        {
+            Checked = Wrong = 0; int[] hp = null, mp = null; var v = V;
+            v.OnCommandRequest += _ => hp = null;
+            v.OnEvent += ev =>
+            {
+                if (hp != null)
+                {
+                    var ms = (IList)typeof(BattleHud).GetField("m_members", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(H);
+                    for (int i = 0; i < hp.Length && i < ms.Count; i++)
+                    {
+                        var d = (HudMember)ms[i].GetType().GetField("data").GetValue(ms[i]); Checked++;
+                        if (d.hp != hp[i] || d.mp != mp[i]) { if (Wrong++ < 5) Log.Add($"  先の値: {d.name} 窓 {d.hp}/{d.mp} 正 {hp[i]}/{mp[i]} ({ev.Kind})"); }
+                    }
+                }
+                if (ev.Kind == BattleEventKind.Swap) hp = null;
+                else if (ev.Kind == BattleEventKind.Refresh) { hp = (int[])ev.PartyHp.Clone(); mp = (int[])ev.PartyMp.Clone(); }
+                else if (hp != null && ev.Member != null && (ev.Kind == BattleEventKind.ActorHit || ev.Kind == BattleEventKind.ActorHealed || ev.Kind == BattleEventKind.ActorDown || ev.Kind == BattleEventKind.ActorRevived || ev.Kind == BattleEventKind.LevelUp))
+                { int i = v.Shown.IndexOf(ev.Member); if (i >= 0 && i < hp.Length) { hp[i] = ev.HpAfter; mp[i] = ev.MpAfter; } }
+            };
         }
         static bool ListOpen => H != null && H.OpenList != null && H.OpenList.IsOpen;
         static bool TipOpen => ListOpen && H.OpenList.Count == 1 && GameObject.Find("Tip") != null;
@@ -102,7 +125,7 @@ namespace DentalRegalia.Battle.EditorTools
                 case "lose": Party(1, false, "ganz"); GameFlow.StartBattle(new EncounterRequest { troopId = "boss4", isBoss = true, canEscape = false }); break;
                 case "duel": Party(20, true); GameFlow.StartBattle(new EncounterRequest { troopId = "s2:duel", isBoss = true, canEscape = false }); break;
             }
-            yield return Until(() => V != null && V.IsRunning, 20, "戦闘が 始まる"); yield return Shot("start", 1.2f);
+            yield return Until(() => V != null && V.IsRunning, 20, "戦闘が 始まる"); Watch(); yield return Shot("start", 1.2f);
             if (scene == "lose")
             {
                 V.autoQuizAnswer = 0; yield return Until(() => V.WaitingGameOver || V.System.Result != BattleResult.None && !V.IsRunning, 90, "負ける"); yield return Shot("retry", 1f);

@@ -4651,7 +4651,25 @@
       "プルゼリー"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": [
+      {
+       "op": "exit",
+       "a": "a2"
+      },
+      {
+       "op": "exit",
+       "a": "a3"
+      },
+      {
+       "op": "say",
+       "t": "魔女マーシャ「……逃げられたみたい。でも 魔物は まだ 近くに いるわ!\nお願い、もう一度 助けて!」"
+      },
+      {
+       "op": "exit",
+       "a": "a1"
+      }
+     ]
     },
     {
      "op": "exit",
@@ -21868,6 +21886,10 @@
         "at": 474762
        },
        {
+        "op": "heal",
+        "at": 474762
+       },
+       {
         "op": "heroSpr",
         "at": 474762,
         "sheet": "chars/s_knight"
@@ -22260,6 +22282,10 @@
         "at": 569522
        },
        {
+        "op": "heal",
+        "at": 572522
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -22273,7 +22299,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -22329,6 +22356,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 572522
+       },
+       {
+        "op": "heal",
         "at": 572522
        },
        {
@@ -22643,6 +22674,10 @@
         "at": 618572
        },
        {
+        "op": "heal",
+        "at": 621572
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -22653,6 +22688,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 621572,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 621572
        },
        {
         "op": "map",
@@ -50246,6 +50285,10 @@
         "at": 12900
        },
        {
+        "op": "heal",
+        "at": 12900
+       },
+       {
         "op": "heroSpr",
         "at": 12900,
         "sheet": "chars/s_knight"
@@ -50623,6 +50666,10 @@
         "at": 107660
        },
        {
+        "op": "heal",
+        "at": 110660
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -50636,7 +50683,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -50692,6 +50740,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 110660
+       },
+       {
+        "op": "heal",
         "at": 110660
        },
        {
@@ -51006,6 +51058,10 @@
         "at": 156710
        },
        {
+        "op": "heal",
+        "at": 159710
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -51016,6 +51072,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 159710,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 159710
        },
        {
         "op": "map",
@@ -53096,6 +53156,10 @@
         "at": 12900
        },
        {
+        "op": "heal",
+        "at": 12900
+       },
+       {
         "op": "heroSpr",
         "at": 12900,
         "sheet": "chars/s_knight"
@@ -53473,6 +53537,10 @@
         "at": 107660
        },
        {
+        "op": "heal",
+        "at": 110660
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -53486,7 +53554,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -53542,6 +53611,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 110660
+       },
+       {
+        "op": "heal",
         "at": 110660
        },
        {
@@ -53856,6 +53929,10 @@
         "at": 156710
        },
        {
+        "op": "heal",
+        "at": 159710
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -53866,6 +53943,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 159710,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 159710
        },
        {
         "op": "map",
@@ -55972,6 +56053,10 @@
         "at": 12900
        },
        {
+        "op": "heal",
+        "at": 12900
+       },
+       {
         "op": "heroSpr",
         "at": 12900,
         "sheet": "chars/s_knight"
@@ -56349,6 +56434,10 @@
         "at": 107660
        },
        {
+        "op": "heal",
+        "at": 110660
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -56362,7 +56451,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -56418,6 +56508,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 110660
+       },
+       {
+        "op": "heal",
         "at": 110660
        },
        {
@@ -56732,6 +56826,10 @@
         "at": 156710
        },
        {
+        "op": "heal",
+        "at": 159710
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -56742,6 +56840,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 159710,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 159710
        },
        {
         "op": "map",
@@ -58860,6 +58962,10 @@
         "at": 12900
        },
        {
+        "op": "heal",
+        "at": 12900
+       },
+       {
         "op": "heroSpr",
         "at": 12900,
         "sheet": "chars/s_knight"
@@ -59237,6 +59343,10 @@
         "at": 107660
        },
        {
+        "op": "heal",
+        "at": 110660
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -59250,7 +59360,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -59306,6 +59417,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 110660
+       },
+       {
+        "op": "heal",
         "at": 110660
        },
        {
@@ -59620,6 +59735,10 @@
         "at": 156710
        },
        {
+        "op": "heal",
+        "at": 159710
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -59630,6 +59749,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 159710,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 159710
        },
        {
         "op": "map",
@@ -61486,6 +61609,10 @@
         "at": 9900
        },
        {
+        "op": "heal",
+        "at": 9900
+       },
+       {
         "op": "heroSpr",
         "at": 9900,
         "sheet": "chars/s_knight"
@@ -61863,6 +61990,10 @@
         "at": 104660
        },
        {
+        "op": "heal",
+        "at": 107660
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -61876,7 +62007,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "exit",
@@ -61932,6 +62064,10 @@
         "ev": [],
         "f": [],
         "hid": false,
+        "at": 107660
+       },
+       {
+        "op": "heal",
         "at": 107660
        },
        {
@@ -62246,6 +62382,10 @@
         "at": 153710
        },
        {
+        "op": "heal",
+        "at": 156710
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -62256,6 +62396,10 @@
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "at": 156710,
         "soft": 1
+       },
+       {
+        "op": "heal",
+        "at": 156710
        },
        {
         "op": "map",
@@ -68242,7 +68386,8 @@
       "ナイトバット"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "evs",
@@ -75062,7 +75207,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -75320,7 +75466,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -75578,7 +75725,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -75831,7 +75979,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -76078,7 +76227,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -76325,7 +76475,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -76566,7 +76717,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -76801,7 +76953,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -77036,7 +77189,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",

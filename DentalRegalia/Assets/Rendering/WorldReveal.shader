@@ -42,6 +42,8 @@ Shader "DentalRegalia/WorldReveal"
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         // Editmode props
         _QueueOffset("Queue offset", Float) = 0.0
+        // 人物の 板は 4(WorldCharacter)。主人公の 影絵(WorldSilhouette)は 4 の 所に 描かない
+        [HideInInspector] _DRStencil("Stencil Ref", Float) = 0.0
 
         // ObsoleteProperties
         [HideInInspector] _MainTex("BaseMap", 2D) = "white" {}
@@ -81,6 +83,7 @@ Shader "DentalRegalia/WorldReveal"
             ZWrite[_ZWrite]
             Cull[_Cull]
             AlphaToMask[_AlphaToMask]
+            Stencil { Ref [_DRStencil] WriteMask 4 Comp Always Pass Replace }
 
             HLSLPROGRAM
             #pragma target 2.0
@@ -167,7 +170,7 @@ Shader "DentalRegalia/WorldReveal"
             )
             {
                 DRRevealClip(input.positionCS);
-                if (_DRDark.y > 0.5)
+                if (_DRDark.y > 0.5 && _DRDark.y < 1.5)
                 {
                     // 迷宮: 光の計算は使わず、TK と同じ 暗さと 穴
                     half4 a = SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)) * _BaseColor;
@@ -191,6 +194,7 @@ Shader "DentalRegalia/WorldReveal"
                     half4 alb = SampleAlbedoAlpha(input.uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)) * _BaseColor;
                     outColor.rgb = min(outColor.rgb, alb.rgb * _DRMaxLit);
                 }
+                if (_DRDark.y > 1.5) outColor.rgb = DRNight(outColor.rgb, input.positionWS);
             }
             ENDHLSL
         }

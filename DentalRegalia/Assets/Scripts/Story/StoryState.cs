@@ -1,5 +1,6 @@
 // 台本の 状態操作(段階・旗・仲間・持ち物・冠)を GameFlow.State と PartyStore へ。
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DentalRegalia.Battle;
@@ -57,6 +58,30 @@ namespace DentalRegalia.Story
         {
             var j = Extra(); if (!(j["seenBoss"] is JObject s)) j["seenBoss"] = s = new JObject();
             if (s[r.ToString()] == null) { s[r.ToString()] = 1; SaveExtra(j); }
+        }
+        /// <summary>ひとりで 歩く 場面(TK S.party = ['hero'] → 終わりに p0 へ)。もとの 並びは extraJson の "solo" に 控えるので、途中で 保存・中断しても 戻せる。</summary>
+        public static bool Solo => Extra()["solo"] is JArray;
+        static void SoloBegin(string id)
+        {
+            var j = Extra(); if (j["solo"] is JArray) return;
+            var p = PartyStore.Current; var m = p.Members.FirstOrDefault(x => x.Id == id); if (m == null) return;
+            j["solo"] = new JArray(p.Members.Select(x => x.Id)); SaveExtra(j);
+            foreach (var q in p.Members.ToList()) if (q != m) { p.Members.Remove(q); p.Benched[q.Id] = q; }
+            PartyStore.Commit();
+        }
+        /// <summary>もとの 顔ぶれと 並びへ。控えが 無ければ 何も しない。</summary>
+        public static void SoloEnd()
+        {
+            var j = Extra(); if (!(j["solo"] is JArray a)) return;
+            var p = PartyStore.Current; var ids = a.Select(x => (string)x).ToList(); var add = p.Members.Where(x => !ids.Contains(x.Id)).ToList();
+            var list = new List<PartyMember>();
+            foreach (var id in ids)
+            {
+                var m = p.Members.FirstOrDefault(x => x.Id == id) ?? (p.Benched.TryGetValue(id, out var b) ? b : null);
+                if (m != null) { list.Add(m); p.Benched.Remove(id); }
+            }
+            list.AddRange(add); p.Members.Clear(); p.Members.AddRange(list);
+            j.Remove("solo"); SaveExtra(j); PartyStore.Commit();
         }
         static void SaveExtra(JObject j) => S.extraJson = j.ToString(Newtonsoft.Json.Formatting.None);
 
@@ -259,7 +284,8 @@ namespace DentalRegalia.Story
                 case "nkEq": NkEq(o); break;
                 case "save": break;   // StoryRunner が Stage.Save を 呼ぶ
                 // 見た目・音(TK の bgm/me/flash/shake)は ここでは 扱わない
-                case "bgm": case "me": case "flash": case "shake": case "gameover": case "party": case "toast": break;
+                case "bgm": case "me": case "flash": case "shake": case "gameover": case "toast": break;
+                case "party": if (((JArray)o["ids"]).Count == 1) SoloBegin((string)o["ids"][0]); else SoloEnd(); break;
                 default: Debug.LogWarning("[Story] 知らない 操作: " + op); break;
             }
         }

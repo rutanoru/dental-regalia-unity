@@ -46,8 +46,13 @@ namespace DentalRegalia.Battle
         public string Elem, Color;
         /// <summary>この出来事の 直後の HP / MP(味方は Member、敵は Enemy のもの)。</summary>
         public int HpAfter, MpAfter;
+        /// <summary>味方の 出来事の 直後の 最大HP / 最大MP / 状態の字。計算は 先まで 進んで いるので、見た目は PartyMember では なく これを 使う</summary>
+        public int MhpAfter, MmpAfter;
+        public string StatusAfter;
+        /// <summary>EnemyStatus の 直後に 眠って いるか</summary>
+        public bool Asleep;
         /// <summary>Refresh のときの 戦う4人の HP / MP / 状態の短い字(TK ST_ICON)。</summary>
-        public int[] PartyHp, PartyMp;
+        public int[] PartyHp, PartyMp, PartyMhp, PartyMmp;
         public string[] PartyStatus;
         /// <summary>Refresh のときの 戦う4人(入れ替えで 並びが 変わる)・傷が わからない 状態か・敵の 印</summary>
         public PartyMember[] Party;

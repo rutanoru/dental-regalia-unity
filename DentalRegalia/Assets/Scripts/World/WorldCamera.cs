@@ -299,6 +299,7 @@ namespace DentalRegalia.World
             foreach (var v in FindObjectsByType<Volume>())
             {
                 if (v.sharedProfile == null) continue;
+                if (v.profile.TryGet(out Vignette vg)) vg.active = !m_dofOff;   // 真っ白の 四隅が 灰色に ならないように(TK は 四隅まで 白)
                 if (v.profile.TryGet(out DepthOfField dof))
                 {
                     dof.mode.Override(DepthOfFieldMode.Gaussian);

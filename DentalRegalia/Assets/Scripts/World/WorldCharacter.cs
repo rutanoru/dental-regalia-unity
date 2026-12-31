@@ -70,6 +70,7 @@ namespace DentalRegalia.World
             ApplyBoardY();
             if (m_prop != null) { var bp = m_board.localPosition; bp.x = m_prop.dx / tileSize; bp.z = m_prop.fx ? -0.02f : 0f; m_board.localPosition = bp; }
             m_renderer = go.GetComponent<Renderer>();
+            if (m_renderer.sharedMaterial != null && m_renderer.sharedMaterial.HasProperty("_DRStencil")) m_renderer.sharedMaterial.SetFloat("_DRStencil", 4f);
             m_mpb = new MaterialPropertyBlock();
             m_lastFrame = -1;
             ApplyFrame(1);

@@ -267,7 +267,7 @@ namespace DentalRegalia.Battle
             var b = BattleM();
             Ev(new BattleEvent
             {
-                Kind = BattleEventKind.Refresh, Party = b.ToArray(), PartyHp = b.Select(m => m.Hp).ToArray(), PartyMp = b.Select(m => m.Mp).ToArray(), PartyStatus = b.Select(m => StatusText(m, this)).ToArray(),
+                Kind = BattleEventKind.Refresh, Party = b.ToArray(), PartyHp = b.Select(m => m.Hp).ToArray(), PartyMp = b.Select(m => m.Mp).ToArray(), PartyMhp = b.Select(m => S.Mhp(m)).ToArray(), PartyMmp = b.Select(m => S.Mmp(m)).ToArray(), PartyStatus = b.Select(m => StatusText(m, this)).ToArray(),
                 HpHidden = HpHidden, Marks = En.Select(MarkOf).ToArray()
             });
         }
@@ -279,9 +279,9 @@ namespace DentalRegalia.Battle
             Status = string.Concat(e.St.Active.Select(k => ST_ICON.TryGetValue(k, out var i) ? i : k))
         };
         void EvActor(BattleEventKind k, PartyMember m, int amount = 0, string elem = null, bool mp = false, string text = null) =>
-            Ev(new BattleEvent { Kind = k, Member = m, Amount = amount, Elem = elem, Mp = mp, Text = text, HpAfter = m.Hp, MpAfter = m.Mp });
+            Ev(new BattleEvent { Kind = k, Member = m, Amount = amount, Elem = elem, Mp = mp, Text = text, HpAfter = m.Hp, MpAfter = m.Mp, MhpAfter = S.Mhp(m), MmpAfter = S.Mmp(m), StatusAfter = StatusText(m, this) });
         void EvEnemy(BattleEventKind k, Enemy e, int amount = 0, bool crit = false, string text = null, string elem = null) =>
-            Ev(new BattleEvent { Kind = k, Enemy = e, Amount = amount, Crit = crit, Text = text, Elem = elem, HpAfter = e.Hp, MpAfter = e.Mp });
+            Ev(new BattleEvent { Kind = k, Enemy = e, Amount = amount, Crit = crit, Text = text, Elem = elem, HpAfter = e.Hp, MpAfter = e.Mp, Asleep = e.Alive && e.St.Has("sleep") });
 
         BattleStep Begin() { cur = new BattleStep(); return cur; }
         BattleStep End(BattleStep s) { s.Result = Result; cur = null; return s; }

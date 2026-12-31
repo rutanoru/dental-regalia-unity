@@ -88,6 +88,8 @@ namespace DentalRegalia.World
         public string sprite;
         public float x, y, w, h, footY;
         public string layer; // stand / flat / upper
+        /// <summary>TK の 物の 名前(props の k / furn の k)と 置いた 升。灯りの 位置に 使う。無ければ null / -1。</summary>
+        public string key; public int tx = -1, ty = -1;
         /// <summary>MapPack 形式: atlas の中の位置(px、左上原点)。</summary>
         public bool hasRect;
         public float rx, ry, rw, rh;
@@ -505,7 +507,9 @@ namespace DentalRegalia.World
                         w = (float)od.Num("w"),
                         h = (float)od.Num("h"),
                         layer = od.Str("layer", "stand"),
+                        key = od.Str("key"),
                     };
+                    var cell = od.Obj("tile"); if (cell != null) { mo.tx = (int)cell.Num("x"); mo.ty = (int)cell.Num("y"); }
                     mo.footY = od.Has("footY") ? (float)od.Num("footY") : mo.y + mo.h;
                     var rc = od.Obj("rect");
                     if (rc != null)

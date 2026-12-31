@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using System.Reflection;
 using System.Text;
 using DentalRegalia.Battle;
@@ -855,6 +856,70 @@ namespace DentalRegalia.Story.Tests
             }
             finally { StoryDirector.BossHint = old; }
             m_bad.Clear(); Done();
+        }
+
+        /// <summary>「三日の あいだ」眠った あと:控えも 含めて 全快する(nakama.js:10787)。</summary>
+        [Test]
+        public void Story2_ThreeDays_Heals()
+        {
+            foreach (var id in new[] { "boss5", "town0_s11" })
+            {
+                var ops = (JArray)StoryData.Script(id); int k = Enumerable.Range(0, ops.Count).First(i => ((string)ops[i]["t"] ?? "").StartsWith("――三日の あいだ、")), h = Enumerable.Range(0, k).Last(i => (string)ops[i]["op"] == "heal");
+                Assert.IsFalse(ops.Skip(h).Take(k - h).Any(o => (string)o["op"] == "say" || (string)o["op"] == "narr"), id + ": 文の 直前");
+                PartyStore.AddMember("ganz", 5); PartyStore.AddMember("nox", 5); PartyStore.RemoveMember("nox"); var p = PartyStore.Current;
+                var all = p.Members.Concat(p.Benched.Values).ToList(); Assert.IsTrue(all.Any(m => m.Id == "nox"));
+                foreach (var m in all) { m.Hp = 1; m.Mp = 0; }
+                PartyStore.Commit(); StoryRunner.Stage = m_stage; StoryRunner.Drive(StoryRunner.Play(new JArray(ops[h])));
+                p = PartyStore.Current; foreach (var m in p.Members.Concat(p.Benched.Values)) { Assert.AreEqual(p.Mhp(m), m.Hp, id + " " + m.Id); Assert.AreEqual(p.Mmp(m), m.Mp, id + " " + m.Id); }
+            }
+        }
+
+        /// <summary>ひとりで 歩く 場面:顔ぶれは 主人公だけに なり、終われば 並びごと 戻る。途中の 保存・読みこみでも 壊れない。</summary>
+        [Test]
+        public void Story2_Solo_Party()
+        {
+            foreach (var id in new[] { "ganz", "salt", "nox", "masha", "rin" }) PartyStore.AddMember(id, 10);
+            List<string> P() => PartyStore.Current.Members.Select(m => m.Id).ToList();
+            JObject Op(params string[] ids) => new JObject { ["op"] = "party", ["ids"] = new JArray(ids) };
+            var all = P(); Assert.AreEqual(6, all.Count); long gold = PartyStore.Current.Gold;
+            StoryState.Apply(Op("hero")); CollectionAssert.AreEqual(new[] { "hero" }, P()); Assert.IsTrue(StoryState.Solo);
+            StoryState.Apply(Op("hero")); CollectionAssert.AreEqual(new[] { "hero" }, P());   // 重ねても 控えは 動かない
+            string pj = S.partyJson, ej = S.extraJson;
+            StoryState.Apply(Op("hero", "ganz")); CollectionAssert.AreEqual(all, P(), "記録の 顔ぶれでは なく、その人の 並びへ"); Assert.IsFalse(StoryState.Solo); Assert.AreEqual(gold, PartyStore.Current.Gold);
+            Assert.IsEmpty(PartyStore.Current.Benched.Keys.Intersect(all));
+            // 途中で 保存した ものを 読んだ とき
+            S.partyJson = pj; S.extraJson = ej; PartyStore.Reload(); CollectionAssert.AreEqual(new[] { "hero" }, P());
+            S.SetFlag("prologue", true); S.SetFlag("mashaJoin", true); StoryDirector.OnMapEnter("T0"); CollectionAssert.AreEqual(all, P(), "読みこみの 後"); Assert.IsFalse(StoryState.Solo);
+            // 台本が 途中で 終わった とき
+            StoryRunner.StartOps("solo", new JArray(Op("hero"))); CollectionAssert.AreEqual(all, P(), "台本の 終わり");
+            // ひとりの 間には 戦いも 保存も ない(全滅で 顔ぶれが 失われる 道が ない)
+            int pairs = 0;
+            foreach (var id in StoryData.ScriptIds)
+            {
+                bool solo = false;
+                foreach (var o in (JArray)StoryData.Script(id))
+                {
+                    string op = (string)o["op"];
+                    if (op == "party") { solo = ((JArray)o["ids"]).Count == 1; if (solo) pairs++; continue; }
+                    if (solo) foreach (var q in new[] { (JObject)o }.Concat(((JObject)o).Descendants().OfType<JObject>())) { string x = (string)q["op"]; Assert.IsFalse(x == "battle" || x == "save" || x == "join" || x == "leave", id + " " + x); }
+                }
+                Assert.IsFalse(solo, id + ": 戻して いない");
+            }
+            Assert.AreEqual(5, pairs);
+        }
+
+        /// <summary>台本の 中の 戦いから 逃げる(npc2.js:150・nk_data.js:326・nakama.js:5634)。</summary>
+        [Test]
+        public void Story2_Flee()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 1;
+            m_stage.Flee = 1; StoryDirector.OnMapEnter("F0");
+            Assert.AreEqual(1, m_stage.Battles.Count); Assert.IsTrue(m_stage.Log.Last(l => l.StartsWith("say:")).Contains("もう一度 助けて")); Assert.IsFalse(S.HasFlag("mashaJoin")); Assert.IsFalse(S.HasFlag("rura")); Assert.IsFalse(PartyStore.Current.Members.Any(m => m.Id == "masha"));
+            StoryDirector.OnMapEnter("F0"); Assert.AreEqual(2, m_stage.Battles.Count, "もう一度 会える"); Assert.IsTrue(S.HasFlag("mashaJoin")); Assert.IsTrue(PartyStore.Current.Members.Any(m => m.Id == "masha"));
+            // 森:逃げると そこで 終わり、出来事は 残る
+            m_stage.Flee = 1; m_stage.Log.Clear(); int n = PartyStore.Current.Members.Count; StoryRunner.Start("kid_puru"); Assert.IsTrue(m_stage.Log.Last().StartsWith("battle:")); Assert.AreEqual(n, PartyStore.Current.Members.Count); Assert.IsFalse(S.HasFlag("nk_puru"));
+            foreach (var id in StoryData.ScriptIds) foreach (var o in ((JToken)StoryData.Script(id)).SelectTokens("$..*").OfType<JObject>().Where(x => (string)x["op"] == "battle"))
+                Assert.AreEqual(!((bool?)o["boss"] ?? false) && (string)o["troopId"] != "s2:duel", o["esc"] != null, id + " " + o["troopId"]);
         }
 
         /// <summary>台本の 挿絵の 頁:鍵は どれも 絵が あり、出した 絵は 台本の 終わりまでに 片づく。</summary>

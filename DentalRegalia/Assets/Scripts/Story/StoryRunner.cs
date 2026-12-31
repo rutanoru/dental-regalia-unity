@@ -90,7 +90,7 @@ namespace DentalRegalia.Story
             t = 0; while (t < 5f && !StoryWorldBridge.WorldReady) { if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome; t += Time.unscaledDeltaTime; yield return null; }
             if (GameFlow.LastBattleOutcome != BattleOutcome.None) outcome = GameFlow.LastBattleOutcome;
             yield return null; yield return null;
-            r[0] = outcome == BattleOutcome.Win;
+            r[0] = outcome == BattleOutcome.Win; if (r.Length > 1) r[1] = outcome == BattleOutcome.Escape;
         }
         public void Save()
         {
@@ -106,6 +106,8 @@ namespace DentalRegalia.Story
     {
         public readonly List<string> Log = new List<string>();
         public Queue<int> Answers = new Queue<int>();
+        /// <summary>つぎの 逃げられる 戦いで 逃げる 回数。</summary>
+        public int Flee;
         public int Saves;
         public readonly List<EncounterRequest> Battles = new List<EncounterRequest>();
         public IEnumerator Say(string[] pages) { foreach (var p in pages) Log.Add("say: " + p); yield break; }
@@ -113,7 +115,7 @@ namespace DentalRegalia.Story
         public IEnumerator Ask(string q, string[] opts, int cancelIndex, int[] r) { r[0] = Answers.Count > 0 ? Answers.Dequeue() : 0; Log.Add("ask: " + q + " → " + opts[Mathf.Clamp(r[0], 0, opts.Length - 1)]); yield break; }
         public IEnumerator Curtain(bool on) { yield break; }
         public IEnumerator Transfer(string map, int x, int y, string dir) { StoryWorldBridge.Transfer(map, x, y, dir); Log.Add($"map: {map} {x},{y}"); yield break; }
-        public IEnumerator Battle(EncounterRequest req, bool[] r) { Battles.Add(req); Log.Add("battle: " + req.troopId + " " + string.Join(",", req.enemies)); r[0] = true; yield break; }
+        public IEnumerator Battle(EncounterRequest req, bool[] r) { Battles.Add(req); Log.Add("battle: " + req.troopId + " " + string.Join(",", req.enemies)); r[0] = true; if (Flee > 0 && req.canEscape && r.Length > 1) { Flee--; r[0] = false; r[1] = true; } yield break; }
         public void Save() { PartyStore.Commit(); Saves++; }
     }
 
@@ -244,7 +246,7 @@ namespace DentalRegalia.Story
                 list = ops.Skip(i + 1);
             }
             yield return RunOps(list.ToList());
-            HideArt(); StoryRecall.End();
+            HideArt(); StoryRecall.End(); StoryState.SoloEnd();
             if (s_heroSpr) { s_heroSpr = false; if (Stage is IStoryActorStage hs) yield return hs.Act(new JObject { ["op"] = "heroSpr", ["sheet"] = null }); }
             if (s_curtain) { s_curtain = false; yield return Stage.Curtain(false); }
             StoryAudio.End(); SkipPre = false; CurBoss = -1;
@@ -419,7 +421,7 @@ namespace DentalRegalia.Story
                             {
                                 troopId = (string)o["troopId"] ?? "",
                                 isBoss = (bool?)o["boss"] ?? false,
-                                canEscape = false,
+                                canEscape = o["esc"] != null,
                                 enemies = Strs(o["enemies"]),
                                 bgm = (string)o["bgm"] ?? "",
                             };
@@ -430,12 +432,18 @@ namespace DentalRegalia.Story
                             int soft = (int?)o["soft"] ?? 0;
                             for (int k = 0; ; k++)
                             {
-                                var r = new bool[1];
+                                var r = new bool[2];   // [勝った, 逃げた]
                                 StoryAudio.BeforeBattle();
                                 yield return Stage.Battle(req, r);
                                 Resync();
                                 StoryAudio.AfterBattle();
                                 if (r[0]) break;
+                                if (r[1])
+                                {
+                                    // 逃げた とき(TK battle の 'escape'):"win" は 勝ったのと 同じ、操作の 列は それを 流して 終わる
+                                    if (o["esc"] is JArray ea) { yield return RunOps(ea.ToList()); s_aborted = true; yield break; }
+                                    break;
+                                }
                                 if (soft == 0) { s_aborted = true; yield break; }
                                 PartyStore.HealAll();
                                 if (k + 1 >= soft) break;

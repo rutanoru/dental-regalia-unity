@@ -19,6 +19,7 @@ Shader "DentalRegalia/WorldSilhouette"
             ZTest Greater
             ZWrite Off
             Cull Off
+            Stencil { Ref 4 ReadMask 4 Comp NotEqual }   // 手前に いるのが 人物なら 重ねない(建物・木の 裏だけ)
             Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex vert

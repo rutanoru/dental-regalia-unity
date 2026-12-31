@@ -44,7 +44,7 @@ public class BattleHudBinder : MonoBehaviour
         m_view = v;
         v.OnBattleStart += HandleStart; v.OnLog += HandleLog; v.OnLogClear += HandleLogClear;
         v.OnCommandRequest += HandleRequest; v.OnRequestClosed += HandleClosed;
-        v.OnHpChanged += HandleHp; v.OnStatusChanged += HandleStatus; v.OnActiveMember += HandleActive;
+        v.OnHpChanged += HandleHp; v.OnMaxChanged += HandleMax; v.OnStatusChanged += HandleStatus; v.OnActiveMember += HandleActive;
         v.OnPartyChanged += HandleParty; v.OnHpHidden += HandleHidden; v.OnBattleEnd += HandleEnd;
         v.ShowTip = Tip; v.ShowLevelCard = Card;
     }
@@ -54,7 +54,7 @@ public class BattleHudBinder : MonoBehaviour
         var v = m_view; if (v == null) return;
         v.OnBattleStart -= HandleStart; v.OnLog -= HandleLog; v.OnLogClear -= HandleLogClear;
         v.OnCommandRequest -= HandleRequest; v.OnRequestClosed -= HandleClosed;
-        v.OnHpChanged -= HandleHp; v.OnStatusChanged -= HandleStatus; v.OnActiveMember -= HandleActive;
+        v.OnHpChanged -= HandleHp; v.OnMaxChanged -= HandleMax; v.OnStatusChanged -= HandleStatus; v.OnActiveMember -= HandleActive;
         v.OnPartyChanged -= HandleParty; v.OnHpHidden -= HandleHidden; v.OnBattleEnd -= HandleEnd;
         v.ShowTip = null; v.ShowLevelCard = null;
     }
@@ -63,8 +63,8 @@ public class BattleHudBinder : MonoBehaviour
     BattleParty Party => m_view.Party;
     BattleSystem Sys => m_view.System;
 
-    HudMember MemberData(PartyMember m, string status = null)
-        => new HudMember(Party.Name(m), m.Hp, Party.Mhp(m), m.Mp, Party.Mmp(m), status ?? BattleSystem.StatusText(m, Sys), m.Id);
+    HudMember MemberData(PartyMember m)
+        => new HudMember(Party.Name(m), m.Hp, Party.Mhp(m), m.Mp, Party.Mmp(m), BattleSystem.StatusText(m, Sys), m.Id);
 
     // ---------------- 表示 ----------------
     void HandleStart(BattleView v)
@@ -73,7 +73,9 @@ public class BattleHudBinder : MonoBehaviour
         HandleParty(v.Shown); HandleHidden(v.HpHidden);
         Hud.ClearLog(); Hud.SetFoes(null);
     }
-    void HandleParty(List<PartyMember> ms) { Hud.SetParty(ms.Select(m => MemberData(m)).ToList()); RefreshTacBadges(); }
+    // 計算は ターンの 終わりまで 先に 進んで いる。演出の 間は PartyMember を 読まず、出来事が 運んだ 値だけを 写す
+    readonly List<HudMember> m_disp = new List<HudMember>();
+    void HandleParty(List<PartyMember> ms) { m_disp.Clear(); m_disp.AddRange(ms.Select(m => MemberData(m))); Hud.SetParty(m_disp.ToList()); RefreshTacBadges(); }
     void HandleHidden(bool on) => Hud.SetHpHidden(on);
     void HandleLog(string t) { Hud.SetFoes(null); Hud.Log(t); }
     void HandleLogClear() => Hud.ClearLog();
@@ -82,13 +84,18 @@ public class BattleHudBinder : MonoBehaviour
 
     void HandleHp(int i, int hp, int mp)
     {
-        var b = m_view.Shown; if (i < 0 || i >= b.Count) return;
-        var d = MemberData(b[i]); d.hp = hp; d.mp = mp; Hud.SetMember(i, d);
+        if (i < 0 || i >= m_disp.Count) return;
+        var d = m_disp[i]; d.hp = hp; d.mp = mp; Hud.SetMember(i, m_disp[i] = d);
+    }
+    void HandleMax(int i, int hp, int mp)
+    {
+        if (i < 0 || i >= m_disp.Count) return;
+        var d = m_disp[i]; d.maxHp = hp; d.maxMp = mp; Hud.SetMember(i, m_disp[i] = d);
     }
     void HandleStatus(int i, string text)
     {
-        var b = m_view.Shown; if (i < 0 || i >= b.Count) return;
-        Hud.SetMember(i, MemberData(b[i], text ?? ""));
+        if (i < 0 || i >= m_disp.Count) return;
+        var d = m_disp[i]; d.status = text ?? ""; Hud.SetMember(i, m_disp[i] = d);
     }
 
     /// <summary>ステータス窓の 作戦バッジ(TK refreshStatus の .btac)。</summary>

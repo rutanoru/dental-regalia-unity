@@ -16,7 +16,7 @@ float4 _DRBoxMin[8];    // xyz = 囲みの 小さい 角、w = 薄くする 量(
 float4 _DRBoxMax[8];    // xyz = 大きい 角、w = 残す 割合
 
 // 迷宮の 暗さ(TK dungeon2.js dgAmbient の 写し)。WorldLighting.cs が 毎フレーム入れる
-float4 _DRDark;          // x = 暗さ(0..1), y = 1 で有効, z = 紫を重ねる濃さ(TK: r>=7 は rgba(20,0,40,0.18)), w = 立てた板の高さを 地図の升へ直す係数
+float4 _DRDark;          // x = 暗さ(0..1), y = 1 で有効(迷宮)・2 で 夜(光の 計算の あとに 重ねる DRNight), z = 紫を重ねる濃さ(TK: r>=7 は rgba(20,0,40,0.18)), w = 立てた板の高さを 地図の升へ直す係数
 float4 _DRDarkCol;       // 暗がりの色(sRGB)
 float _DRHoleCount;
 float4 _DRHoles[16];     // xy = ワールドの x,z, z = 半径(升), w = 抜く量(0..1)
@@ -37,6 +37,26 @@ half3 DRDarken(half3 alb, float3 ws)
     c = lerp(c, _DRDarkCol.rgb, k);
     c = lerp(c, float3(20.0, 0.0, 40.0) / 255.0, _DRDark.z);
     return SRGBToLinear(c);
+}
+
+// 夜の 部屋・黒い 月の 町(TK nakama.js shade)。光を 受けた 色 lit(線形)に、灯りの まわりだけ 残して 暗がりの 色を 重ね、灯りの 色を 足す
+half3 DRNight(half3 lit, float3 ws)
+{
+    float2 q = float2(ws.x, ws.z + ws.y * _DRDark.w);
+    float k = _DRDark.x, glow = 0.0;
+    for (int i = 0; i < 16; i++)
+    {
+        if ((float)i >= _DRHoleCount) break;
+        float4 h = _DRHoles[i];
+        float d = distance(q, h.xy) / max(h.z, 0.01);
+        // 抜き方: 中心 1、半径の 45% で 0.6、縁で 0
+        float s = d < 0.45 ? lerp(1.0, 0.6, d / 0.45) : lerp(0.6, 0.0, saturate((d - 0.45) / 0.55));
+        k *= 1.0 - h.w * s;
+        if (h.w > 0.5) glow += 0.42 * _DRDark.x * saturate(1.0 - d / 0.9);   // 主人公の まわり(0.42)は 色を 足さない
+    }
+    float3 c = LinearToSRGB(saturate(lit));
+    c = lerp(c, _DRDarkCol.rgb, k) + float3(1.0, 0.65, 0.29) * glow;
+    return SRGBToLinear(saturate(c));
 }
 
 // 4x4 Bayer

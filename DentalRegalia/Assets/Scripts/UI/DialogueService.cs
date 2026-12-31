@@ -142,7 +142,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
         // 字と 同じ 材質を 写し、太らせて ぼかした 字を うしろに 敷く(TK の text-shadow)
         var src = m_text.font.material; Material Glow(Color c) { var m = new Material(src); m.SetColor("_OutlineColor", c); m.SetFloat("_FaceDilate", 0.75f); m.SetFloat("_OutlineSoftness", 0.7f); return m; }
         m_glowDark = Glow(Color.black); m_glowWhite = Glow(Color.white);
-        m_navyMat = new Material(src); m_navyMat.SetColor("_OutlineColor", Color.white); m_navyMat.SetFloat("_FaceDilate", 0.28f);
+        m_navyMat = new Material(src); m_navyMat.SetColor("_OutlineColor", Color.white); m_navyMat.SetFloat("_OutlineWidth", 0f); m_navyMat.SetFloat("_FaceDilate", 0.3f);   // 縁取りは 字の 内側も 削るので 使わない
     }
     void OnDestroy() { Destroy(m_glowDark); Destroy(m_glowWhite); Destroy(m_navyMat); }
 
@@ -239,6 +239,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
             float inset = DialogueService.ChoiceInset, wh = Mathf.Clamp(H * 0.32f, 220f, 320f);
             float y = inset > 0 ? H - UILayout.BackBar - inset - 6 - wh : narrate ? H * (m_tone == Tone.Dark || m_tone == Tone.BareDark ? 0.506f : m_tone == Tone.Band ? 0.424f : 0.363f) : H - wh - 8;
             if (narrate) wh = H * 0.256f;
+            else if (m_art && inset <= 0) { y = H * 0.55f; wh = Mathf.Max(220f, H * 0.215f); }   // 縦の 挿絵の 間は 絵の すぐ 下(TK)
             UIKit.PlaceTL(m_box, narrate ? 0 : 4, y, narrate ? W : W - 8, wh);
             float fs = Mathf.Min(112f, W * 0.24f);
             UIKit.PlaceTL(m_face.rectTransform, 10, 12, fs, fs);
@@ -334,7 +335,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
     /// <summary>挿絵の 間は、文の 高さに 合わせて 窓を 低くし、絵を 広く 見せる。</summary>
     void Shrink()
     {
-        if (!m_art || (m_narrate && !m_low)) return;
+        if (!m_art || (m_narrate && !m_low) || (UILayout.Portrait && DialogueService.ChoiceInset <= 0)) return;
         float th = m_text.textBounds.size.y + (UILayout.Portrait ? 40f : m_low ? 32f : 34f), max = m_box.sizeDelta.y;
         float h = m_low ? Mathf.Clamp(th, m_faceOn ? 118f : 104f, max) : Mathf.Clamp(th, m_faceOn ? Mathf.Min(max, m_face.rectTransform.sizeDelta.y + 28f) : 92f, max), d = max - h;
         if (d < 4f) return;
@@ -394,7 +395,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
                 speaker = m.Groups[1].Value.Trim();
                 body = "「" + m.Groups[2].Value;
                 bust = UIData.BustKeyForName(speaker);
-                face = UIData.FaceKeyForName(speaker);
+                face = TalkFace.For(speaker, UIData.FaceKeyForName(speaker));
             }
         }
         SetBust(bust);

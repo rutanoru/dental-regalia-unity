@@ -176,5 +176,31 @@ namespace DentalRegalia.Battle.Tests
             }
             Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.AreEqual(1610, n); Assert.AreEqual(385, shown);
         }
+
+        /// <summary>勝って レベルが 上がる 戦い:上がる 前の 出来事は、前の 最大HP を 運ぶ(窓に 先の 値が 出ない)</summary>
+        [Test]
+        public void Events_CarryValuesOfTheirMoment()
+        {
+            var d = D; int ups = 0;
+            for (int seed = 0; seed < 12; seed++)
+            {
+                var p = PartySave.NewGame(d, "テスト"); p.JoinParty("rin", 1); p.SetTac("hero", "bal"); p.SetTac("rin", "bal"); p.HealAll();
+                var rng = new SystemBattleRandom(seed); var sys = new BattleSystem(d, p, BattleSystem.MakeTroop(d, p, 2, rng), new BattleOptions { Region = 2 }, rng); sys.Start();
+                foreach (var e in sys.En) { e.Hp = 1; }
+                int m0 = p.Mhp(p.Members[0]), guard = 0;
+                while (sys.Result == BattleResult.None && guard++ < 30)
+                {
+                    var step = sys.RunTurn(sys.WithAutos(new List<BattleCommand>())); int up = step.Events.FindIndex(e => e.Kind == BattleEventKind.Pause);
+                    for (int i = 0; i < step.Events.Count; i++)
+                    {
+                        var e = step.Events[i]; bool before = up < 0 || i < up;
+                        if (e.Kind == BattleEventKind.Refresh) { Assert.AreEqual(e.PartyHp.Length, e.PartyMhp.Length); Assert.AreEqual(e.PartyMp.Length, e.PartyMmp.Length); if (before) Assert.AreEqual(m0, e.PartyMhp[0], "seed" + seed); }
+                        if (e.Kind == BattleEventKind.ActorHit && before && e.Member == p.Members[0]) { Assert.IsNotNull(e.StatusAfter); Assert.AreEqual(m0, e.MhpAfter); }
+                    }
+                    if (up >= 0) { ups++; Assert.Greater(step.Events[up + 2].PartyMhp[0], m0); }
+                }
+            }
+            Assert.Greater(ups, 0);
+        }
     }
 }

@@ -3006,7 +3006,13 @@
       "プルゼリー"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": [
+      {
+       "op": "say",
+       "t": "魔女マーシャ「……逃げられたみたい。でも 魔物は まだ 近くに いるわ!\nお願い、もう一度 助けて!」"
+      }
+     ]
     },
     {
      "op": "say",
@@ -7871,6 +7877,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -8120,6 +8129,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -8132,7 +8144,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -8140,6 +8153,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -8287,6 +8303,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -8296,6 +8315,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -14364,6 +14386,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -14613,6 +14638,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -14625,7 +14653,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -14633,6 +14662,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -14780,6 +14812,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -14789,6 +14824,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -15717,6 +15755,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -15966,6 +16007,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -15978,7 +16022,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -15986,6 +16031,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -16133,6 +16181,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -16142,6 +16193,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -17010,6 +17064,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -17259,6 +17316,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -17271,7 +17331,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -17279,6 +17340,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -17426,6 +17490,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -17435,6 +17502,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -18315,6 +18385,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -18564,6 +18637,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -18576,7 +18652,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -18584,6 +18661,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -18731,6 +18811,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -18740,6 +18823,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -19554,6 +19640,9 @@
         }
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "heroSpr",
         "sheet": "chars/s_knight"
        },
@@ -19803,6 +19892,9 @@
         "t": "学者の 影が、学者より 先に 動いた。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:shadow",
@@ -19815,7 +19907,8 @@
         "soft": 4,
         "softSay": [
          "――ちがう。まだ、倒れて いない。\n(記憶を すこし 戻した)"
-        ]
+        ],
+        "esc": "win"
        },
        {
         "op": "map",
@@ -19823,6 +19916,9 @@
         "x": 11,
         "y": 12,
         "dir": "up"
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "bgm",
@@ -19970,6 +20066,9 @@
         "t": "騎士は 槍を 構えた。\n左足を 半歩 引く、\n教えた とおりの 構えで。"
        },
        {
+        "op": "heal"
+       },
+       {
         "op": "battle",
         "boss": false,
         "troopId": "s2:duel",
@@ -19979,6 +20078,9 @@
         "r": 0,
         "bgm": "03_Battle_Against_the_Demon.mp3",
         "soft": 1
+       },
+       {
+        "op": "heal"
        },
        {
         "op": "map",
@@ -21796,7 +21898,8 @@
       "ナイトバット"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "say",
@@ -23249,7 +23352,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23311,7 +23415,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23373,7 +23478,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23435,7 +23541,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23497,7 +23604,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23559,7 +23667,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23621,7 +23730,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23683,7 +23793,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",
@@ -23745,7 +23856,8 @@
       "蝕の しずく"
      ],
      "r": 0,
-     "bgm": null
+     "bgm": null,
+     "esc": []
     },
     {
      "op": "flag",

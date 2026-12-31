@@ -97,7 +97,7 @@ namespace DentalRegalia.World
         public int ActorCount { get { int n = 0; foreach (var a in m_actors.Values) if (a != null) n++; return n; } }
 
         // ---------------- IStoryStage ----------------
-        public IEnumerator Narrate(string text) => Inner.Narrate(text);
+        public IEnumerator Narrate(string text) { WorldLighting.NightCue(text); return Inner.Narrate(text); }
         public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Inner.Ask(question, options, cancelIndex, r);
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
         public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(true); return Inner.Transfer(map, x, y, dir); }
@@ -106,8 +106,9 @@ namespace DentalRegalia.World
             // TK の 戦闘は 地図の 上に 重なるだけで、台本の 人物・消した 出来事は そのまま 残る(戦闘の 後も 話し続ける)。
             // Unity は World を 読み直すので、控えて おいて 戻った 舞台に 立て直す
             var snap = Snapshot();
-            ClearActors(true);
+            // 人物は 戦闘の 画面に 替わるまで 残す(先に 消すと、溶暗の 間に 扉や 相手が 消えて 見える)
             yield return Inner.Battle(req, r);
+            ClearActors(true);
             var st = Active ?? this;
             st.Restore(snap);
         }

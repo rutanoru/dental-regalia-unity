@@ -68,6 +68,7 @@ namespace DentalRegalia.World
             bool live = Inner is LiveStage;
             for (int k = 0; k < pages.Length; k++)
             {
+                WorldLighting.NightCue(pages[k]);
                 SpeakerCam(pages[k]);
                 if (live)
                 {
@@ -220,12 +221,21 @@ namespace DentalRegalia.World
                     // TK setMap は 溶暗(FADE)を 消さない。白く 覆った まま 地図を 替え、次の 明転で 見せる
                     float keep = !Instant && fx.fade.b >= 0.99f && WorldBridge.StoryBusy ? 1f : 0f;
                     fx.ResetAll();
-                    if (keep > 0f) { fx.fade.Set(1f); fx.lb.Set(1f); }
+                    if (keep > 0f) fx.fade.Set(1f);   // シネマ帯は TK の hard と 同じく すぐ 消す
                 }
                 else { fx.lb.To(0f, 0.5f, now); fx.tint.To(0f, 0.6f, now); fx.fade.Set(0f); }
             }
             m_auto = false; m_camScript = false; TkSee = null; TkEvs = null; Speaker = null;
             if (m_world != null && m_world.player != null && Player != null) Player.SetAlpha(1f);
+        }
+
+        /// <summary>台本の 途中で 歩ける ように なった(TK ROAM の 始め: CAMX.reset(400)、シネマ帯を 0.3 秒で 消す。色味は 残す)。</summary>
+        public void RoamStart()
+        {
+            var cam = Cam; var fx = Fx; float now = Time.unscaledTime;
+            if (cam != null) { cam.storyW.To(0f, 0.4f, now); cam.storyZoom.To(1f, 0.4f, now); }
+            if (fx != null) fx.lb.To(0f, 0.3f, now);
+            m_auto = false; Speaker = null;
         }
 
         void LeaveVoid()

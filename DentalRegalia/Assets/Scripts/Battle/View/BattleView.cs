@@ -73,6 +73,7 @@ namespace DentalRegalia.Battle
         public event Action OnLogClear;
         public event Action<CommandRequest> OnCommandRequest;
         public event Action<int, int, int> OnHpChanged;
+        public event Action<int, int, int> OnMaxChanged;   // 最大HP / 最大MP(レベルアップ・入れ替え)
         public event Action<int, string> OnStatusChanged;
         public event Action<int> OnActiveMember;
         public event Action<BattleEvent> OnEvent;
@@ -490,7 +491,7 @@ namespace DentalRegalia.Battle
         }
         void PushAllHp()
         {
-            for (int i = 0; i < Shown.Count; i++) { OnHpChanged?.Invoke(i, Shown[i].Hp, Shown[i].Mp); OnStatusChanged?.Invoke(i, BattleSystem.StatusText(Shown[i], System)); }
+            for (int i = 0; i < Shown.Count; i++) { OnMaxChanged?.Invoke(i, Party.Mhp(Shown[i]), Party.Mmp(Shown[i])); OnHpChanged?.Invoke(i, Shown[i].Hp, Shown[i].Mp); OnStatusChanged?.Invoke(i, BattleSystem.StatusText(Shown[i], System)); }
         }
 
         IEnumerator Play(List<BattleEvent> evs)
@@ -499,6 +500,7 @@ namespace DentalRegalia.Battle
             {
                 OnEvent?.Invoke(ev);
                 int mi = ev.Member != null ? IndexOf(ev.Member) : -1;
+                if (mi >= 0 && ev.StatusAfter != null) { OnMaxChanged?.Invoke(mi, ev.MhpAfter, ev.MmpAfter); OnStatusChanged?.Invoke(mi, ev.StatusAfter); }
                 switch (ev.Kind)
                 {
                     case BattleEventKind.Log:
@@ -512,7 +514,7 @@ namespace DentalRegalia.Battle
                     case BattleEventKind.EnemyKilled: Stage.KillEnemy(ev.Enemy, ev.Enemy.Boss); break;
                     case BattleEventKind.EnemyFled: Stage.RemoveEnemy(ev.Enemy); break;
                     case BattleEventKind.EnemyHealed: Stage.HealEnemy(ev.Enemy, ev.Amount); break;
-                    case BattleEventKind.EnemyStatus: Stage.SetEnemyStatus(ev.Enemy); break;
+                    case BattleEventKind.EnemyStatus: Stage.SetEnemyStatus(ev.Enemy, ev.Asleep); break;
                     case BattleEventKind.ActorAct:
                         OnActiveMember?.Invoke(mi);
                         Stage.ActorAct(mi, ev.Text == "attack");
@@ -545,7 +547,7 @@ namespace DentalRegalia.Battle
                         if (ev.Marks != null) { foreach (var k in ev.Marks) if (k.Alive) Stage.ReviveEnemy(k.Enemy); Stage.ApplyMarks(ev.Marks); }
                         if (ev.HpHidden != HpHidden) { HpHidden = ev.HpHidden; OnHpHidden?.Invoke(HpHidden); }
                         if (ev.PartyHp != null)
-                            for (int i = 0; i < ev.PartyHp.Length; i++) { OnHpChanged?.Invoke(i, ev.PartyHp[i], ev.PartyMp[i]); OnStatusChanged?.Invoke(i, ev.PartyStatus[i]); Stage.SetActorDown(i, ev.PartyHp[i] <= 0); }
+                            for (int i = 0; i < ev.PartyHp.Length; i++) { OnMaxChanged?.Invoke(i, ev.PartyMhp[i], ev.PartyMmp[i]); OnHpChanged?.Invoke(i, ev.PartyHp[i], ev.PartyMp[i]); OnStatusChanged?.Invoke(i, ev.PartyStatus[i]); Stage.SetActorDown(i, ev.PartyHp[i] <= 0); }
                         break;
                 }
             }

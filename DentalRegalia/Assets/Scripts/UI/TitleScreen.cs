@@ -68,7 +68,7 @@ public class TitleScreen : MonoBehaviour
         win.gameObject.SetActive(false);
     }
 
-    Image m_bgImg; RawImage m_sky, m_water; RectMask2D m_mask; RectTransform m_frame; RenderTexture m_skyT, m_waterT;
+    Image m_bgImg; RawImage m_sky, m_water; RectMask2D m_mask; RectTransform m_frame; RenderTexture m_skyT, m_waterT, m_fullT;
 
     RawImage Strip(string n, Transform p) { var rt = UIStyle.NewRect(n, p); var i = rt.gameObject.AddComponent<RawImage>(); i.raycastTarget = false; i.color = new Color(0.42f, 0.42f, 0.5f, 1f); return i; }
     // 絵の 一部(上から a〜b)を 小さく 写して ぼかす
@@ -80,7 +80,7 @@ public class TitleScreen : MonoBehaviour
         Graphics.Blit(src, mid, new Vector2(r.width / src.width, r.height * (b - a) / src.height), new Vector2(r.x / src.width, (r.y + r.height * (1 - b)) / src.height));
         Graphics.Blit(mid, t); RenderTexture.ReleaseTemporary(mid); return t;
     }
-    void OnDestroy() { if (m_skyT != null) m_skyT.Release(); if (m_waterT != null) m_waterT.Release(); }
+    void OnDestroy() { if (m_skyT != null) m_skyT.Release(); if (m_waterT != null) m_waterT.Release(); if (m_fullT != null) m_fullT.Release(); }
 
     RectTransform m_pic; TextMeshProUGUI m_tag; int m_ver = -1;
 
@@ -94,18 +94,28 @@ public class TitleScreen : MonoBehaviour
             float py = Mathf.Clamp((H - vb - dh) * 0.36f, H * 0.04f, Mathf.Max(H * 0.04f, oy)), cut = py + dh * 0.3f;
             UIKit.PlaceTL(m_frame, 0, py, W, dh); UIKit.PlaceTL(m_pic, -dw * 0.152f, 0, dw, dh); m_mask.softness = new Vector2Int(0, Mathf.RoundToInt(dh * 0.1f));
             // 縦長:題字の 影が 出ないよう、空と 水だけを のばす
-            if (m_skyT == null) { m_sky.texture = m_skyT = Small(0f, 0.05f); m_water.texture = m_waterT = Small(0.8f, 1f); }
+            if (m_skyT == null) { m_skyT = Small(0f, 0.05f); m_water.texture = m_waterT = Small(0.8f, 1f); }
+            m_sky.texture = m_skyT;
             UIKit.PlaceTL(m_sky.rectTransform, 0, 0, W, cut); UIKit.PlaceTL(m_water.rectTransform, 0, cut, W, H - cut);
         }
+        else if (titleSprite != null)
+        {
+            // 横長:絵の 左右(縦に 余る 時は 上下)の 端を ぼかして、うしろの ぼけた 絵へ つなぐ
+            float asp = titleSprite.rect.width / titleSprite.rect.height, pw = Mathf.Min(W, H * asp), ph = pw / asp;
+            UIKit.PlaceTL(m_frame, (W - pw) / 2, (H - ph) / 2, pw, ph); UIStyle.Stretch(m_pic);
+            m_mask.softness = new Vector2Int(W - pw > 2f ? Mathf.RoundToInt(pw * 0.08f) : 0, H - ph > 2f ? Mathf.RoundToInt(ph * 0.08f) : 0);
+            if (m_fullT == null) m_fullT = Small(0f, 1f);
+            float bw = Mathf.Max(W, H * asp), bh = bw / asp; m_sky.texture = m_fullT; UIKit.PlaceTL(m_sky.rectTransform, (W - bw) / 2, (H - bh) / 2, bw, bh);
+        }
         else { UIStyle.Stretch(m_frame); UIStyle.Stretch(m_pic); m_mask.softness = Vector2Int.zero; }
-        m_bgImg.enabled = !port; m_sky.enabled = m_water.enabled = port;
+        m_bgImg.enabled = !port && titleSprite == null; m_sky.enabled = port || titleSprite != null; m_water.enabled = port; m_sky.color = port ? m_water.color : Color.white;
         UIStyle.Place(m_tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(Mathf.Min(800, W - 8), 26));
         m_press.fontSize = port ? 22 : 24;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));
         float mh = m_menu.RowHeight * 5 + 26;
         // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
         if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
-        else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(28, 30), new Vector2(306, mh));
+        else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(16, 30), new Vector2(298, mh));
     }
 
     void Update()
@@ -168,7 +178,7 @@ public class TitleScreen : MonoBehaviour
         else if (i == 2)
         {
             var d = new Box<SaveData>(null); yield return JumonScreen.Input(d);
-            if (d.v != null) { GameFlow.ContinueFrom(d.v); UIKit.Toast("ふっかつのじゅもんで 再開しました"); yield break; }
+            if (d.v != null) { GameFlow.ContinueFrom(d.v); yield break; }
         }
         else if (i == 3)
         {

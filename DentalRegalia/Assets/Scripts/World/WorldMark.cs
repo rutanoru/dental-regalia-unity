@@ -81,7 +81,7 @@ namespace DentalRegalia.World
             {
                 m_ch = GetComponent<WorldCharacter>();
                 var mesh = builder.Own(new Mesh { name = "Mark" });
-                float h = (m_ch != null ? m_ch.FigureHeight : 1f) * HeightRatio, w = h * 9f / 11f;
+                float h = Mathf.Min(m_ch != null ? m_ch.FigureHeight : 1f, 1.5f) * HeightRatio, w = h * 9f / 11f;
                 mesh.vertices = new[] { new Vector3(-w / 2, 0, 0), new Vector3(-w / 2, h, 0), new Vector3(w / 2, h, 0), new Vector3(w / 2, 0, 0) };
                 mesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
                 mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };

@@ -447,7 +447,8 @@ namespace DentalRegalia.World
             while (WorldBridge.StoryBusy) yield return null;
         }
 
-        bool m_storyWasBusy;
+        bool m_storyWasBusy, m_wasRoam;
+        bool m_recallStory;   // 回想を 通った 場面の 間(戻る ときも TK は 地名を 出さない)
 
         /// <summary>
         /// 物語の途中で戦闘を挟むと、その場面を始めたコルーチンは前の World と一緒に消える。
@@ -455,9 +456,12 @@ namespace DentalRegalia.World
         /// </summary>
         void LateUpdate()
         {
-            bool b = WorldBridge.StoryBusy;
-            if (m_storyWasBusy && !b && Current != null && !m_loading) { RefreshEvents(); RefreshPartyLook(); GatherFollowers(); }
-            m_storyWasBusy = b;
+            bool b = WorldBridge.StoryBusy, roam = StoryRoam.Free;
+            if (roam && !m_wasRoam && WorldStoryStage.Active != null) WorldStoryStage.Active.RoamStart();
+            m_wasRoam = roam;
+            if (StoryRecall.On) m_recallStory = true; else if (!b && !roam) m_recallStory = false;
+            if (m_storyWasBusy && !b && !roam && Current != null && !m_loading) { RefreshEvents(); RefreshPartyLook(); GatherFollowers(); }
+            m_storyWasBusy = b || roam;   // 途中で 歩ける 間は まだ 場面の 中(隠した 仲間を 戻さない)
         }
 
         // ================= イベントの見え方 =================
@@ -1063,7 +1067,7 @@ namespace DentalRegalia.World
             bool covered = fx != null && fx.fade.b >= 0.99f;
             if (!covered) yield return ScreenFader.FadeTo(1f, transferFade);
             m_storyHold = !covered; m_storyOpTime = Time.unscaledTime;
-            yield return LoadRoutine(mapId, x, y, dir ?? player.Facing, !StoryRecall.On, false);   // 回想の 中では 地名を 出さない(TK noName)
+            yield return LoadRoutine(mapId, x, y, dir ?? player.Facing, !StoryRecall.On && !m_recallStory, false);   // 回想の 中と 戻りでは 地名を 出さない(TK noName)
             TransferCount++; m_storyOpTime = Time.unscaledTime;
             if (!covered)
             {

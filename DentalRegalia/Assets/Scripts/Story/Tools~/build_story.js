@@ -61,7 +61,7 @@ function pic(o) {
   if (!o.k) throw new Error('絵の 行き先が 無い: ' + JSON.stringify(o));
   picOn = 'art'; const key = o.k.replace(/^s:/, ''); ARTS.add(key); return { op: 'art', key, at: o.at };
 }
-const RECALL_DROP = new Set(['join', 'leave', 'party', 'item', 'equip', 'gold', 'flag', 'heal', 'save']);
+const RECALL_DROP = new Set(['join', 'leave', 'party', 'item', 'equip', 'gold', 'flag', 'save']   /* 全快は 中でも 効く(nakama.js:5630・5636・5648・5652) */);
 let inRecall = false;
 function clean(ops) {
   const out = [];
@@ -448,6 +448,25 @@ const out = {
   if (missing.size) { fs.writeFileSync(path.join(__dirname, 'missing_sheets.json'), JSON.stringify([...missing].map(x => JSON.parse(x)), null, 1)); if (!process.env.ALLOW_MISSING) throw new Error('歩行シートが 足りない(missing_sheets.json): ' + missing.size); }
 }
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
+// 逃げられる 戦い(TK で boss では ない もの)。逃げた あとの 道:マーシャは 文を 出して 去り、また 近くで 会う/影は 勝ったのと 同じ/森は そこで 終わる
+{
+  let n = 0;
+  for (const id in S) { const go = (L) => { for (let i = 0; i < L.length; i++) { const o = L[i];
+    if (o.op === 'battle' && !o.boss && o.troopId !== 's2:duel') {
+      n++;
+      if (o.troopId === 's2:shadow') o.esc = 'win';
+      else if (/^kid_(puru|rot)/.test(id)) o.esc = [];
+      else if (id === 'enter_F0_masha') {
+        const ex = L.slice(i + 1).filter(x => x.op === 'exit'), mons = ex.filter(x => x.a !== 'a1'), me = ex.find(x => x.a === 'a1'), sp = /mons\.forEach\(exitActor\); faceTo\(masha, PL\);\s*if \(res !== 'win'\) \{ await say\('((?:[^'\\]|\\.)*)'\); exitActor\(masha\); return; \}/.exec(src('js/npc2.js'));
+        if (mons.length !== 2 || !me || !sp) throw new Error('マーシャの 逃げ道');
+        o.esc = mons.map(x => ({ op: 'exit', a: x.a })).concat([{ op: 'say', t: eval("'" + sp[1] + "'") }, { op: 'exit', a: 'a1' }]);
+      } else throw new Error('逃げ道の 決まって いない 戦い ' + id);
+    }
+    for (const k in o) if (k !== 'esc' && o[k] && typeof o[k] === 'object') walk(o[k]); } };
+    const walk = (v) => { if (Array.isArray(v)) { if (v.some(x => x && x.op)) go(v); else v.forEach(x => x && typeof x === 'object' && walk(x)); } else Object.values(v).forEach(x => x && typeof x === 'object' && walk(x)); };
+    go(S[id].ops); }
+  console.log('逃げられる 戦い ' + n);
+}
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
 console.log('scripts', Object.keys(S).length, 'triggers', TR.length, 'bytes', fs.statSync(OUT).size);
 for (const k in T) console.log(k, T[k].file + ':' + T[k].line, JSON.stringify(T[k].text).slice(0, 80));

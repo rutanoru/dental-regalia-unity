@@ -178,7 +178,7 @@ public static class GameFlow
     public static void ContinueFrom(SaveData d)
     {
         s_state = d; s_playAcc = 0f; PendingEncounter = null; LastBattleOutcome = BattleOutcome.None; ReturningFromBattle = false;
-        LoadScene(WorldScene, 0.35f, () => Save());   // その場から 再開し、オートにも 書いておく(TK と 同じ)
+        LoadScene(WorldScene, 0.35f, () => { Save(); UIKit.Toast("ふっかつのじゅもんで 再開しました"); });   // その場から 再開し、オートにも 書いておく(TK と 同じ)
     }
 
     /// <summary>枠 slot へセーブ(0..2=ファイル、3=オート)。成功で true。</summary>

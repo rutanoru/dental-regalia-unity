@@ -515,11 +515,11 @@ namespace DentalRegalia.Battle
         }
 
         /// <summary>状態異常・強化が 変わった(眠りの Z を 出す/消す。battle.js 129)</summary>
-        public void SetEnemyStatus(Enemy e)
+        public void SetEnemyStatus(Enemy e, bool? asleep = null)
         {
             if (e == null || !enemies.TryGetValue(e, out var a) || a.part) return;
             var z = a.tr.Find("Zz");
-            bool sleep = e.Alive && e.St.Has("sleep");
+            bool sleep = asleep ?? (e.Alive && e.St.Has("sleep"));
             if (sleep && z == null)
             {
                 var g = new GameObject("Zz"); g.transform.SetParent(a.tr, false); g.transform.localPosition = new Vector3(a.quad.localScale.x * 0.33f, a.h * 0.95f, -0.05f);

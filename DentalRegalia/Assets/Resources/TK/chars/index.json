@@ -4532,6 +4532,122 @@
    "usedIn": [
     "story"
    ]
+  },
+  "s2_tongs_l": {
+   "file": "chars/s2_tongs_l",
+   "fw": 34,
+   "fh": 34,
+   "cols": 2,
+   "rows": 2,
+   "src": {
+    "type": "s2_tongs"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 2,
+    "n": 4,
+    "ms": 71,
+    "loop": 0,
+    "dx": -20,
+    "dy": -17,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_tongs_r": {
+   "file": "chars/s2_tongs_r",
+   "fw": 34,
+   "fh": 34,
+   "cols": 2,
+   "rows": 2,
+   "src": {
+    "type": "s2_tongs"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 2,
+    "n": 4,
+    "ms": 71,
+    "loop": 0,
+    "dx": 20,
+    "dy": -17,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_tongs_u": {
+   "file": "chars/s2_tongs_u",
+   "fw": 8,
+   "fh": 20,
+   "cols": 4,
+   "rows": 1,
+   "src": {
+    "type": "s2_tongs"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 1,
+    "n": 4,
+    "ms": 71,
+    "loop": 0,
+    "dx": 0,
+    "dy": -37,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_tongs_d": {
+   "file": "chars/s2_tongs_d",
+   "fw": 8,
+   "fh": 60,
+   "cols": 6,
+   "rows": 1,
+   "src": {
+    "type": "s2_tongs"
+   },
+   "prop": {
+    "cols": 6,
+    "rows": 1,
+    "n": 4,
+    "ms": 71,
+    "loop": 0,
+    "dx": 0,
+    "dy": 9,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2arm_sel": {
+   "file": "chars/s2arm_sel",
+   "fw": 84,
+   "fh": 57,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "uraW",
+    "k": "sel"
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": -2,
+    "dy": 22,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

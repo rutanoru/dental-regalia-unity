@@ -16,7 +16,7 @@ namespace DentalRegalia.World
     /// マップの lights(TK の光の点)は点光源にし、プレイヤーに近い数個だけを点ける(WebGL の光源数を抑える)。
     /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public class WorldLighting : MonoBehaviour
+    public partial class WorldLighting : MonoBehaviour
     {
         [Serializable]
         public class Preset
@@ -126,6 +126,7 @@ namespace DentalRegalia.World
             // TK と同じ暗さの計算(迷宮・禁裏・地下): 画面 = 元の絵 ×(1 - dark)、主人公の灯りの中心で 元の絵 ×(1 - 0.05 dark)
             public bool flat; public float dark, pr; public Color dc;
             public bool tonemapNone;
+            public float night;   // 黒い 月の 町の 暗さ(TK shade。0 = なし)
             public float vignette; public Color vignetteColor;   // vignette < 0 = プロファイルのまま
         }
 
@@ -160,6 +161,7 @@ namespace DentalRegalia.World
             m_darkVec = dark; Shader.SetGlobalVector(DarkId, dark);
             Shader.SetGlobalVector(DarkColId, new Vector4(md.dc.r, md.dc.g, md.dc.b, 1f));
             if (md.flat) UpdateHoles(); else { HoleCount = 0; Shader.SetGlobalFloat(HoleCountId, 0f); }
+            SetupNight(md, map, tiltDeg);
         }
 
         void UpdateHoles()
@@ -194,7 +196,7 @@ namespace DentalRegalia.World
 
         void OnEnable()
         {
-            if (m_flat && m_player != null) Shader.SetGlobalVector(DarkId, m_darkVec);
+            if ((m_flat || m_nightTown > 0f) && m_player != null) Shader.SetGlobalVector(DarkId, m_darkVec);
         }
 
         /// <summary>迷宮の暗さ。書き出しの dg が無い時の代わり(TK: kinri_story.js 329、nakama.js 2564〜、DGT のテーマ)。</summary>
@@ -306,9 +308,14 @@ namespace DentalRegalia.World
             if (st != null && st.HasFlag("fall") && !st.HasFlag("clear") && kind != "room" && kind != "dungeon")
             {
                 md.name += "+fall";
-                md.filter *= new Color(0.78f, 0.7f, 0.92f);
-                md.sunMul *= 0.75f; md.ambMul *= 0.8f;
-                md.saturation -= 10f;
+                // 町は 灯りの まわりだけ 残して 暗くする(TK nakama.js hook: 町では この 塗りの 代わりに shade)。平原は 画面ごと
+                if (kind == "town") md.night = m.id == "T3" || m.id == "T6" ? 0.5f : 0.62f;
+                else
+                {
+                    md.filter *= new Color(0.78f, 0.7f, 0.92f);
+                    md.sunMul *= 0.75f; md.ambMul *= 0.8f;
+                    md.saturation -= 10f;
+                }
             }
             return md;
         }
@@ -469,6 +476,7 @@ namespace DentalRegalia.World
         {
             ShiftFog();
             if (m_flat) { UpdateHoles(); return; }
+            UpdateNight();
             if (m_points.Count == 0) return;
             if (Time.time >= m_nextCull) CullLights();
             // TK の火のゆらぎ(interior.js: 0.13 + 0.05 sin(now/130) + 0.03 sin(now/47))

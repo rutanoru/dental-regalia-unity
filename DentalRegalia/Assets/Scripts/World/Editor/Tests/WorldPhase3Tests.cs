@@ -158,5 +158,27 @@ namespace DentalRegalia.World.Tests
             var c = SceneMoonIntro.Cracks(); Assert.AreEqual(11, c.Length);
             foreach (var p in c) { Assert.AreEqual(1f, p[p.Count - 1].magnitude, 1e-3f); Assert.AreEqual(0f, p[0].magnitude); }
         }
-}
+
+        [Test]
+        public void NightLampsFollowTk()
+        {
+            // TK nakama.js shade: 部屋は 家具の 灯り、黒い 月の 町は 街灯・たいまつ・ちょうちん
+            int Lamps(string id, bool fall, out float town, out float cue)
+            {
+                var m = ReadMap(id); var go = new GameObject("night");
+                try
+                {
+                    var l = go.AddComponent<WorldLighting>(); var st = new SaveData { step = 14 }; if (fall) st.SetFlag("fall");
+                    l.SetupNightForTest(m, st); town = l.NightAmount;
+                    WorldLighting.NightCue("夜ふけ。\n灯りが ひとつ。"); cue = l.NightGoal;
+                    WorldLighting.NightCue("宿の 主人「おはようございます。」"); Assert.AreEqual(0f, l.NightGoal);
+                    return l.LampCount;
+                }
+                finally { Object.DestroyImmediate(go); Shader.SetGlobalVector("_DRDark", Vector4.zero); }
+            }
+            Assert.Greater(Lamps("I0_inn", false, out var t, out var c), 0); Assert.AreEqual(0f, t); Assert.AreEqual(0.6f, c, 1e-4f);
+            Assert.Greater(Lamps("T0", true, out t, out c), 0); Assert.AreEqual(0.62f, t, 1e-4f); Assert.AreEqual(0f, c);
+            Assert.AreEqual(0, Lamps("T0", false, out t, out _)); Assert.AreEqual(0f, t);
+        }
+    }
 }

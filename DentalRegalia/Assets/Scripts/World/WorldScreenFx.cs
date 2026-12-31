@@ -81,9 +81,9 @@ namespace DentalRegalia.World
             if (la > 0.004f && m_topR == null) { m_topR = Quad("lbTop", out m_barM, 3996); m_botR = Quad("lbBot", out _, 3996); if (m_botR != null) m_botR.sharedMaterial = m_barM; SetCol(m_barM, Color.black); }
             // 真っ白・真っ黒の 上に 被写界深度の 縁取りが 残らないように
             var wc = GetComponent<WorldCamera>(); if (wc != null) wc.DofOff = fa > 0.95f || (ta > 0.3f && WorldWhiteDark.IsLight(tintColor));
-            Full(m_tintR, m_tintM, ta > 0.004f, new Color(tintColor.r, tintColor.g, tintColor.b, ta), d, hw, hh);
-            Full(m_fadeR, m_fadeM, fa > 0.004f, new Color(fadeColor.r, fadeColor.g, fadeColor.b, fa), d, hw, hh);
-            Full(m_flashR, m_flashM, ka > 0f, new Color(m_flashCol.r, m_flashCol.g, m_flashCol.b, Mathf.Clamp01(ka)), d, hw, hh);
+            Full(m_tintR, m_tintM, ta > 0.004f, new Color(tintColor.r, tintColor.g, tintColor.b, LinAlpha(ta, tintColor)), d, hw, hh);
+            Full(m_fadeR, m_fadeM, fa > 0.004f, new Color(fadeColor.r, fadeColor.g, fadeColor.b, LinAlpha(fa, fadeColor)), d, hw, hh);
+            Full(m_flashR, m_flashM, ka > 0f, new Color(m_flashCol.r, m_flashCol.g, m_flashCol.b, LinAlpha(Mathf.Clamp01(ka), m_flashCol)), d, hw, hh);
             if (ka <= 0f) m_flashDur = 0f;
             if (m_topR != null)
             {
@@ -96,6 +96,19 @@ namespace DentalRegalia.World
                     m_topR.transform.localRotation = m_botR.transform.localRotation = Quaternion.identity;
                 }
             }
+        }
+
+        /// <summary>
+        /// TK(2D canvas)は 画面の 値の まま 重ねるが、こちらは リニアで 重なる。同じ 濃さに 見える 透明度へ 直す
+        /// (そのままだと、明るい 色は 濃すぎ、暗い 色は 薄すぎる)。下地は 中ほどの 明るさで 見積もる。
+        /// </summary>
+        public static float LinAlpha(float a, Color c)
+        {
+            if (a <= 0f || a >= 1f || QualitySettings.activeColorSpace != ColorSpace.Linear) return a;
+            float to = Mathf.Max(c.r, c.g, c.b), from = to > 0.5f ? 0.18f : 0.5f;
+            if (Mathf.Abs(to - from) < 0.08f) return a;
+            float l0 = Mathf.GammaToLinearSpace(from);
+            return Mathf.Clamp01((Mathf.GammaToLinearSpace(Mathf.Lerp(from, to, a)) - l0) / (Mathf.GammaToLinearSpace(to) - l0));
         }
 
         static void Full(Renderer r, Material m, bool on, Color c, float d, float hw, float hh)

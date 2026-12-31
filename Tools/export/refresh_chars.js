@@ -8,7 +8,7 @@ const ART = path.join(__dirname, 'art/TK/chars'), idxF = path.join(OUT, 'chars/i
 (async () => {
   const idx = JSON.parse(fs.readFileSync(idxF, 'utf8')), used = new Set();
   for (const d of fs.readdirSync(path.join(__dirname, '.work/maps'))) for (const m of fs.readFileSync(path.join(__dirname, '.work/maps', d, 'map.json'), 'utf8').matchAll(/"chars\/([^"]+)"/g)) used.add(m[1]);
-  const L = Object.entries(idx.chars).filter(([k, v]) => !used.has(k) && v.src && v.src.type && !v.src.mist && !v.src.kid).map(([k, v]) => [k, v.src]);
+  const L = Object.entries(idx.chars).filter(([k, v]) => !used.has(k) && v.src && v.src.type && !v.src.mist && !v.src.kid && !v.prop).map(([k, v]) => [k, v.src]);
   const { b, p, errs } = await launch(); await p.addScriptTag({ path: path.join(__dirname, 'inject.js') }); await p.waitForTimeout(4000);
   const r = await p.evaluate(L => { if (typeof setMap === 'function') { S.step = 18; setMap('U4', 18, 20, 'down'); } const o = {}; for (const [k, s] of L) try { const e = EXP.eventSheet({ x: 0, y: 0, dir: 'down', spr: s }); o[k] = e ? { url: e.canvas.toDataURL('image/png'), fw: e.fw, fh: e.fh } : { err: 'null' }; } catch (e) { o[k] = { err: String(e) }; } return o; }, L);
   await b.close(); let n = 0; const ch = [];

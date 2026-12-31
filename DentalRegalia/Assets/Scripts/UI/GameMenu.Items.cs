@@ -21,9 +21,31 @@ public static partial class GameMenu
         foreach (var k in new[] { "atk", "def", "int", "imm" }) if (e.Stats.TryGetValue(k, out var v) && v != 0) parts.Add(UIData.PName[k] + "+" + v);
         var who = new List<string>();
         foreach (var c in new[] { "hero", "rin", "ganz", "salt", "nox", "masha" })   // core.js CHAR_IDS
-            if (d.EqLetter.TryGetValue(c, out var l) && !string.IsNullOrEmpty(l) && (e.Eq ?? "").Contains(l))
+            if (d.EqLetter.TryGetValue(c, out var l) && !string.IsNullOrEmpty(l) && (e.Eq ?? "").Contains(l) && (c == "hero" || p.Members.Any(m => m.Id == c)))
                 who.Add(c == "hero" ? GameFlow.HeroName : (d.MemberNames.TryGetValue(c, out var n) && n != null ? n : c));
-        return (UIData.SlotName.TryGetValue(e.Slot ?? "", out var sn) ? sn : "") + "　" + string.Join(" ", parts) + "　装備:" + string.Join("・", who);
+        return (UIData.SlotName.TryGetValue(e.Slot ?? "", out var sn) ? sn : "") + "　" + string.Join(" ", parts) + "　装備:" + (who.Count > 0 ? string.Join("・", who) : "今の 仲間には いない");
+    }
+
+    /// <summary>TK healPrev: 使うとどうなるか。pw2 は幅のある回復の上。</summary>
+    static string HealPrev(PartyMember m, string kind, int pw, double ratio, int pw2)
+    {
+        var p = PartyStore.Current; int mh = p.Mhp(m), mm = p.Mmp(m);
+        string To(int v, int mx) => pw2 > 0 && pw2 != pw && v + pw < mx ? v + " → " + Math.Min(mx, v + pw) + "〜" + Math.Min(mx, v + pw2) : v + " → " + Math.Min(mx, v + pw);
+        switch (kind)
+        {
+            case "heal": return m.Hp <= 0 ? UIKit.Dim("たおれている") : m.Hp >= mh ? UIKit.Dim("HP まんたん") : "HP " + To(m.Hp, mh);
+            case "mp": return m.Hp <= 0 ? UIKit.Dim("たおれている") : m.Mp >= mm ? UIKit.Dim("MP まんたん") : "MP " + To(m.Mp, mm);
+            case "elixir": return m.Hp <= 0 ? UIKit.Dim("たおれている") : "HP・MP 全回復";
+            case "revive": return m.Hp > 0 ? UIKit.Dim("元気") : "HP 0 → " + Math.Max(1, (int)Math.Round(mh * (ratio > 0 ? ratio : 1), MidpointRounding.AwayFromZero));
+        }
+        return "";
+    }
+
+    /// <summary>対象を選ぶ窓。横は右側、縦持ちは一覧の上に重ねて幅いっぱい。</summary>
+    static UnityEngine.UI.Image ActorWin(RectTransform st, float y)
+    {
+        float w = UILayout.Portrait ? UIKit.SW : 480;
+        return UIKit.Win(st, UIKit.SW - w, y, w, UIKit.SH - y, "Actor", true);
     }
 
     /// <summary>TK KEY_DESC</summary>
@@ -41,13 +63,14 @@ public static partial class GameMenu
     {
         var st = UIKit.MenuStage("Item");
         var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, 72);
-        var cat = UIKit.Win(st, 0, 72, UIKit.SW, 64, "Category");
-        var lw = UIKit.Win(st, 0, 136, UIKit.SW, UIKit.SH - 136, "List");
+        float ch = Mathf.Max(48f, UILayout.Hit) + 16, ly = 72 + ch;
+        var cat = UIKit.Win(st, 0, 72, UIKit.SW, ch, "Category");
+        var lw = UIKit.Win(st, 0, ly, UIKit.SW, UIKit.SH - ly, "List");
         var cmenu = MenuList.Create(UIKit.Body(cat, 12, 8, 12, 8), 4, 46f, 24f);
-        var lmenu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), 2, 40f, 24f);
+        var lmenu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), UILayout.Portrait ? 1 : 2, 40f, 24f);
         lmenu.EmptyText = "なにも ない";
         var cats = new[] { "アイテム", "武器", "防具", "だいじなもの" }.Select(t => new MenuEntry(t)).ToList();
-        int ci = 0;
+        int ci = s_catAt;
         while (true)
         {
             help.text = "";
@@ -55,8 +78,7 @@ public static partial class GameMenu
             var c = new Box<int>(-1);
             yield return UIKit.Select(cmenu, cats, c, new UIKit.SelectOpts { index = ci, keep = true });
             if (c.v < 0) break;
-            ci = c.v;
-            int li = 0;
+            s_catAt = ci = c.v;
             while (true)
             {
                 var p = PartyStore.Current; var d = p.D;
@@ -68,11 +90,10 @@ public static partial class GameMenu
                 var items = ids.Select(id => cat2 == 3 ? new MenuEntry(UIKit.Esc(id))
                     : new MenuEntry(UIKit.Esc(p.ItemName(id)), cat2 == 0 && FieldUsable(d.Items[id]), "×" + (cat2 == 0 ? p.ItemCount(id) : p.EquipCount(id)))).ToList();
                 var s = new Box<int>(-1);
-                yield return UIKit.Select(lmenu, items, s, new UIKit.SelectOpts { index = li, tapOnce = false,
-                    onSel = j => { if (j >= 0 && j < ids.Count) help.text = UIKit.Esc(cat2 == 3 ? KeyDesc(ids[j]) : ItemDesc(ids[j])); } });
+                yield return UIKit.Select(lmenu, items, s, new UIKit.SelectOpts { index = Mathf.Clamp(s_itemAt[cat2], 0, Mathf.Max(0, ids.Count - 1)), tapOnce = false,
+                    onSel = j => { if (j >= 0 && j < ids.Count) s_itemAt[cat2] = j; if (j >= 0 && j < ids.Count) help.text = UIKit.Esc(cat2 == 3 ? KeyDesc(ids[j]) : ItemDesc(ids[j])); } });
                 if (s.v < 0) break;
-                li = s.v;
-                yield return UseItemField(st, ids[s.v], d.Items[ids[s.v]]);
+                yield return UseItemField(st, ly, ids[s.v], d.Items[ids[s.v]]);
                 if (s_close) break;
             }
             if (s_close) break;
@@ -81,7 +102,7 @@ public static partial class GameMenu
     }
 
     /// <summary>TK useItemField</summary>
-    static IEnumerator UseItemField(RectTransform st, string id, ItemDef it)
+    static IEnumerator UseItemField(RectTransform st, float top, string id, ItemDef it)
     {
         var p = PartyStore.Current;
         if (it.Kind == "warp")
@@ -98,8 +119,9 @@ public static partial class GameMenu
         }
         if (it.Kind == "repel") { PartyStore.AddItem(id, -1); p.Repel = 120; PartyStore.Commit(); UIKit.Se("magic"); UIKit.Toast("せいすいを ふりまいた"); yield break; }
 
-        var aw = UIKit.Win(st, UIKit.SW - 480, 136, 480, UIKit.SH - 136, "Actor", true);
-        var ml = MemberMenu(aw, true, true);
+        var aw = ActorWin(st, top);
+        var ml = MemberMenu(aw, true, true, 12, () => UIKit.Esc(p.ItemName(id)) + " のこり " + p.ItemCount(id),
+            m => HealPrev(m, it.Kind, (int)Math.Min(9999, it.Pw ?? 0), it.Ratio ?? 0, 0));
         int idx = 0;
         while (p.ItemCount(id) > 0)
         {
@@ -150,9 +172,9 @@ public static partial class GameMenu
         if (!IsInDungeon()) { try { opts = WarpTargets?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }
         if (opts == null || opts.Count == 0) { UIKit.Se("buzzer"); UIKit.Toast("ここでは 使えない"); yield break; }
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "Warp"); UIModal.Track(st);
-        float h = Mathf.Min(UIKit.SH - 80, 30 + 40 + opts.Count * 40 + 24);
-        var w = UIKit.Win(st, 200, 40, UIKit.SW - 400, h, "WarpList");
-        UIKit.Text(w.transform, "どこへ 飛びますか?", 22, 16, 12, UIKit.SW - 432, 30, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
+        float h = Mathf.Min(UIKit.SH - 80, 30 + 40 + opts.Count * Mathf.Max(40, UILayout.Hit) + 24), wx = UILayout.Portrait ? 8 : 200;
+        var w = UIKit.Win(st, wx, 40, UIKit.SW - wx * 2, h, "WarpList");
+        UIKit.Text(w.transform, "どこへ 飛びますか?", 22, 16, 12, UIKit.SW - wx * 2 - 32, 30, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
         var area = UIStyle.NewRect("Area", w.transform); UIStyle.Stretch(area, 12, 12, 12, 48);
         var ml = MenuList.Create(area, 1, 40f, 24f);
         var c = new Box<int>(-1);
@@ -168,7 +190,7 @@ public static partial class GameMenu
         var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, 72);
         var top = UIKit.Win(st, 0, 72, UIKit.SW, 120, "Top");
         var lw = UIKit.Win(st, 0, 192, UIKit.SW, UIKit.SH - 192, "List");
-        var lmenu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), 2, 40f, 24f);
+        var lmenu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), UILayout.Portrait ? 1 : 2, 40f, 24f);
         lmenu.EmptyText = "おぼえている技は ない";
         var p = PartyStore.Current; var d = p.D;
         var m = p.Members[mi];
@@ -180,7 +202,7 @@ public static partial class GameMenu
             MemberRow.Build(topArea, m, UIKit.SW - 24, false, false);
         };
         drawTop();
-        int li = 0;
+        s_skillAt.TryGetValue(m.Id, out int li);
         while (true)
         {
             var ids = p.KnownSpells(m).Where(id => d.Spells.ContainsKey(id)).Select(id => d.Spells[id])
@@ -192,7 +214,7 @@ public static partial class GameMenu
             yield return UIKit.Select(lmenu, items, s, new UIKit.SelectOpts { index = li, tapOnce = false,
                 onSel = j => { if (j >= 0 && j < ids.Count) help.text = UIKit.Esc(ids[j].Desc ?? ""); } });
             if (s.v < 0) break;
-            li = s.v;
+            s_skillAt[m.Id] = li = s.v;
             var sp = ids[s.v];
             if (sp.Kind == "warp")
             {
@@ -206,8 +228,11 @@ public static partial class GameMenu
                 if (!IsInDungeon()) { UIKit.Se("buzzer"); UIKit.Toast("ダンジョンの中でしか使えない"); continue; }
                 m.Mp -= sp.Mp; PartyStore.Commit(); s_after = RunEscape; s_close = true; break;
             }
-            var aw = UIKit.Win(st, UIKit.SW - 480, 192, 480, UIKit.SH - 192, "Actor", true);
-            var ml = MemberMenu(aw, true, true);
+            var aw = ActorWin(st, 192);
+            double ik = 1 + p.P(m, "int") / 600.0, q0 = sp.Pw != null && sp.Pw.Length > 0 ? sp.Pw[0] : 0, q1 = sp.Pw != null && sp.Pw.Length > 1 ? sp.Pw[1] : q0;
+            if (sp.Tgt == "allies") ik = 1;   // 全員の 回復は 知力の 幅が つかない(下の 計算と 同じ)
+            int pv = q0 >= 999 ? 9999 : (int)Math.Round(q0 * ik, MidpointRounding.AwayFromZero), pv2 = q0 >= 999 ? 0 : (int)Math.Round(q1 * ik, MidpointRounding.AwayFromZero);
+            var ml = MemberMenu(aw, true, true, 12, () => UIKit.Esc(sp.Name) + " MP " + sp.Mp + "(のこり " + m.Mp + ")", x => HealPrev(x, sp.Tgt == "allies" ? "heal" : sp.Kind, pv, sp.Ratio ?? 0, pv2));
             int idx = 0;
             while (m.Mp >= sp.Mp)
             {

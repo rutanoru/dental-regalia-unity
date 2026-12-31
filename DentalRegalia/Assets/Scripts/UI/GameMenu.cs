@@ -8,8 +8,7 @@ using UnityEngine;
 
 /// <summary>
 /// TK menu.js の openMenu / menuLoop(メニュー画面)。
-/// 項目: アイテム・スキル・装備・ステータス・並び替え・仲間と話す・ものがたり・オプション・セーブ・ゲーム終了
-/// (TK の「学習記録」(国試の問題)は Unity 版に問題が無いので出さない。他担当が足す項目は ExtraCommands)。
+/// 項目は TK と同じく4つの群(自分たち/旅/学び/設定)に色で分ける。他担当が足す項目は ExtraCommands。
 /// World は取消キーで GameMenu.Open() を呼ぶ。開いている間 UIModal.AnyOpen が true。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -75,19 +74,37 @@ public static partial class GameMenu
 
     struct Cmd { public string label, key; public ExtraCommand extra; }
 
+    /// <summary>TK GRP: 項目の群(知らない項目は 1)。</summary>
+    static int Group(string key)
+    {
+        switch (key)
+        {
+            case "item": case "skill": case "equip": case "status": case "tactic": case "form": return 0;
+            case "study": return 2;
+            case "opt": case "save": case "end": return 3;
+            default: return 1;
+        }
+    }
+    static readonly Color[] GroupColor = { new Color32(0xe0, 0xa8, 0x48, 0xff), new Color32(0x5f, 0xb2, 0xff, 0xff), new Color32(0x7f, 0xd9, 0x8a, 0xff), new Color32(0xa9, 0x9b, 0xe0, 0xff) };
+    static string s_at = "";                                    // TK MENU_AT(前に選んだ項目)
+    static readonly int[] s_itemAt = new int[4];                // アイテムの 分類ごとの 位置
+    static int s_catAt; static readonly Dictionary<string, int> s_skillAt = new Dictionary<string, int>();
+
     static List<Cmd> Commands()
     {
         var baseCmds = new[] {
             ("アイテム", "item"), ("スキル", "skill"), ("装備", "equip"), ("ステータス", "status"), ("作戦", "tactic"), ("並び替え", "form"),
-            ("仲間と話す", "talk"), ("ものがたり", "story"), ("オプション", "opt"), ("セーブ", "save"), ("ゲーム終了", "end") };
+            ("仲間と話す", "talk"), ("ものがたり", "story"), ("会話の記録", "log"), ("学習記録", "study"), ("オプション", "opt"), ("セーブ", "save"), ("ゲーム終了", "end") };
         var list = baseCmds.Select(c => new Cmd { label = c.Item1, key = c.Item2 }).ToList();
+        if (PartyStore.Difficulty == "patient") list.RemoveAll(c => c.key == "study");
+        if (GoalInfo.Ready) list.Insert(list.FindIndex(c => c.key == "story"), new Cmd { label = "ちず", key = "map" });
         // TK nakama.js: 並び替えの後に なまえ・きずな(仲間に 魔物が いるとき)、仲間と話すの後に 交流、ものがたりの前に クエスト
         int fi = list.FindIndex(c => c.key == "form") + 1;
         bool hasMon = MenuBridge.IsMon != null && MenuBridge.GetMonName != null && MenuBridge.SetMonName != null && PartyStore.Current.Members.Any(m => SafeIsMon(m.Id));
         if (hasMon) list.Insert(fi++, new Cmd { label = "なまえ", key = "nkname" });
         if (MenuBridge.On(MenuBridge.BondMenuOn, MenuBridge.BondRows)) list.Insert(fi++, new Cmd { label = "きずな", key = "nkbond" });
         if (MenuBridge.On(MenuBridge.KzMenuOn, MenuBridge.KzRows)) list.Insert(list.FindIndex(c => c.key == "talk") + 1, new Cmd { label = "交流", key = "kzrel" });
-        if (MenuBridge.On(MenuBridge.QuestMenuOn, MenuBridge.QuestRows)) list.Insert(list.FindIndex(c => c.key == "story"), new Cmd { label = "クエスト", key = "quest" });
+        if (MenuBridge.On(MenuBridge.QuestMenuOn, MenuBridge.QuestRows)) list.Insert(list.FindIndex(c => c.key == "map" || c.key == "story"), new Cmd { label = "クエスト", key = "quest" });
         foreach (var x in ExtraCommands)
         {
             bool vis; try { vis = x.visible == null || x.visible(); } catch (Exception e) { Debug.LogException(e); vis = false; }
@@ -96,33 +113,62 @@ public static partial class GameMenu
             if (at <= 0) at = list.FindIndex(c => c.key == "story");
             list.Insert(at, new Cmd { label = x.label, key = "extra", extra = x });
         }
-        return list;
+        return list.OrderBy(c => Group(c.key)).ToList();
     }
 
     // ---------------- メニュー画面 ----------------
     static IEnumerator MenuLoop()
     {
         UIKit.Se("ok");
-        int ci = 0;
         while (true)
         {
             var st = UIKit.MenuStage("Menu");
-            float cmdH = UIKit.SH - 70 - 96;
-            var cw = UIKit.Win(st, 0, 0, 240, cmdH, "Commands");
-            var sw = UIKit.Win(st, 240, 0, UIKit.SW - 240, UIKit.SH, "Status");
-            var gw = UIKit.GoldWin(st, 0, UIKit.SH - 70, 240, 70);
-            var pw = UIKit.Win(st, 0, UIKit.SH - 70 - 96, 240, 96, "Place");
-            var place = UIKit.Text(pw.transform, UIKit.Sys("<size=18>" + UIKit.Esc(UIData.CurrentPlace()) + "</size>") + "\n<size=18>プレイ時間 " + GameFlow.FormatTime(GameFlow.State.playSeconds) + "</size>",
-                20, 16, 12, 208, 72);
-            place.lineSpacing = 10;
-            var members = MemberMenu(sw, false, false, 20);
             var cmds = Commands();
-            float rowH = Mathf.Min(37f, (cmdH - 24) / cmds.Count);
-            var cmenu = MenuList.Create(UIKit.Body(cw, 12, 10, 12, 10), 1, rowH, rowH < 34 ? 22f : 24f);
+            string info = UIKit.Sys("<size=18>" + UIKit.Esc(UIData.CurrentPlace()) + "</size>") + "\n<size=18>プレイ時間 " + GameFlow.FormatTime(GameFlow.State.playSeconds) + "</size>";
+            MenuList cmenu, members; float W = UIKit.SW, H = UIKit.SH; int nm = PartyStore.Current.Members.Count;
+            if (UILayout.Portrait)
+            {
+                // 縦持ち: 上に仲間、下に3列の大きいボタン、その下に地名と所持金
+                int rows = (cmds.Count + 2) / 3; float rh = Mathf.Max(56f, UILayout.Hit), ch = rows * rh + 20, ph = 78;
+                float mh = Mathf.Min(H - ch - ph, nm * MemberRow.RowHeight(nm, H - ch - ph - 24) + 24);
+                var sw = UIKit.Win(st, 0, 0, W, mh, "Status");
+                var cw = UIKit.Win(st, 0, mh, W, ch, "Commands");
+                var pw = UIKit.Win(st, 0, mh + ch, W - 200, ph, "Place");
+                UIKit.GoldWin(st, W - 200, mh + ch, 200, ph);
+                Place(pw, W - 200, info);
+                members = MemberMenu(sw, false, false);
+                cmenu = MenuList.Create(UIKit.Body(cw, 10, 10, 10, 10), 3, rh, 22f); cmenu.Boxed = true; cmenu.Center = true;
+            }
+            else if (UILayout.Touch)
+            {
+                // 横持ちで指: 2列の大きいボタン。右に仲間、その下に地名と所持金
+                int rows = (cmds.Count + 1) / 2; const float CW = 328;
+                var cw = UIKit.Win(st, 0, 0, CW, H, "Commands");
+                var sw = UIKit.Win(st, CW, 0, W - CW, H - 82, "Status");
+                var pw = UIKit.Win(st, CW, H - 82, W - CW - 190, 82, "Place");
+                UIKit.GoldWin(st, W - 190, H - 82, 190, 82);
+                Place(pw, W - CW - 190, info);
+                members = MemberMenu(sw, false, true);
+                cmenu = MenuList.Create(UIKit.Body(cw, 10, 10, 10, 10), 2, Mathf.Max(UILayout.Hit, Mathf.Min(78f, Mathf.Floor((H - 20) / rows))), 22f); cmenu.Boxed = true; cmenu.Center = true;
+            }
+            else
+            {
+                float cmdH = H - 60 - 84;
+                var cw = UIKit.Win(st, 0, 0, 240, cmdH, "Commands");
+                var sw = UIKit.Win(st, 240, 0, W - 240, H, "Status");
+                UIKit.GoldWin(st, 0, H - 60, 240, 60);
+                var pw = UIKit.Win(st, 0, H - 60 - 84, 240, 84, "Place");
+                Place(pw, 240, info);
+                members = MemberMenu(sw, false, false, nm > 4 ? 12 : 20);
+                float rowH = Mathf.Min(37f, (cmdH - 20) / cmds.Count);
+                cmenu = MenuList.Create(UIKit.Body(cw, 12, 10, 12, 10), 1, rowH, rowH < 30 ? 20f : rowH < 34 ? 22f : 24f, true);
+            }
+            cmenu.Accent = i => i < cmds.Count ? GroupColor[Group(cmds[i].key)] : Color.clear;
+            int ci = Mathf.Max(0, cmds.FindIndex(c => c.label == s_at));
             var r = new Box<int>(-1);
-            yield return UIKit.Select(cmenu, cmds.Select(c => new MenuEntry(c.label)).ToList(), r, new UIKit.SelectOpts { index = ci });
+            yield return UIKit.Select(cmenu, cmds.Select(c => new MenuEntry(c.label)).ToList(), r, new UIKit.SelectOpts { index = ci, onSel = i => { if (i >= 0 && i < cmds.Count) s_at = cmds[i].label; } });
             if (r.v < 0) { UIKit.Destroy(st); yield break; }
-            ci = r.v; var cmd = cmds[r.v];
+            s_at = cmds[r.v].label; var cmd = cmds[r.v];
             switch (cmd.key)
             {
                 case "item": UIKit.Destroy(st); yield return ItemScene(); break;
@@ -156,6 +202,9 @@ public static partial class GameMenu
                 case "nkbond": UIKit.Destroy(st); yield return BondScene(MenuBridge.BondRows, MenuBridge.BondTalk, 300, "きずな", "絆を 深められる 仲間が いない。"); break;
                 case "kzrel": UIKit.Destroy(st); yield return BondScene(MenuBridge.KzRows, MenuBridge.KzTalk, 330, null, "まだ 交流できる 人が いない。"); break;
                 case "quest": UIKit.Destroy(st); yield return QuestScene(); break;
+                case "map": UIKit.Destroy(st); yield return MapScreen.Run(); break;
+                case "log": UIKit.Destroy(st); yield return LogScreen.Run(); break;
+                case "study": UIKit.Destroy(st); yield return AcademyService.StudyRecord(); break;
                 case "story": UIKit.Destroy(st); yield return StoryScene(); break;
                 case "opt": UIKit.Destroy(st); yield return OptionScreen.Run(true); break;
                 case "save": UIKit.Destroy(st); yield return SaveScreen.Run(false, null); break;
@@ -177,18 +226,36 @@ public static partial class GameMenu
         }
     }
 
+    static void Place(UnityEngine.UI.Image pw, float w, string info)
+    {
+        var t = UIKit.Text(pw.transform, info, 20, 16, 8, w - 30, 68); t.lineSpacing = 4;
+        t.enableAutoSizing = true; t.fontSizeMax = 20; t.fontSizeMin = 14;
+    }
+
     /// <summary>UIModal.CloseAll(シーン切り替え)から: 走っていたメニューを無かったことにする。</summary>
     internal static void ResetState() { IsOpen = false; s_onClose = null; s_after = null; s_close = false; }
 
     static IEnumerator ToTitle() { GameFlow.GoToTitle(); yield break; }
 
-    /// <summary>メンバー一覧の窓(TK の mstat / mactor)。開かずに並べるだけ。選ぶときは PickMember。</summary>
-    internal static MenuList MemberMenu(UnityEngine.UI.Image win, bool noExp, bool compact, float padTop = 12)
+    /// <summary>メンバー一覧の窓(TK の mstat / mactor)。開かずに並べるだけ。選ぶときは PickMember。head=窓の上の見出し、note=使うとどうなるか。</summary>
+    internal static MenuList MemberMenu(UnityEngine.UI.Image win, bool noExp, bool compact, float padTop = 12, Func<string> head = null, Func<PartyMember, string> note = null)
     {
         var body = UIKit.Body(win, 12, padTop, 12, 12);
-        float width = win.rectTransform.sizeDelta.x - 24;
-        var ml = MenuList.Create(body, 1, MemberRow.Height, 24f);
-        ml.RowDecorator = (i, area) => { var ms = PartyStore.Current.Members; if (i < ms.Count) MemberRow.Build(area, ms[i], width, noExp, compact); };
+        float width = win.rectTransform.sizeDelta.x - 24, room = win.rectTransform.sizeDelta.y - padTop - 12;
+        TextMeshProUGUI ht = null;
+        if (head != null)
+        {
+            ht = UIKit.Text(body, "", 19, 8, 0, width - 60, 30, TextAlignmentOptions.TopLeft); ht.textWrappingMode = TextWrappingModes.NoWrap;
+            var area = UIStyle.NewRect("Area", body); UIStyle.Stretch(area, 0, 0, 0, 32); body = area; room -= 32;
+        }
+        float rh = MemberRow.RowHeight(PartyStore.Current.Members.Count, room);
+        var ml = MenuList.Create(body, 1, rh, 24f); rh = ml.RowHeight;
+        ml.RowDecorator = (i, area) =>
+        {
+            var ms = PartyStore.Current.Members; if (i >= ms.Count) return;
+            if (i == 0 && ht != null) ht.text = UIKit.Sys(head());
+            MemberRow.Build(area, ms[i], width, noExp, compact, rh, note?.Invoke(ms[i]), i >= 4);
+        };
         RefreshMembers(ml);
         return ml;
     }
@@ -282,35 +349,28 @@ public static partial class GameMenu
     {
         var st = UIKit.MenuStage("Story");
         var w = UIKit.Win(st, 0, 0, UIKit.SW, UIKit.SH, "Story");
-        int step = GameFlow.State.step;
-        var body = UIKit.Body(w);
-        float y = 0;
-        var ttl = UIKit.Text(body, UIKit.Esc(UIData.StepChapter(step)), 22, 0, y, 784, 32, TextAlignmentOptions.TopLeft, UIStyle.TitleColor); y += 38;
-        var goal = UIKit.Text(body, UIKit.Sys("目的") + " " + UIKit.Esc(UIData.StepGoal(step)), 22, 0, y, 784, 64);
-        goal.ForceMeshUpdate(); y += Mathf.Max(34, goal.preferredHeight) + 12;
-        var syn = UIKit.Text(body, UIKit.Esc(UIData.Synopsis(step)), 20, 0, y, 784, 330);
-        syn.lineSpacing = 14;
-        if (UIData.Story == null) syn.text = UIKit.Dim("(物語のデータ story.json が まだ ありません)");
-
-        // 聖冠と戦闘の数(TK: 聖冠の名前を並べ、手に入れた物を明るく)
-        float by = 600 - 24 - 30 - 64;
-        UIKit.Text(body, UIKit.Sys("聖冠"), 20, 0, by, 200, 28);
-        var crowns = UIData.CrownNames;
-        var sb = new System.Text.StringBuilder();
+        int step = GameFlow.State.step; float bw = UIKit.SW - 32, bh = UIKit.SH - 24;
+        var crowns = UIData.CrownNames; var p = PartyStore.Current;
+        // 下: 聖冠と戦闘の数(TK: 聖冠の名前を並べ、手に入れた物を明るく)
+        var sb = new System.Text.StringBuilder(UIKit.Sys("聖冠")).Append("\n<size=16>");
         for (int i = 0; i < crowns.Length; i++)
         {
             bool on = GameFlow.State.HasFlag("crown" + i);
-            sb.Append(on ? "<mark=#f0c85059><color=#ffffff>" : "<mark=#ffffff14><color=#888899>").Append(" ").Append(UIKit.Esc(crowns[i])).Append(" </color></mark>  ");
+            sb.Append(on ? "<nobr><mark=#f0c85059><color=#ffffff>" : "<nobr><mark=#ffffff14><color=#888899>").Append(" ").Append(UIKit.Esc(crowns[i])).Append(" </color></mark></nobr>  ");
         }
-        UIKit.Text(body, sb.ToString(), 16, 0, by + 30, 784, 50);
-        var p = PartyStore.Current;
-        UIKit.Text(body, UIKit.Sys("戦闘 " + p.Battles + "回　倒した魔物 " + p.Kills + "体"), 20, 0, 600 - 24 - 30, 784, 28);
-        yield return WaitKey(w.gameObject);
+        sb.Append("</size>\n").Append(UIKit.Sys("戦闘 " + p.Battles + "回　倒した魔物 " + p.Kills + "体"));
+        var foot = UIKit.Text(w.transform, sb.ToString(), 20, 16, 0, bw, 10); foot.lineSpacing = 8; foot.ForceMeshUpdate();
+        float fh = foot.preferredHeight + 6; UIKit.PlaceTL(foot.rectTransform, 16, UIKit.SH - 14 - fh, bw, fh);
+        // 上: 章・目的・あらすじ(長ければ送る)
+        string body = "<size=22><color=" + UIKit.Hex(UIStyle.TitleColor) + ">" + UIKit.Esc(UIData.StepChapter(step)) + "</color></size>\n<size=22>" + UIKit.Sys("目的") + " " + UIKit.Esc(UIData.StepGoal(step)) + "</size>\n<size=10>\n</size>"
+            + (UIData.Story == null ? UIKit.Dim("(物語のデータ story.json が まだ ありません)") : UIKit.Esc(UIData.Synopsis(step)));
+        var sc = ScrollArea.Text(w.transform, body, 20, 16, 12, bw - (UILayout.Portrait ? 0 : 40), bh - fh - 14, 14);
+        yield return WaitKey(w.gameObject, sc);
         UIKit.Destroy(st);
     }
 
     /// <summary>TK waitKey: 決定・取消・タップで閉じる。</summary>
-    internal static IEnumerator WaitKey(GameObject tapTarget)
+    internal static IEnumerator WaitKey(GameObject tapTarget, ScrollArea scroll = null)
     {
         bool tapped = false;
         var tap = tapTarget.AddComponent<TapCatcher>(); tap.onTap = () => tapped = true;
@@ -319,6 +379,7 @@ public static partial class GameMenu
         {
             yield return null;
             if (Time.frameCount == open) continue;
+            if (scroll != null) scroll.Keys();
             if (WorldInput.ConfirmDown || WorldInput.CancelDown || tapped) break;
         }
         UIKit.Se("cancel");
@@ -330,7 +391,7 @@ public static partial class GameMenu
     {
         IsOpen = false; s_onClose = null; s_after = null; s_close = false;
         WarpTargets = null; WarpTo = null; InDungeon = null; EscapeDungeon = null; PartyOrderChanged = null;
-        ExtraCommands.Clear(); StoryPages.Clear();
+        ExtraCommands.Clear(); StoryPages.Clear(); s_at = ""; s_catAt = 0; Array.Clear(s_itemAt, 0, 4); s_skillAt.Clear();
     }
 }
 

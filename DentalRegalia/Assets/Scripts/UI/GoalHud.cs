@@ -46,6 +46,7 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
         var wm = WorldManager.Instance; string roam = StoryDirector.RoamGoal;
         bool free = UIRoot.Instance.CurrentScene == GameFlow.WorldScene && wm != null && wm.Current != null && !UIModal.AnyOpen && !GameFlow.IsTransitioning && ScreenFader.Alpha < 0.3f && !StoryDirector.IsBusy;
         bool on = free && (roam != null || (GoalInfo.Ready && GameOptions.Data.guide));
+        if (free && roam == null && GoalInfo.Ready && MapScreen.KeyDown) { MapScreen.Open(); return; }
         string txt = !on ? "" : roam != null ? UIData.Fmt(roam).Replace("\n", " ") : GoalInfo.Text();
         if (string.IsNullOrEmpty(txt)) on = false;
         if (m_pill.gameObject.activeSelf != on) { m_pill.gameObject.SetActive(on); m_shown = null; }
@@ -122,7 +123,7 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
 public class ArrowMark : MaskableGraphic
 {
     float m_s = 15f;
-    static readonly Color32 Fill = new Color32(0xff, 0xd2, 0x4a, 0xff), Edge = new Color32(0x14, 0x0e, 0x2a, 0xff);
+    public Color32 Fill = new Color32(0xff, 0xd2, 0x4a, 0xff), Edge = new Color32(0x14, 0x0e, 0x2a, 0xff);
     public void Set(float x, float y, float deg, float s)
     {
         rectTransform.anchoredPosition = new Vector2(x, y); rectTransform.localRotation = Quaternion.Euler(0, 0, deg);

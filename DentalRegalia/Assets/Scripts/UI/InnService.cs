@@ -49,8 +49,8 @@ public static class InnService
             var bg6 = UIData.TkSprite("TK/pic/bg6");
             if (bg6 != null)
             {
-                var st = UIKit.Stage(UIRoot.Instance.StoryLayer, "InnPic"); UIModal.Track(st);
-                var img = UIStyle.MakeImage("Pic", st, bg6, Color.white); UIStyle.Stretch(img.rectTransform); img.raycastTarget = true;
+                var st = UIStyle.NewRect("InnPic", UIRoot.Instance.StoryLayer); UIStyle.Stretch(st); UIModal.Track(st);
+                var img = UIStyle.MakeImage("Pic", st, bg6, Color.white); UIStyle.Stretch(img.rectTransform); img.raycastTarget = true; UIKit.Cover(img);
                 pic = st.gameObject;
             }
             AudioDirector.PlayMe("inn");

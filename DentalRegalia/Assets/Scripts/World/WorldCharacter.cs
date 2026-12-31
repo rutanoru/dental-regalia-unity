@@ -41,8 +41,10 @@ namespace DentalRegalia.World
                 sheet = persistent ? builder.OwnPersistent(ph) : builder.Own(ph);
             }
             m_sheet = sheet;
-            // 3x4 で割り切れない絵は 1 枚絵として扱う
-            if (sheet.width % 3 == 0 && sheet.height % 4 == 0) { m_cols = 3; m_rows = 4; }
+            // 小道具(扉・炎・灯 など)は 自分の コマ割り。ほかは 3x4、割り切れない絵は 1 枚絵として扱う
+            m_prop = placeholder ? null : WorldAssets.PropOf(sheet.name); m_propT0 = Time.time; m_propFrame = -1;
+            if (m_prop != null) { m_cols = m_prop.cols; m_rows = m_prop.rows; }
+            else if (sheet.width % 3 == 0 && sheet.height % 4 == 0) { m_cols = 3; m_rows = 4; }
             else { m_cols = 1; m_rows = 1; }
             float fw = (float)sheet.width / m_cols / tileSize;
             float fh = (float)sheet.height / m_rows / tileSize;
@@ -57,23 +59,65 @@ namespace DentalRegalia.World
             mesh.normals = new[] { n, n, n, n };
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.RecalculateBounds();
-            var go = MapBuilder.MakeRenderer("Board", mesh, placeholder ? builder.CutoutMaterial(sheet, persistent) : builder.SharedCutout(sheet), ShadowCastingMode.On);
+            var go = MapBuilder.MakeRenderer("Board", mesh, placeholder ? builder.CutoutMaterial(sheet, persistent) : m_prop != null && m_prop.fx ? PropFxMaterial(builder, sheet) : builder.SharedCutout(sheet),
+                m_prop != null && m_prop.fx ? ShadowCastingMode.Off : ShadowCastingMode.On);
             m_board = go.transform;
             m_board.SetParent(transform, false);
             m_board.localRotation = Quaternion.Euler(-tilt, 0, 0); // 上端を奥(+Z)へ倒す
             m_board.localScale = new Vector3(fw, fh, 1);
             // 歩行シートの下の余白(feet.json、px)の分だけ板を下げ、足を地面につける
-            m_footDrop = placeholder ? 0f : WorldAssets.FeetPad(sheet.name) / (float)tileSize;
+            m_footDrop = m_prop != null ? m_prop.dy / tileSize : placeholder ? 0f : WorldAssets.FeetPad(sheet.name) / (float)tileSize;
             m_lift = 0f;
             ApplyBoardY();
+            if (m_prop != null) { var bp = m_board.localPosition; bp.x = m_prop.dx / tileSize; bp.z = m_prop.fx ? -0.02f : 0f; m_board.localPosition = bp; }
             m_renderer = go.GetComponent<Renderer>();
             m_mpb = new MaterialPropertyBlock();
             m_lastFrame = -1;
             ApplyFrame(1);
-            SetFootShadow(m_footPx > 0f ? m_footPx : 14f, builder, tileSize);
+            SetFootShadow(m_prop != null ? 0f : m_footPx > 0f ? m_footPx : 14f, builder, tileSize);
             if (!m_visible) SetVisible(false);   // 絵の 差しかえ(TK の e.spr = …)でも 隠れたまま
         }
         public Texture2D Sheet => m_sheet;
+
+        // ---------------- 小道具(TK の spr.type 's2…')----------------
+        WorldAssets.Prop m_prop; float m_propT0; int m_propFrame = -1; float m_propOpen = -1f;
+        public bool IsProp => m_prop != null;
+        /// <summary>開き具合 0〜1(白い扉。TK s.open)。</summary>
+        public float PropOpen { get => Mathf.Max(0f, m_propOpen); set => m_propOpen = Mathf.Clamp01(value); }
+
+        static Material PropFxMaterial(MapBuilder builder, Texture2D sheet)
+        {
+            if (WorldAssets.EffectMaterial == null) return builder.SharedCutout(sheet);
+            var m = builder.Own(new Material(WorldAssets.EffectMaterial) { name = "Prop_" + sheet.name, renderQueue = 3005, mainTexture = sheet });
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", sheet);
+            return m;
+        }
+
+        /// <summary>コマ番号: 始めの loop 枚は 1 度だけ、その後はくり返す(ms = 0 なら動かない。扉は開き具合)。</summary>
+        public static int PropFrameAt(WorldAssets.Prop p, float sec, float open)
+        {
+            if (p.n <= 1) return 0;
+            if (p.ms <= 0) return Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(0f, open) * (p.n - 1)), 0, p.n - 1);
+            int i = Mathf.Max(0, (int)(sec * 1000f / p.ms));
+            return i < p.n ? i : p.loop + (i - p.loop) % (p.n - p.loop);
+        }
+
+        void LateUpdate() { if (m_prop != null) ApplyPropFrame(); }
+
+        void ApplyPropFrame()
+        {
+            if (m_renderer == null || m_mpb == null) return;
+            // 同じ炎が並んでも そろって ゆれないように、升で ずらす(TK は e.x)
+            int f = PropFrameAt(m_prop, Time.time - m_propT0 + (m_prop.loop == 0 ? (Cell.x * 3 % 7) * 0.11f : 0f), m_propOpen);
+            if (f == m_propFrame) return;
+            m_propFrame = f;
+            float sx = 1f / m_cols, sy = 1f / m_rows;
+            var st = new Vector4(sx, sy, f % m_cols * sx, (m_rows - 1 - f / m_cols) * sy);
+            m_renderer.GetPropertyBlock(m_mpb);
+            m_mpb.SetVector(BaseMapST, st); m_mpb.SetVector("_MainTex_ST", st);
+            WriteFx();
+            m_renderer.SetPropertyBlock(m_mpb);
+        }
 
         /// <summary>板の高さのずらし(マス単位。宝箱の絵を TK と同じく 6px 上げる等)。</summary>
         /// <summary>手前の物に隠れた部分を薄い影絵で重ねる(主人公用。同じ板に 2 つ目のマテリアルとして足す)。</summary>
@@ -245,7 +289,7 @@ namespace DentalRegalia.World
         void ApplyFrame(int col)
         {
             if (m_renderer == null || m_mpb == null) return;   // Setup 前
-            if (m_renderer == null) return;
+            if (m_prop != null) { ApplyPropFrame(); return; }
             int row = m_rows == 4 ? (int)Facing : 0;
             if (m_cols == 1) col = 0;
             int key = row * 4 + col;
@@ -280,6 +324,7 @@ namespace DentalRegalia.World
             // 人物は 透かし窓(主人公の 前の 壁を 抜く 網目)の 対象外: 主人公の 前に 立つ 人が 網目に ならないように
             m_mpb.SetFloat(NoRevealId, 1f);
             m_mpb.SetFloat(FadeId, 1f - m_alpha);
+            if (m_prop != null && m_prop.fx) { var c = new Color(1f, 1f, 1f, m_alpha); m_mpb.SetColor("_BaseColor", c); m_mpb.SetColor("_Color", c); }
         }
     }
 }

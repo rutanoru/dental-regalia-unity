@@ -14,7 +14,7 @@ namespace DentalRegalia.World
         static readonly Dictionary<string, Texture2D> s_tex = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_tex.Clear(); EffectMaterial = null; }
+        static void ResetStatics() { s_tex.Clear(); EffectMaterial = null; s_props = null; }
 
         /// <summary>光の板(結界・魔法陣)用の半透明マテリアル(WorldManager が WorldLighting.particleMaterial から作る)。</summary>
         public static Material EffectMaterial;
@@ -25,6 +25,27 @@ namespace DentalRegalia.World
         public static string PartySheet(string id) => KidOn && (id == "hero" || id == "ganz") ? "chars/kid_" + id : "chars/party_" + id;
         /// <summary>足元の 影の 半径(TK: 仲間 15、幼いころの 二人 11)。</summary>
         public static float PartyShadow(string id) => KidOn && (id == "hero" || id == "ganz") ? 11f : 15f;
+
+        /// <summary>物語の小道具(Resources/TK/data/props.json。Tools/export/export_props.js)。</summary>
+        public sealed class Prop { public int cols, rows, n, ms, loop; public float dx, dy; public bool fx; }
+        static Dictionary<string, Prop> s_props;
+        public static Prop PropOf(string sheetName)
+        {
+            if (string.IsNullOrEmpty(sheetName) || !sheetName.Contains("s2")) return null;
+            if (s_props == null)
+            {
+                s_props = new Dictionary<string, Prop>();
+                var ta = Resources.Load<TextAsset>("TK/data/props");
+                if (ta != null && MiniJson.Parse(ta.text) is Dictionary<string, object> d)
+                    foreach (var kv in d) if (kv.Value is Dictionary<string, object> o)
+                    {
+                        float F(string k) => o.TryGetValue(k, out var v) && v is double q ? (float)q : 0f;
+                        s_props[kv.Key] = new Prop { cols = (int)F("cols"), rows = (int)F("rows"), n = (int)F("n"), ms = (int)F("ms"), loop = (int)F("loop"), dx = F("dx"), dy = F("dy"), fx = F("fx") > 0f };
+                    }
+            }
+            int sl = sheetName.LastIndexOf('/'); if (sl >= 0) sheetName = sheetName.Substring(sl + 1);
+            return s_props.TryGetValue(sheetName, out var p) ? p : null;
+        }
 
         static Dictionary<string, int> s_feet;
         /// <summary>歩行シートの下の余白(px)。Resources/TK/data/feet.json(シート名 → px)。無ければ 0。</summary>

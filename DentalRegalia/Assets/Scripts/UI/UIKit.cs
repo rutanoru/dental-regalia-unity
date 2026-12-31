@@ -35,6 +35,13 @@ public static class UIKit
         return rt;
     }
 
+    /// <summary>絵を、形を保って親いっぱいに広げる(はみ出しは切れる)。</summary>
+    public static void Cover(Image img)
+    {
+        if (img == null || img.sprite == null) return;
+        var f = img.gameObject.AddComponent<AspectRatioFitter>(); f.aspectRatio = img.sprite.rect.width / img.sprite.rect.height; f.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+    }
+
     /// <summary>領域の大きさと置き方を、今の画面の形に合わせる。</summary>
     public static void FitStage(RectTransform rt, float h)
     {
@@ -78,6 +85,19 @@ public static class UIKit
         PlaceTL(t.rectTransform, x, y, w, h);
         return t;
     }
+
+    /// <summary>TK GD.eqStar: ★の性格の印(武器だけ)。無ければ ""。</summary>
+    public static string EqStar(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return "";
+        var e = UIData.Gd?["EQUIPS"]?[id]; if (e == null || (string)e["slot"] != "w") return "";
+        string t = (string)e["tr"], el = (string)e["el"], s = "";
+        if (t != null && StarTr.TryGetValue(t, out var a)) s += a;
+        if (el != null && StarEl.TryGetValue(el, out var b)) s += b;
+        return s.Length == 0 ? "" : "<size=72%><color=#ffd66e> ★" + s + "</color></size>";
+    }
+    static readonly Dictionary<string, string> StarTr = new Dictionary<string, string> { { "dbl", "2回" }, { "mercy", "癒" }, { "calm", "静" }, { "venom", "毒" }, { "bulwark", "盾" }, { "sip", "吸" }, { "keen", "会心" }, { "pierce", "貫" } };
+    static readonly Dictionary<string, string> StarEl = new Dictionary<string, string> { { "fire", "炎" }, { "ice", "氷" }, { "thunder", "雷" }, { "light", "光" } };
 
     public static string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
     public static string Sys(string s) => "<color=#8eb4ff>" + s + "</color>";

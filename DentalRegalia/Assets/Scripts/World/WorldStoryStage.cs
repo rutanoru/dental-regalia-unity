@@ -248,6 +248,12 @@ namespace DentalRegalia.World
                         w.SetHeroLook(o["sheet"] == null || o["sheet"].Type == JTokenType.Null ? null : (string)o["sheet"]);
                         break;
                     }
+                case "prop":
+                    {
+                        // 白い 扉の 開き具合(TK s.open): {"op":"prop","a":"a3","open":0.5}
+                        if (a != null && m_actors.TryGetValue(a, out var pc) && pc != null && o["open"] != null) pc.PropOpen = (float)o["open"];
+                        break;
+                    }
                 case "view":
                     {
                         // 町を 見わたす(TK nakama.js:8723 k === 'view')。pan は 升 [x0, y0, x1, y1]
@@ -398,7 +404,7 @@ namespace DentalRegalia.World
             go.transform.SetParent(w.builder.Root, false);
             var ch = go.AddComponent<WorldCharacter>();
             ch.Setup(w.builder, tex, w.Current.ts, w.builder.standTilt, new Color(0.7f, 0.6f, 0.4f));
-            ch.SetFootShadow(sheet != null && sheet.StartsWith("chars/kid_") ? 11f : sheet != null && sheet.StartsWith("chars/party_") ? 15f : 14f, w.builder, w.Current.ts);
+            if (!ch.IsProp) ch.SetFootShadow(sheet != null && sheet.StartsWith("chars/kid_") ? 11f : sheet != null && sheet.StartsWith("chars/party_") ? 15f : 14f, w.builder, w.Current.ts);
             ch.Place(x, y, dir);
             m_actors[key] = ch; m_sheets[key] = sheet;
             var cam = w.worldCamera;

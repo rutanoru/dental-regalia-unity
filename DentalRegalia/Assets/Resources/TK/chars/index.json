@@ -3900,6 +3900,597 @@
     "U2"
    ],
    "hash": "a5f3147f1a986a41e0915e9844f4980f"
+  },
+  "s2fire": {
+   "file": "chars/s2fire",
+   "fw": 122,
+   "fh": 122,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2fire"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 12,
+    "ms": 68,
+    "loop": 0,
+    "dx": 0,
+    "dy": 43,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2wood": {
+   "file": "chars/s2wood",
+   "fw": 52,
+   "fh": 88,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2wood"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": 0,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2cart": {
+   "file": "chars/s2cart",
+   "fw": 49,
+   "fh": 38,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "s2cart"
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0.5,
+    "dy": 0,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2lamp": {
+   "file": "chars/s2lamp",
+   "fw": 24,
+   "fh": 59,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2lamp"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2lamp_on": {
+   "file": "chars/s2lamp_on",
+   "fw": 148,
+   "fh": 148,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2lamp",
+    "on": true
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 12,
+    "ms": 125,
+    "loop": 0,
+    "dx": 0,
+    "dy": 28,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2flower": {
+   "file": "chars/s2flower",
+   "fw": 36,
+   "fh": 25,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "s2flower"
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -3,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2stone": {
+   "file": "chars/s2stone",
+   "fw": 40,
+   "fh": 56,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2stone"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": 1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2stone_1": {
+   "file": "chars/s2stone_1",
+   "fw": 40,
+   "fh": 56,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2stone",
+    "n": 1
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": 1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2egg": {
+   "file": "chars/s2egg",
+   "fw": 52,
+   "fh": 39,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "s2egg"
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2egg_empty": {
+   "file": "chars/s2egg_empty",
+   "fw": 52,
+   "fh": 22,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "s2egg",
+    "empty": true
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2down": {
+   "file": "chars/s2down",
+   "fw": 72,
+   "fh": 46,
+   "cols": 1,
+   "rows": 1,
+   "src": {
+    "type": "s2down",
+    "kind": "s_knight"
+   },
+   "prop": {
+    "cols": 1,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 12,
+    "dy": 13,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2door": {
+   "file": "chars/s2door",
+   "fw": 228,
+   "fh": 228,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2door",
+    "open": 0
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 11,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": 50,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_0": {
+   "file": "chars/s2pole_0",
+   "fw": 36,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 0
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_0_ok": {
+   "file": "chars/s2pole_0_ok",
+   "fw": 36,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 0,
+    "ok": true
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_1": {
+   "file": "chars/s2pole_1",
+   "fw": 39,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 1
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 6.5,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_1_ok": {
+   "file": "chars/s2pole_1_ok",
+   "fw": 36,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 1,
+    "ok": true
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_2": {
+   "file": "chars/s2pole_2",
+   "fw": 36,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 2,
+    "fl": true
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2pole_2_ok": {
+   "file": "chars/s2pole_2_ok",
+   "fw": 36,
+   "fh": 65,
+   "cols": 2,
+   "rows": 1,
+   "src": {
+    "type": "s2pole",
+    "i": 2,
+    "ok": true,
+    "fl": true
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 1,
+    "n": 1,
+    "ms": 0,
+    "loop": 0,
+    "dx": 0,
+    "dy": -1,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_rift": {
+   "file": "chars/s2_rift",
+   "fw": 198,
+   "fh": 126,
+   "cols": 4,
+   "rows": 4,
+   "src": {
+    "type": "s2_rift"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 4,
+    "n": 16,
+    "ms": 110,
+    "loop": 8,
+    "dx": 0,
+    "dy": -10,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_wave": {
+   "file": "chars/s2_wave",
+   "fw": 21,
+   "fh": 32,
+   "cols": 5,
+   "rows": 3,
+   "src": {
+    "type": "s2_wave"
+   },
+   "prop": {
+    "cols": 5,
+    "rows": 3,
+    "n": 12,
+    "ms": 68,
+    "loop": 0,
+    "dx": 16.5,
+    "dy": -20,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_lamp": {
+   "file": "chars/s2_lamp",
+   "fw": 118,
+   "fh": 118,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2_lamp"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 12,
+    "ms": 89,
+    "loop": 0,
+    "dx": 0,
+    "dy": 35,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_star": {
+   "file": "chars/s2_star",
+   "fw": 86,
+   "fh": 86,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2_star"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 12,
+    "ms": 94,
+    "loop": 0,
+    "dx": 0,
+    "dy": 9,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_desk": {
+   "file": "chars/s2_desk",
+   "fw": 135,
+   "fh": 126,
+   "cols": 4,
+   "rows": 3,
+   "src": {
+    "type": "s2_desk"
+   },
+   "prop": {
+    "cols": 4,
+    "rows": 3,
+    "n": 12,
+    "ms": 220,
+    "loop": 0,
+    "dx": 25.5,
+    "dy": 5,
+    "fx": 1
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_lily": {
+   "file": "chars/s2_lily",
+   "fw": 22,
+   "fh": 55,
+   "cols": 6,
+   "rows": 3,
+   "src": {
+    "type": "s2_lily"
+   },
+   "prop": {
+    "cols": 6,
+    "rows": 3,
+    "n": 14,
+    "ms": 105,
+    "loop": 4,
+    "dx": 0,
+    "dy": 0,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
+  },
+  "s2_tongs": {
+   "file": "chars/s2_tongs",
+   "fw": 34,
+   "fh": 34,
+   "cols": 2,
+   "rows": 2,
+   "src": {
+    "type": "s2_tongs"
+   },
+   "prop": {
+    "cols": 2,
+    "rows": 2,
+    "n": 4,
+    "ms": 71,
+    "loop": 0,
+    "dx": 20,
+    "dy": -17,
+    "fx": 0
+   },
+   "usedIn": [
+    "story"
+   ]
   }
  }
 }

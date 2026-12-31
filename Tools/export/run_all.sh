@@ -16,6 +16,8 @@ node export_data.js                  # gd/shops/ura/monsters/bosses/party/items/
 node export_story.js
 node export_extra_chars.js           # 町に出ない 物語・追加の人物・クエスト用の歩行シート(verum, s_spear など)
 node export_scene.js                 # その場で描いている挿絵(写真の絵は dr_tk2/img/scene/*.jpg を Resources/TK/scene へ置く)
+node export_props.js                 # 物語の小道具(s2…)
+python3 export_busts.py              # 会話窓の立ち絵
 python3 check_maps.py
 python3 -I pack_textures.py          # Resources/TK の新しい png/jpg を .bytes に(元の絵は art/TK へ)
 export PATH=$HOME/.local/bin:$PATH

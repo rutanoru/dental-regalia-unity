@@ -37,7 +37,7 @@ namespace DentalRegalia.World
                 Character.Setup(builder, sheet, builder.Map != null ? builder.Map.ts : 48, tilt, col);
                 Character.Place(e.x, e.y, e.dir);
                 // 足元の丸い影は 人と魔物だけ(TK drawEv: person 13〜14px、mon は絵の幅 × 0.35)
-                bool person = e.npc || e.kind == "npc" || e.sprType == "person";
+                bool person = !Character.IsProp && (e.npc || e.kind == "npc" || e.sprType == "person");
                 bool mon = e.sprType == "mon" || e.IsBoss;
                 Character.SetFootShadow(person && !IsChest ? 13f : mon && sheet != null ? sheet.width / 3f * 0.35f : 0f, builder, builder.Map != null ? builder.Map.ts : 48);
                 if (IsChest)

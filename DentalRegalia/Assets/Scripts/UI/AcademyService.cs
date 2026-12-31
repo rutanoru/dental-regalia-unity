@@ -59,12 +59,12 @@ public static class AcademyService
     // 絵(TK/pic/bg33・TK/deco/crest)は TkTexture で読む。無ければ 紺の幕だけ。
     static GameObject BuildBackdrop()
     {
-        var st = UIKit.Stage(UIRoot.Instance.StoryLayer, "AcademyBack");
+        var st = UIStyle.NewRect("AcademyBack", UIRoot.Instance.StoryLayer); UIStyle.Stretch(st);
         UIModal.Track(st);
         var bgSp = UIData.TkSprite("TK/pic/bg33");
         if (bgSp != null)
         {
-            var bg = UIStyle.MakeImage("Bg", st, bgSp, Color.white); UIStyle.Stretch(bg.rectTransform); bg.preserveAspect = false; bg.raycastTarget = false;
+            var bg = UIStyle.MakeImage("Bg", st, bgSp, Color.white); UIStyle.Stretch(bg.rectTransform); bg.preserveAspect = false; bg.raycastTarget = false; UIKit.Cover(bg);
         }
         var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 16f / 255f, bgSp != null ? 0.5f : 0.85f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = false;
         var crest = UIData.TkSprite("TK/deco/crest");
@@ -122,7 +122,7 @@ public static class AcademyService
                 var items = new List<MenuEntry> { new MenuEntry("全回から", true, kaiN.Values.Sum() + "問") };
                 items.AddRange(ks.Select(k => new MenuEntry("第" + k + "回", true, kaiN[k] + "問")));
                 var s = new Box<int>(-1);
-                yield return PickList(120, 40, UIKit.SW - 240, UIKit.SH - 80, "収録した回を選んでください(原文から20問)", items, s);
+                yield return PickList(UILayout.Portrait ? 6 : 120, 40, UIKit.SW - (UILayout.Portrait ? 12 : 240), UIKit.SH - 80, "収録した回を選んでください(原文から20問)", items, s);
                 if (s.v < 0) continue;
                 var pool = all.Where(q => QuizBank.IsKako(q) && (s.v == 0 || KaiOf(q) == ks[s.v - 1])).ToList();
                 list = Shuffle(pool).Take(20).ToList(); title = s.v == 0 ? "国試過去問(全回)" : "第" + ks[s.v - 1] + "回 国試過去問";
@@ -131,7 +131,7 @@ public static class AcademyService
             {
                 var subs = Subjects();
                 var s = new Box<int>(-1);
-                yield return PickList(60, 20, UIKit.SW - 120, UIKit.SH - 40, "科目を選んでください", subs.Select(x => new MenuEntry(UIKit.Esc(x.Key), true, x.Value + "問")).ToList(), s);
+                yield return PickList(UILayout.Portrait ? 6 : 60, 20, UIKit.SW - (UILayout.Portrait ? 12 : 120), UIKit.SH - 40, "科目を選んでください", subs.Select(x => new MenuEntry(UIKit.Esc(x.Key), true, x.Value + "問")).ToList(), s);
                 if (s.v < 0) continue;
                 var src = new Box<int>(-1);
                 yield return ChoiceService.AskRoutine("出題する問題は?", new[] { "過去問+オリジナル", "国試過去問のみ", "オリジナルのみ" }, -1, true, null, src);
@@ -199,7 +199,7 @@ public static class AcademyService
         UIKit.Text(body, UIKit.Sys(head), 22, 0, 0, w - 32, 36, TextAlignmentOptions.MidlineLeft);
         var area = new GameObject("Area", typeof(RectTransform)).GetComponent<RectTransform>();
         area.SetParent(body, false); area.anchorMin = Vector2.zero; area.anchorMax = Vector2.one; area.offsetMin = Vector2.zero; area.offsetMax = new Vector2(0, -42);
-        var menu = MenuList.Create(area, 2, 40f, 22f);
+        var menu = MenuList.Create(area, w > 560 ? 2 : 1, 40f, 22f);
         yield return UIKit.Select(menu, items, r, new UIKit.SelectOpts { tapOnce = false });
         UIKit.Destroy(st);
     }
@@ -249,7 +249,7 @@ public static class AcademyService
     }
 
     /// <summary>TK studyRecord(学習記録)。記録は QuizBank の PlayerPrefs "DR_QREC"(rec/n/c/days)を読む。</summary>
-    static IEnumerator StudyRecord()
+    internal static IEnumerator StudyRecord()
     {
         var all = QuizBank.All; var idx = Index();
         var rec = new Dictionary<string, int[]>(); int tot = QuizBank.Answered, cor = QuizBank.Correct, days = 0;
@@ -302,32 +302,24 @@ public static class AcademyService
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "AcademySheet");
         UIModal.Track(st);
         var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 0, 0.55f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = true;
-        var win = UIKit.Win(st, 22, 14, UIKit.SW - 44, UIKit.SH - 28, "Sheet", true);
-        var b = UIKit.Body(win, 20, 10, 20, 10);
-        float bw = UIKit.SW - 44 - 40, bh = UIKit.SH - 28 - 20;
+        float mx = UILayout.Portrait ? 6 : 22, px = UILayout.Portrait ? 14 : 20;
+        var win = UIKit.Win(st, mx, 14, UIKit.SW - mx * 2, UIKit.SH - 28, "Sheet", true);
+        var b = UIKit.Body(win, px, 10, px, 10);
+        float bw = UIKit.SW - (mx + px) * 2, bh = UIKit.SH - 28 - 20;
         var tt = UIKit.Text(b, "<b>" + UIKit.Esc(title) + "</b>", 22, 0, 0, bw * 0.6f, 32, TextAlignmentOptions.MidlineLeft); tt.color = UIStyle.TitleColor;
         UIKit.Text(b, UIKit.Dim(UIKit.Esc(prog)), 18, bw * 0.4f, 0, bw * 0.6f, 32, TextAlignmentOptions.MidlineRight);
-        // 本文(はみ出す分は 上下で 送る)
-        var vp = new GameObject("Viewport", typeof(RectTransform), typeof(UnityEngine.UI.RectMask2D)).GetComponent<RectTransform>();
-        vp.SetParent(b, false); UIKit.PlaceTL(vp, 0, 40, bw, bh - 40 - 56);
-        var txt = UIKit.Text(vp, body, 20, 0, 0, bw, 10, TextAlignmentOptions.TopLeft);
-        txt.textWrappingMode = TextWrappingModes.Normal; txt.overflowMode = TextOverflowModes.Overflow;
-        txt.ForceMeshUpdate();
-        float contentH = Mathf.Max(vp.rect.height, txt.preferredHeight + 8);
-        txt.rectTransform.sizeDelta = new Vector2(bw, contentH);
-        float maxScroll = Mathf.Max(0, contentH - vp.rect.height), scroll = 0;
+        // 本文(はみ出す分は 上下・指・車輪で 送る)
+        float bth = Mathf.Max(44, UILayout.Hit);
+        var sc = ScrollArea.Text(b, body, 20, 0, 40, bw, bh - 40 - bth - 12);
         bool closed = false;
-        UIKit.Button(b, button, bw / 2 - 90, bh - 48, 180, 44, () => closed = true);
+        UIKit.Button(b, button, bw / 2 - 90, bh - bth - 4, 180, bth, () => closed = true);
         int open = Time.frameCount;
         while (!closed)
         {
             yield return null;
             if (Time.frameCount == open) continue;
             if (WorldInput.ConfirmDown || WorldInput.CancelDown) break;
-            var mv = WorldInput.MoveRepeat;
-            float wheel = UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.scroll.ReadValue().y : 0;
-            float d = (mv.y < 0 ? 80 : mv.y > 0 ? -80 : 0) - wheel * 0.5f;
-            if (d != 0) { scroll = Mathf.Clamp(scroll + d, 0, maxScroll); var pos = txt.rectTransform.anchoredPosition; pos.y = scroll; txt.rectTransform.anchoredPosition = pos; }
+            sc.Keys();
         }
         UIKit.Se("cancel");
         WorldInput.Consume();

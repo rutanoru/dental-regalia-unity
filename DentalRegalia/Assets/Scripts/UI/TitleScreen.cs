@@ -105,7 +105,7 @@ public class TitleScreen : MonoBehaviour
         float mh = m_menu.RowHeight * 5 + 26;
         // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
         if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
-        else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(28, 44), new Vector2(350, mh));
+        else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(28, 30), new Vector2(306, mh));
     }
 
     void Update()

@@ -51,6 +51,13 @@ namespace DentalRegalia.Story
             try { var j = string.IsNullOrEmpty(S.extraJson) ? null : JObject.Parse(S.extraJson); return j ?? new JObject(); }
             catch (Exception) { return new JObject(); }
         }
+        /// <summary>一度 挑んだ ボス(TK S.seenBoss。extraJson の "seenBoss" {番号:1})。</summary>
+        internal static bool BossSeen(int r) => Extra()["seenBoss"] is JObject s && s[r.ToString()] != null;
+        internal static void MarkBossSeen(int r)
+        {
+            var j = Extra(); if (!(j["seenBoss"] is JObject s)) j["seenBoss"] = s = new JObject();
+            if (s[r.ToString()] == null) { s[r.ToString()] = 1; SaveExtra(j); }
+        }
         static void SaveExtra(JObject j) => S.extraJson = j.ToString(Newtonsoft.Json.Formatting.None);
 
         /// <summary>kidStart(kinri_story.js:613):今の お金を 覚え、主人公と ガンツを Lv1 で 作りなおす(顔ぶれと 並びは 台本の kparty)。</summary>

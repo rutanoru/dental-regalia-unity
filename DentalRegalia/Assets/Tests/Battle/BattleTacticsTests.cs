@@ -161,5 +161,20 @@ namespace DentalRegalia.Battle.Tests
             Assert.AreEqual(BattleCommandType.Auto, cmds[1].Type);
             Assert.AreEqual(1, sys.ManualMembers().Count);
         }
+
+        /// <summary>国試浪人の めやす:TK の bossEvent を 全ボス・11通りの 隊・7通りの 学習記録・全難易度・序章で 呼んだ 記録(capture_tk_hint.js)と、出る/出ない・文・選択肢が 同じ</summary>
+        [Test]
+        public void BossPower_MatchesTk()
+        {
+            var d = D; int n = 0, shown = 0; var bad = new List<string>(); var ids = new[] { "hero", "rin", "ganz", "salt", "nox" };
+            foreach (Newtonsoft.Json.Linq.JObject c in Newtonsoft.Json.Linq.JArray.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.dataPath, "Tests/Battle/Fixtures/tk_hint.json"))))
+            {
+                var p = new BattleParty(d); int i = 0; foreach (var lv in c["lv"]) p.Members.Add(new PartyMember { Id = ids[i++], Lv = (int)lv });
+                var h = BossPower.Hint(d, p, (int)c["r"], (string)c["diff"], (bool)c["kid"], (int)c["n"], (int)c["c"]);
+                var ask = c["ask"] as Newtonsoft.Json.Linq.JObject; string want = ask == null ? null : (string)ask["q"]; n++; if (h != null) shown++;
+                if (want != h?.Text) bad.Add($"{c["diff"]} ボス{c["r"]} Lv{c["lv"].ToString(Newtonsoft.Json.Formatting.None)} {c["n"]}/{c["c"]} TK {want} / C# {h?.Text}");
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.AreEqual(1610, n); Assert.AreEqual(385, shown);
+        }
     }
 }

@@ -215,7 +215,13 @@ namespace DentalRegalia.World
             }
             if (fx != null)
             {
-                if (hard) fx.ResetAll();
+                if (hard)
+                {
+                    // TK setMap は 溶暗(FADE)を 消さない。白く 覆った まま 地図を 替え、次の 明転で 見せる
+                    float keep = !Instant && fx.fade.b >= 0.99f && WorldBridge.StoryBusy ? 1f : 0f;
+                    fx.ResetAll();
+                    if (keep > 0f) { fx.fade.Set(1f); fx.lb.Set(1f); }
+                }
                 else { fx.lb.To(0f, 0.5f, now); fx.tint.To(0f, 0.6f, now); fx.fade.Set(0f); }
             }
             m_auto = false; m_camScript = false; TkSee = null; TkEvs = null; Speaker = null;

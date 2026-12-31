@@ -235,14 +235,17 @@ public static class UIKit
     public static void Toast(string text)
     {
         var layer = UIRoot.Instance.OverlayLayer;
+        for (int i = layer.childCount - 1; i >= 0; i--) if (layer.GetChild(i).name == "Toast") UnityEngine.Object.Destroy(layer.GetChild(i).gameObject);
         var rt = UIStyle.NewRect("Toast", layer);
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
-        rt.anchoredPosition = new Vector2(-16, -16);
+        // 地図の 上では 地名・目的・メニューの 下の まん中(TK .toast.tmap)。窓が 開いて いる 時・戦闘は 右上
+        bool map = UIRoot.Instance.CurrentScene == GameFlow.WorldScene && !UIModal.AnyOpen, port = UILayout.Portrait;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(map ? 0.5f : 1, 1);
+        rt.anchoredPosition = map ? new Vector2(0, -Mathf.Max(port ? UILayout.FullH * 0.16f : 118f, GoalHud.Bottom + 10f)) : new Vector2(-16, -16);
         var bg = rt.gameObject.AddComponent<Image>();
         bg.sprite = UIStyle.PanelSprite; bg.type = Image.Type.Sliced; bg.color = new Color(0.08f, 0.09f, 0.16f, 0.94f); bg.raycastTarget = false;
         var t = UIStyle.MakeText("Text", rt, text, 20, TextAlignmentOptions.Center);
-        t.textWrappingMode = TextWrappingModes.NoWrap;
-        var sz = t.GetPreferredValues(text);
+        float maxW = UILayout.FullW * 0.9f - 36f; t.text = DialogueWindow.KeepAll(text);
+        var sz = t.GetPreferredValues(t.text, maxW, 1000f); sz.x = Mathf.Min(sz.x + 1f, maxW);
         rt.sizeDelta = new Vector2(sz.x + 36, Mathf.Max(40, sz.y + 16));
         UIStyle.Stretch(t.rectTransform, 18, 6, 18, 6);
         var g = rt.gameObject.AddComponent<CanvasGroup>(); g.blocksRaycasts = false;

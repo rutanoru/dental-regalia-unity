@@ -6,6 +6,8 @@ namespace DentalRegalia.Battle
 {
     public enum BattleEventKind
     {
+        /// <summary>何も 出さず 待つ(TK の BWAIT)。Ms</summary>
+        Pause,
         Log,            // Text を ログ窓に 1行(TK blog)。Ms は TK の待ち時間(ms、メッセージ速度補正前)
         ClearLog,       // TK blogClear
         EnemyAct,       // 敵が 動き出す(点滅)

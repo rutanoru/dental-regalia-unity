@@ -55,7 +55,7 @@ public static class SaveScreen
     {
         bool port = UILayout.Portrait; float x = port ? 110 : 140, W = UIKit.SW - 32 - x;
         var a = UIKit.Text(area, "じゅもん", port ? 21 : 24, port ? 8 : 12, 0, 120, RowH, TextAlignmentOptions.MidlineLeft); a.color = UIStyle.TitleColor;
-        UIKit.Text(area, "<b>ふっかつのじゅもん</b>\n<size=18>記録が 消えても タイトルで 入力して 再開できる 控え</size>", 22, x, 0, W, RowH, TextAlignmentOptions.MidlineLeft);
+        UIKit.Text(area, "<b>ふっかつのじゅもん</b>\n<size=18>記録が 消えても タイトルで" + (port ? "\n" : " ") + "入力して 再開できる 控え</size>", 22, x, 0, W, RowH, TextAlignmentOptions.MidlineLeft);
     }
 
     static void BuildRow(RectTransform area, int i, SaveData d)

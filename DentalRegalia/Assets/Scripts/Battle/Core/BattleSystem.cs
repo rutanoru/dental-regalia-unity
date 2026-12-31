@@ -1002,7 +1002,7 @@ namespace DentalRegalia.Battle
                 m.Hp = Math.Min(S.Mhp(m), m.Hp + (int)Math.Ceiling(S.Mhp(m) * 0.2)); m.Mp = Math.Min(S.Mmp(m), m.Mp + (int)Math.Ceiling(S.Mmp(m) * 0.2));
                 ups.Add(new LevelCard { Member = m, LvFrom = lv0, LvTo = r.Lv, Before = b, After = LvStats(m), Learned = r.Learned.Select(LearnedOf).ToList() });
             }
-            if (ups.Count > 0) { ClearLog(); Refresh(); foreach (var u in ups) Ev(new BattleEvent { Kind = BattleEventKind.LevelUp, Member = u.Member, Amount = u.LvTo, HpAfter = u.Member.Hp, MpAfter = u.Member.Mp, Card = u, Text = "LEVEL UP" }); }
+            if (ups.Count > 0) { Ev(new BattleEvent { Kind = BattleEventKind.Pause, Ms = 600 }); ClearLog(); Refresh(); foreach (var u in ups) Ev(new BattleEvent { Kind = BattleEventKind.LevelUp, Member = u.Member, Amount = u.LvTo, HpAfter = u.Member.Hp, MpAfter = u.Member.Mp, Card = u, Text = "LEVEL UP" }); }
             if (R.Next() < (Boss ? 1 : 0.15))
             {
                 int tier = Math.Min(7, Region);

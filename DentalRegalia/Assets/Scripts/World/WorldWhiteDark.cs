@@ -22,6 +22,22 @@ namespace DentalRegalia.World
         /// <summary>白い 闇の 中か(検分・試験用)。</summary>
         public bool On { get; private set; }
 
+        /// <summary>白い 場面か(TK white(): 白い 溶暗 0.5 超・白い 色味 0.4 超・白の門の 底)。語りの 箱を なくし 紺の 字に する 合図。</summary>
+        public static bool WhiteScene
+        {
+            get
+            {
+                var w = WorldManager.Instance; if (w == null || w.worldCamera == null) return false;
+                var fx = w.worldCamera.GetComponent<WorldScreenFx>(); float now = Time.unscaledTime;
+                if (fx != null)
+                {
+                    if (fx.fade.Get(now) > 0.5f) return IsLight(fx.fadeColor);
+                    if (fx.tint.Get(now) > 0.4f && IsLight(fx.tintColor)) return true;
+                }
+                return WorldStoryStage.Active != null && WorldStoryStage.Active.InVoid;
+            }
+        }
+
         void Awake() { m_cam = GetComponent<Camera>(); m_fx = GetComponent<WorldScreenFx>(); }
 
         public static bool IsLight(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b > 0.7f;
@@ -101,7 +117,7 @@ namespace DentalRegalia.World
                 var ray = c.GetComponent<GraphicRaycaster>(); if (ray != null) Destroy(ray);
                 var go = new GameObject("Text", typeof(RectTransform)); go.transform.SetParent(c.transform, false);
                 var rt = (RectTransform)go.transform;
-                rt.anchorMin = new Vector2(0f, 0.36f); rt.anchorMax = new Vector2(1f, 0.36f); rt.sizeDelta = new Vector2(0f, 44f); rt.pivot = new Vector2(0.5f, 1f);   // top:64%
+                rt.anchorMin = new Vector2(0f, 0.27f); rt.anchorMax = new Vector2(1f, 0.27f); rt.sizeDelta = new Vector2(0f, 44f); rt.pivot = new Vector2(0.5f, 1f);   // TK は top:64%。こちらの カメラでは 主人公と 重なるので 少し 下
                 m_hint = go.AddComponent<TextMeshProUGUI>();
                 var hud = WorldManager.Instance != null ? WorldManager.Instance.hud : null; if (hud != null && hud.font != null) m_hint.font = hud.font;
                 m_hint.text = HintText; m_hint.fontSize = 25; m_hint.alignment = TextAlignmentOptions.Center; m_hint.raycastTarget = false;

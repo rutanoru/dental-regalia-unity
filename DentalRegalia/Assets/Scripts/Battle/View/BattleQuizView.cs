@@ -41,7 +41,7 @@ namespace DentalRegalia.Battle
         readonly HashSet<int> picked = new HashSet<int>();
         int cur = -1, openFrame, ver = -1;
         bool answered, ok, betOn;
-        float t0, tAns, timerSec, scroll, contentH, viewH;
+        float t0, tAns, timerSec, scroll, contentH, viewH, tail;
         string leadText;
         Action<bool, bool> done;
         Func<bool, bool, string> effect, after;
@@ -183,11 +183,11 @@ namespace DentalRegalia.Battle
             float min = Mathf.Max(40, UILayout.Touch ? UILayout.Hit : 0);
             for (int i = 0; i < order.Count && i < rowBg.Count; i++)
             {
-                h = Mathf.Max(min, Height(rowText[i], w - 28, S(20)) + 12); Band(rowBg[i].rectTransform, y, h, 0, 0); UIStyle.Stretch(rowText[i].rectTransform, 14, 2, 14, 2); y += h + 6;
+                float th = Height(rowText[i], w - 28, S(20)); h = Mathf.Max(min, th + 12); tail = 6 + (h - th) / 2; Band(rowBg[i].rectTransform, y, h, 0, 0); UIStyle.Stretch(rowText[i].rectTransform, 14, 2, 14, 2); y += h + 6;
             }
             if (answered)
             {
-                y += 4; float a = Height(verdict, w - 24, S(21)), b = Height(expl, w - 24, S(18));
+                tail = 0; y += 4; float a = Height(verdict, w - 24, S(21)), b = Height(expl, w - 24, S(18));
                 Band(resultBox, y, a + b + 26, 0, 0); Band(verdict.rectTransform, 8, a, 12, 12); Band(expl.rectTransform, 14 + a, b, 12, 12); y += a + b + 26;
             }
             return y;
@@ -196,7 +196,8 @@ namespace DentalRegalia.Battle
         void Scroll(float v)
         {
             scroll = Mathf.Clamp(v, 0, Mathf.Max(0, contentH - viewH)); content.anchoredPosition = new Vector2(0, scroll);
-            more.gameObject.SetActive(contentH - viewH - scroll > 8);
+            // 最後の 選択肢の 下の 余白だけが 隠れて いる ときは「つづき」と 言わない
+            more.gameObject.SetActive(contentH - viewH - scroll > 8 + tail);
         }
         void Reveal(int i) { if (i < 0) return; var r = rowBg[i].rectTransform; float a = -r.offsetMax.y, b = -r.offsetMin.y; if (a < scroll) Scroll(a); else if (b > scroll + viewH) Scroll(b - viewH); }
 

@@ -22,6 +22,9 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
     public static string ShownText => s_inst != null && s_inst.m_pill.gameObject.activeInHierarchy ? s_inst.m_shown : null;
     public static bool ArrowShown => s_inst != null && s_inst.m_arrow.gameObject.activeInHierarchy;
 
+    /// <summary>札の 下の 端(画面の 上から)。出ていなければ 0。</summary>
+    internal static float Bottom => s_inst != null && s_inst.m_pill.gameObject.activeInHierarchy ? s_inst.m_pill.sizeDelta.y - s_inst.m_pill.anchoredPosition.y : 0f;
+
     public static void Build(RectTransform layer)
     {
         if (s_inst != null) return;

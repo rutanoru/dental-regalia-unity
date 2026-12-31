@@ -836,6 +836,27 @@ namespace DentalRegalia.Story.Tests
             Done();
         }
 
+        /// <summary>一度 挑んだ ボス:問いが 出て、飛ばす / はじめから / やめる が 選べる。めやすは その 後(nakama.js:7880・10286)。</summary>
+        [Test]
+        public void Story2_BossAgain_AskAndSkip()
+        {
+            S.SetFlag("kinri", true); S.SetFlag("prologue", true); S.step = 4;
+            const string ev = "{\"kind\":\"boss\",\"x\":0,\"y\":0,\"boss\":1}"; var old = StoryDirector.BossHint; StoryDirector.BossHint = null;
+            int Pre() { int k = m_stage.Log.FindIndex(l => l.StartsWith("battle:")); return m_stage.Log.Take(k < 0 ? m_stage.Log.Count : k).Count(l => l.StartsWith("say:") || l.StartsWith("narr:")); }
+            void Go(params int[] a) { S.SetFlag("boss1", false); S.beatenBosses?.Clear(); S.step = 2; m_stage.Log.Clear(); m_stage.Battles.Clear(); m_stage.Answers.Clear(); foreach (var x in a) m_stage.Answers.Enqueue(x); m_ran.Clear(); StoryDirector.TryHandle(ev, "D1_2"); }
+            try
+            {
+                Go(); Assert.AreEqual(1, m_stage.Battles.Count, "1回目"); int full = Pre(); Assert.Greater(full, 0); Assert.IsFalse(m_stage.Log.Any(l => l.Contains("ふたたび")));
+                Go(0); Assert.AreEqual(0, Pre(), "前口上を 飛ばす"); Assert.AreEqual(1, m_stage.Battles.Count); Assert.IsTrue(m_stage.Log.Last(l => l.StartsWith("say:") || l.StartsWith("narr:")).Length > 0, "戦いの 後の 文は 出る");
+                Go(1); Assert.AreEqual(full, Pre(), "はじめから"); Go(2); Assert.AreEqual(0, m_stage.Battles.Count, "やめておく"); CollectionAssert.DoesNotContain(m_ran, "boss1");
+                StoryDirector.BossHint = r => r == 1 ? "めやす" : null;
+                Go(1, 1); Assert.AreEqual(0, m_stage.Battles.Count, "引き返す"); int i = m_stage.Log.FindIndex(l => l.Contains("ふたたび")), j = m_stage.Log.FindIndex(l => l.Contains("めやす")); Assert.IsTrue(i >= 0 && j > i, "順番");
+                Go(0, 0); Assert.AreEqual(1, m_stage.Battles.Count); Assert.AreEqual(0, Pre());
+            }
+            finally { StoryDirector.BossHint = old; }
+            m_bad.Clear(); Done();
+        }
+
         /// <summary>台本の 挿絵の 頁:鍵は どれも 絵が あり、出した 絵は 台本の 終わりまでに 片づく。</summary>
         [Test]
         public void Story2_ArtKeysExist()

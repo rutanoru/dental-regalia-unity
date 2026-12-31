@@ -65,6 +65,12 @@ namespace DentalRegalia.World
 
         public void FacePlayer(string dir) { if (Player != null) Player.Face(DirUtil.Parse(dir)); }
         public void RemoveActor(string key) => Remove(key);
+        /// <summary>舞台の 人・物が その升に 立って いるか(見えて いる 物だけ)。</summary>
+        public bool ActorBlocks(int x, int y)
+        {
+            foreach (var c in m_actors.Values) if (c != null && c.Visible && c.Alpha > 0.01f && c.Cell.x == x && c.Cell.y == y) return true;
+            return false;
+        }
         public bool HasActor(string key) => m_actors.TryGetValue(key, out var c) && c != null;
         /// <summary>今立っている人物(key → マス)。</summary>
         public Dictionary<string, Vector2Int> ActorCells()
@@ -113,6 +119,8 @@ namespace DentalRegalia.World
             public readonly List<(Vector2Int home, bool hidden, Vector2Int cell, Dir dir, bool active)> npcs = new List<(Vector2Int, bool, Vector2Int, Dir, bool)>();
             public JObject see, evs;
             public bool folHidden, heroHidden;
+            /// <summary>台本が 並べた 仲間(戦闘の 後も TK では その場に 立って いる)。台本が 並べて いなければ null。</summary>
+            public List<(string id, Vector2Int cell, Dir dir, bool visible)> fol;
         }
 
         Snap Snapshot()
@@ -120,6 +128,12 @@ namespace DentalRegalia.World
             var sn = new Snap { map = m_world != null && m_world.Current != null ? m_world.Current.id : null, see = TkSee, evs = TkEvs, folHidden = m_folHidden, heroHidden = m_heroHidden };
             foreach (var kv in m_actors)
                 if (kv.Value != null) sn.actors.Add((kv.Key, SheetOf(kv.Key), kv.Value.Cell, kv.Value.Facing, kv.Value.Alpha, m_spr.TryGetValue(kv.Key, out var sp) ? sp : null));
+            if (m_folTouched && !m_folHidden && Followers != null)
+            {
+                sn.fol = new List<(string, Vector2Int, Dir, bool)>();
+                for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
+                { var m = Followers.Members[i]; if (m != null) sn.fol.Add((Followers.Ids[i], m.Cell, m.Facing, m.Visible)); }
+            }
             if (m_world != null)
                 foreach (var n in m_world.Npcs)
                     if (n != null && n.Character != null) sn.npcs.Add((n.Home, m_world.StoryHidden.Contains(n), n.Character.Cell, n.Character.Facing, n.Active));
@@ -149,6 +163,13 @@ namespace DentalRegalia.World
                 }
             }
             if (sn.folHidden && Followers != null) { Followers.SetVisible(false); m_folHidden = true; }
+            if (sn.fol != null && Followers != null)
+            {
+                m_folTouched = true;
+                for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
+                    foreach (var f in sn.fol)
+                        if (f.id == Followers.Ids[i] && Followers.Members[i] != null) { Followers.Members[i].Place(f.cell.x, f.cell.y, f.dir); Followers.Members[i].SetVisible(f.visible); break; }
+            }
             if (sn.heroHidden && Player != null) { Player.SetVisible(false); m_heroHidden = true; }
             if (sn.see != null) TkSee = sn.see;
             if (sn.evs != null) TkEvs = sn.evs;
@@ -185,6 +206,7 @@ namespace DentalRegalia.World
             var w = m_world;
             if (w == null || w.Current == null || Player == null) yield break;
             string op = (string)o["op"], a = o["a"] is JValue av0 ? (string)av0 : null;
+            w.NoteStoryOp(op);
             switch (op)
             {
                 case "actor":

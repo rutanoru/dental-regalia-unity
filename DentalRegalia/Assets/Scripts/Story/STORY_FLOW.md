@@ -104,13 +104,16 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 
 ## 確かめ方
 
-`unity command test run --filter StoryScenarioTests`(EditMode、Assembly-CSharp-Editor)で 5 件。
+`unity command test run --filter StoryScenarioTests`(EditMode、Assembly-CSharp-Editor)。物語の分ぜんぶは `--filter Story` で 72 件。おもなもの:
 
 - `MainStory_Step0To18_MatchesTk`:World を歩かずに `OnMapEnter` / `TryHandle` だけで 0→18 を進める。台本を 1 本終えるごとに、TK の記録と次の点が**完全に**同じか比べる:step、仲間の並び順、真になっている旗の全部、だいじなもの、TK の目的と章名(fixDir の後のもの)、加入したときの Lv。通行止めが開くかどうかも確かめる。
 - `AfterEnding_TowerAndUnderground`:地下 U0→U5 → 王を倒す → 出口 → 白の塔 → ゼロ → 塔の出口。王の後の状態が TK の `state_ura` と同じかを比べる。
 - `Extras_StairsLocked_Director_BossFallback`:クリア前の鎖、DIRECTOR が 1 回だけ流れること、`OnBossBeaten` の予備。
 - `Step11Resume_KingReunion`:step 11 で保存したところから再開したとき。
 - `KidPrologue_KinriForest_MatchesTk`:はじめて遊ぶ → `kid_opening` → K1〜K0 の出来事を TK の順に → ヤミガラス → 本編の朝。台本ごとに仲間の並び・Lv、旗の全部、居場所を TK の記録(`rec_kid.js`)と比べる。階段の通せんぼ、`IsEventVisible`、引きつぎの文、ガンツの引きつぎも見る。
+
+- `Story2_*`:作り直した物語(回想、選ぶ依頼、消える魔物と騎士、クリア後のノクス、一度挑んだボスの問いなど)。
+- 画面つき・Play での確認は `Editor/StoryPlayProbe.cs`(台本を1本、Play 中に実際に流す)。**最後の「終わり」の記録まで届いた回だけを合格に数える**。Play 中に .cs が保存されると再コンパイルで台本の状態が消え、エラーなしのまま止まるため。
 
 本編の試験は「はじめから → 序章から遊びますか? → いいえ」から始める(TK の記録も `kinri` が立った状態で取った)。
 
@@ -170,5 +173,8 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 - StoryEpilogue.cs:「それぞれの その後」で話の場所の景色を見せる(story_events.json の `epi`)
 - StoryQuest.cs:選ぶ依頼 4件(`choose`)、結果で町に残る物(`props`)、平原の杭(`poles`)、討伐の目当て(`BattleSystem.HuntTargets`)
 
+- ボスに挑む前の問い(StoryDirector.StartBoss):「ふたたび 相まみえた」(TK nakama.js:10286。印は extraJson の `seenBoss`)→ 国試浪人のめやす(`StoryDirector.BossHint`、文と計算は Battle/BossHint.cs)→ 台本。前口上を飛ばすと、最初の戦いまで文だけを出さない。
+
 ### 作り方
+build_story.js は記録に無い次の処理を足す:boss8 で WGATE から D8_5 へ戻る `map`、U5 に入った直後の `fol []` と騎士を消す `evs`、`epi` の人物番号の 'e'。
 `Tools~/rerecord.sh` が rec_main → rec_extra → rec_kid → rec_nk → rec_s2 → build_story の順に取り直す(約1時間)。文の差しかえは `fix_patch.js`(条件に札を付ける)→ `dump_fix0.js` / `dump_folk.js` → `build_fix.js`。

@@ -61,6 +61,8 @@ public class ProbeBridge : MonoBehaviour
                 GameFlow.StartBattle(new EncounterRequest { troopId = a[1], isBoss = a[1].StartsWith("boss") || a[1] == "vice", returnMap = s.mapId, returnX = s.x, returnY = s.y });
                 return "battle " + a[1];
             case "weak": { var bv = BattleView.Current; if (bv == null || bv.System == null) return "weak -"; foreach (var e in bv.System.En) if (e.Hp > 1) e.Hp = 1; return "weak " + bv.System.En.Count; }   // 次の 一撃で 終わらせる(検分用)
+            case "item": PartyStore.AddItem(a[1], I(a, 2, 1)); return "item " + a[1];
+            case "extra": s.extraJson = string.Join(" ", a, 1, a.Length - 1); return "extra " + s.extraJson.Length;
             case "flag": for (int i = 1; i < a.Length; i++) if (!s.flags.Contains(a[i])) s.flags.Add(a[i]); return "flags " + string.Join(",", s.flags);
             case "unflag": for (int i = 1; i < a.Length; i++) DentalRegalia.Story.StoryState.SetFlag(a[i], false); return "flags " + string.Join(",", s.flags);
             case "beat": for (int i = 1; i < a.Length; i++) if (!s.beatenBosses.Contains(a[i])) s.beatenBosses.Add(a[i]); return "beaten " + string.Join(",", s.beatenBosses);
@@ -81,6 +83,10 @@ public class ProbeBridge : MonoBehaviour
             case "story": return "story " + (a[1] == "epilogue" ? DentalRegalia.Story.StoryRunner.StartRoutine("epilogue", DentalRegalia.Story.StorySide.Epilogue()) : DentalRegalia.Story.StoryRunner.Start(a[1], null, I(a, 2, 0)));
             case "ui": return Ui(a);
             case "say": DialogueService.Show(string.Join(" ", a, 1, a.Length - 1), null); return "say";
+            case "narr": DialogueService.Narrate(string.Join(" ", a, 1, a.Length - 1), null); return "narr";
+            case "art": if (a[1] == "-") SceneArt.Hide(); else SceneArt.Show(a[1]); return "art";
+            case "white":   // white 0=なし 1=白い 溶暗 2=白い 色味(検分用)
+                { var fx = w.worldCamera.GetComponent<WorldScreenFx>(); int m = I(a, 1, 0); fx.fadeColor = fx.tintColor = Color.white; fx.fade.Set(m == 1 ? 1f : 0f); fx.tint.Set(m == 2 ? 0.6f : 0f); return "white " + WorldWhiteDark.WhiteScene; }
             case "pad":   // pad 項目=値 …(検分用。GameOptions の 欄の 名)
                 for (int i = 1; i < a.Length; i++) { var kv = a[i].Split('='); var fi = typeof(GameOptionsData).GetField(kv[0]); if (fi != null) fi.SetValue(GameOptions.Data, System.Convert.ChangeType(kv[1], fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)); }
                 GameOptions.Save(); return "pad";

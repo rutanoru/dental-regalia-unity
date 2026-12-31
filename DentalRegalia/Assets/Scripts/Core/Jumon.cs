@@ -167,7 +167,7 @@ public static class Jumon
     static readonly string[] Dirs = { "down", "left", "right", "up" }, Slots = { "w", "s", "h", "a" };
     // partyJson と TK で 名前も 形も 同じ 欄 / 名前の 一覧(TK は {名前:1})/ extraJson と 同じ 欄
     static readonly string[] PartyInt = { "kills", "battles", "lastTown", "repel" }, PartyObj = { "kz", "tac", "ans" }, PartySet = { "wk", "tips", "nouse" },
-        ExtraSame = { "bond", "nkNames", "noEq", "kidGold0", "kidGanz", "kidCarry", "enc" };
+        ExtraSame = { "bond", "seenBoss", "nkNames", "noEq", "kidGold0", "kidGanz", "kidCarry", "enc" };
     static readonly HashSet<string> Known = new HashSet<string>(new[] { "v", "mapVer", "name", "party", "mem", "gold", "items", "equips", "keys", "flags", "step", "map", "towns", "duns", "chests", "time", "diff", "saved", "hd" }
         .Concat(PartyInt).Concat(PartyObj).Concat(PartySet).Concat(ExtraSame));
 

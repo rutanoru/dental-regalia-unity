@@ -505,6 +505,7 @@ namespace DentalRegalia.Battle
                         EmitLog(BattleData.Rename(ev.Text));
                         yield return Wait(Sec(ev.Ms));
                         break;
+                    case BattleEventKind.Pause: yield return Wait(ev.Ms / 1000f); break;
                     case BattleEventKind.ClearLog: OnLogClear?.Invoke(); break;
                     case BattleEventKind.EnemyAct: OnActiveMember?.Invoke(-1); Stage.BlinkEnemy(ev.Enemy); yield return Wait(0.16f); break;
                     case BattleEventKind.EnemyHit: Stage.HitEnemy(ev.Enemy, ev.Amount, ev.Crit); break;

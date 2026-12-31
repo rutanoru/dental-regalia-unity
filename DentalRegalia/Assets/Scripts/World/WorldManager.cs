@@ -576,6 +576,8 @@ namespace DentalRegalia.World
             foreach (var n in Npcs)
                 if (n != self && n.Blocks && n.Cell.x == x && n.Cell.y == y) return false;
             if (self != null && player.Cell.x == x && player.Cell.y == y) return false;
+            // 台本の 途中で 歩ける 間、舞台の 人・扉は 通れない(TK の actor は block)
+            if (StoryRoam.Free && WorldStoryStage.Active != null && WorldStoryStage.Active.ActorBlocks(x, y)) return false;
             return true;
         }
 
@@ -1034,11 +1036,44 @@ namespace DentalRegalia.World
         public bool Transfer(string mapId, int x, int y, Dir? dir)
         {
             if (!WorldMapSource.Exists(mapId)) { Debug.LogWarning("[World] transfer target map not found: " + mapId); return false; }
-            StartCoroutine(BusyWrap(TransferRoutine(mapId, x, y, dir, true)));
+            StartCoroutine(BusyWrap(WorldBridge.StoryBusy ? StoryTransfer(mapId, x, y, dir) : TransferRoutine(mapId, x, y, dir, true)));
             return true;
         }
 
         IEnumerator BusyWrap(IEnumerator r) { m_busy++; yield return r; m_busy--; }
+
+        // ---- 台本の 途中の 場所移り ----
+        // TK の setMap は その場で 地図を 差しかえるので、溶暗の 下で 人を 並べ終えてから 明ける。
+        // 色つきの 溶暗(白など)が 掛かって いれば その まま、無ければ 黒で 覆い、並べる 命令が 続く 間は 明けない
+        bool m_storyHold; int m_storyOpFrame; float m_storyOpTime;
+        static readonly HashSet<string> s_setupOps = new HashSet<string> { "actor", "fol", "face", "exit", "see", "evs", "place", "alpha", "spr", "evSpr", "heroAt", "heroHide", "heroSpr", "camTint", "cam", "prop", "stage" };
+
+        /// <summary>舞台が 命令を 受けた(覆いを 明ける 合図)。</summary>
+        public void NoteStoryOp(string op)
+        {
+            if (!m_storyHold) return;
+            m_storyOpTime = Time.unscaledTime;
+            if (!s_setupOps.Contains(op)) m_storyHold = false;
+        }
+
+        IEnumerator StoryTransfer(string mapId, int x, int y, Dir? dir)
+        {
+            m_busy++;
+            var fx = worldCamera != null ? WorldScreenFx.For(worldCamera.GetComponent<Camera>()) : null;
+            bool covered = fx != null && fx.fade.b >= 0.99f;
+            if (!covered) yield return ScreenFader.FadeTo(1f, transferFade);
+            m_storyHold = !covered; m_storyOpTime = Time.unscaledTime;
+            yield return LoadRoutine(mapId, x, y, dir ?? player.Facing, !StoryRecall.On, false);   // 回想の 中では 地名を 出さない(TK noName)
+            TransferCount++; m_storyOpTime = Time.unscaledTime;
+            if (!covered)
+            {
+                while (m_storyHold && WorldBridge.StoryBusy && !DialogueService.IsOpen && Time.unscaledTime - m_storyOpTime < 0.5f) yield return null;
+                m_storyHold = false;
+                yield return ScreenFader.FadeTo(0f, transferFade);
+            }
+            m_busy--;
+            yield return EnterRoutine();
+        }
 
         /// <summary>TK transfer: 暗転(180ms) → setMap(地名) → 明転 → onMapEnter。</summary>
         public IEnumerator TransferRoutine(string mapId, int x, int y, Dir? dir, bool enter, string se = "door")

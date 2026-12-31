@@ -131,7 +131,7 @@ namespace DentalRegalia.Story
         public static event Action<string> ScriptFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; LastArt = null; }
+        static void ResetStatics() { SkipPre = false; CurBoss = -1; Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; LastArt = null; }
 
         static bool s_heroSpr, s_aborted, s_curtain, s_fade, s_pic;
 
@@ -143,6 +143,27 @@ namespace DentalRegalia.Story
             Go(RunRoutine(scriptId, ops, onDone, skipUntilBattle));
             return true;
         }
+
+        /// <summary>問いを 出して から 台本を 始める(next が null なら 何も せずに 終わる)。ボスへ 挑む 前の 問い。</summary>
+        public static bool StartAsk(IEnumerator ask, Func<string> next)
+        {
+            if (ask == null || IsRunning) return false;
+            Go(AskRoutine(ask, next)); return true;
+        }
+        static IEnumerator AskRoutine(IEnumerator ask, Func<string> next)
+        {
+            IsRunning = true; CurrentScript = "ask"; s_aborted = false;
+            yield return ask;
+            IsRunning = false; CurrentScript = null;
+            var id = next();
+            if (id != null) { if (!Start(id)) SkipPre = false; yield break; }
+            StoryAudio.End(); LastScript = "ask";
+            try { ScriptFinished?.Invoke("ask"); } catch (Exception e) { Debug.LogException(e); }
+        }
+        /// <summary>前口上を 飛ばす(最初の 戦いまで 文を 出さない。人の 動きは そのまま。TK nakama.js:10296 skipPre)。</summary>
+        internal static bool SkipPre;
+        /// <summary>いま 挑んで いる 本編の ボス(0〜9。TK curBoss)。戦いが 始まると「一度 挑んだ」と 覚える。</summary>
+        internal static int CurBoss = -1;
 
         /// <summary>その場で 組んだ 操作列を 実行(通行止めの 文・出口の 問いなど)。</summary>
         public static bool StartOps(string id, JArray ops, Action onDone = null)
@@ -226,7 +247,7 @@ namespace DentalRegalia.Story
             HideArt(); StoryRecall.End();
             if (s_heroSpr) { s_heroSpr = false; if (Stage is IStoryActorStage hs) yield return hs.Act(new JObject { ["op"] = "heroSpr", ["sheet"] = null }); }
             if (s_curtain) { s_curtain = false; yield return Stage.Curtain(false); }
-            StoryAudio.End();
+            StoryAudio.End(); SkipPre = false; CurBoss = -1;
             IsRunning = false; LastScript = id; CurrentScript = null;
             try { onDone?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
             try { ScriptFinished?.Invoke(id); } catch (Exception e) { Debug.LogException(e); }
@@ -259,7 +280,7 @@ namespace DentalRegalia.Story
                             if (StoryState.GanzCarryText != null)
                                 for (int k = 0; k < pages.Count; k++)
                                     if (pages[k] != null && pages[k].StartsWith("ガンツが 仲間に くわわった!")) { pages[k] += StoryState.GanzCarryText; StoryState.GanzCarryText = null; break; }
-                            yield return Stage.Say(pages.ToArray());
+                            if (!SkipPre) yield return Stage.Say(pages.ToArray());
                             Read(lastSay);
                             break;
                         }
@@ -269,7 +290,7 @@ namespace DentalRegalia.Story
                             while (i < ops.Count && (string)ops[i]["op"] == "narr") { pages.Add(StoryState.NkRename((string)ops[i]["t"])); i++; }
                             i--;
                             var lastNarr = ops[i];
-                            yield return Stage.Narrate(string.Join("\f", pages));
+                            if (!SkipPre) yield return Stage.Narrate(string.Join("\f", pages));
                             Read(lastNarr);
                             break;
                         }
@@ -309,7 +330,7 @@ namespace DentalRegalia.Story
                             float a = (float)o["a"];
                             string col = (string)o["col"];
                             bool black = string.IsNullOrEmpty(col) || col == "#000" || col == "#000000";
-                            if (Stage is IStoryActorStage fx) yield return fx.Act(o);
+                            if (Stage is IStoryActorStage fx) { var fe = fx.Act(o); while (fe != null && fe.MoveNext()) yield return fe.Current; }
                             bool on;
                             if (a <= 0.01f) on = false;
                             else if (a >= 0.99f && black) on = true;
@@ -386,7 +407,7 @@ namespace DentalRegalia.Story
                     case "place": case "alpha": case "spr": case "fol": case "evSpr": case "stage":
                     case "cam": case "camTint": case "camScript": case "flash": case "shake": case "evs": case "see": case "heroSpr": case "view": case "prop":
                         if (op == "heroSpr") s_heroSpr = o["sheet"] != null && o["sheet"].Type != JTokenType.Null;
-                        if (Stage is IStoryActorStage act) yield return act.Act(o);
+                        if (Stage is IStoryActorStage act) { var ae = act.Act(o); while (ae != null && ae.MoveNext()) yield return ae.Current; }   // すぐ 終わる 命令は 1コマも 待たない(人を 大勢 並べる 所)
                         break;
                     case "map":
                         yield return Stage.Transfer((string)o["id"], (int)o["x"], (int)o["y"], (string)o["dir"]);
@@ -404,6 +425,7 @@ namespace DentalRegalia.Story
                             };
                             if (s_curtain) { s_curtain = false; s_fade = false; s_pic = false; }
                             HideArt();
+                            SkipPre = false; if (req.isBoss && CurBoss >= 0) StoryState.MarkBossSeen(CurBoss);
                             // soft: 負けても 物語が 続く 戦い(回想)。soft 回まで やり直し、それでも だめなら そのまま 先へ
                             int soft = (int?)o["soft"] ?? 0;
                             for (int k = 0; ; k++)

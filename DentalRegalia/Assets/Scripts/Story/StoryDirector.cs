@@ -1,6 +1,7 @@
 // 物語の 進行役。World から 呼ばれる 窓口(統括が 決めた 署名)。
 // 台本は Assets/Resources/Story/story_events.json(TK を 実際に 動かして 記録した もの。STORY_FLOW.md 参照)。
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using DentalRegalia.Battle;
@@ -188,7 +189,7 @@ namespace DentalRegalia.Story
             {
                 int n = (int)e["boss"]; int r = n == 10 ? 9 : n;
                 var t = StoryData.Triggers.FirstOrDefault(q => (string)q["on"] == "boss" && (int?)q["boss"] == r);
-                if (t != null && FlagsOk(t)) return StoryRunner.Start((string)t["script"]);
+                if (t != null && FlagsOk(t)) return StartBoss((string)t["script"], r);
                 return false;
             }
 
@@ -252,6 +253,31 @@ namespace DentalRegalia.Story
         /// 物語で 消える 出来事(幼いころの 序章:仲間に なった 魔物、倒した しずく、かえった たまご、ヤミガラス。kinri_story.js:423 kinEvents)。
         /// false=出さない、true=出す、null=Story は 関わらない(World の 決まりの まま)。
         /// </summary>
+        /// <summary>国試浪人の めやす(TK nakama.js:7880。戦闘が 入れる)。番号 0〜9 → 問いの 文。要らない ときは null。</summary>
+        public static Func<int, string> BossHint;
+        static bool StartBoss(string id, int r)
+        {
+            bool kid = S.HasFlag("kid"), again = !kid && StoryState.BossSeen(r);
+            string hint = null; try { hint = kid ? null : BossHint?.Invoke(r); } catch (Exception ex) { Debug.LogException(ex); }
+            if (StoryRunner.IsRunning) return false;
+            if (!again && string.IsNullOrEmpty(hint)) { StoryRunner.CurBoss = r; if (StoryRunner.Start(id)) return true; StoryRunner.CurBoss = -1; return false; }
+            bool go = true, skip = false;
+            return StoryRunner.StartAsk(Ask(), () => { if (!go) return null; StoryRunner.CurBoss = r; StoryRunner.SkipPre = skip; return id; });
+            IEnumerator Ask()
+            {
+                var c = new int[1];
+                if (again)
+                {
+                    // nakama.js:10289 一度 挑んだ ボスに 話しかけ直した とき
+                    yield return StoryRunner.Stage.Ask("ふたたび 相まみえた。どうしますか?", new[] { "前口上を 飛ばして 挑む", "はじめから 聞く", "やめておく" }, 2, c);
+                    if (c[0] == 2) { go = false; yield break; }
+                    skip = c[0] == 0;
+                }
+                if (string.IsNullOrEmpty(hint)) yield break;
+                yield return StoryRunner.Stage.Ask(hint, new[] { "それでも 挑む", "引き返す" }, 1, c);
+                if (c[0] == 1) go = false;
+            }
+        }
         public static bool? IsEventVisible(string eventJson, string mapId)
         {
             if (string.IsNullOrEmpty(mapId)) return null;

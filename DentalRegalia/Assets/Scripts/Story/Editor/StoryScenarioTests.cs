@@ -896,8 +896,8 @@ namespace DentalRegalia.Story.Tests
             int pairs = 0;
             foreach (var id in StoryData.ScriptIds)
             {
-                bool solo = false;
-                foreach (var o in (JArray)StoryData.Script(id))
+                bool solo = false; var flat = new List<JToken>(); void Flat(JToken L) { foreach (var o in (JArray)L) { if ((string)o["op"] == "case") { foreach (var b in ((JObject)o["of"]).Properties()) Flat(b.Value); if (o["ops"] is JArray e) Flat(e); } else flat.Add(o); } } Flat(StoryData.Script(id));
+                foreach (var o in flat)
                 {
                     string op = (string)o["op"];
                     if (op == "party") { solo = ((JArray)o["ids"]).Count == 1; if (solo) pairs++; continue; }
@@ -1037,11 +1037,11 @@ namespace DentalRegalia.Story.Tests
         // <combo>
         sealed class ComboStage : IStoryStage
         {
-            readonly IStoryStage m; public readonly List<string> T = new List<string>(); int k; static readonly int[] Plan = { 0, 0, 1, 1, 2 };
+            readonly IStoryStage m; public readonly List<string> T = new List<string>(); int k; static readonly int[] Plan = { 0, 0, 1, 1, 2 }; public int[] Ans; int a;
             public ComboStage(IStoryStage s) { m = s; }
             public System.Collections.IEnumerator Say(string[] p) { T.AddRange(p.SelectMany(x => x.Split('\f'))); yield break; }
             public System.Collections.IEnumerator Narrate(string t) { T.AddRange(t.Split('\f')); yield break; }
-            public System.Collections.IEnumerator Ask(string q, string[] o, int c, int[] r) { if (q == "どうする?") r[0] = Plan[k++ % 5]; else { r[0] = 0; T.Add("?" + q); } yield break; }
+            public System.Collections.IEnumerator Ask(string q, string[] o, int c, int[] r) { if (q == "どうする?") r[0] = Plan[k++ % 5]; else { r[0] = Ans != null && a < Ans.Length ? Ans[a] : 0; a++; T.Add("?" + q); } yield break; }
             public System.Collections.IEnumerator Curtain(bool on) => m.Curtain(on);
             public System.Collections.IEnumerator Transfer(string map, int x, int y, string dir) => m.Transfer(map, x, y, dir);
             public System.Collections.IEnumerator Battle(EncounterRequest req, bool[] r) => m.Battle(req, r);
@@ -1050,24 +1050,43 @@ namespace DentalRegalia.Story.Tests
         }
         /// <summary>台本の 文が、仲間・旗の どの 組でも TK と 同じ(正解 tk_combo.json は、TK の 場面を 組ごとに 動かして 取った 画面の 文)。</summary>
         [Test]
-        public void Story2_Combos_MatchTk()
+        public void Story2_Combos_MatchTk() => RunCombos(JArray.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_combo.json")), null, 60);
+        /// <summary>選択肢の 2つ目以降の 答えも:TK で 流した 回から、台本の 枝を 残らず 通す 分を 選んだ もの(ust/cmp_all.js)。</summary>
+        [Test]
+        public void Story2_Answers_MatchTk() { var j = JObject.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_answers.json")); RunCombos((JArray)j["fx"], j["tab"].Select(t => (string)t).ToArray(), 100); }
+        void RunCombos(JArray fx, string[] tab, int min)
         {
-            var fx = JArray.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_combo.json")); var bad = new List<string>(); int n = 0;
+            var bad = new List<string>(); int n = 0;
             foreach (JObject x in fx)
             {
                 S.flags.Clear(); S.extraJson = ""; PartyStore.Clear(); PartyStore.NewGame();
                 foreach (var f in new[] { "prologue", "mashaJoin" }) S.SetFlag(f, true); S.step = 17;
                 foreach (var f in ((JObject)x["f"]).Properties()) StoryState.Apply(new JObject { ["op"] = "flag", ["k"] = f.Name, ["v"] = f.Value });
+                if (x["f"]["ss"] is JObject xs) S.extraJson = new JObject { ["ss"] = xs.DeepClone() }.ToString(Newtonsoft.Json.Formatting.None);   // 手元に 残した 品(髪飾り)
                 var want = ((JArray)x["party"]).Select(z => (string)z).ToList();
                 foreach (var id in PartyStore.Current.Members.Select(m => m.Id).ToList()) if (id != "hero" && !want.Contains(id)) PartyStore.RemoveMember(id);
                 foreach (var id in want) if (!PartyStore.Current.Members.Any(m => m.Id == id)) PartyStore.AddMember(id, 40);
-                var st = new ComboStage(m_stage); StoryRunner.Stage = st; StoryRoam.SyncAgain = true; try { StoryRunner.Start((string)x["id"]); } finally { StoryRoam.SyncAgain = false; } n++;
+                var st = new ComboStage(m_stage) { Ans = x["ans"]?.Select(q => (int)q).ToArray() }; StoryRunner.Stage = st; StoryRoam.SyncAgain = true; try { StoryRunner.Start((string)x["id"]); } finally { StoryRoam.SyncAgain = false; } n++;
                 var a = st.T; int e0 = a.IndexOf("―― それぞれの その後 ――"), e1 = a.FindIndex(t => t.StartsWith("ひとつの 旅が 終わった。"));
                 if (e0 >= 0 && e1 > e0) { a.RemoveRange(e0, e1 - e0 + 1); a.Insert(e0, "#EPI"); }
-                var b = ((JArray)x["t"]).Select(t => StoryText.Kagi((string)t)).ToList(); int i = 0; while (i < a.Count && i < b.Count && a[i] == b[i]) i++;
+                var b = ((JArray)x["t"]).Select(t => StoryText.Kagi(tab == null ? (string)t : tab[(int)t])).ToList(); if (b.Remove("#KC")) { int kc = a.FindIndex(t => t.StartsWith("……森で 過ごした あの日の ことは")); if (kc >= 0) a.RemoveRange(kc, 2); else if (S.HasFlag("kid")) bad.Add("引きつぎの 文が 無い"); } int i = 0; while (i < a.Count && i < b.Count && a[i] == b[i]) i++;
                 if (i < a.Count || i < b.Count) bad.Add($"{x["id"]} 旗{x["f"].ToString(Newtonsoft.Json.Formatting.None)} 顔ぶれ{string.Join(",", want)} {i}/{a.Count}/{b.Count}\n U:{(i < a.Count ? a[i] : "(終わり)")}\n T:{(i < b.Count ? b[i] : "(終わり)")}");
             }
-            Assert.IsEmpty(bad, bad.Count + "/" + n + "\n" + string.Join("\n", bad.Take(8))); Assert.Greater(n, 20);
+            Assert.IsEmpty(bad, bad.Count + "/" + n + "\n" + string.Join("\n", bad.Take(8))); Assert.Greater(n, min);
+        }
+        /// <summary>聖剣の 後からの 回想(nakama.js:3334・3335)/リリアの 2回目(3044)/ガンツ再会で 挙げる 森の 仲間(nk_data.js:567)。</summary>
+        [Test]
+        public void Story2_LateHoly_LiliaAgain_NkGot()
+        {
+            void New(int step, params string[] fl) { S.flags.Clear(); S.extraJson = ""; PartyStore.Clear(); PartyStore.NewGame(); S.step = step; foreach (var f in new[] { "prologue", "mashaJoin" }.Concat(fl)) S.SetFlag(f, true); }
+            List<string> Run(string id) { var st = new ComboStage(m_stage); StoryRunner.Stage = st; StoryRunner.Start(id); return st.T; }
+            New(17, "sword"); Assert.AreEqual("awaken_late", StoryDirector.PickEnter("D8_3", out _)); Assert.AreEqual("enter_D8_2", StoryDirector.PickEnter("D8_2", out _));
+            foreach (var id in new[] { "ganz", "salt", "nox", "rin" }) if (!PartyStore.Current.Members.Any(m => m.Id == id)) PartyStore.AddMember(id, 40);
+            var a = Run("awaken_late"); Assert.IsTrue(a[0].StartsWith("ソルト「{H}、これを 見てください。"), a[0]); Assert.IsTrue(S.HasFlag("gzm")); Assert.AreNotEqual("awaken_late", StoryDirector.PickEnter("D8_3", out _));
+            New(18, "clear", "ura_in_U1"); Assert.AreEqual("awaken_late", StoryDirector.PickEnter("U1", out _)); S.SetFlag("gzm", true); Assert.IsNull(StoryDirector.PickEnter("U1", out _));
+            New(18, "clear", "gzm", "ura_lilia"); Assert.IsTrue(Run("ura_U4_again")[0].StartsWith("リリア「この 下に、")); S.SetFlag("ura_iwao", true); Assert.IsTrue(Run("ura_U4_again")[0].StartsWith("リリア「イワオ、また 大きく"));
+            New(5, "nkMem"); Assert.IsTrue(Run("town3_s5").Any(t => t.StartsWith("ガンツ「おれ、旅の 鍛冶屋から")));
+            New(5, "nkMem", "nkBack_puru", "nkBack_grin"); a = Run("town3_s5"); Assert.Contains("ガンツ「……え? プルルと グリンが、もう おまえと いっしょに いる!?」", a); Assert.IsTrue(a.Any(t => t.StartsWith("ガンツ「……だったら、残りの"))); Assert.IsFalse(a.Any(t => t.StartsWith("ガンツ「おれ、旅の 鍛冶屋から")));
         }
         // </combo>
     }

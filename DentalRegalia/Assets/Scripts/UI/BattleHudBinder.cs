@@ -270,7 +270,7 @@ public class BattleHudBinder : MonoBehaviour
     {
         var ids = Sys.BattleItems(); int Left(string id) => Party.Items[id] - cmds.Count(c => c.Type == BattleCommandType.Item && c.Id == id);
         var r = new Box<int>(-1);
-        yield return Hud.PickList(ids.Select(id => new MenuEntry(UIKit.Esc(Sys.D.Items[id].Name), Left(id) > 0, "×" + Left(id), Sys.D.Items[id].Desc)).ToList(), r, 2, null, 0, "つかえる道具が ない");
+        yield return Hud.PickList(ids.Select(id => new MenuEntry(UIKit.Esc(Sys.D.Items[id].Name), Left(id) > 0, "×" + Left(id), Sys.D.Items[id].Desc, ItemIcon.Get(id))).ToList(), r, 2, null, 0, "つかえる道具が ない");
         if (r.v < 0) yield break;
         var c2 = new BattleCommand { Type = BattleCommandType.Item, Actor = m, Id = ids[r.v] }; var ok = new Box<bool>();
         yield return PickTarget("ally", m, Sys.D.Items[ids[r.v]].Kind == "revive", c2, ok); if (ok.v) cmd.v = c2;

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const TK_URL = 'http://127.0.0.1:8791/index.html';
+const TK_URL = process.env.TK_URL || 'http://127.0.0.1:8791/index.html';
 const OUT = path.resolve(__dirname, '../../DentalRegalia/Assets/Resources/TK');
 async function boot(b, errs) {
   const p = await b.newPage({ viewport: { width: 1000, height: 760 } });

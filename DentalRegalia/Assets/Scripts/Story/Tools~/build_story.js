@@ -112,6 +112,26 @@ function hoist(ops) {
   }
   return out;
 }
+// まるごと 分けた 条件(case)の 枝の、同じ 前半と 後半を 外へ 出す。前半に その 条件を 変える 命令が ある ときは そこで 止める(TK は 読んだ 時の 値で 分ける)
+function factor(ops) {
+  const out = [];
+  for (const o0 of ops) {
+    if (!['case', 'choice', 'roam', 'if'].includes(o0.op)) { out.push(o0); continue; }
+    const o = nest(o0, factor); if (o.op !== 'case') { out.push(o); continue; }
+    const keys = Object.keys(o.of), br = [o.ops].concat(keys.map(k => o.of[k])), core = br.map(b => b.map((x, i) => i).filter(i => !SEEOPS.has(b[i].op))), min = Math.min(...core.map(c => c.length));
+    const same = (f) => br.every((b, k) => J(b[f(core[k])]) === J(br[0][f(core[0])]));
+    const setsKey = (x) => o.flag[0] === '@' ? ['join', 'leave', 'party'].includes(x.op) : x.op === 'flag' && x.k === o.flag;
+    let a = 0; while (a < min && same(c => c[a]) && !setsKey(br[0][core[0][a]])) a++;
+    let z = 0; while (z < min - a && same(c => c[c.length - 1 - z])) z++;
+    if (!a && !z) { out.push(o); continue; }
+    const lo = core.map((c, k) => a ? (c.length > a ? c[a] : br[k].length) : 0), hi = core.map((c, k) => z ? c[c.length - z] : br[k].length), mid = br.map((b, k) => b.slice(Math.min(lo[k], hi[k]), hi[k]));
+    out.push(...br[0].slice(0, Math.min(lo[0], hi[0])));
+    if (mid.some(m => m.some(x => !SEEOPS.has(x.op)))) { const n = Object.assign({}, o, { of: Object.fromEntries(keys.map((k, i) => [k, mid[i + 1]])), ops: mid[0] }); const f = mid[0][0] || mid.find(m => m.length)[0]; if (f && f.at != null) n.at = f.at; out.push(n); } else out.push(...mid[0]);
+    out.push(...br[0].slice(hi[0]));
+  }
+  return out;
+}
+for (const R of [main, extra, nk, kid]) for (const s of Object.values(R.scripts || {})) if (Array.isArray(s.ops)) s.ops = factor(s.ops);
 // menuPick(TK の while ループの 選択)を menu に まとめる。plan = [0,0,1,1,2]
 function menus(ops) {
   const out = []; let i = 0;
@@ -153,6 +173,13 @@ function holy(ops) {
 }
 
 // sidestory.js:830 epilogue「それぞれの その後」:記録は サイドストーリーが 何も ない 時の 中身なので、TK と 同じく 状態で 決まる 一つの 手順に 置きかえる
+// ひとりの 場面の 戻り(party)は、もとの 顔ぶれへ 戻す だけ(StoryState.SoloEnd)。顔ぶれごとに 分かれた 物は 1つに する
+function soloBack(L) {
+  for (let i = 0; i < L.length; i++) { const o = L[i];
+    if (o.op === 'case') { const all = [o.ops || [], ...Object.values(o.of)]; if (all.every(a => a.length === 1 && a[0].op === 'party' && a[0].ids.length > 1)) { L[i] = o.ops[0]; continue; } all.forEach(soloBack); }
+    if (o.op === 'choice') (o.branches || []).forEach(b => b && soloBack(b)); }
+  return L;
+}
 function epi(ops) {
   let n = 0;
   const walk = (L) => {
@@ -164,13 +191,22 @@ if (a < 1 || b < 0) throw new Error('epilogue の 形が ちがう');
       let a0 = a; while (a0 > 0 && !(L[a0 - 1].op === 'art' && L[a0 - 1].key === 'forest')) { a0--; if (a - a0 > 12) throw new Error('epilogue の 前'); } a0--;
       let b0 = b; while (L[b0 + 1].op !== 'map') { b0++; if (b0 - b > 6) throw new Error('epilogue の 後'); }
       const born = new Set(L.slice(a0, b0 + 1).filter(o => o.op === 'actor').map(o => o.a));
-      const rest = L.slice(b0 + 1).filter(o => !(o.op === 'exit' && born.has(o.a)));
+      const off = (L) => L.filter(o => !(o.op === 'exit' && born.has(o.a))).map(o => { o = Object.assign({}, o);
+        if (Array.isArray(o.ops)) o.ops = off(o.ops); if (o.of) { o.of = Object.assign({}, o.of); for (const k in o.of) o.of[k] = off(o.of[k]); } if (Array.isArray(o.branches)) o.branches = o.branches.map(b => b ? off(b) : b); return o; });
+      const rest = off(L.slice(b0 + 1));
       L.length = a0; L.push({ op: 'sideEpilogue', src: 'sidestory.js:830' }, ...rest); n++;
       if (process.env.DBG) console.log('epi', a0, a, b, b0, 'born', born.size, JSON.stringify(L.slice(a0 - 3, a0 + 6)).slice(0, 700));
     }
     for (const o of L) if (o && typeof o === 'object') for (const k in o) if (Array.isArray(o[k])) { if (o[k].length && Array.isArray(o[k][0])) o[k].forEach(walk); else walk(o[k]); }
   };
-  walk(ops); if (!n) throw new Error('epilogue が 見つからない'); if (process.env.DBG) console.log('epi', n);
+  walk(ops);
+  // 「その後」で 出た 人の 片づけは、顔ぶれで 分かれた 枝の 中にも ある:出て いない 人の exit を 外す(「その後」の 後だけ)
+  { let past = false; const go = (L, up) => { for (let i = 0; i < L.length; i++) { const o = L[i];
+      if (o.op === 'sideEpilogue') past = true; if (o.op === 'actor') up.add(o.a);
+      if (o.op === 'exit' && past && !up.has(o.a)) { L.splice(i--, 1); continue; }
+      if (o.op === 'case') { const U = [o.ops || [], ...Object.values(o.of)].map(b => { const u = new Set(up); go(b, u); return u; }); U.forEach(u => u.forEach(x => up.add(x))); }
+      if (o.op === 'choice') (o.branches || []).forEach(b => b && go(b, new Set(up))); } }; go(ops, new Set()); }
+  if (!n) throw new Error('epilogue が 見つからない'); if (process.env.DBG) console.log('epi', n);
   return ops;
 }
 const S = {};
@@ -178,6 +214,7 @@ const add = (id, ops, meta) => { S[id] = Object.assign({ id }, meta || {}, { ops
 for (const [id, s] of Object.entries(main.scripts)) {
   let ops = clean(s.ops);
   if (/^enter_|^town/.test(id)) ops = stripMap(ops);
+  ops = soloBack(ops);
   if (id === 'boss8') ops = epi(menus(ops));
   if (id === 'enter_D8_2') ops = holy(ops);
   add(id, hoist(ops), { from: s.trigger });
@@ -185,6 +222,7 @@ for (const [id, s] of Object.entries(main.scripts)) {
 for (const [id, s] of Object.entries(extra.scripts)) add(id, hoist(clean(s.ops)), { from: s.trigger });
 // story2 の 調べもの(rec_s2.js):肖像画・戸口の 札・診療室の 札。焚き火の「札」の つづきは、話の その 頁の 後に 差しこむ
 const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8'));
+for (const x of Object.values(s2.scripts)) if (Array.isArray(x.ops)) x.ops = factor(x.ops);
 {
   for (const [id, s] of Object.entries(s2.scripts)) if (id !== 's2_fuda_camp') add(id, hoist(clean(s.ops)), { from: 'story2 75_recall.js / 90_crit4.js(rec_s2.js)' });
   const camp = s2.scripts.s2_fuda_camp.ops.filter(o => o.op !== 'see' && o.op !== 'evs'), VX7 = ['and', ['has', 'vice'], ['kl', 'vice', 7], ['not', ['f', 's2_fuda']]];
@@ -214,8 +252,12 @@ const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8
 }
 // 工房に 着いた 1回目の bg37 は TK では 絵を 出さない(story2 VIS.fg):台本から 外す
 {
-  let hit = 0; const L = S.town3_s16.ops, a = L.findIndex(o => o.op === 'art' && o.key === 'forge');
-  if (a >= 0) { const b = L.findIndex((o, i) => i > a && o.op === 'unart'), c = L.findIndex((o, i) => i > b && o.op === 'art' && o.key === 'forge'); if (b > 0 && c > 0) { L.splice(b, 1); L.splice(a, 1); hit = 1; } }
+  let hit = 0;
+  const go = (L) => { if (!Array.isArray(L)) return;
+    const a = L.findIndex(o => o.op === 'art' && o.key === 'forge');
+    if (a >= 0) { const b = L.findIndex((o, i) => i > a && o.op === 'unart'), c = L.findIndex((o, i) => i > b && o.op === 'art' && o.key === 'forge'); if (b > 0 && c > 0) { L.splice(b, 1); L.splice(a, 1); hit++; } }
+    for (const o of L) { if (o.op === 'case') { go(o.ops); for (const k in o.of) go(o.of[k]); } if (o.op === 'choice') (o.branches || []).forEach(go); } };
+  go(S.town3_s16.ops); console.log('forge の 1回目を 外した 枝', hit);
   if (!hit) throw new Error('forge の 1回目が 見つからない');
 }
 // 王都 段階11(蝕の日の あと、国王との 再会だけが 残った とき): boss5 の 王都へ 移った 後の 部分(TK: townArrival r0 q11 → kingReunion)
@@ -233,12 +275,14 @@ const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8
 // ---- 幼いころの 序章〈禁裏の森〉(rec_kid.json) ----
 const KTROOP = { kid_puru: 'kid:puruFoes', kid_grin: 'kid:grin', kid_iwao: 'kid:iwao', kid_lux: 'kid:lux', kid_crow: 'kid:crow' };
 function kidClean(id, ops) {
-  ops = clean(ops).map(o => {
+  const cv = (L) => L.map(o => {
+    if (o.op === 'case') { const r = Object.assign({}, o, { of: {}, ops: cv(o.ops || []) }); for (const k in o.of) r.of[k] = cv(o.of[k]); return r; }   // 条件の 枝の 中も
+    if (o.op === 'choice' && o.branches) return Object.assign({}, o, { branches: o.branches.map(b => b && cv(b)) });
     if (o.op === 'party') return o.lv ? { op: 'kparty', ids: o.ids, lv: o.lv } : null;   // S.party を 直接 書きかえる 場面
     if (o.op === 'battle') return Object.assign({}, o, { troopId: KTROOP[id] || (/^kid_rot/.test(id) ? 'kid:rot' : o.troopId) });
     return o;
   }).filter(Boolean);
-  return ops;
+  return cv(clean(ops));
 }
 const KS = {};
 for (const [id, sc] of Object.entries(kid.scripts)) KS[id] = kidClean(id, sc.ops);
@@ -270,14 +314,53 @@ for (const [id, sc] of Object.entries(nk.scripts)) {
 }
 
 // ---- きっかけ(TK の 条件を そのまま 書いた 表) ----
+// 聖剣の 生まれ変わりを 後から 見る(nakama.js:3334・3335 awaken(true)):3階を 過ぎた 古い 記録/クリア済みの 地下。記録は rec_x4.js
+{
+  const x4 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_x4.json'), 'utf8'));
+  const T4 = (L) => L.flatMap(o => o.op === 'say' || o.op === 'narr' ? [o.t] : []); if (JSON.stringify(T4(x4.awaken_late)) !== JSON.stringify(T4(x4.awaken_late_ura))) throw new Error('awaken_late:魔城と 地下で 文が 違う');
+  add('awaken_late', hoist(holy(clean(x4.awaken_late.filter(o => o.op !== 'case'), 'awaken_late'))), { from: 'nakama.js:3283 awaken(true)' });
+  // 地下へ 初めて 入った 時は、入った 時の 話の あとに 続く
+  for (const u of ['U0', 'U1', 'U2', 'U3', 'U4', 'U5']) S['enter_' + u].ops.push({ op: 'if', c: ['not', ['f', 'gzm']], ops: [{ op: 'run', id: 'awaken_late' }], note: 'nakama.js:3335' });
+}
+
+// カストで ガンツと 再会した とき:取りもどした 森の 仲間の 名を 挙げる(nk_data.js:567 payoffGanz。記録は 誰も 取りもどして いない 時)
+{
+  const L = fs.readFileSync(path.join(TK, 'js/nk_data.js'), 'utf8'), i0 = L.indexOf('NKD.payoffGanz = function'), body = L.slice(i0, L.indexOf('\n  };', i0));
+  const q = [...body.matchAll(/t \+= (.*?);\n|t \+= (.*?);$/gm)].map(m => (m[1] || m[2])); if (q.length !== 3) throw new Error('payoffGanz の 文 ' + q.length);
+  const [g1, g2, g3] = q.map(e => new Function('got', 'return ' + e)(['{nkGot}']).replace(/^\f/, '')); if (!g1.includes('{nkGot}が、')) throw new Error('payoffGanz 名前');
+  let n = 0; const go = (A) => { for (let i = 0; i < A.length; i++) { const o = A[i]; if (o.op === 'say' && /^ガンツ「おれ、旅の 鍛冶屋から 聞いたんだ。/.test(o.t)) {
+      A[i] = { op: 'if', c: ['nkgot', 1], ops: [{ op: 'say', t: g1, at: o.at }, { op: 'say', t: g2, at: o.at }, { op: 'if', c: ['not', ['nkgot', nk.info.order.length]], ops: [{ op: 'say', t: g3, at: o.at }] }], els: [o] }; n++; continue; }
+    for (const k of ['ops', 'els']) if (Array.isArray(o[k])) go(o[k]); if (o.of) Object.values(o.of).forEach(go); if (o.branches) o.branches.forEach(b => b && go(b)); } };
+  for (const id in S) go(S[id].ops); if (n !== 1) throw new Error('payoffGanz の 差しこみ先 ' + n);
+}
+// 白百合の 髪飾りを あずかって いる 時の 結末(shinen.js:516・nakama.js:5800 PIN)。髪飾りが ある/ない の 記録(rec_x5.json)の 差を そのまま 枝に する
+{
+  const x5 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_x5.json'), 'utf8')), P1 = clean(x5.pin1), L = S.boss8.ops, KP = ['keep', 'hairpin'];
+  const at = (A, re, f = 0) => { const i = A.findIndex((o, k) => k >= f && o.op === 'say' && re.test(o.t)); if (i < 0) throw new Error('髪飾り ' + re); return i; };
+  const g0 = at(P1, /^\{H\}は、白百合の 髪飾りを 差し出した。/), g1 = at(P1, /今度こそ、ちゃんと 届けような/, g0), ug = at(P1, /^学院長ミラ「ううん。/); if (g1 - g0 !== 3) throw new Error('髪飾りを 渡す 文');
+  const c = L.findIndex(o => o.op === 'choice' && /カリオス(トロ)?を 許しますか/.test(o.q)); if (c < 0 || L[c + 1].op !== 'actor') throw new Error('許しますか の 後');
+  L.splice(c + 1, 0, { op: 'if', c: KP, ops: P1.slice(g0, g1 + 1) });
+  const l0 = L.findIndex((o, k) => k > c && o.op === 'actor' && o.spr && o.spr.type === 's2_lily'), l1 = at(L, /^学院長ミラ「わたしも、ごめんね。/, l0); if (l0 < 0 || l1 - l0 > 6 || !/ごめん。」$/.test(L[l0 - 1].t)) throw new Error('こぼれ落ちる 白百合');
+  const no = L.slice(l0, l1 + 1); L.splice(l0, no.length, { op: 'if', c: ['not', KP], ops: no, els: [P1[ug]] });
+}
+// U1 の 入り口:ヴァイスが いない 時は、はじめの 2文で 終わる(TK で @vice を 外して 流した 記録と 同じ)。新しい 記録に 枝が あれば そのまま
+{ const L = S.enter_U1.ops; if (!L.some(o => o.op === 'case' && o.flag === '@vice')) { const i = L.findIndex(o => o.op === 'say' && o.t === 'ヴァイス「…………。」'), j = L.findIndex(o => o.op === 'say' && /左の 腕で、抱くからだ/.test(o.t)); if (i < 0 || j < i) throw new Error('U1 の 入り口');
+  const s0 = L[i - 1].op === 'fol' ? i - 1 : i, b = L.slice(s0, j + 1); L.splice(s0, b.length, { op: 'case', flag: '@vice', of: { true: b }, ops: [] }); } }
+// リリアに もう一度 話す(nakama.js:3044)
+{
+  const L = src('js/nakama.js'), m = /if \(F\.ura_lilia\) \{ await say\(F\.ura_iwao \? ('(?:[^'\\]|\\.)*') : ('(?:[^'\\]|\\.)*')\); return; \}/.exec(L); if (!m) throw new Error('リリア 2回目');
+  add('ura_U4_again', [{ op: 'case', flag: 'ura_iwao', of: { true: [{ op: 'say', t: eval(m[1]) }] }, ops: [{ op: 'say', t: eval(m[2]) }] }], { from: 'nakama.js:3044 liliaEvent(ura_lilia の 後)' });
+}
 const TR = [];
 TR.push({ script: 'opening', on: 'newgame', src: 'main.js prologue / shinen.js:708 / kinri_story.js:875(禁裏の森 済み扱い)' });
 TR.push({ script: 'enter_F0_masha', on: 'enter', map: 'F0', flags: ['prologue'], notFlags: ['mashaJoin'], src: 'main.js:185 onMapEnter → npc2.js:136 mashaRescue' });
 const TA = [[1, 1], [2, 3], [3, 5], [4, 7], [5, 9], [6, 12], [7, 14], [3, 16], [0, 11]];
 for (const [r, q] of TA) TR.push({ script: `town${r}_s${q}`, on: 'enter', map: 'T' + r, step: q, src: 'main.js:188 townArrival / shinen.js:739 / nakama.js:579,4962' });
 TR.push({ script: 'enter_D8_2', on: 'enter', map: 'D8_2', flags: ['sword'], notFlags: ['gzm', 'clear'], src: 'nakama.js:3328 (聖剣グランザイム awaken)' });
+for (const f of ['D8_3', 'D8_4', 'D8_5']) TR.push({ script: 'awaken_late', on: 'enter', map: f, flags: ['sword'], notFlags: ['gzm', 'clear'], src: 'nakama.js:3334' });
 TR.push({ script: 'vx_road', on: 'enter', mapPrefix: 'F', step: 17, flags: ['sword'], notFlags: ['vxJoin'], src: 'nakama.js:590 (黒槍に 負けた 後)' });
 for (const u of ['U0', 'U1', 'U2', 'U3', 'U4', 'U5']) TR.push({ script: 'enter_' + u, on: 'enter', map: u, notFlags: ['ura_in_' + u], src: 'nakama.js:2971 arrive' });
+for (const u of ['U0', 'U1', 'U2', 'U3', 'U4', 'U5']) TR.push({ script: 'awaken_late', on: 'enter', map: u, flags: ['clear'], notFlags: ['gzm'], src: 'nakama.js:3335' });
 for (const e of info.EDATA) TR.push({ script: 'dir_' + e.id, on: 'enter', map: e.where, minStep: e.minStep, maxStep: e.maxStep == null ? 99 : e.maxStep, party: e.party, flags: ['prologue'].concat(e.clear ? ['clear'] : []), notFlags: ['evd_' + e.id, 'kid'], setFlag: 'evd_' + e.id, low: true, src: 'nakama.js:4846 DIRECTOR.check' });
 for (let r = 0; r <= 7; r++) TR.push({ script: 'boss' + r, on: 'boss', boss: r, notFlags: ['boss' + r], src: 'shinen.js:725 bossEvent' });
 TR.push({ script: 'boss8', on: 'boss', boss: 8, notFlags: ['boss8'], src: 'nakama.js:604 / shinen.js:481 finalBoss → ending' });
@@ -287,6 +370,7 @@ TR.push({ script: 'castle_stairs', on: 'event', map: 'I0_castle', x: 17, y: 8, f
 TR.push({ script: 'castle_stairs_again', on: 'event', map: 'I0_castle', x: 17, y: 8, flags: ['clear', 'ura_intro'], src: 'nakama.js:2928 castleStairs' });
 TR.push({ script: 'ura_U2_vx', on: 'event', map: 'U2', spr: 'vx', notFlags: ['ura_gaius'], src: 'nakama.js:3016 gaiusEvent' });
 TR.push({ script: 'ura_U4_luna', on: 'event', map: 'U4', spr: 'ura', notFlags: ['ura_lilia'], src: 'nakama.js:3042 liliaEvent' });
+TR.push({ script: 'ura_U4_again', on: 'event', map: 'U4', spr: 'ura', flags: ['ura_lilia'], src: 'nakama.js:3044' });
 TR.push({ script: 'ura_U5_king', on: 'event', map: 'U5', boss: true, notFlags: ['ura_clear'], src: 'nakama.js:3069 kingEvent' });
 TR.push({ script: 'ura_exit', on: 'event', map: 'U5', x: 18, y: 16, circle: true, flags: ['ura_clear'], src: 'nakama.js:2998 (U5 exitAt 18,16 は TK getMap("U5") の 実行時の 値)' });
 
@@ -453,11 +537,11 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
   let n = 0, m = 0;
   for (const id in S) { let g = null; const go = (L, k) => { for (let i = 0; i < L.length; i++) { const o = L[i];
     if (o.op === 'fol') g = (o.list || []).find(f => f.id === 'ganz') || g;
-    if (o.op === 'case') { go(o.ops || []); }
-    if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { if (!g) throw new Error('火ばさみ:ガンツの 位置'); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }
+    if (o.op === 'case' || o.op === 'choice' || o.op === 'if') { const g0 = g; let g1 = g; for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) { g = g0; go(b); g1 = g || g1; } g = g1; }
+    if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { if (!g) throw new Error('火ばさみ:ガンツの 位置 ' + id + ' ' + i + '/' + L.length + ' ' + JSON.stringify(L.slice(Math.max(0, i - 12), i).map(x => [x.op, x.flag || x.a || x.t || '', x.list])).slice(0, 900)); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }
     if (id === 'boss8' && o.op === 'say' && /その 体を 抱きとめた/.test(o.t || '')) { const sel = L.slice(0, i).reverse().find(x => x.op === 'spr' && x.spr && x.spr.k === 'sel'); if (!sel) throw new Error('抱く 母'); L.splice(i++, 0, { op: 'spr', a: sel.a, spr: { type: 's2arm_sel' }, sheet: 'chars/s2arm_sel', at: o.at }); m++; }
   } }; go(S[id].ops); }
-  if (n !== 2 || m !== 1) throw new Error('絵の 差しかえ ' + n + ' ' + m);
+  if (n < 2 || m < 1) throw new Error('絵の 差しかえ ' + n + ' ' + m); console.log('火ばさみ', n, '抱く 絵', m);
 }
 // 逃げられる 戦い(TK で boss では ない もの)。逃げた あとの 道:マーシャは 文を 出して 去り、また 近くで 会う/影は 勝ったのと 同じ/森は そこで 終わる
 {
@@ -478,6 +562,6 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
     go(S[id].ops); }
   console.log('逃げられる 戦い ' + n);
 }
-fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+fs.writeFileSync(OUT, JSON.stringify(out));
 console.log('scripts', Object.keys(S).length, 'triggers', TR.length, 'bytes', fs.statSync(OUT).size);
 for (const k in T) console.log(k, T[k].file + ':' + T[k].line, JSON.stringify(T[k].text).slice(0, 80));

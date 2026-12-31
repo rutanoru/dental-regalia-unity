@@ -10,6 +10,35 @@ namespace DentalRegalia.World.Tests
     public class WorldPhase3Tests
     {
         [Test]
+        public void BedsLieDown()
+        {
+            var go = new GameObject("b"); try
+            {
+                var b = go.AddComponent<MapBuilder>(); var tex = new Texture2D(256, 256);
+                // 置いた 升(2, 2)から の ずれは TK の 絵と 同じ(top = 絵の 上端 − 升の 上端)。footY は 二升の 物の 足もと
+                Bounds Of(string key, float w, float h, float top)
+                {
+                    var m = new MapData { id = "x", kind = "room", w = 10, h = 10 }; m.objects.Add(new MapObjectData { key = key, layer = "stand", x = 96, y = 96 + top, w = w, h = h, footY = 192, hasRect = true, rw = w, rh = h });
+                    b.Build(new LoadedMap { Map = m, Atlas = tex }); var bs = new List<Bounds>(b.ObjectBounds); Assert.AreEqual(1, bs.Count, key); return bs[0];
+                }
+                // 寝かせた 物: 手前の 端は 絵の 下端、奥行きは 絵の 行数 − 枕元の 板 − 物の 高さ、高さは 物の 高さ + 枕元の 板(すべて px / 48)
+                void Lies(string key, float w, float h, float top, float head, float rise)
+                {
+                    var z = Of(key, w, h, top);
+                    Assert.AreEqual(-(96 + top + h) / 48f, z.min.z, 0.01f, key + " 手前"); Assert.AreEqual((h - head - rise) / 48f, z.size.z, 0.01f, key + " 奥行き");
+                    Assert.AreEqual((head + rise) / 48f, z.max.y, 0.01f, key + " 高さ"); Assert.AreEqual(w / 48f, z.size.x, 0.01f, key + " 幅");
+                    Assert.That(z.min.z, Is.GreaterThanOrEqualTo(-192f / 48f), key + " 足もとの 升から はみ出さない");
+                }
+                Lies("bed", 48, 102, -14, 14, 15); Lies("bedC", 48, 100, -15, 14, 15); Lies("pallet", 48, 88, 1, 0, 7);
+                var k = Of("bunk", 48, 134, -44); Assert.AreEqual(86f / 48f, k.max.y, 0.01f); Assert.AreEqual(-(96 + 90) / 48f, k.min.z, 0.01f); Assert.AreEqual(47f / 48f, k.size.z, 0.05f);
+                Assert.That(Of("bedScreen", 10, 126, -34).max.y, Is.InRange(2.3f, 2.7f));       // ついたては 立つ(絵の 126px ぶん)
+                Assert.That(Of("shelf", 53, 58, 30).max.y, Is.GreaterThan(1f));
+                Object.DestroyImmediate(tex);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void RoomsChangeWithTheStory()
         {
             var was = JsonUtility.ToJson(GameFlow.State); void Set(SaveData v) => JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(v), GameFlow.State);

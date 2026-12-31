@@ -10,7 +10,7 @@ const ura=require('./state_ura.json');
 rows.push({id:'ura_U5_king',step:ura.step,party:ura.party,flags:Object.keys(ura.flags).filter(k=>ura.flags[k]&&typeof ura.flags[k]!=='object'&&!DROP.has(k)),keys:ura.keys});
 // 加入の レベル(TK joinParty の 実際の 値)
 const rec=require('./rec_main.json');const joins=[];
-let rc=false;/* 回想の 中の 加入は 仮の もの */const walk=(ops,id)=>{for(const o of ops){if(o.op==='recall')rc=!!o.on;if(o.op==='join'&&!rc)joins.push([id,o.id,o.gotLv||o.lv]);if(o.branches)o.branches.forEach(b=>walk(b,id));}};
+let rc=false;/* 回想の 中の 加入は 仮の もの */const walk=(ops,id)=>{for(const o of ops){if(o.op==='recall')rc=!!o.on;if(o.op==='join'&&!rc)joins.push([id,o.id,o.gotLv||o.lv]);if(o.branches)o.branches.forEach(b=>walk(b,id));if(o.of){for(const k in o.of)walk(o.of[k],id);walk(o.ops||[],id);}if(o.op==='if'){walk(o.ops||[],id);walk(o.els||[],id);}}};
 for(const id in rec.scripts)walk(rec.scripts[id].ops,id);{const seen=new Set();for(let i=joins.length-1;i>=0;i--){const k=joins[i].join('/');if(seen.has(k))joins.splice(i,1);else seen.add(k);}}
 const q=s=>JSON.stringify(s);
 // 幼いころの 序章(rec_kid.json の log)

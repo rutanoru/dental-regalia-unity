@@ -216,6 +216,9 @@
 
     const per = {}; const order = [];
     const keyOf = (e) => e.x + ',' + e.y + '|' + (sprKey(e.spr) || (e.npc ? 'npc' : e.boss ? 'boss' : (e.touch && !e.act) ? 'touch' : 'ex'));
+    // 段階 11(蝕の日の 一瞬)は 12 と同じに 書き出すが、12 から 出る人(TK show: q() >= 12)は 11 では 出さない(地図の 曲などを 変えるので、段階の 記録より 先に)
+    const at11 = {};
+    if (stepKeys.length > 1 && R.SC.snaps[12] && +stepKeys[0].step <= 11) { useState('12'); S.step = 11; enterMap(id); for (const e of EVS) { if (e.gone || e.temp) continue; if (e.cond) { let ok = false; try { ok = !!e.cond(); } catch (x) { } if (!ok) continue; } at11[keyOf(e)] = 1; } }
     for (const sk of stepKeys) {
       useState(sk.snap); if (sk.step != null) S.step = sk.step;
       enterMap(id);
@@ -282,10 +285,10 @@
     return { id: M.id, name: M.name, kind: M.kind, role: M.role || M.type || null, r: M.r, w: M.w, h: M.h, ts: TSZ, pass, bgm: M.bgm || null, bgs: M.bgs || null,
       encounter: M.enc ? { region: M.encReg, stepsBase: M.kind === 'dungeon' ? ([34, 34, 34, 50, 34, 48, 36, 56, 46][M.r] || 34) : 44, formula: 'max(16, round(rint(base*0.6, base*1.4) / OPT.enc))' } : null,
       tiles: M.t.slice(), objects, lights, err: Rn.err, groundPNG, atlasPNG, atlasW: P.canvas.width, atlasH: P.canvas.height,
-      events, recs, flagRecs, dgAmb: DGA, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
+      events, recs, flagRecs, at11: Object.keys(at11).length ? order.map(k => !!per[k].e.tileKind || !!at11[k]) : null, dgAmb: DGA, mech: MX && MX.mech || null, mechErr: MX && MX.err || null, mechPNG: MX && MX.mechPNG || null, floodPNG: MX && MX.floodPNG || null,
       innFront: M.kind === 'town' ? (() => { const a = TA(M.r, 'innFront', 4, 5 + TOWN_OY(M.r)); return { x: a[0], y: a[1] }; })() : null,
       extra: { town: M.town || null, dun: M.dun || null, tower: M.tower || null, castle: M.castle ? { x: M.castle.x, y: M.castle.y, w: M.castle.w, h: M.castle.h } : null, up: M.up || null, down: M.down || null, bossAt: M.bossAt || null, exitAt: M.exitAt || null, entry: M.entry || null, exit: M.exit || null, floors: M.kind === 'dungeon' && !M.ura && !M.kin ? dunFloors(M.r) : null, f: M.f != null ? M.f : null, ura: !!M.ura, kin: !!M.kin }
     };
   }
-  window.EXPM = { exportMap, freeMaps, useState, pack };
+  window.EXPM = { enterMap, exportMap, freeMaps, useState, pack };
 })();

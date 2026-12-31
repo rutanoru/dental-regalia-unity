@@ -3,7 +3,8 @@
 const { chromium } = require('playwright');
 const TK_URL = process.env.TK_URL || 'http://127.0.0.1:8791/index.html';
 
-async function boot() {
+async function boot() { await lock(); try { return await boot0(); } finally { await unlock(); } }
+async function boot0() {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1000, height: 760 } });
   const errs = [];
@@ -15,7 +16,7 @@ async function boot() {
   await p.evaluate(() => MV.ready);
   await p.waitForTimeout(800); await p.keyboard.press('Shift');
   await p.waitForFunction(() => document.querySelector('.tcmd'), null, { timeout: 20000 }); await p.waitForTimeout(300);
-  await p.evaluate(installRecorder);
+  await p.evaluate(n => { window.__FAST = n; }, +process.env.FAST || 0); await p.evaluate(installRecorder);
   return { b, p, errs };
 }
 
@@ -54,7 +55,10 @@ function installRecorder() {
     if (it.t > VT.now) VT.now = it.t;
     it.f.apply(window, it.a);
   };
-  window.setTimeout = (f, ms, ...a) => { if (typeof f !== 'function') return 0; const id = ++VT.seq; VT.q.push({ t: VT.now + Math.max(0, +ms || 0), id, f, a }); st0(drain, 0); return id; };
+  // 速く 流す(FAST):仮の 時計の 待ちは MessageChannel で すぐ 進める(本物の setTimeout は 1回 4ms 以上 かかる)。画面の 描画は 記録に 使わないので 間引く
+  const FAST = R.FAST = window.__FAST || 0, mc = new MessageChannel(); mc.port1.onmessage = drain; const kick = FAST ? () => mc.port2.postMessage(0) : () => st0(drain, 0);
+  window.setTimeout = (f, ms, ...a) => { if (typeof f !== 'function') return 0; const id = ++VT.seq; VT.q.push({ t: VT.now + Math.max(0, +ms || 0), id, f, a }); kick(); return id; };
+  if (FAST > 1) { const rm = renderMap; renderMap = window.renderMap = function () { if (R.ops && R.ops.length && ++R.rmN % 20) return; return rm.apply(this, arguments); }; R.rmN = 0; }
   window.clearTimeout = (id) => { const i = VT.q.findIndex(x => x.id === id); if (i >= 0) VT.q.splice(i, 1); };
   performance.now = () => VT.now;
   // 画面の 毎こまの 描画(main.js loop)は 本物の rAF。台本の 中の tween(rAF で 回す)は 仮の 時計で 16ms ごと
@@ -305,8 +309,15 @@ function installRecorder() {
     const ai0 = addItem; addItem = window.addItem = function (id, n) { push({ op: 'item', id, n: n == null ? 1 : n }); R.depth++; try { return ai0.apply(this, arguments); } finally { R.depth--; } };
     const ae0 = addEquip; addEquip = window.addEquip = function (id, n) { push({ op: 'equip', id, n: n == null ? 1 : n }); R.depth++; try { return ae0.apply(this, arguments); } finally { R.depth--; } };
     const ak0 = addKey; addKey = window.addKey = function (k) { if (!S.keys.includes(k)) push({ op: 'key', k }); R.depth++; try { return ak0.apply(this, arguments); } finally { R.depth--; } };
-    const h0 = healAll; healAll = window.healAll = function () { push({ op: 'heal' }); return h0.apply(this, arguments); };
+    const h0 = healAll; healAll = window.healAll = function () { R.auHeal++; push({ op: 'heal' }); return h0.apply(this, arguments); };
   }
+  // 仲間が いるか を 読んだ 物(has('iwao') など)を 控える。並びの 中身は 本物を そのまま 使う
+  const PV = new WeakMap(); R.partyView = function (arr) {
+    let v = PV.get(arr); if (v) return v;
+    v = new Proxy(arr, { get(t, k) { if (k === 'includes' || k === 'indexOf') return function (id) { if (R.ops && typeof id === 'string') { const st = R.noStack ? '' : String(new Error().stack); if (!/draw|render|refresh|gather|partyCheck|\bsync\b/i.test(st.split('\n').slice(2, 7).join(' '))) R.reads.add('@' + id); } return t[k].apply(t, arguments); }; const x = t[k]; return typeof x === 'function' ? x.bind(t) : x; } });
+    PV.set(arr, v); return v;
+  };
+  const OTHER = new Set(['kz', 'bond', 'qx', 'diff', 'ss', 'items', 'equips', 'gold', 'keys', 'towns', 'duns', 'chests', 'seenBoss', 'stat', 'aca', 'wk', 'tips']);
   R.wrapState = function () {
     if (S.__rec) return;
     const flags = S.flags;
@@ -317,7 +328,7 @@ function installRecorder() {
     });
     const raw = S;
     const sp = new Proxy(raw, {
-      get(t, k) { if (k === '__rec') return true; if (k === 'flags') return fp; return t[k]; },
+      get(t, k) { if (k === '__rec') return true; if (k === 'flags') return fp; if (k === 'party' && R.ops && Array.isArray(t.party)) return R.partyView(t.party); if (R.ops && typeof k === 'string' && OTHER.has(k)) { const st = String(new Error().stack).split('\n').slice(2, 6).join(' '); if (!/draw|render|refresh|gather/i.test(st)) { const m = /(\w+\.js):(\d+)/.exec(st); R.reads.add('#' + k + ' ' + (m ? m[1] + ':' + m[2] : '')); } } return t[k]; },
       set(t, k, v) {
         if (k === 'flags') { t.flags = v; return true; }
         const old = t[k];
@@ -334,7 +345,7 @@ function installRecorder() {
   R.snap = function () { return JSON.stringify({ S, at: CUR && PL ? { id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir } : null }); };
   R.restore = function (j, stateOnly) {
     const o = JSON.parse(j); S = o.S; if (stateOnly) return;
-    if (o.at && (CUR.id !== o.at.id || PL.x !== o.at.x || PL.y !== o.at.y)) { const ops = R.ops; R.ops = null; try { setMap(o.at.id, o.at.x, o.at.y, o.at.dir); } finally { R.ops = ops; } }
+    if (o.at && o.at.id && (!CUR || CUR.id !== o.at.id || PL.x !== o.at.x || PL.y !== o.at.y)) { const ops = R.ops; R.ops = null; try { setMap(o.at.id, o.at.x, o.at.y, o.at.dir); } finally { R.ops = ops; } }
     if (o.at && PL) { PL.dir = o.at.dir; PL.hidden = false; }
   };
   // 1回の 実行(answers の通りに選ぶ)
@@ -347,6 +358,7 @@ function installRecorder() {
     try { const C = window.CAMX; if (C) R.act.cam = { w: [C.w.b, C.w.ms, C.w.t0, C.w.a], z: [C.z.b, C.z.ms, C.z.t0, C.z.a], lb: [C.lb.b, C.lb.ms, C.lb.t0, C.lb.a], tint: [C.tint.b, C.tint.ms, C.tint.t0, C.tint.a], c: C.tintC, s: !!C.script, f: C.focus }; } catch (e) { }
     try { R.act.fol = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); R.act.folIds = (FOL || []).map(f => f.id).join(','); R.act.folHero = PL.x + ',' + PL.y; } catch (e) { }
     R.lastNear = null;
+    const AU0 = JSON.stringify(S); R.auHeal = 0;
     R.wrapState();
     try { R.lastParty = S.party.join(','); } catch (e) { }
     let err = null;
@@ -357,7 +369,8 @@ function installRecorder() {
     R.act = null;
     const ops = R.ops; R.ops = null;
     R.unwrapState();
-    BUSY = 0; return { ops, err, reads: [...R.reads] };
+    const AU1 = JSON.stringify(S);
+    BUSY = 0; return { au: [AU0, AU1, R.auHeal], ops, err, reads: [...R.reads] };
   };
 }
 
@@ -368,6 +381,8 @@ function installRecorder() {
 // 前の 台本で 決まる 旗(WATCH)は、その 台本が 読んだ ときだけ 値を かえて 流し直し、同じく case に する。
 const WATCH = { s2_kr: [2, 3], s2_king: [2], s2_nox: [2], s2_lux: [2, 3], s2_first: [2] };
 const SEE = new Set(['see', 'evs']);
+const OPTF = new Set('ganzAns letter oath selene rinTaken vxBone vxLuxMet vxJoin kinCrow nkMem nkPick towerClear boss9 fall bondTut noxConfess ura_rest ura_iwao ura_intro ura_lilia ura_gaius ura_clear gzmRun gateCut s2_clinic s2_fuda s2_fudaOut s2_hide s2_otto s2_recall s2_king s2_nox s2_kr s2_lux s2_first evd_ev_f0_epilogue_picnic evd_ev_t0_candles evd_ev_t0_epilogue_song evd_ev_t3_scrap_iron'.split(' ').concat('puru pokkle ciel kohaku grin yata iwao lux'.split(' ').flatMap(x => ['nk_' + x, 'nkBack_' + x]))), VALF = { s2_fuda: 2, s2_lux: 1, s2_recall: 2, s2_clinic: 1, s2_kr: 2, s2_king: 2, s2_nox: 2 }, TXT2 = new Set(['say', 'narr', 'choice', 'battle', 'toast']);
+const OPT = new Set(['puru', 'pokkle', 'ciel', 'kohaku', 'grin', 'yata', 'iwao', 'lux', 'vice']), SOFT = new Set(['see', 'evs', 'fol', 'face']);
 const KEY = (o) => JSON.stringify(o, (k, v) => (k === 'at' || k === 'pick' || k === 'reads') ? undefined : v);
 // 文の 差(LCS)。差の かたまり [a0,a1,b0,b1] の 列を 返す
 function hunks(A, B) {
@@ -392,16 +407,36 @@ function hunks(A, B) {
 const flagsIn = (ops) => { const f = {}; for (const o of ops) if (o.op === 'flag') f[o.k] = o.v; return f; };
 const diffFlag = (x, y) => { const a = flagsIn(x), b = flagsIn(y); for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if (a[k] !== b[k]) return [k, b[k] === undefined ? false : b[k]]; return null; };
 
+// 共用の ブラウザの 鍵:台本 1本ごとに 取り、終わったら 放して 待っている 担当に 先に 譲る
+const LOCKF = '/tmp/claude-0/s/961023552967/scratchpad/browser_story.lock'; let LK = null;
+// 2組目(PAIR):別の 鍵。始める 前に 空き 3GB 以上・ほかの 担当の ブラウザ(drv.js)が 無い ことを 見る
+const okPair = () => { const cp = require('child_process'), fs = require('fs'); const m = +/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] / 1024, f = +/MemFree:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] / 1024; let o = ''; try { o = cp.execSync("pgrep -f 'node .*drv\\.js' || true").toString().trim(); } catch (e) { } return m > 4000 && !o.split('\n').some(p => { try { return p && /^node /.test(cp.execSync('ps -o args= -p ' + p).toString()); } catch (e) { return false; } }); };
+async function lock() { if (LK || process.env.NOLOCK) return; if (process.env.PAIR) { while (!okPair()) await new Promise(r => setTimeout(r, 5000)); } const c = require('child_process').spawn('flock', [process.env.PAIR ? LOCKF + '2' : LOCKF, 'sh', '-c', 'echo ok; cat >/dev/null'], { stdio: ['pipe', 'pipe', 'ignore'] }); await new Promise(r => c.stdout.once('data', r)); LK = c; }
+async function unlock() { if (!LK) return; const c = LK; LK = null; c.stdin.end(); await new Promise(r => c.once('exit', r)); await new Promise(r => setTimeout(r, 1500)); }
+process.on('exit', () => { if (LK) LK.kill(); });
+// 済んだ 台本は ファイルに 残し、止まっても 続きから(鍵 = 命令 + 前の 状態)
 async function record(p, code, opts) {
-  opts = opts || {};
+  opts = opts || {}; const fs = require('fs'), dir = process.env.CACHE || 'cache'; fs.mkdirSync(dir, { recursive: true });
+  const s0 = await p.evaluate(() => __SREC.snap()), o = JSON.parse(s0), k0 = Object.assign({}, o.S, { time: 0, saved: 0 });
+  const h = require('crypto').createHash('sha1').update(JSON.stringify([code, opts.before || '', opts.menu || null, opts.keep === false, k0, o.at])).digest('hex').slice(0, 16), f = dir + '/' + h + '.json';
+  if (fs.existsSync(f)) { const c = JSON.parse(fs.readFileSync(f, 'utf8')); await p.evaluate(j => __SREC.restore(j), c.after); return Object.assign(c.out, { runs: 0 }); }
+  await lock(); let out; try { out = await record0(p, code, opts); } finally { await unlock(); }
+  const after = await p.evaluate(() => __SREC.snap()); fs.writeFileSync(f + '.t', JSON.stringify({ code: String(code).slice(0, 160), out, after })); fs.renameSync(f + '.t', f); return out;
+}
+async function record0(p, code, opts) {
   const snap = await p.evaluate(() => __SREC.snap()); let runs = 0; const reads = new Set(), notes = [];
+  let FIX = {}; const tries = new Map();
   const run = async (ans, flags) => {
+    flags = Object.assign({}, FIX, flags || {}); const plain = JSON.stringify(flags) === JSON.stringify(FIX); if (!Object.keys(flags).length) flags = null;
     await p.evaluate((j) => __SREC.restore(j), snap);
+    if (flags) await p.evaluate((f) => { for (const k in f) { if (k[0] !== '@') { S.flags[k] = f[k]; continue; }
+      const id = k.slice(1); if (f[k] && !S.party.includes(id)) { const n = S.party.length; joinParty(id, Math.max(1, S.mem.hero.lv - 1)); if (S.party.length > n) { S.party = S.party.filter(x => x !== id).concat([id]); } } else if (!f[k]) { S.party = S.party.filter(x => x !== id); } } }, flags);
     if (opts.before) await p.evaluate(opts.before);
-    if (flags) await p.evaluate((f) => { Object.assign(S.flags, f); }, flags);
+    
     const r = await p.evaluate(([c, a, m]) => __SREC.run(c, a, m), [code, ans, opts.menu || null]); runs++;
+    require('fs').appendFileSync('audit.jsonl', JSON.stringify({ code: String(code).slice(0, 160), ans, flags: flags || null, au: r.au, ops: r.ops }) + '\n');
     if (r.err) throw new Error('record error in ' + code + ': ' + r.err);
-    r.reads.forEach(k => reads.add(k)); return r.ops;
+    r.reads.forEach(k => reads.add(k)); if (plain) tries.set(JSON.stringify(ans), { ans, ops: r.ops, reads: new Set(r.reads) }); return r.ops;
   };
   const after = (ops, n) => { if (!n) return ops; let c = 0; for (let i = 0; i < ops.length; i++) if (ops[i].op === 'choice' && ++c === n) return ops.slice(i + 1); throw new Error('選択の 数が 合わない'); };
   const zeros = (n) => Array(n).fill(0);
@@ -411,8 +446,10 @@ async function record(p, code, opts) {
     if (!c) { const ov = cases.find(c => c.a < h[1] && h[0] < c.b && !(c.a === h[0] && c.b === h[1])); if (ov) notes.push(`重なる 差 ${flag} と ${ov.flag}(${why})`); c = { a: h[0], b: h[1], flag, of: {} }; cases.push(c); }
     c.of[String(val)] = seg;
   };
+  const joins = (L) => { const o = new Set(); let rc = 0; for (const x of L) { if (x.op === 'recall') rc = x.on ? 1 : 0; else if (x.op === 'join' && !rc) o.add(x.id); } return o; };
+  const SPLIT = new Set();
   async function expand(prefix, tail, upto) {
-    const ex = tail.map(o => o), cases = [], cut = new Map(); let n = 0; const pos = [];
+    const ex = tail.map(o => o), cases = [], cut = new Map(); let n = 0; let full = Infinity; const pos = [];
     tail.forEach((o, i) => { if (o.op === 'choice') pos.push([i, n++]); });
     for (const [i, idx] of pos.reverse()) {
       if (i >= upto) continue;
@@ -429,8 +466,10 @@ async function record(p, code, opts) {
         if (rest.length && !df) { notes.push(`旗の ない 後の 差:「${c.q.slice(0, 20)}」${a.k} → 枝を そのまま ` + JSON.stringify(rest.slice(0, 3).map(h => [base.slice(h[0], h[1]).slice(0, 4), a.t.slice(h[2], h[3]).slice(0, 4)])).slice(0, 700)); B = -1; break; }
         a.e = e; a.rest = rest; a.df = df;
       }
+      if (full < i + 1 + B) B = -1;   // 中に まるごと 分けた 選択が ある
+      if (SPLIT.has(JSON.stringify([FIX, pre]))) B = -1;   // 前の 選択と 後の 選択の 組で 変わる 所
       if (B < 0) { // まるごと 分ける
-        branches[0] = null; for (const a of alts) branches.push(render(await expand(pre.concat([a.k]), a.t, 1e9))); cut.set(i, { len: base.length, branches }); continue;
+        branches[0] = null; for (const a of alts) branches.push(render(await expand(pre.concat([a.k]), a.t, 1e9))); cut.set(i, { len: base.length, branches }); full = i; continue;
       }
       for (const a of alts) {
         const x = await expand(pre.concat([a.k]), a.t, a.e); branches.push(render(x, 0, a.e));
@@ -465,14 +504,66 @@ async function record(p, code, opts) {
     for (const c of cases) if (c.a === to && c.a === c.b && to === tail.length) out.push({ op: 'case', flag: c.flag, of: c.of, ops: [] });
     return out;
   }
-  const base = await run([]), baseReads = new Set(reads), x = await expand([], base, 1e9);
-  // 前の 台本で 決まった 旗
-  const init = await p.evaluate((j) => JSON.parse(j).S.flags, snap);
-  for (const k of Object.keys(WATCH)) {
-    if (!baseReads.has(k) || init[k] === undefined) continue;
-    for (const v of WATCH[k]) { if (v === init[k]) continue; const t = await run([], { [k]: v }); for (const h of hunks(base, t)) addCase(x.cases, h, k, v, t.slice(h[2], h[3]), 'WATCH'); }
+  const st0 = await p.evaluate((j) => JSON.parse(j).S, snap), init = st0.flags;
+  const tx = (L) => L.flatMap(o => o.op === 'roam' ? o.spots.flatMap(q => tx(q.first || []).concat(tx(q.again || []))).concat(o.zones.flatMap(z => tx(z.ops || []))) : TXT2.has(o.op) ? [o.op + '|' + (o.t || o.q || (o.enemies || []).map(e => e.name).join())] : []);
+  // まとめた 木を 1つの 状態・答えで たどった ときの 文(Unity の StoryRunner と 同じ 選び方)
+  const walk = (tree, ans, f) => {
+    const s = { party: new Set(st0.party), f: Object.assign({}, init) }; let n = 0; const out = [];
+    for (const k in f) { if (k[0] === '@') f[k] ? s.party.add(k.slice(1)) : s.party.delete(k.slice(1)); else s.f[k] = f[k]; }
+    const go = (L) => { for (const o of L || []) {
+      if (o.op === 'case') { const v = o.flag[0] === '@' ? String(s.party.has(o.flag.slice(1))) : s.f[o.flag] == null || s.f[o.flag] === false ? 'false' : String(s.f[o.flag]); go(o.of[v] || (v === 'true' ? o.of['1'] : v !== 'false' ? o.of.true : null) || o.ops); continue; }
+      if (o.op === 'choice') { out.push(...tx([o])); const k = ans[n++] || 0; go((o.branches || [])[k]); continue; }
+      if (o.op === 'roam') { for (const q of o.spots) { go(q.first); go(q.again); } for (const z of o.zones) go(z.ops); continue; }
+      if (o.op === 'recall') { if (o.on) s.keep = [new Set(s.party), Object.assign({}, s.f)]; else if (s.keep) { s.party = s.keep[0]; s.keep = null; } continue; }
+      if (o.op === 'flag') s.f[o.k] = o.v; else if (o.op === 'join') s.party.add(o.id); else if (o.op === 'leave') s.party.delete(o.id); else if (o.op === 'party' && o.ids) { /* ひとりの 場面と その 戻り。顔ぶれの 条件は もとの 顔ぶれで 見る(StoryState.FlagValue と 同じ) */ }
+      out.push(...tx([o])); } }; go(tree); return out; };
+  const altOf = (k) => {
+    if (k[0] === '@') { const id = k.slice(1); if (!OPT.has(id)) return []; const v = !st0.party.includes(id); if (id === 'vice' && v && !init.sword) return []; return [v]; }
+    // 本編の 進みで かならず 決まる 旗(その 台本の 時には 一通りしか ない)は 反対に しない
+    if (['fall', 'letter', 'oath', 'selene', 'rinTaken', 'noxConfess', 'vxBone', 'bondTut'].includes(k)) return [];
+    if (WATCH[k]) return init[k] === undefined ? [] : WATCH[k].filter(v => v !== init[k]);
+    if (OPTF.has(k)) return [init[k] ? false : (VALF[k] || true)]; return []; };
+  const AUD = { code: String(code).slice(0, 200), reads: [], tried: [], guard: [], eff: [], whole: [], combo: [], party: st0.party }, guard = new Set(), effAll = new Map(), seenTry = new Set(), rd = new Set();
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // 1つの 土台(FIX)での 木。1つずつ・組・選択の 枝ごとに TK と 比べ、合わない 条件は まるごと 分ける
+  async function build(fix, excl) {
+    FIX = fix; tries.clear(); const tag = Object.keys(fix).length ? JSON.stringify(fix) + ' ' : '';
+    const base = await run([]), x = await expand([], base, 1e9), plainRuns = [...tries.values()], eff = [], bad = [];
+    for (const t of plainRuns) t.reads.forEach(k => rd.add(k)); const keys = [...new Set(plainRuns.flatMap(t => [...t.reads]))].filter(k => !excl.has(k) && !guard.has(k) && !opts.kid && altOf(k).length && !(k[0] === '@' && !st0.party.includes(k.slice(1)) && joins(base).has(k.slice(1)) && (AUD.guard.push([k, true, '場面の 中で 仲間に なる']), guard.add(k), true)));
+    for (const k of keys) for (const val of altOf(k)) {
+      seenTry.add(k); let t; try { t = await run([], { [k]: val }); } catch (e) { notes.push(tag + '試し ' + k + '=' + val + ' ' + String(e.message).slice(0, 160)); guard.add(k); AUD.guard.push([k, val, 'err', String(e.message).slice(0, 120)]); break; }
+      const A = tx(base), Z = tx(t); if (same(A, Z) && !WATCH[k]) continue;
+      if (!WATCH[k] && A.length > 3 && Z.length < A.length * 0.4 && !(k[0] === '@' && /onEnter/.test(code))) { AUD.guard.push([k, val, A.length, Z.length]); guard.add(k); continue; }
+      const H = hunks(base, t).filter(h => base.slice(h[0], h[1]).concat(t.slice(h[2], h[3])).some(o => !SOFT.has(o.op))); if (!H.length) continue;
+      if (!same(A, Z)) { eff.push([k, val]); effAll.set(k + '=' + val, [k, val, H.length, A.filter(q => !Z.includes(q)).length, Z.filter(q => !A.includes(q)).length]); }
+      const ch = (L) => L.some(o => o.op === 'choice'), over = H.some(h => x.cases.some(c => !(c.flag === k && c.a === h[0] && c.b === h[1]) && (c.a < h[1] && h[0] < c.b || c.a === h[0] && c.b === h[1] && c.b > c.a)));
+      if (over || H.some(h => ch(base.slice(h[0], h[1])) || ch(t.slice(h[2], h[3])))) { bad.push(k); break; }
+      for (const h of H) addCase(x.cases, h, k, val, t.slice(h[2], h[3]), '顔ぶれ・旗');
+    }
+    if (!bad.length) {
+      const tree = render(x); let n = 0;
+      for (const t of plainRuns) if (!same(walk(tree, t.ans, fix), tx(t.ops))) { let hit = false;
+        for (let m = t.ans.length - 1; m >= 0 && !hit; m--) { const key = JSON.stringify([fix, t.ans.slice(0, m)]); if (t.ans[m] && !SPLIT.has(key)) { SPLIT.add(key); hit = true; } }
+        if (hit && SPLIT.size < 400) { notes.push(tag + '選択の 組で 変わる ' + JSON.stringify(t.ans)); return await build(fix, excl); }
+        const kk = x.cases.map(c => c.flag).find(f => !excl.has(f) && altOf(f).length && plainRuns.some(r => r.ops.some(o => o.op === 'flag' && o.k === f))); if (kk) bad.push(kk); break; }
+      for (const t of plainRuns) if (!same(walk(tree, t.ans, fix), tx(t.ops))) { const w = walk(tree, t.ans, fix), z = tx(t.ops); let i = 0; while (i < w.length && w[i] === z[i]) i++; const m = '枝が 合わない ' + JSON.stringify(t.ans) + ' ' + i + '/' + w.length + '/' + z.length + ' 木:' + (w.slice(i, i + 3).join(' ~ ')).slice(0, 200) + ' 記録:' + (z.slice(i, i + 3).join(' ~ ')).slice(0, 200); notes.push(tag + m); console.log('  !! ' + m); if (process.env.DBG === "1") { require('fs').writeFileSync('dbg_tree.json', JSON.stringify({ tree, base, init, runs: plainRuns.map(r => r.ans), cases: x.cases.map(c => ({ a: c.a, b: c.b, flag: c.flag, k: Object.keys(c.of), len: Object.values(c.of).map(z => z.length) })) })); process.exit(3); } }
+      out: if (!bad.length) for (const t of plainRuns) for (const k of t.reads) { if (!t.ans.length && !WATCH[k]) continue; if (excl.has(k) || guard.has(k) || opts.kid) continue; for (const val of altOf(k)) { let z; try { z = await run(t.ans, { [k]: val }); } catch (e) { continue; } n++; seenTry.add(k); if (!same(walk(tree, t.ans, Object.assign({}, fix, { [k]: val })), tx(z))) { bad.push(k); break out; } } }
+      if (!bad.length && eff.length > 1) { const S = []; if (eff.length <= 5) for (let m = 1; m < 1 << eff.length; m++) S.push(eff.filter((_, i) => m >> i & 1)); else { for (let i = 0; i < eff.length; i++) for (let j = i + 1; j < eff.length; j++) S.push([eff[i], eff[j]]); S.push(eff); }
+        for (const q of S) { if (q.length < 2 || new Set(q.map(e => e[0])).size < q.length) continue; const f = Object.fromEntries(q); let z; try { z = await run([], f); } catch (e) { continue; } n++; if (!same(walk(tree, [], Object.assign({}, fix, f)), tx(z))) { bad.push(q[0][0]); break; } } }
+      AUD.checked = (AUD.checked || 0) + n; if (!bad.length) return tree;
+    }
+    const k = bad[0], ex = new Set([...excl, k]), of = {}; AUD.whole.push(tag + k); if (AUD.whole.length > 24) throw new Error('分けすぎ ' + AUD.whole.join());
+    for (const v of altOf(k)) of[String(v)] = await build(Object.assign({}, fix, { [k]: v }), ex);
+    return [{ op: 'case', flag: k, at: 0, of, ops: await build(fix, ex) }];
   }
-  const tree = render(x);
+  const tree = await build({}, new Set()); FIX = {};
+  // 仕上げ:組にして 流し、文を 控える(試験の 正解)
+  AUD.reads = [...rd].filter(k => k[0] === '#' || k[0] === '@' || OPTF.has(k) || WATCH[k]); AUD.tried = [...seenTry]; AUD.eff = [...effAll.values()];
+  { const eff = AUD.eff, sets = []; if (eff.length <= 4) for (let m = 1; m < 1 << eff.length; m++) sets.push(eff.filter((_, i) => m >> i & 1)); else { for (let i = 0; i < eff.length; i++) { sets.push([eff[i]]); for (let j = i + 1; j < eff.length; j++) sets.push([eff[i], eff[j]]); } sets.push(eff); }
+    for (const q of sets) { if (new Set(q.map(e => e[0])).size < q.length) continue; const f = Object.fromEntries(q); try { const t = tx(await run([], f)); AUD.combo.push({ f, t, ok: same(walk(tree, [], f), t) }); } catch (e) { AUD.combo.push({ f, err: String(e.message).slice(0, 200) }); } }
+    AUD.base = tx(await run([])); AUD.flags = Object.fromEntries(Object.entries(init).filter(([k]) => OPTF.has(k) || WATCH[k])); if (!same(walk(tree, [], {}), AUD.base)) notes.push('元の 道が 合わない'); }
+  AUD.eff.forEach(e => notes.push(`変わる ${e[0]}=${e[1]}: ${e[2]} か所`)); if (AUD.whole.length) notes.push('まるごと 分けた ' + AUD.whole.join(' / ')); { const b = AUD.combo.filter(c => c.ok === false).length; if (b) notes.push('組が 合わない ' + b); }
+  require('fs').appendFileSync('conds.jsonl', JSON.stringify(AUD) + '\n');
   // 状態を 0番の 道で 進める
   await run([]);
   if (opts.keep === false) await p.evaluate((j) => __SREC.restore(j, true), snap);
@@ -480,4 +571,4 @@ async function record(p, code, opts) {
   return { ops: tree, runs, reads: [...reads], notes };
 }
 
-module.exports = { boot, record, hunks };
+module.exports = { OPTF, VALF, lock, unlock, boot, record, hunks };

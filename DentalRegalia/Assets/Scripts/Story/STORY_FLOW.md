@@ -117,7 +117,13 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 
 本編の試験は「はじめから → 序章から遊びますか? → いいえ」から始める(TK の記録も `kinri` が立った状態で取った)。
 
-選択はいつも 1 つ目を選び、戦闘はいつも勝つ。
+選択はいつも 1 つ目を選び、戦闘はいつも勝つ(下の組の試験を除く)。
+
+組の試験(仲間・旗・答えの組み合わせ)。どれも TK で実際に流した文と、改頁ごとに1字まで比べる:
+
+- `Story2_Combos_MatchTk`(Editor/tk_combo.json):文が変わる条件の組。
+- `Story2_Answers_MatchTk`(Editor/tk_answers.json):選択肢の2つ目以降の答えも。記録した全部の回を `cmp_all.js` で比べ、台本の枝を残らず通す分だけを試験に入れてある。
+- `Story2_LateHoly_LiliaAgain_NkGot`:上の後から見る場面と、名前の並び。
 
 ## TK と違うところ、移していないもの
 
@@ -165,6 +171,12 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 | `bgs` / `lullaby` | 場面の環境音 / 子守歌 |
 | `battle` の `soft` | 負けても続く戦い(`s2:duel`=必ず負ける。`s2:shadow`=4回まで) |
 
+| `case` の flag が `@id` | その仲間が一行にいるか(`true` / 無ければ ops)。ひとりの場面(`solo`)の間は、もとの顔ぶれで決める |
+| `once`(flag、ops) | 旗が無い時だけ流して旗を立てる |
+| `run`(script) | 別の台本を差しこむ |
+
+`Cond` の式には `keep`(手元に残した品。`["keep","hairpin"]`)と `nkgot`(取りもどした森の仲間の数)もある。文の `{nkGot}` はその仲間の名前の並びになる。
+
 ### 文の差しかえの層(StoryText.cs、fix.json)
 依頼・交流・きずな・サイド・町の人の文は「もとの文」を持ち、出す直前に `StoryText.Final` / `Pages` / `Folk` が TK の RP・A・B・X と fmt の残りを順に当てる。本編の台本は当てた後の文を記録しているので通さない。条件は `["and",…] ["has",id] ["val",旗,値]` の式。
 
@@ -174,6 +186,8 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 - StoryQuest.cs:選ぶ依頼 4件(`choose`)、結果で町に残る物(`props`)、平原の杭(`poles`)、討伐の目当て(`BattleSystem.HuntTargets`)
 
 - ボスに挑む前の問い(StoryDirector.StartBoss):「ふたたび 相まみえた」(TK nakama.js:10286。印は extraJson の `seenBoss`)→ 国試浪人のめやす(`StoryDirector.BossHint`、文と計算は Battle/BossHint.cs)→ 台本。前口上を飛ばすと、最初の戦いまで文だけを出さない。
+
+- 顔ぶれや旗で変わる所(記録の道具が条件を1つずつ変えて見つけたもの)は台本の `case` / `if` に入っている。おもなもの: 聖剣の場面(`town3_s16`)、カストの火ばさみ(`vx_road`)、聖剣が生まれ変わる場面を後から見る `awaken_late`(古い保存で D8_3〜D8_5・U0〜U5 に入った時)、リリアにもう一度話す `ura_U4_again`、ガンツとの再会の一言(`town3_s5`)、白百合の髪飾りがある時の結末(`boss8` と「その後」)。
 
 ### 作り方
 build_story.js は記録に無い次の処理を足す:boss8 で WGATE から D8_5 へ戻る `map`、U5 に入った直後の `fol []` と騎士を消す `evs`、`epi` の人物番号の 'e'。

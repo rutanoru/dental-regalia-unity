@@ -78,9 +78,9 @@ public static partial class GameMenu
     static IEnumerator ItemScene()
     {
         var st = UIKit.MenuStage("Item");
-        var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, 72);
-        float ch = Mathf.Max(48f, UILayout.Hit) + 16, ly = 72 + ch;
-        var cat = UIKit.Win(st, 0, 72, UIKit.SW, ch, "Category");
+        float hh = UIKit.HelpH; var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, hh);
+        float ch = Mathf.Max(48f, UILayout.Hit) + 16, ly = hh + ch;
+        var cat = UIKit.Win(st, 0, hh, UIKit.SW, ch, "Category");
         var lw = UIKit.Win(st, 0, ly, UIKit.SW, UIKit.SH - ly, "List");
         var cmenu = MenuList.Create(UIKit.Body(cat, 12, 8, 12, 8), 4, 46f, 24f);
         var lmenu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), UILayout.Portrait ? 1 : 2, 40f, 24f);
@@ -103,8 +103,8 @@ public static partial class GameMenu
                 else if (ci == 1 || ci == 2) ids = p.Equips.Keys.Where(id => d.Equips.TryGetValue(id, out var e) && ((ci == 1) == (e.Slot == "w"))).ToList();
                 else ids = p.Keys.ToList();
                 int cat2 = ci;
-                var items = ids.Select(id => cat2 == 3 ? new MenuEntry(UIKit.Esc(id))
-                    : new MenuEntry(UIKit.Esc(p.ItemName(id)), cat2 == 0 && FieldUsable(d.Items[id]), "×" + (cat2 == 0 ? p.ItemCount(id) : p.EquipCount(id)))).ToList();
+                var items = ids.Select(id => cat2 == 3 ? new MenuEntry(UIKit.Esc(id), icon: ItemIcon.Get("#key"))
+                    : new MenuEntry(UIKit.Esc(p.ItemName(id)), cat2 == 0 && FieldUsable(d.Items[id]), "×" + (cat2 == 0 ? p.ItemCount(id) : p.EquipCount(id)), null, ItemIcon.Get(id))).ToList();
                 var s = new Box<int>(-1);
                 yield return UIKit.Select(lmenu, items, s, new UIKit.SelectOpts { index = Mathf.Clamp(s_itemAt[cat2], 0, Mathf.Max(0, ids.Count - 1)), tapOnce = false,
                     onSel = j => { if (j >= 0 && j < ids.Count) s_itemAt[cat2] = j; if (j >= 0 && j < ids.Count) help.text = UIKit.Esc(cat2 == 3 ? KeyDesc(ids[j]) : ItemDesc(ids[j])); } });

@@ -134,7 +134,25 @@
 
   const FLAT_KEYS = new Set(['prop:rails', 'prop:dock', 'prop:lily', 'prop:plaque', 'mark:wheat', 'mark:icehole', 'mark:fumarole', 'mark:fring']);
   // 1枚のマップを書き出し用に描き直す
+  // 寝台などの、上から見た絵の物(Unity の MapBuilder.Lying が寝かせる)。半透明の影で絵の枠が広がらないように、濃い画素だけで切り抜く
+  const LIE = new Set(['bed', 'bedC', 'pallet', 'bunk', 'cot', 'bedScreen']);
+  function trim(o) {
+    const c = o.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] >= 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return; const n = nc(x1 - x0 + 1, y1 - y0 + 1); n.getContext('2d').drawImage(c, -x0, -y0); o.canvas = n; o.x += x0; o.y += y0; o.w = n.width; o.h = n.height;
+  }
+  // 療養の寝台のついたては、寝台と重なっているので別の物として描く(ついたて有り・無しの絵の差)
+  function splitScreens(m) {
+    if (typeof FDEF !== 'object' || !FDEF.bedC || !m.furn) return;
+    if (!FDEF.bedScreen) FDEF.bedScreen = { w: 1, h: 2, d: (g, x, y, o) => {
+      const mk = scr => { const c = nc(120, 200), q = c.getContext('2d'); FDEF.bedC.d0(q, 24, 60, { ...o, screen: scr }); return c; }, A = mk(true), B = mk(false), qa = A.getContext('2d'), a = qa.getImageData(0, 0, 120, 200), b = B.getContext('2d').getImageData(0, 0, 120, 200).data;
+      for (let i = 0; i < b.length; i += 4) if (a.data[i + 3] < 200 || (a.data[i] === b[i] && a.data[i + 1] === b[i + 1] && a.data[i + 2] === b[i + 2] && a.data[i + 3] === b[i + 3])) a.data[i + 3] = 0;
+      qa.putImageData(a, 0, 0); g.drawImage(A, x - 24, y - 60); } };
+    FDEF.bedC.d0 = FDEF.bedC.d0 || FDEF.bedC.d;
+    for (const f of m.furn.slice()) if (f.k === 'bedC' && f.o && f.o.screen) { m.furn.push({ ...f, k: 'bedScreen', o: { c: f.o.c } }); f.o.screen = false; }
+  }
   function renderMap(m) {
+    splitScreens(m);
     const W = m.w * TSZ, H = m.h * TSZ;
     m.canvas = null; m.canvasU = null; m.animDraw = null; m.ambient = null; delete m._dec;
     install(m); if (m.kind === 'field') installField(m);
@@ -173,6 +191,7 @@
       if (tx != null) o.tile = { x: tx, y: ty, w: t.tw || 1, h: t.th || 1 };
       const flat = FLAT_KEYS.has(o.kind + ':' + o.key) || (o.y >= footY - TSZ && o.h <= 24);
       o.layer = flat ? 'flat' : 'stand';
+      if (LIE.has(o.key)) trim(o);
       objs.push(o);
     }
     if (m.kind === 'field') {

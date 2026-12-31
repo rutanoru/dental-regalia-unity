@@ -114,9 +114,12 @@ public class TitleScreen : MonoBehaviour
         UIStyle.Place(m_tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(Mathf.Min(800, W - 8), 26));
         m_press.fontSize = port ? 22 : 24;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));
-        float mh = m_menu.RowHeight * 5 + 26;
+        // 横の 指の 画面で 1列だと 題字に 掛かる 時は、TK と 同じ 2列3行に
+        bool two = !port && Mathf.Max(44f, UILayout.Hit) * 5 + 56 > H * 0.46f; m_menu.SetGrid(two ? 2 : 1, 44f);
+        float mh = m_menu.RowHeight * (two ? 3 : 5) + 26;
         // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
         if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
+        else if (two) UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(Mathf.Max(16, W * 0.5f - 377f), 34), new Vector2(594, mh));
         else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(16, 30), new Vector2(298, mh));
     }
 

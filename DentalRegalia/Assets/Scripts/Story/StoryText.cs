@@ -74,11 +74,15 @@ namespace DentalRegalia.Story
                 case "stpge": return Stp >= N(1);
                 case "stpeq": return Stp == N(1);
                 case "epi": return InEpilogue;
+                case "nkgot": return NkGot().Count >= N(1);
                 case "alone": return PartyStore.Current.Members.Count <= 1;
                 case "map": { var id = MapId ?? S.mapId; return id != null && System.Text.RegularExpressions.Regex.IsMatch(id, A(1)); }
             }
             return false;   // mur(壁画の 何枚目か)は 書き出しの 文が すでに 直って いる
         }
+
+        /// <summary>取りもどした 森の 仲間の 名前(nk_data.js:567 payoffGanz。nkBack_<id> か いま いっしょに いる)。</summary>
+        public static List<string> NkGot() => StoryData.NkNames.Where(q => S.HasFlag("nkBack_" + q.Key) || StoryState.InParty(q.Key)).Select(q => q.Value).ToList();
 
         static string Nm(string s) => S == null || string.IsNullOrEmpty(S.heroName) ? s : s.Replace("{H}", S.heroName);
         static bool In(string p, string k) => p.IndexOf(k, StringComparison.Ordinal) >= 0;

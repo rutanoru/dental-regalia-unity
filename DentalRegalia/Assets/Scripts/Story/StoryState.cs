@@ -178,6 +178,7 @@ namespace DentalRegalia.Story
         /// </summary>
         public static string NkRename(string t)
         {
+            if (t != null && t.Contains("{nkGot}")) t = t.Replace("{nkGot}", string.Join("と ", StoryText.NkGot()));
             if (string.IsNullOrEmpty(t) || S == null || string.IsNullOrEmpty(S.extraJson) || !S.extraJson.Contains("nkNames")) return t;
             var names = Extra()["nkNames"] as JObject; if (names == null) return t;
             var orig = StoryData.NkNames;

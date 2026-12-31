@@ -43,6 +43,36 @@ public class UIToastTests
         Assert.IsEmpty(bad, string.Join("\n", bad)); Assert.AreEqual(Sizes.Length * Goals.Length * 2 * 9, n);
     }
 
+    /// <summary>装備の 説明(全員の 名前+礼の 品の ひとこと)が、説明の 窓に どの 画面でも 収まる。</summary>
+    [Test]
+    public void EquipHelpFits()
+    {
+        var bad = new List<string>(); int n = 0; float min = 99;
+        foreach (var (w, h, touch) in Sizes)
+        {
+            UILayout.SetTest(w, h, touch, 1f);
+            foreach (var wide in new[] { UIKit.SW, UILayout.Portrait ? UIKit.SW : UIKit.SW - 240 })   // メニュー / 店
+            foreach (var id in DentalRegalia.Battle.PartyStore.Data.Equips.Keys)
+            {
+                var t = UIKit.HelpWin(m_root, 0, 0, wide, UIKit.HelpH, "");
+                t.text = System.Text.RegularExpressions.Regex.Replace(GameMenu.EqDesc(id), "装備:[^　]*", "装備:アリア・リン・ガンツ・ソルト・ノクス"); t.ForceMeshUpdate();
+                float room = t.rectTransform.rect.height; if (room < 20 || t.textBounds.size.y > room + 1 || t.isTextOverflowing) bad.Add($"{w}x{h} {id} {t.fontSize} {t.textBounds.size.y}/{room} {t.text}");
+                min = Mathf.Min(min, t.fontSize); n++; Object.DestroyImmediate(t.transform.parent.gameObject);
+            }
+        }
+        Assert.IsEmpty(bad, string.Join("\n", bad)); Assert.Greater(n, 500); Debug.Log("[EquipHelpFits] " + n + " 最小の 字 " + min);
+    }
+
+    /// <summary>印の 絵が、道具・装備の 全部に ある。</summary>
+    [Test]
+    public void EveryItemHasIcon()
+    {
+        var d = DentalRegalia.Battle.PartyStore.Data; var none = new List<string>();
+        foreach (var k in d.Items.Keys) if (ItemIcon.Get(k) == null) none.Add(k);
+        foreach (var k in d.Equips.Keys) if (ItemIcon.Get(k) == null) none.Add(k);
+        Assert.IsNotNull(ItemIcon.Get("#key")); Assert.IsEmpty(none, string.Join(" ", none));
+    }
+
     /// <summary>重なりを 測る 物差しが 働いて いる こと(前の 置き方は 引っかかる)。</summary>
     [Test]
     public void OldPlaceIsCaught()

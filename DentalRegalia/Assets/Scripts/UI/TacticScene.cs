@@ -88,7 +88,7 @@ public static class TacticScene
             var area = Area(win, 48); var l = MenuList.Create(area, UILayout.Portrait ? 1 : 2, 40f, 23f); l.EmptyText = "道具が ない";
             var r = new Box<int>(-1); Action<int> sel = j => help.text = j >= 0 && j < ids.Count ? party.D.Items[ids[j]].Desc ?? "" : "";
             sel(i);
-            yield return UIKit.Select(l, ids.Select(id => new MenuEntry((party.NoUse.Contains(id) ? UIKit.Dim("×") : UIKit.Sys("○")) + " " + UIKit.Esc(party.D.Items[id].Name), true, "×" + party.Items[id])).ToList(), r, new UIKit.SelectOpts { index = i, onSel = sel, tapOnce = true });
+            yield return UIKit.Select(l, ids.Select(id => new MenuEntry((party.NoUse.Contains(id) ? UIKit.Dim("×") : UIKit.Sys("○")) + $"<pos={l.FontSize + 6 + MenuList.IconStep:0}px>" + UIKit.Esc(party.D.Items[id].Name), true, "×" + party.Items[id], null, ItemIcon.Get(id), l.FontSize + 6)).ToList(), r, new UIKit.SelectOpts { index = i, onSel = sel, tapOnce = true });
             UnityEngine.Object.Destroy(area.gameObject);
             if (r.v < 0 || r.v >= ids.Count) yield break;
             i = r.v; if (!party.NoUse.Remove(ids[i])) party.NoUse.Add(ids[i]);

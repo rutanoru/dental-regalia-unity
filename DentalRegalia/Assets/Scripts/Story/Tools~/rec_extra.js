@@ -38,7 +38,7 @@ const { boot, record } = require('./rec_lib');
 
   // ---- 黒槍の 再戦(負けて 宿から 出直した あと、カストを 出た 道で) ----
   await load('state_s17.json');
-  await p.evaluate(() => { delete S.flags.vxJoin; delete S.flags.vxWin; leaveParty('vice'); const m = getMap('F3'); setMap('F3', m.town.x + 1, m.town.y + 3, 'down'); });
+  await p.evaluate(() => { delete S.flags.vxJoin; delete S.flags.vxWin; leaveParty('vice'); const m = getMap('F3'); FOL = []; setMap('F3', m.town.x + 1, m.town.y + 3, 'down'); FOL = []; gatherFollowers(); });
   put('vx_road', await record(p, 'await VX.kast(true);', { keep: false }), { trigger: 'enter', map: 'F*' });
 
   // ---- 叡智の 塔 ----

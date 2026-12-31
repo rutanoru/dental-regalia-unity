@@ -90,7 +90,7 @@ public static partial class GameMenu
     static string SlotRow(BattleParty p, PartyMember m, string s)
     {
         m.Eq.TryGetValue(s, out var id);
-        return UIKit.Sys(UIData.SlotName[s]) + "<pos=70>" + (id != null ? UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id) : UIKit.Dim("なし"));
+        return UIKit.Sys(UIData.SlotName[s]) + (id != null ? "<pos=" + (70 + MenuList.IconStep) + ">" : "<pos=70>") + (id != null ? UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id) : UIKit.Dim("なし"));
     }
 
     // ---------------- 装備 ----------------
@@ -99,11 +99,11 @@ public static partial class GameMenu
         var p = PartyStore.Current;
         int idx = mi;
         var st = UIKit.MenuStage("Equip");
-        var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, 72);
+        float hh = UIKit.HelpH; var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, hh);
         bool port = UILayout.Portrait;
         float W = UIKit.SW, H = UIKit.SH, ch = Mathf.Max(48f, UILayout.Hit) + 16, rh = Mathf.Max(port ? 46f : 40f, UILayout.Hit);
-        float x0 = port ? 0 : 312, rw = W - x0, y0 = 72, ph = port ? 176 : H - 72;
-        float slotH = rh * UIData.Slots.Length + 20; if (!port) slotH = Mathf.Min(slotH, H - 72 - ch - 150);
+        float x0 = port ? 0 : 312, rw = W - x0, y0 = hh, ph = port ? 176 : H - hh;
+        float slotH = rh * UIData.Slots.Length + 20; if (!port) slotH = Mathf.Min(slotH, H - hh - ch - 150);
         var pw = UIKit.Win(st, 0, y0, port ? W : 312, ph, "Param"); if (port) y0 += ph;
         var cw = UIKit.Win(st, x0, y0, rw, ch, "Cmd");
         var sw = UIKit.Win(st, x0, y0 + ch, rw, slotH, "Slots");
@@ -216,15 +216,15 @@ public static partial class GameMenu
                     m.Eq.TryGetValue(slot, out var cur);
                     help.text = cur != null ? UIKit.Esc(EqDesc(cur)) : "";
                     now.enabled = false; imenu.EmptyText = "装備できる物が ない";
-                    imenu.SetItems(EqCands(p, m, slot).Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), true, EqDiff(m, id))).ToList());
+                    imenu.SetItems(EqCands(p, m, slot).Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), true, EqDiff(m, id), null, ItemIcon.Get(id))).ToList());
                 };
                 var s = new Box<int>(-1);
-                yield return UIKit.Select(smenu, UIData.Slots.Select(x => new MenuEntry(SlotRow(p, m, x))).ToList(), s,
+                yield return UIKit.Select(smenu, UIData.Slots.Select(x => new MenuEntry(SlotRow(p, m, x), icon: ItemIcon.Get(m.Eq.TryGetValue(x, out var eq) ? eq : null), iconX: 70)).ToList(), s,
                     new UIKit.SelectOpts { index = si, keep = true, onSel = showCands });
                 if (s.v < 0) { imenu.SetItems(new List<MenuEntry>()); break; }
                 si = s.v; var slot2 = UIData.Slots[s.v];
                 var list = EqCands(p, m, slot2);
-                var items = list.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), true, EqDiff(m, id))).ToList();
+                var items = list.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), true, EqDiff(m, id), null, ItemIcon.Get(id))).ToList();
                 items.Add(new MenuEntry(UIKit.Dim("(外す)")));
                 var pk = new Box<int>(-1);
                 yield return UIKit.Select(imenu, items, pk, new UIKit.SelectOpts { tapOnce = false, onSel = j =>

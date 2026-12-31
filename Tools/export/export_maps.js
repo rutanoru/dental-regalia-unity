@@ -32,7 +32,7 @@ function mergeEvent(ev, recsByLabel, pl) {
   const bySt = {};
   if (pl.kid) { const r = recsByLabel.kid; if (r) for (let q = 0; q <= 18; q++) bySt[q] = r; }
   else for (const k of pl.keys) { const r = recsByLabel[k.label]; if (r) bySt[k.step] = r; }
-  if (!pl.kid && bySt[12] && pl.first <= 11) bySt[11] = bySt[12];
+  if (!pl.kid && bySt[12] && pl.first <= 11 && !recsByLabel.no11) bySt[11] = bySt[12];
   const present = Object.keys(bySt).map(Number).sort((a, b) => a - b);
   if (!present.length) return null;
   const canon = bySt[present[0]];
@@ -125,6 +125,7 @@ async function newPage(b, errs) {
         if (!ci.chars[key].usedIn.includes(m.id)) ci.chars[key].usedIn.push(m.id);
         ev.sprite = 'chars/' + key;
       }
+      if (r.at11 && !r.at11[i]) byLabel.no11 = true;
       const e2 = mergeEvent(ev, byLabel, pl); if (e2) events.push(e2);
     });
     const json = {

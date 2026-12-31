@@ -212,11 +212,14 @@ public static class UIKit
     public static RectTransform MenuStage(string name) { var st = Stage(UIRoot.Instance.MenuLayer, name); UIModal.Track(st); return st; }
 
     /// <summary>TK .help の窓(21px、上下中央)。</summary>
+    /// <summary>説明の 窓の 高さ。縦は 3行 入るように(TK の 縦の 説明も 3行)。</summary>
+    public static float HelpH => UILayout.Portrait ? 108f : 72f;
     public static TextMeshProUGUI HelpWin(RectTransform stage, float x, float y, float w, float h, string text = "")
     {
         var win = Win(stage, x, y, w, h, "Help");
         var t = UIStyle.MakeText("Text", win.transform, text, 21, TextAlignmentOptions.Left);
-        UIStyle.Stretch(t.rectTransform, 16, 8, 16, 8);
+        UIStyle.Stretch(t.rectTransform, 16, 8, 16, 8); t.textWrappingMode = TextWrappingModes.Normal;
+        t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 21;   // 長い 説明は 字を 小さくして 収める(TK も 同じ)
         return t;
     }
 

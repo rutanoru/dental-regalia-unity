@@ -82,7 +82,7 @@ public static class ShopService
 
     static float HeadH => UILayout.Portrait ? 60 : 0;
     /// <summary>説明の窓: 横は所持金の左、縦は所持金の下。</summary>
-    static TextMeshProUGUI Help(RectTransform st) => UILayout.Portrait ? UIKit.HelpWin(st, 0, 60, UIKit.SW, 72) : UIKit.HelpWin(st, 0, 0, UIKit.SW - 240, 72);
+    static TextMeshProUGUI Help(RectTransform st) => UILayout.Portrait ? UIKit.HelpWin(st, 0, 60, UIKit.SW, UIKit.HelpH) : UIKit.HelpWin(st, 0, 0, UIKit.SW - 240, 72);
 
     static long PriceOf(string id, UIData.ShopDef def)
     {
@@ -97,7 +97,7 @@ public static class ShopService
     {
         var p = PartyStore.Current; var d = p.D;
         ids = ids.Where(id => d.Items.ContainsKey(id) || d.Equips.ContainsKey(id)).ToList();
-        var help = Help(st); bool port = UILayout.Portrait; float y0 = HeadH + 72, H = UIKit.SH - y0;
+        var help = Help(st); bool port = UILayout.Portrait; float y0 = HeadH + UIKit.HelpH, H = UIKit.SH - y0;
         // 縦: 上に 品物、下に くわしく
         float ih = port ? Mathf.Min(H * 0.42f, 60 + p.Members.Count * 34) : H;
         var lw = port ? UIKit.Win(st, 0, y0, UIKit.SW, H - ih, "List") : UIKit.Win(st, 0, y0, 440, H, "List");
@@ -125,7 +125,7 @@ public static class ShopService
         while (true)
         {
             UIKit.SetGold(gold);
-            var items = ids.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), p.Gold >= PriceOf(id, def), UIKit.Num(PriceOf(id, def)) + "G")).ToList();
+            var items = ids.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id), p.Gold >= PriceOf(id, def), UIKit.Num(PriceOf(id, def)) + "G", null, ItemIcon.Get(id))).ToList();
             var s = new Box<int>(-1);
             yield return UIKit.Select(menu, items, s, new UIKit.SelectOpts { index = ci, tapOnce = false,
                 onSel = j => { if (j < 0 || j >= ids.Count) return; help.text = UIKit.Esc(GameMenu.ItemDesc(ids[j])); showInfo(ids[j]); } });
@@ -158,7 +158,7 @@ public static class ShopService
     static IEnumerator SellLoop(RectTransform st, TextMeshProUGUI gold)
     {
         var p = PartyStore.Current; var d = p.D;
-        var help = Help(st); float y0 = HeadH + 72;
+        var help = Help(st); float y0 = HeadH + UIKit.HelpH;
         var lw = UIKit.Win(st, 0, y0, UIKit.SW, UIKit.SH - y0, "List");
         var menu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), UILayout.Portrait ? 1 : 2, 40f, 24f);
         menu.EmptyText = "売れる物が ない";
@@ -170,7 +170,7 @@ public static class ShopService
             var ids = p.Items.Keys.Where(id => d.Items.TryGetValue(id, out var it) && it.Price > 0 && !Keep(id))
                 .Concat(p.Equips.Keys.Where(id => d.Equips.TryGetValue(id, out var e) && e.Price > 0).OrderBy(GameMenu.EqScoreOf)).ToList();
             Func<string, int> have = id => d.Items.ContainsKey(id) ? p.ItemCount(id) : p.EquipCount(id);
-            var items = ids.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id) + (better(id) ? " <size=80%>" + UIKit.Up("▲") + "</size>" : ""), true, "×" + have(id) + "　" + UIKit.Num(Half(id)) + "G")).ToList();
+            var items = ids.Select(id => new MenuEntry(UIKit.Esc(p.ItemName(id)) + UIKit.EqStar(id) + (better(id) ? " <size=80%>" + UIKit.Up("▲") + "</size>" : ""), true, "×" + have(id) + "　" + UIKit.Num(Half(id)) + "G", null, ItemIcon.Get(id))).ToList();
             var s = new Box<int>(-1);
             yield return UIKit.Select(menu, items, s, new UIKit.SelectOpts { index = Mathf.Min(ci, Mathf.Max(0, ids.Count - 1)), tapOnce = false,
                 onSel = j => { if (j >= 0 && j < ids.Count) { ci = j; help.text = (better(ids[j]) ? "▲いまの 装備より 強い。 " : "") + UIKit.Esc(GameMenu.ItemDesc(ids[j])); } } });
@@ -197,7 +197,7 @@ public static class ShopService
     static IEnumerator BuyBack(RectTransform st, TextMeshProUGUI gold)
     {
         var p = PartyStore.Current; var d = p.D;
-        var help = Help(st); float y0 = HeadH + 72;
+        var help = Help(st); float y0 = HeadH + UIKit.HelpH;
         var lw = UIKit.Win(st, 0, y0, UIKit.SW, UIKit.SH - y0, "List");
         UIKit.Text(lw.transform, "売った時と 同じ 値段で 買い戻せます(店を 出るまで)", 18, 20, 12, UIKit.SW - 40, 30, TextAlignmentOptions.TopLeft, UIStyle.TitleColor);
         var menu = MenuList.Create(UIKit.Body(lw, 12, 46, 12, 10), UILayout.Portrait ? 1 : 2, 40f, 24f);
@@ -206,7 +206,7 @@ public static class ShopService
         {
             UIKit.SetGold(gold);
             var s = new Box<int>(-1);
-            yield return UIKit.Select(menu, s_sold.Select(x => new MenuEntry(UIKit.Esc(p.ItemName(x.id)), p.Gold >= Half(x.id), "×" + x.n + "　" + UIKit.Num(Half(x.id)) + "G")).ToList(), s,
+            yield return UIKit.Select(menu, s_sold.Select(x => new MenuEntry(UIKit.Esc(p.ItemName(x.id)), p.Gold >= Half(x.id), "×" + x.n + "　" + UIKit.Num(Half(x.id)) + "G", null, ItemIcon.Get(x.id))).ToList(), s,
                 new UIKit.SelectOpts { index = Mathf.Min(ci, s_sold.Count - 1), tapOnce = false, onSel = j => { if (j >= 0 && j < s_sold.Count) { ci = j; help.text = UIKit.Esc(GameMenu.ItemDesc(s_sold[j].id)); } } });
             if (s.v < 0) break;
             var it = s_sold[s.v]; long pr = Half(it.id); var n = new Box<int>(1);

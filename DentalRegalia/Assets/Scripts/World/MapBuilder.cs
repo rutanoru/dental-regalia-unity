@@ -283,8 +283,71 @@ namespace DentalRegalia.World
                         break;
                     }
                 default:
+                    if (o.key == "bunk" && o.h > 130f) { AddBunk(m, o, uvf, cast); break; }
+                    if (Lie(o.key, out var lie)) { AddLying(m, o, lie, uvf, cast, flat); break; }
                     AddBoard(m, o, Mathf.Clamp(o.footY, o.y, o.y + o.h), 0f, uvf, cast, flat, false);
                     break;
+            }
+        }
+
+        /// <summary>
+        /// 上から見下ろした絵の物(寝台など)の置き方。head: 奥に立つ枕元の板の行数、front: 手前の側面の行数、rise: 物の高さ(書かなければ front と同じ)。px。
+        /// 板のように立てず、rise の高さの所に絵の上の面を寝かせ、手前の側面だけを立てる。TK の絵(真下から 45 度の見下ろし)と同じ形になる。
+        /// </summary>
+        public readonly struct Lying { public readonly float head, front, rise; public readonly bool sides; public Lying(float head, float front, bool sides = true, float rise = -1f) { this.head = head; this.front = front; this.sides = sides; this.rise = rise < 0f ? front : rise; } }
+        static readonly Dictionary<string, Lying> s_lie = new Dictionary<string, Lying>
+        {
+            { "bed", new Lying(14, 15) }, { "bedC", new Lying(14, 15) }, { "pallet", new Lying(0, 14, true, 7) }, { "cot", new Lying(9, 8) },
+            { "bunk", new Lying(0, 40, false) },
+            { "canopy", new Lying(0, 74) }, { "wartable", new Lying(0, 22, false) }, { "deskM", new Lying(0, 28) }, { "sarco", new Lying(0, 60, false) },
+            { "stairsDown", new Lying(0, 0) }, { "rim", new Lying(0, 0) }, { "plug", new Lying(0, 0) },
+        };
+        public static bool Lie(string key, out Lying l) { l = default; return key != null && s_lie.TryGetValue(key, out l); }
+
+        /// <summary>
+        /// 二段の寝台(TK の絵 48×134。原点は置いた升の上から 44px 上): 上下の寝床を高さを変えて寝かせ、四隅の柱を立てる。
+        /// 絵は 45 度の見下ろしなので、高さ h の面の行 r は 床の r + h の所にある。上下の寝床が同じ床の上に重なる高さにしてある。
+        /// </summary>
+        static void AddBunk(MapData m, MapObjectData o, UvFn uvf, Quads q)
+        {
+            const float Org = 44f, Low = 11f, High = 75f, Edge = 7f, Post = 86f;
+            float ts = m.ts, yb = o.y + Org, kx = o.w / 48f;
+            float X(float c) => (o.x + c * kx) / ts; Vector2 U(float c, float r) => uvf(c / 48f, Mathf.Clamp01((r + Org) / o.h));
+            void Wall(float c0, float c1, float z, float h0, float h1, float r0, float r1) => q.Add(new Vector3(X(c0), h0 / ts, z), new Vector3(X(c0), h1 / ts, z), new Vector3(X(c1), h1 / ts, z), new Vector3(X(c1), h0 / ts, z), U(c0, r1), U(c0, r0), U(c1, r0), U(c1, r1), Vector3.up);
+            void Shelf(float r0, float r1, float h)
+            {
+                float zb = -(yb + r0 + h) / ts, zf = -(yb + r1 + h) / ts;
+                q.Add(new Vector3(X(3), h / ts, zb), new Vector3(X(45), h / ts, zb), new Vector3(X(45), h / ts, zf), new Vector3(X(3), h / ts, zf), U(3, r0), U(45, r0), U(45, r1), U(3, r1), Vector3.up);
+                Wall(3, 45, zf, h - Edge, h, r1, r1 + Edge);
+            }
+            Shelf(32, 79, Low); Shelf(-32, 15, High);
+            for (int i = 0; i < 2; i++)
+            {
+                float c = i * 41f;
+                Wall(c, c + 7, -(yb + 43) / ts, 0, Post, 43 - Post, 43); Wall(c, c + 7, -(yb + 90) / ts, 0, Post, 90 - Post, 90);
+            }
+        }
+
+        static void AddLying(MapData m, MapObjectData o, Lying l, UvFn uvf, Quads cast, Quads flat)
+        {
+            float ts = m.ts, x0 = o.x / ts, x1 = (o.x + o.w) / ts, bottom = o.y + o.h, h = Mathf.Max(0.004f, l.rise / ts);
+            float zf = -bottom / ts, zb = -(o.y + l.head + l.rise) / ts, fHead = l.head / o.h, fTop = (o.h - l.front) / o.h;
+            var q = l.front > 0f ? cast : flat;
+            // 上の面
+            q.Add(new Vector3(x0, h, zb), new Vector3(x1, h, zb), new Vector3(x1, h, zf), new Vector3(x0, h, zf), uvf(0, fHead), uvf(1, fHead), uvf(1, fTop), uvf(0, fTop), Vector3.up);
+            if (l.front <= 0f) return;
+            // 手前の側面
+            q.Add(new Vector3(x0, 0, zf), new Vector3(x0, h, zf), new Vector3(x1, h, zf), new Vector3(x1, 0, zf), uvf(0, 1), uvf(0, fTop), uvf(1, fTop), uvf(1, 1), Vector3.up);
+            // 枕元の板
+            if (l.head > 0f)
+                q.Add(new Vector3(x0, h, zb), new Vector3(x0, h + l.head / ts, zb), new Vector3(x1, h + l.head / ts, zb), new Vector3(x1, h, zb), uvf(0, fHead), uvf(0, 0), uvf(1, 0), uvf(1, fHead), Vector3.up);
+            if (!l.sides) return;
+            // 左右の側面(絵の端の列を下へのばす)
+            float e = 2.5f / o.w;
+            for (int s = 0; s < 2; s++)
+            {
+                float x = s == 0 ? x0 + e * o.w / ts * 0.6f : x1 - e * o.w / ts * 0.6f, u = s == 0 ? e : 1f - e;
+                q.Add(new Vector3(x, 0, zb), new Vector3(x, h, zb), new Vector3(x, h, zf), new Vector3(x, 0, zf), uvf(u, fHead), uvf(u, fHead), uvf(u, fTop), uvf(u, fTop), Vector3.up);
             }
         }
 

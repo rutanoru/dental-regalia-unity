@@ -12,8 +12,10 @@ public struct MenuEntry
     public string right;     // 右寄せの補足(MP 3 / ×2 など)。null 可
     public bool enabled;
     public string help;      // 選んでいる間に出す説明。null 可
-    public MenuEntry(string label, bool enabled = true, string right = null, string help = null)
-    { this.label = label; this.enabled = enabled; this.right = right; this.help = help; }
+    public Sprite icon;      // 字の 前の 印(道具・装備)。null 可
+    public float iconX;      // 印の 左端(0=字の 頭。字は その分 右へ)
+    public MenuEntry(string label, bool enabled = true, string right = null, string help = null, Sprite icon = null, float iconX = 0)
+    { this.label = label; this.enabled = enabled; this.right = right; this.help = help; this.icon = icon; this.iconX = iconX; }
 }
 
 /// <summary>
@@ -40,6 +42,15 @@ public class MenuList : MonoBehaviour
     public Func<int, Color> Accent;
     /// <summary>行を箱で描く(縦持ちの大きいボタン)。</summary>
     public bool Boxed;
+    /// <summary>印の 大きさと 間(TK .ico)。</summary>
+    public static float IconSize => UILayout.Portrait ? 28f : 32f;
+    public static float IconStep => IconSize + (UILayout.Portrait ? 6f : 8f);
+    /// <summary>列の数と 行の高さを 替える(並べた 項目は そのまま)。</summary>
+    public void SetGrid(int columns, float rowHeight)
+    {
+        rowHeight = Mathf.Max(rowHeight, UILayout.Hit); if (columns == Columns && Mathf.Approximately(rowHeight, RowHeight)) return;
+        Columns = Mathf.Max(1, columns); RowHeight = rowHeight; int pend = m_pending; SetItems(m_items.ToArray()); m_pending = pend; Refresh(IsOpen || KeepSelection);
+    }
     /// <summary>字を行の中央にそろえる。</summary>
     public bool Center;
     /// <summary>「保留」の色を付ける行(TK formation の .pend)。-1 で無し。</summary>
@@ -63,7 +74,7 @@ public class MenuList : MonoBehaviour
         public Image sel, pend;
         public TextMeshProUGUI label, right;
         public RectTransform deco;
-        public Image box, bar;
+        public Image box, bar, icon;
     }
 
     /// <summary>指で触れる端末では、行の高さを実寸 44px 以上にする(exact=true ならそのまま)。</summary>
@@ -122,7 +133,14 @@ public class MenuList : MonoBehaviour
             r.label.alignment = Center ? TextAlignmentOptions.Center : TextAlignmentOptions.Left;
             var c = it.enabled ? 1f : 0.45f;
             r.label.alpha = c; r.right.alpha = c;
-            r.label.rectTransform.offsetMin = new Vector2(Center ? 6 : Accent != null ? 14 : 10, -8);
+            float lx = Center ? 6 : Accent != null ? 14 : 10; r.icon.enabled = it.icon != null && RowDecorator == null;
+            if (r.icon.enabled)
+            {
+                r.icon.sprite = it.icon; r.icon.color = new Color(1, 1, 1, c); float sz = Mathf.Min(IconSize, RowHeight);
+                var ir = r.icon.rectTransform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(0, 0.5f); ir.sizeDelta = new Vector2(sz, sz); ir.anchoredPosition = new Vector2(lx + it.iconX, 0);
+                if (it.iconX <= 0) lx += IconStep;
+            }
+            r.label.rectTransform.offsetMin = new Vector2(lx, -8);
             r.label.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(it.right) ? -8 : -8 - Mathf.Max(60, r.right.GetPreferredValues(it.right).x + 8), 0);
         }
         int rows = (m_items.Count + Columns - 1) / Columns;
@@ -274,10 +292,11 @@ public class MenuList : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableAutoSizing = true; label.fontSizeMax = FontSize; label.fontSizeMin = Mathf.Min(FontSize, 15f);   // 長い名前は 切らずに 小さく
         UIStyle.Stretch(label.rectTransform, 10, -8, 8, -8);   // 上下に 余裕(行の高さより 低いと Ellipsis で 字が 消える)
+        var icon = UIStyle.MakeImage("Icon", rt, null, Color.white); icon.enabled = false; icon.raycastTarget = false;
         var right = UIStyle.MakeText("Right", rt, "", FontSize, TextAlignmentOptions.Right);
         right.textWrappingMode = TextWrappingModes.NoWrap;
         UIStyle.Stretch(right.rectTransform, 10, 0, 10, 0);
-        return new Row { rt = rt, sel = sel, pend = pend, label = label, right = right, deco = deco, box = box, bar = bar };
+        return new Row { rt = rt, sel = sel, pend = pend, label = label, right = right, deco = deco, box = box, bar = bar, icon = icon };
     }
 
     class RowClick : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IScrollHandler

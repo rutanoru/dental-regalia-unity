@@ -61,7 +61,7 @@ public class ProbeBridge : MonoBehaviour
                 GameFlow.StartBattle(new EncounterRequest { troopId = a[1], isBoss = a[1].StartsWith("boss") || a[1] == "vice", returnMap = s.mapId, returnX = s.x, returnY = s.y });
                 return "battle " + a[1];
             case "weak": { var bv = BattleView.Current; if (bv == null || bv.System == null) return "weak -"; foreach (var e in bv.System.En) if (e.Hp > 1) e.Hp = 1; return "weak " + bv.System.En.Count; }   // 次の 一撃で 終わらせる(検分用)
-            case "item": PartyStore.AddItem(a[1], I(a, 2, 1)); return "item " + a[1];
+            case "item": if (PartyStore.Data.Equips.ContainsKey(a[1])) PartyStore.AddEquip(a[1], I(a, 2, 1)); else PartyStore.AddItem(a[1], I(a, 2, 1)); return "item " + a[1];
             case "extra": s.extraJson = string.Join(" ", a, 1, a.Length - 1); return "extra " + s.extraJson.Length;
             case "flag": for (int i = 1; i < a.Length; i++) if (!s.flags.Contains(a[i])) s.flags.Add(a[i]); return "flags " + string.Join(",", s.flags);
             case "unflag": for (int i = 1; i < a.Length; i++) DentalRegalia.Story.StoryState.SetFlag(a[i], false); return "flags " + string.Join(",", s.flags);

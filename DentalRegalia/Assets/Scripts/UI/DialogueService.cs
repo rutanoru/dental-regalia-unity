@@ -123,7 +123,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
 
     static readonly Regex SpeakerRe = new Regex("^([^「\\n]{1,14})「([\\s\\S]*)$");
     static readonly Regex NotNameRe = new Regex("[、。!?！？…]");
-    static readonly Color DimBack = new Color(0, 0, 0, 0.62f);
+    static readonly Color DimBack = new Color(0, 0, 0, 0.88f);
 
     public static DialogueWindow Build(RectTransform layer)
     {
@@ -164,7 +164,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         UIStyle.Stretch(w.m_name.rectTransform, 12, 2, 12, 2);
 
         // 「記録」(TK .mlog の釦: 窓の右上)
-        var lg = UIStyle.MakeImage("Log", w.m_stage, UIStyle.SelectSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.82f));
+        var lg = UIStyle.MakeImage("Log", w.m_stage, UIStyle.PanelSprite, new Color(0.24f, 0.32f, 0.72f, 0.94f));
         lg.type = Image.Type.Sliced; lg.raycastTarget = true; w.m_log = lg.gameObject;
         var lt = UIStyle.MakeText("Label", lg.transform, "記録", 20, TextAlignmentOptions.Center); UIStyle.Stretch(lt.rectTransform);
         lg.gameObject.AddComponent<TapCatcher>().onTap = () => { if (!LogScreen.IsOpen) UIModal.Run(LogScreen.Run()); };
@@ -209,7 +209,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         else
         {
             m_boxImg.sprite = UIStyle.WindowSprite; m_boxImg.type = Image.Type.Sliced;
-            m_boxImg.color = new Color(1, 1, 1, m_art ? 0.72f : 1f);   // 挿絵の 間は 薄く
+            m_boxImg.color = new Color(1, 1, 1, m_art ? 0.86f : 1f);   // 挿絵の 間は 薄く
             var sh = m_boxImg.GetComponent<Shadow>(); if (sh) sh.enabled = true;
             m_text.alignment = TextAlignmentOptions.TopLeft;
         }

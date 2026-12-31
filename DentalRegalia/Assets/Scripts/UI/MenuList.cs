@@ -252,18 +252,18 @@ public class MenuList : MonoBehaviour
     void AnimateSel()
     {
         if (Cursor >= m_rows.Count) return;
-        float a = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.1f);
+        float a = 0.9f + 0.1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.1f);
         m_rows[Cursor].sel.color = new Color(1, 1, 1, a);
     }
 
     Row MakeRow(int index)
     {
         var rt = UIStyle.NewRect("Row" + index, m_content);
-        var box = UIStyle.MakeImage("Box", rt, UIStyle.SelectSprite, new Color(0.55f, 0.6f, 0.95f, 0.28f)); box.type = Image.Type.Sliced; box.enabled = false;
+        var box = UIStyle.MakeImage("Box", rt, UIStyle.SelectSprite, new Color(0.6f, 0.66f, 1f, 0.75f)); box.type = Image.Type.Sliced; box.enabled = false;
         var bar = UIStyle.MakeImage("Accent", rt, UIStyle.WhiteSprite, Color.white); bar.enabled = false;
-        var sel = UIStyle.MakeImage("Sel", rt, UIStyle.SelectSprite, Color.white); UIStyle.Stretch(sel.rectTransform);
-        sel.sprite = UIStyle.SelectSprite; sel.type = Image.Type.Sliced; sel.enabled = false; sel.raycastTarget = false;
-        var pend = UIStyle.MakeImage("Pend", rt, UIStyle.SelectSprite, new Color(1f, 0.86f, 0.47f, 0.35f));
+        var sel = UIStyle.MakeImage("Sel", rt, UIStyle.CursorSprite, Color.white); UIStyle.Stretch(sel.rectTransform);
+        sel.type = Image.Type.Sliced; sel.enabled = false; sel.raycastTarget = false;
+        var pend = UIStyle.MakeImage("Pend", rt, UIStyle.SelectSprite, new Color(1f, 0.86f, 0.47f, 1f));
         pend.type = Image.Type.Sliced; UIStyle.Stretch(pend.rectTransform); pend.enabled = false;
         var deco = UIStyle.NewRect("Deco", rt); UIStyle.Stretch(deco);
         // タップ判定用の透明な板(選択枠が消えていても当たるように)

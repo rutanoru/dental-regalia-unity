@@ -49,7 +49,7 @@ public static class MapScreen
         for (int i = 0; i < 8; i++)
         {
             int ii = i; bool known = GoalInfo.Known(i);
-            var cell = UIStyle.MakeImage("R" + i, w.transform, UIStyle.SelectSprite, new Color(0.35f, 0.42f, 0.8f, 0.35f)); cell.type = Image.Type.Sliced; cell.raycastTarget = true;
+            var cell = UIStyle.MakeImage("R" + i, w.transform, UIStyle.SelectSprite, new Color(0.45f, 0.54f, 0.95f, 0.7f)); cell.type = Image.Type.Sliced; cell.raycastTarget = true;
             UIKit.PlaceTL(cell.rectTransform, sx + (i % cols) * cw + 2, sy + (i / cols) * chh + 2, cw - 4, chh - 4); frames[i] = cell;
             cell.gameObject.AddComponent<TapCatcher>().onTap = () => pick = ii;
             float ph = Mathf.Max(20, chh - 4 - 28), pw = Mathf.Min(cw - 12, ph * 38f / 28f);
@@ -65,7 +65,7 @@ public static class MapScreen
         void Paint()
         {
             ttl.text = UIKit.Esc(GoalInfo.RegionName(r)) + (r == here ? "<size=18>(いまいる ところ)</size>" : "");
-            for (int i = 0; i < 8; i++) frames[i].color = i == r ? new Color(Gold.r, Gold.g, Gold.b, 0.85f) : new Color(0.35f, 0.42f, 0.8f, 0.35f);
+            for (int i = 0; i < 8; i++) frames[i].color = i == r ? new Color(Gold.r, Gold.g, Gold.b, 1f) : new Color(0.45f, 0.54f, 0.95f, 0.7f);
             raw.texture = GoalInfo.Picture(r); raw.color = new Color(0.93f, 0.93f, 0.95f);
             foreach (Transform t in marks) Object.Destroy(t.gameObject);
             DrawMarks(marks, r, here, bw, bh, goal);
@@ -99,7 +99,7 @@ public static class MapScreen
         void Pin(string key, Color c, string name)
         {
             var p = GoalInfo.At(r, key); if (p == null) return;
-            float x = p.Value.x * kx, y = p.Value.y * ky; bool on = goal != null && goal.Value.r == r && goal.Value.key == key;
+            float x = p.Value.x * kx, y = p.Value.y * ky; used.Add(new Rect(x - 16, y - 34, 32, 44)); bool on = goal != null && goal.Value.r == r && goal.Value.key == key;
             Dot(x, y, on ? 24 : 16, on ? Gold : c); labels.Add(((on ? "★ " : "") + name, x, y + 16, on ? Gold : Color.white));
             if (key != "town") return;
             GoalInfo.Quests(r, out int o, out int q); if (o + q > 0) Dot(x + 16, y - 14, 20, new Color32(0xff, 0x7a, 0x3c, 0xff), "!");

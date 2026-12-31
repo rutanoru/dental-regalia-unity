@@ -27,7 +27,7 @@ public static class MusicOut
     [DllImport("__Internal")] static extern void DrAudio_Init(string url, string pre);
     [DllImport("__Internal")] static extern void DrAudio_Vol(float bgm, float bgs);
     [DllImport("__Internal")] static extern void DrAudio_Bgm(string n, float fin, float fout, int head);
-    [DllImport("__Internal")] static extern void DrAudio_Tone(float rate, float cut, float sec);
+    [DllImport("__Internal")] static extern void DrAudio_Tone(float rate, float cut, float duck, float sec);
     [DllImport("__Internal")] static extern void DrAudio_Bgs(string n);
     [DllImport("__Internal")] static extern void DrAudio_Me(string n);
     [DllImport("__Internal")] static extern void DrAudio_Ly(string mode, int reps, int back, float wait, float from);
@@ -39,7 +39,7 @@ public static class MusicOut
     public static void Init(GameObject host) => DrAudio_Init(Base, Preload);
     public static void Tick(float bgm, float bgs) => DrAudio_Vol(bgm, bgs);
     static void BgmImpl(string n, float fin, float fout, bool head) => DrAudio_Bgm(n, fin, fout, head ? 1 : 0);
-    static void ToneImpl(float rate, float cut, float sec) => DrAudio_Tone(rate, cut, sec);
+    static void ToneImpl(float rate, float cut, float duck, float sec) => DrAudio_Tone(rate, cut, duck, sec);
     static void BgsImpl(string n) => DrAudio_Bgs(n);
     static void MeImpl(string n) => DrAudio_Me(n);
     static void LyImpl(string mode, int reps, bool back, float wait, float from) => DrAudio_Ly(mode, reps, back ? 1 : 0, wait, from);
@@ -51,9 +51,9 @@ public static class MusicOut
 #else
     static EditorMusic s_ed;
     public static void Init(GameObject host) { s_ed = host.AddComponent<EditorMusic>(); }
-    public static void Tick(float bgm, float bgs) { if (s_ed != null) { s_ed.volBgm = bgm; s_ed.volBgs = bgs; } }
+    public static void Tick(float bgm, float bgs) { if (s_ed == null) s_ed = Object.FindAnyObjectByType<EditorMusic>(); if (s_ed != null) { s_ed.volBgm = bgm; s_ed.volBgs = bgs; } }
     static void BgmImpl(string n, float fin, float fout, bool head) { if (s_ed != null) s_ed.Bgm(n); }
-    static void ToneImpl(float rate, float cut, float sec) { if (s_ed != null) s_ed.rate = rate; }
+    static void ToneImpl(float rate, float cut, float duck, float sec) { if (s_ed != null) { s_ed.rate = rate; s_ed.duck = duck; } }
     static void BgsImpl(string n) { if (s_ed != null) s_ed.Bgs(n); }
     static void MeImpl(string n) { if (s_ed != null) s_ed.Me(n); }
     static void LyImpl(string mode, int reps, bool back, float wait, float from) { }
@@ -66,7 +66,8 @@ public static class MusicOut
     /// <summary>fin/fout=入り・抜けの秒数(負なら決まりの長さ)。head=続きからでなく頭から。</summary>
     public static void Bgm(string file, float fin = -1f, float fout = -1f, bool head = false)
     { LastBgm = file ?? ""; LastIn = fin; LastOut = fout; LastHead = head; LastRate = 1f; LastCut = 20000f; BgmImpl(LastBgm, fin, fout, head); }
-    public static void Tone(float rate, float cut, float sec) { LastRate = rate; LastCut = cut; ToneImpl(rate, cut, sec); }
+    /// <summary>音色。rate=速さ、cut=高い音を切る高さ(Hz)、duck=小さくする割合。</summary>
+    public static void Tone(float rate, float cut, float sec, float duck = 1f) { LastRate = rate; LastCut = cut; ToneImpl(rate, cut, duck, sec); }
     public static void Bgs(string file) { LastBgs = file ?? ""; BgsImpl(LastBgs); }
     public static void Me(string file) { LastMe = file ?? ""; if (LastMe != "") MeImpl(LastMe); }
     /// <summary>王家の子守唄。mode=box オルゴール/far 遠く/hum 鼻歌/humlow 低い鼻歌/voice 歌声/full ぜんぶと二番。</summary>
@@ -84,7 +85,7 @@ public class EditorMusic : MonoBehaviour
     }
     readonly Layer m_bgm = new Layer(), m_bgs = new Layer();
     AudioSource m_me;
-    public float volBgm, volBgs, rate = 1f;
+    public float volBgm, volBgs, rate = 1f, duck = 1f;
     float m_duck = 1f;
     // くり返しの (戻り先, 折り返し)。無い物は頭から終わりまで(TK js/core.js)
     static readonly Dictionary<string, Vector2> s_loops = new Dictionary<string, Vector2>
@@ -106,15 +107,19 @@ public class EditorMusic : MonoBehaviour
     readonly List<string> m_order = new List<string>();
     public bool MePlaying => m_me != null && m_me.isPlaying;
 
-    void Awake()
+    void Awake() => Setup();
+
+    // Play 中にコードを読み直すと、部品は残って中の参照だけが消える。残った AudioSource を消して作り直す
+    void Setup()
     {
-        foreach (var l in new[] { m_bgm, m_bgs }) for (int i = 0; i < 2; i++) l.src[i] = NewSource();
+        foreach (var s in GetComponents<AudioSource>()) Destroy(s);
+        foreach (var l in new[] { m_bgm, m_bgs }) { for (int i = 0; i < 2; i++) l.src[i] = NewSource(); l.playing = ""; l.loading = false; l.fade = 0f; }
         m_me = NewSource();
     }
     AudioSource NewSource() { var s = gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0; s.priority = 0; return s; }
-    public void Bgm(string n) { m_bgm.want = n; rate = 1f; }
+    public void Bgm(string n) { m_bgm.want = n; rate = duck = 1f; }
     public void Bgs(string n) { m_bgs.want = n.StartsWith("~") ? "" : n; }
-    public void Me(string n) { StartCoroutine(MeRoutine(n)); }
+    public void Me(string n) { if (m_me == null) Setup(); StartCoroutine(MeRoutine(n)); }
 
     static string Url(string f) { string p = Application.streamingAssetsPath + "/audio/" + f; return p.Contains("://") ? p : "file://" + p; }
 
@@ -141,8 +146,9 @@ public class EditorMusic : MonoBehaviour
 
     void Update()
     {
+        if (m_me == null || m_bgm.src[0] == null || m_bgs.src[0] == null) Setup();
         m_duck = Mathf.MoveTowards(m_duck, MePlaying ? 0f : 1f, Time.unscaledDeltaTime * (MePlaying ? 6f : 1.2f));
-        Tick(m_bgm, volBgm / 100f * 0.7f * m_duck, 1.6f, rate);
+        Tick(m_bgm, volBgm / 100f * 0.7f * m_duck * duck, 1.6f, rate);
         Tick(m_bgs, volBgs / 100f * 0.35f, 1.4f, 1f);
         if (m_me.isPlaying) m_me.volume = volBgm / 100f * 0.8f;
     }
@@ -174,7 +180,7 @@ public class EditorMusic : MonoBehaviour
         AudioClip c = null;
         yield return LoadClip(name, x => c = x);
         l.loading = false;
-        if (l.want != name) yield break;
+        if (l.want != name || l.src[0] == null) yield break;
         l.playing = name; l.idx = 0; l.fade = 0f;
         if (c == null) { l.loop = l.back = 0; yield break; }
         bool has = s_loops.TryGetValue(name, out var f); l.back = has ? f.x : 0f; l.loop = has ? Mathf.Min(f.y, c.length) : c.length;
@@ -186,7 +192,7 @@ public class EditorMusic : MonoBehaviour
     {
         AudioClip c = null;
         yield return LoadClip(name, x => c = x);
-        if (c == null) yield break;
+        if (c == null || m_me == null) yield break;
         m_me.Stop(); m_me.clip = c; m_me.volume = volBgm / 100f * 0.8f; m_me.Play();
     }
 }

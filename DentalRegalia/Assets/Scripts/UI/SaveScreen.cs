@@ -56,7 +56,7 @@ public static class SaveScreen
         bool port = UILayout.Portrait; float W = UIKit.SW - 24, H = RowH;
         UIKit.Text(area, UIKit.Sys(lb), port ? 21 : 24, port ? 8 : 12, port ? 6 : 0, 120, port ? 30 : H, TextAlignmentOptions.MidlineLeft);
         // 区切り線(TK .msave .row の border-bottom)
-        var line = UIStyle.MakeImage("Line", area, UIStyle.WhiteSprite, new Color(1, 1, 1, 0.08f));
+        var line = UIStyle.MakeImage("Line", area, UIStyle.WhiteSprite, new Color(1, 1, 1, 0.04f));
         line.rectTransform.anchorMin = new Vector2(0, 0); line.rectTransform.anchorMax = new Vector2(1, 0); line.rectTransform.pivot = new Vector2(0.5f, 0);
         line.rectTransform.sizeDelta = new Vector2(0, 1); line.rectTransform.anchoredPosition = Vector2.zero;
         if (d == null) { UIKit.Text(area, UIKit.Dim("ー 空き ー"), 24, 140, 0, W - 150, H, TextAlignmentOptions.MidlineLeft); return; }

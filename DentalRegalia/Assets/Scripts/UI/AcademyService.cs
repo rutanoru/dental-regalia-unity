@@ -66,7 +66,7 @@ public static class AcademyService
         {
             var bg = UIStyle.MakeImage("Bg", st, bgSp, Color.white); UIStyle.Stretch(bg.rectTransform); bg.preserveAspect = false; bg.raycastTarget = false; UIKit.Cover(bg);
         }
-        var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 16f / 255f, bgSp != null ? 0.5f : 0.85f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = false;
+        var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 16f / 255f, bgSp != null ? 0.78f : 0.98f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = false;
         var crest = UIData.TkSprite("TK/deco/crest");
         float tx = 18;
         if (crest != null)
@@ -301,7 +301,7 @@ public static class AcademyService
     {
         var st = UIKit.Stage(UIRoot.Instance.OverlayLayer, "AcademySheet");
         UIModal.Track(st);
-        var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 0, 0.55f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = true;
+        var dim = UIStyle.MakeImage("Dim", st, UIStyle.WhiteSprite, new Color(0, 0, 0, 0.83f)); UIStyle.Stretch(dim.rectTransform); dim.raycastTarget = true;
         float mx = UILayout.Portrait ? 6 : 22, px = UILayout.Portrait ? 14 : 20;
         var win = UIKit.Win(st, mx, 14, UIKit.SW - mx * 2, UIKit.SH - 28, "Sheet", true);
         var b = UIKit.Body(win, px, 10, px, 10);

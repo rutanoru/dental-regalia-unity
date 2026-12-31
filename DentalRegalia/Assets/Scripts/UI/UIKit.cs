@@ -175,7 +175,7 @@ public static class UIKit
         var rt = UIStyle.NewRect("Btn_" + label, parent);
         PlaceTL(rt, x, y, w, h);
         var img = rt.gameObject.AddComponent<Image>();
-        img.sprite = UIStyle.SelectSprite; img.type = Image.Type.Sliced; img.color = new Color(1, 1, 1, 0.9f);
+        img.sprite = UIStyle.PanelSprite; img.type = Image.Type.Sliced; img.color = new Color(0.36f, 0.46f, 0.9f, 0.95f);
         var b = rt.gameObject.AddComponent<Button>();
         b.transition = Selectable.Transition.ColorTint;
         var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
@@ -239,7 +239,7 @@ public static class UIKit
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
         rt.anchoredPosition = new Vector2(-16, -16);
         var bg = rt.gameObject.AddComponent<Image>();
-        bg.sprite = UIStyle.SelectSprite; bg.type = Image.Type.Sliced; bg.color = new Color(0, 0, 0, 0.72f); bg.raycastTarget = false;
+        bg.sprite = UIStyle.PanelSprite; bg.type = Image.Type.Sliced; bg.color = new Color(0.08f, 0.09f, 0.16f, 0.94f); bg.raycastTarget = false;
         var t = UIStyle.MakeText("Text", rt, text, 20, TextAlignmentOptions.Center);
         t.textWrappingMode = TextWrappingModes.NoWrap;
         var sz = t.GetPreferredValues(text);

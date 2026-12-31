@@ -66,7 +66,7 @@ public static class NameEntry
         var slots = new TextMeshProUGUI[MaxLen];
         for (int i = 0; i < MaxLen; i++)
         {
-            var bg = UIStyle.MakeImage("Slot" + i, w.transform, UIStyle.SelectSprite, new Color(0, 0, 0.1f, 0.6f));
+            var bg = UIStyle.MakeImage("Slot" + i, w.transform, UIStyle.PanelSprite, new Color(0.13f, 0.17f, 0.4f, 1f));
             bg.type = UnityEngine.UI.Image.Type.Sliced;
             UIKit.PlaceTL(bg.rectTransform, WW / 2 - MaxLen * sw / 2 + i * sw, 56, sw - 6, 56);
             slots[i] = UIStyle.MakeText("Ch", bg.transform, "", 34, TextAlignmentOptions.Center);

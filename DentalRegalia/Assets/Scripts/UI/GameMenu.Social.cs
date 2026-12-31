@@ -164,7 +164,7 @@ public static partial class GameMenu
             {
                 int ti = i;
                 var b = UIKit.Button(lb, QTabs[i], i * (tw + 6), 0, tw, th, () => { tabMove = ti - tab; if (tabMove != 0 && menu != null) menu.ForceFinish(-99); }, 17);
-                if (i == tab) { var img = b.GetComponent<UnityEngine.UI.Image>(); if (img != null) img.color = new Color(1f, 224 / 255f, 138 / 255f, 0.45f); }
+                if (i == tab) { var img = b.GetComponent<UnityEngine.UI.Image>(); if (img != null) img.color = new Color(0.86f, 0.68f, 0.3f, 1f); }
             }
             UIKit.Text(lb, "<color=#b8c4ff>" + list.Count + " 件 ・ ←→ で 切りかえ</color>", 15, 0, th + 4, LW - 24, 24);
             var area = UIStyle.NewRect("Area", lb); UIStyle.Stretch(area, 0, 0, 0, th + 32);

@@ -34,11 +34,14 @@ public class TitleScreen : MonoBehaviour
             f.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             f.aspectRatio = titleSprite.rect.width / titleSprite.rect.height;
         }
-        var shade = UIStyle.MakeImage("Shade", root, UIStyle.WhiteSprite, new Color(6 / 255f, 8 / 255f, 28 / 255f, 0.45f));
+        m_bgImg = bg;
+        m_sky = Strip("Sky", root); m_water = Strip("Water", root);
+        var shade = UIStyle.MakeImage("Shade", root, UIStyle.WhiteSprite, new Color(6 / 255f, 8 / 255f, 28 / 255f, 0.73f));
         UIStyle.Stretch(shade.rectTransform);
 
         // 本体: 画面に収まる大きさで中央
-        var pic = UIStyle.MakeImage("Picture", root, titleSprite, Color.white);
+        var frame = UIStyle.NewRect("Frame", root); UIStyle.Stretch(frame); m_mask = frame.gameObject.AddComponent<RectMask2D>(); m_frame = frame;
+        var pic = UIStyle.MakeImage("Picture", frame, titleSprite, Color.white);
         pic.preserveAspect = true; m_pic = pic.rectTransform;
         if (titleSprite == null) pic.enabled = false;
 
@@ -65,6 +68,20 @@ public class TitleScreen : MonoBehaviour
         win.gameObject.SetActive(false);
     }
 
+    Image m_bgImg; RawImage m_sky, m_water; RectMask2D m_mask; RectTransform m_frame; RenderTexture m_skyT, m_waterT;
+
+    RawImage Strip(string n, Transform p) { var rt = UIStyle.NewRect(n, p); var i = rt.gameObject.AddComponent<RawImage>(); i.raycastTarget = false; i.color = new Color(0.42f, 0.42f, 0.5f, 1f); return i; }
+    // 絵の 一部(上から a〜b)を 小さく 写して ぼかす
+    RenderTexture Small(float a, float b)
+    {
+        var src = titleSprite.texture; var r = titleSprite.textureRect;
+        var t = new RenderTexture(24, 12, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var mid = RenderTexture.GetTemporary(192, 96, 0); mid.filterMode = FilterMode.Bilinear;
+        Graphics.Blit(src, mid, new Vector2(r.width / src.width, r.height * (b - a) / src.height), new Vector2(r.x / src.width, (r.y + r.height * (1 - b)) / src.height));
+        Graphics.Blit(mid, t); RenderTexture.ReleaseTemporary(mid); return t;
+    }
+    void OnDestroy() { if (m_skyT != null) m_skyT.Release(); if (m_waterT != null) m_waterT.Release(); }
+
     RectTransform m_pic; TextMeshProUGUI m_tag; int m_ver = -1;
 
     // TK titleCmp:縦長では 題字の 幅まで 寄って 大きく、上寄りに
@@ -74,9 +91,14 @@ public class TitleScreen : MonoBehaviour
         if (port && titleSprite != null)
         {
             float dw = W * 1.4f, dh = dw * titleSprite.rect.height / titleSprite.rect.width, oy = (H - dh) / 2;
-            UIKit.PlaceTL(m_pic, -dw * 0.152f, Mathf.Clamp((H - vb - dh) * 0.36f, H * 0.04f, Mathf.Max(H * 0.04f, oy)), dw, dh);
+            float py = Mathf.Clamp((H - vb - dh) * 0.36f, H * 0.04f, Mathf.Max(H * 0.04f, oy)), cut = py + dh * 0.3f;
+            UIKit.PlaceTL(m_frame, 0, py, W, dh); UIKit.PlaceTL(m_pic, -dw * 0.152f, 0, dw, dh); m_mask.softness = new Vector2Int(0, Mathf.RoundToInt(dh * 0.1f));
+            // 縦長:題字の 影が 出ないよう、空と 水だけを のばす
+            if (m_skyT == null) { m_sky.texture = m_skyT = Small(0f, 0.05f); m_water.texture = m_waterT = Small(0.8f, 1f); }
+            UIKit.PlaceTL(m_sky.rectTransform, 0, 0, W, cut); UIKit.PlaceTL(m_water.rectTransform, 0, cut, W, H - cut);
         }
-        else UIStyle.Stretch(m_pic);
+        else { UIStyle.Stretch(m_frame); UIStyle.Stretch(m_pic); m_mask.softness = Vector2Int.zero; }
+        m_bgImg.enabled = !port; m_sky.enabled = m_water.enabled = port;
         UIStyle.Place(m_tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(Mathf.Min(800, W - 8), 26));
         m_press.fontSize = port ? 22 : 24;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));

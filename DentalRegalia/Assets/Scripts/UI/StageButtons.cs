@@ -22,7 +22,7 @@ public class StageButtons : MonoBehaviour
         s_inst = root.gameObject.AddComponent<StageButtons>();
 
         // ×(TK #btnBack: 右上 4px、46px の丸)
-        var back = UIStyle.MakeImage("Back", root, UIStyle.CircleSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.78f));
+        var back = UIStyle.MakeImage("Back", root, UIStyle.CircleSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.95f));
         back.raycastTarget = true;
         UIStyle.Place(back.rectTransform, new Vector2(1, 1), new Vector2(-12, -10), new Vector2(50, 50));
         var ring = UIStyle.MakeImage("Ring", back.transform, UIStyle.RingSprite, new Color32(0xe6, 0xea, 0xf6, 0xff)); UIStyle.Stretch(ring.rectTransform);
@@ -31,7 +31,7 @@ public class StageButtons : MonoBehaviour
         s_inst.m_back = back.gameObject;
 
         // メニュー(TK #btnMenu .sbtn: 右上 10px の角丸ボタン)
-        var menu = UIStyle.MakeImage("Menu", root, UIStyle.SelectSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.78f));
+        var menu = UIStyle.MakeImage("Menu", root, UIStyle.PanelSprite, new Color(0.24f, 0.32f, 0.72f, 0.92f));
         menu.type = Image.Type.Sliced; menu.raycastTarget = true;
         UIStyle.Place(menu.rectTransform, new Vector2(1, 1), new Vector2(-20, -14), new Vector2(124, 46));
         var mt = UIStyle.MakeText("Label", menu.transform, "メニュー", 22, TextAlignmentOptions.Center); mt.fontStyle = FontStyles.Bold;
@@ -39,7 +39,7 @@ public class StageButtons : MonoBehaviour
         menu.gameObject.AddComponent<Press>();
         s_inst.m_menu = menu.gameObject;
         // 縦持ち: いちばん下に幅いっぱいの「もどる」
-        var bar = UIStyle.MakeImage("BackBar", root, UIStyle.SelectSprite, new Color(36 / 255f, 48 / 255f, 110 / 255f, 0.95f));
+        var bar = UIStyle.MakeImage("BackBar", root, UIStyle.PanelSprite, new Color(0.3f, 0.4f, 0.85f, 1f));
         bar.type = Image.Type.Sliced; bar.raycastTarget = true;
         var bt = UIStyle.MakeText("Label", bar.transform, "もどる", 24, TextAlignmentOptions.Center); bt.fontStyle = FontStyles.Bold; UIStyle.Stretch(bt.rectTransform);
         bar.gameObject.AddComponent<Press>(); s_inst.m_bar = bar.gameObject;

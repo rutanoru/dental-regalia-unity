@@ -40,7 +40,7 @@ public class BattleHud : MonoBehaviour
     /// <summary>いま開いている一覧(テストの自動入力用)。</summary>
     public MenuList OpenList { get; private set; }
 
-    Canvas m_canvas; CanvasGroup m_group;
+    Canvas m_canvas; CanvasGroup m_group, m_foeCg, m_statCg;
     RectTransform m_root, m_deck, m_log, m_cmd, m_cmdArea, m_status, m_enemy, m_enemyArea, m_skill, m_skillArea, m_help, m_foes, m_back, m_spd;
     TextMeshProUGUI m_logText, m_cmdTitle, m_cmdNote, m_helpText, m_skillHead, m_foeText, m_backText, m_spdText;
     readonly List<string> m_logLines = new List<string>();
@@ -79,9 +79,9 @@ public class BattleHud : MonoBehaviour
         m_root = UIStyle.NewRect("Windows", m_canvas.transform); UIStyle.Stretch(m_root); m_group = m_root.gameObject.AddComponent<CanvasGroup>();
 
         m_log = Win("Log"); m_logText = UIStyle.MakeText("Text", m_log, "", 24); m_logText.lineSpacing = 6; UIStyle.Stretch(m_logText.rectTransform, 20, 10, 20, 10);
-        m_status = Win("Status"); m_status.gameObject.SetActive(true);
+        m_status = Win("Status"); m_statCg = m_status.gameObject.AddComponent<CanvasGroup>(); m_status.gameObject.SetActive(true);
 
-        m_foes = Win("Foes"); m_foeText = UIStyle.MakeText("Text", m_foes, "", 18); m_foeText.lineSpacing = 8; UIStyle.Stretch(m_foeText.rectTransform, 16, 10, 16, 10);
+        m_foes = Win("Foes"); m_foeCg = m_foes.gameObject.AddComponent<CanvasGroup>(); m_foeText = UIStyle.MakeText("Text", m_foes, "", 18); m_foeText.lineSpacing = 8; UIStyle.Stretch(m_foeText.rectTransform, 16, 10, 16, 10);
 
         m_cmd = Win("Command");
         m_cmdTitle = UIStyle.MakeText("Actor", m_cmd, "", 22, TextAlignmentOptions.TopLeft, UIStyle.TitleColor); m_cmdTitle.textWrappingMode = TextWrappingModes.NoWrap; Band(m_cmdTitle.rectTransform, 9, 30, 18, 14);
@@ -108,6 +108,8 @@ public class BattleHud : MonoBehaviour
 
     // ---------------- 置き方 ----------------
     const float LogH = 128f, HelpH = 72f, PortLog = 104f, PortStat = 156f;
+    /// <summary>顔の 濃さ。TK は .42 だが、線形の 色空間では 同じ 値だと 濃く 出て 数字に かぶる</summary>
+    const float FaceA = 0.26f;
     static bool Port => UILayout.Portrait;
     static float CmdW => UILayout.Touch ? Mathf.Clamp(UILayout.FullW * 0.3f, 300, 380) : 300;
     static float CmdRow => Port ? Mathf.Max(54, UILayout.Hit) : UILayout.Touch ? Mathf.Max(40, UILayout.Hit) : 41;
@@ -182,7 +184,7 @@ public class BattleHud : MonoBehaviour
         v.mpVal.text = m.mp.ToString();
         v.hpFill.fillAmount = v.hidden || m.maxHp <= 0 ? 0 : Mathf.Clamp01(m.hp / (float)m.maxHp);
         v.mpFill.fillAmount = m.maxMp > 0 ? Mathf.Clamp01(m.mp / (float)m.maxMp) : 0;
-        v.face.color = dead ? new Color(0.5f, 0.4f, 0.45f, 0.35f) : new Color(1, 1, 1, 0.42f);
+        v.face.color = dead ? new Color(0.5f, 0.4f, 0.45f, FaceA * 0.8f) : new Color(1, 1, 1, FaceA);
     }
 
     /// <summary>痺れて 傷が わからない 間(HP ???)。</summary>
@@ -198,7 +200,7 @@ public class BattleHud : MonoBehaviour
         rt.anchorMin = new Vector2(i * w, 0); rt.anchorMax = new Vector2((i + 1) * w, 1);
         rt.offsetMin = new Vector2(i == 0 ? 8 : 3, 8); rt.offsetMax = new Vector2(i == n - 1 ? -8 : -3, -8);
         var v = new MemberView { rt = rt, data = default };
-        v.face = UIStyle.MakeImage("Face", rt, null, new Color(1, 1, 1, 0.42f)); v.face.preserveAspect = true; v.face.enabled = false;
+        v.face = UIStyle.MakeImage("Face", rt, null, new Color(1, 1, 1, FaceA)); v.face.preserveAspect = true; v.face.enabled = false;
         float fs = Mathf.Min(112, H - 24); UIStyle.Place(v.face.rectTransform, new Vector2(1, 1), new Vector2(0, -4), new Vector2(fs, fs));
         v.highlight = UIStyle.MakeImage("Hi", rt, UIStyle.SelectSprite, Color.white); v.highlight.type = Image.Type.Sliced; v.highlight.raycastTarget = true; UIStyle.Stretch(v.highlight.rectTransform);
         int k = i; Click.Add(v.highlight.gameObject, () => OnMemberClicked(k));
@@ -236,7 +238,7 @@ public class BattleHud : MonoBehaviour
         {
             var h = m_members[i].highlight;
             if (m_allyBox != null && i == m_allyCursor) h.color = new Color(1f, 0.9f, 0.55f, pulse);
-            else if (i == m_active) h.color = new Color(1f, 1f, 1f, 0.85f);
+            else if (i == m_active) h.color = new Color(1f, 1f, 1f, 0.45f);
             else h.color = new Color(1, 1, 1, 0);
         }
     }
@@ -485,6 +487,8 @@ public class BattleHud : MonoBehaviour
     {
         if (m_ver != UILayout.Version) Arrange();
         bool back = m_cancel && (Port || UILayout.Touch); if (m_back.gameObject.activeSelf != back) { m_back.gameObject.SetActive(back); m_back.SetAsLastSibling(); }
+        m_foeCg.alpha = m_skill.gameObject.activeSelf || m_enemy.gameObject.activeSelf || TacticOpen ? 0 : 1;   // 上に 窓が 重なる 間は 隠す
+        m_statCg.alpha = UILayout.Touch && !Port && (m_skill.gameObject.activeSelf || TacticOpen) ? 0 : 1;
         bool spd = !m_skill.gameObject.activeSelf && !TacticOpen; if (m_spd.gameObject.activeSelf != spd) m_spd.gameObject.SetActive(spd);
         if (m_allyBox != null && Time.frameCount != m_allyOpenFrame)
         {

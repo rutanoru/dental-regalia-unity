@@ -37,7 +37,7 @@ public class VirtualPad : MonoBehaviour
         var keys = new Image[4];
         for (int i = 0; i < 4; i++)
         {
-            keys[i] = UIStyle.MakeImage("Key" + i, dp.transform, UIStyle.SelectSprite, KeyColor); keys[i].type = Image.Type.Sliced;
+            keys[i] = UIStyle.MakeImage("Key" + i, dp.transform, UIStyle.PanelSprite, KeyColor); keys[i].type = Image.Type.Sliced;
             var t = UIStyle.MakeText("Arrow", keys[i].transform, arrows[i], 26, TextAlignmentOptions.Center, new Color(1, 1, 1, 0.95f)); UIStyle.Stretch(t.rectTransform);
         }
         s_inst.m_dpad = dp.gameObject.AddComponent<DPad>(); s_inst.m_dpad.keys = keys; s_inst.m_keys = keys;
@@ -47,7 +47,7 @@ public class VirtualPad : MonoBehaviour
         s_inst.m_b = MakeButton(root, "B", "戻る", false);
     }
 
-    internal static readonly Color KeyColor = new Color(0.2f, 0.28f, 0.62f, 0.62f), KeyHi = new Color(0.55f, 0.68f, 1f, 0.95f);
+    internal static readonly Color KeyColor = new Color(0.24f, 0.32f, 0.72f, 0.72f), KeyHi = new Color(0.55f, 0.68f, 1f, 0.95f);
     RectTransform m_dp, m_a, m_b; Image[] m_keys; int m_ver = -1;
 
     // 大きさと置き場所(TK の #pad。縦・横とも実寸 44px 以上)

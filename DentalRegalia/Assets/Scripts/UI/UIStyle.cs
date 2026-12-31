@@ -24,11 +24,26 @@ public static class UIStyle
 
     public static TMP_FontAsset Font => TMP_Settings.defaultFontAsset;
 
-    static Sprite s_window, s_windowOpaque, s_select, s_white, s_circle, s_ring;
+    static Sprite s_cursor, s_panel, s_window, s_windowOpaque, s_select, s_white, s_circle, s_ring;
 
     public static Sprite WindowSprite => s_window != null ? s_window : (s_window = BuildWindowSprite());
     public static Sprite OpaqueWindowSprite => s_windowOpaque != null ? s_windowOpaque : (s_windowOpaque = BuildWindowSprite(1f));
     public static Sprite SelectSprite => s_select != null ? s_select : (s_select = BuildSelectSprite());
+    /// <summary>選んでいる行(TK .row.sel: 左に金の帯、青から右へ薄く)。</summary>
+    public static Sprite CursorSprite => s_cursor != null ? s_cursor : (s_cursor = BuildCursor());
+    /// <summary>釦・札の地(角丸、明るいふち、塗りは詰まっている)。色は Image.color で。</summary>
+    public static Sprite PanelSprite => s_panel != null ? s_panel : (s_panel = BuildPanel());
+    /// <summary>暗い幕の濃さ。色の計算がリニアなので、TK(sRGB)の濃さ a と同じ見た目になる値へ直す。</summary>
+    public static float Dk(float a) => 1f - Mathf.Pow(1f - a, 2.2f);
+
+    // 縁取り(材質の _OutlineWidth)が字の内側も削って細く見えるので、その分だけ太らせる
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void FattenFont()
+    {
+        if (Application.isEditor || Font == null || Font.material == null) return;   // Editor では資産を汚さない
+        Font.material.SetFloat("_FaceDilate", 0.2f);
+    }
+
     public static Sprite WhiteSprite => s_white != null ? s_white : (s_white = BuildWhite());
     public static Sprite CircleSprite => s_circle != null ? s_circle : (s_circle = BuildCircle(false));
     public static Sprite RingSprite => s_ring != null ? s_ring : (s_ring = BuildCircle(true));
@@ -132,7 +147,7 @@ public static class UIStyle
         return r - outside;
     }
 
-    static Sprite BuildWindowSprite() => BuildWindowSprite(0.93f);
+    static Sprite BuildWindowSprite() => BuildWindowSprite(Dk(0.93f));
 
     static Sprite BuildWindowSprite(float alpha)
     {
@@ -165,6 +180,34 @@ public static class UIStyle
         return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(B, B, B, B));
     }
 
+    static Sprite BuildCursor()
+    {
+        const int W = 64, H = 16; var tex = NewTex(W, H); var px = new Color[W * H];
+        Color blue = new Color32(0x2f, 0x6f, 0xd0, 0xff), gold = new Color32(0xff, 0xd6, 0x6e, 0xff);
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float d = RoundRectDist(x + 0.5f, y + 0.5f, W, H, 4f), u = x / (W - 1f);
+                var c = x < 5 ? gold : blue; if (x >= 5) c.a = u < 0.7f ? Mathf.Lerp(1f, 0.35f, u / 0.7f) : Mathf.Lerp(0.35f, 0.12f, (u - 0.7f) / 0.3f);
+                c.a *= Mathf.Clamp01(d); px[y * W + x] = c;
+            }
+        tex.SetPixels(px); tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(5, 5, 1, 5));
+    }
+
+    static Sprite BuildPanel()
+    {
+        const int S = 24, B = 8; var tex = NewTex(S, S); var px = new Color[S * S];
+        for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float d = RoundRectDist(x + 0.5f, y + 0.5f, S, S, 6f);
+                var c = d < 1.6f ? Color.white : new Color(0.62f, 0.62f, 0.62f, 1f); c.a = Mathf.Clamp01(d); px[y * S + x] = c;
+            }
+        tex.SetPixels(px); tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(B, B, B, B));
+    }
+
     static Sprite BuildSelectSprite()
     {
         const int S = 24, B = 8;
@@ -174,7 +217,7 @@ public static class UIStyle
             for (int x = 0; x < S; x++)
             {
                 float d = RoundRectDist(x + 0.5f, y + 0.5f, S, S, 5f);
-                Color c = d <= 0 ? new Color(1, 1, 1, 0) : (d < 1.2f ? new Color(1, 1, 1, 0.75f) : new Color(1, 1, 1, 0.16f));
+                Color c = d <= 0 ? new Color(1, 1, 1, 0) : (d < 1.2f ? new Color(1, 1, 1, 0.6f) : new Color(1, 1, 1, 0.06f));
                 if (d > 0 && d < 1f) c.a *= d;
                 px[y * S + x] = c;
             }
@@ -210,5 +253,5 @@ public static class UIStyle
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_window = s_windowOpaque = s_select = s_white = s_circle = s_ring = null; }
+    static void ResetStatics() { s_cursor = s_panel = s_window = s_windowOpaque = s_select = s_white = s_circle = s_ring = null; }
 }

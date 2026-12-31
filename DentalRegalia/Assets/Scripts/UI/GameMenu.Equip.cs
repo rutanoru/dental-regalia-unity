@@ -152,7 +152,7 @@ public static partial class GameMenu
                     else val = "<alpha=#99>" + val;
                 }
                 float y = py + step * n++, fs = port ? 17 : 21;
-                if (chg) { var hl = UIStyle.MakeImage("Hl", pArea, UIStyle.WhiteSprite, new Color(120 / 255f, 160 / 255f, 1f, 0.16f)); UIKit.PlaceTL(hl.rectTransform, px - 4, y + (port ? 2 : 0), colW + 8, step - 1); }
+                if (chg) { var hl = UIStyle.MakeImage("Hl", pArea, UIStyle.WhiteSprite, new Color(120 / 255f, 160 / 255f, 1f, 0.09f)); UIKit.PlaceTL(hl.rectTransform, px - 4, y + (port ? 2 : 0), colW + 8, step - 1); }
                 UIKit.Text(pArea, UIKit.Sys(UIData.PName[k]), fs, px, y, colW, 34).textWrappingMode = TextWrappingModes.NoWrap;
                 UIKit.Text(pArea, val, fs, px, y, colW, 34, TextAlignmentOptions.TopRight).textWrappingMode = TextWrappingModes.NoWrap;
             }

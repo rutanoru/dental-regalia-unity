@@ -28,6 +28,28 @@ public class ProbeBridge : MonoBehaviour
 
     static int I(string[] a, int i, int d) => a.Length > i && int.TryParse(a[i], out var v) ? v : d;
 
+    static string Ui(string[] a)
+    {
+        System.Collections.IEnumerator e = null;
+        switch (a[1])
+        {
+            case "opt": e = OptionScreen.Run(true); break;
+            case "save": e = SaveScreen.Run(false, new Box<int>(0)); break;
+            case "load": e = SaveScreen.Run(true, new Box<int>(0)); break;
+            case "map": MapScreen.Open(); return "ui";
+            case "log": e = LogScreen.Run(); break;
+            case "diff": e = DifficultyPicker.Pick(false, new Box<string>(null)); break;
+            case "name": e = NameEntry.Run("アリア", new Box<string>(null)); break;
+            case "study": e = AcademyService.StudyRecord(); break;
+            case "aca": AcademyService.Open(1, true, null); return "ui";
+            case "menu": GameMenu.Open(); return "ui";
+            case "shop": ShopService.Open(a[2], null); return "ui";
+        }
+        if (e == null) return "?ui";
+        UIModal.Run(Wrap(e)); return "ui";
+    }
+    static System.Collections.IEnumerator Wrap(System.Collections.IEnumerator e) { var k = new object(); UIModal.Begin(k); yield return e; UIModal.End(k); }
+
     static string Run(string[] a)
     {
         var s = GameFlow.State; var w = WorldManager.Instance;
@@ -56,6 +78,10 @@ public class ProbeBridge : MonoBehaviour
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
             case "story": return "story " + (a[1] == "epilogue" ? DentalRegalia.Story.StoryRunner.StartRoutine("epilogue", DentalRegalia.Story.StorySide.Epilogue()) : DentalRegalia.Story.StoryRunner.Start(a[1]));
+            case "ui": return Ui(a);
+            case "say": DialogueService.Show(string.Join(" ", a, 1, a.Length - 1), null); return "say";
+            case "touch": UILayout.TestTouch = I(a, 1, 0); return "touch";
+            case "music": return "music " + MusicOut.State() + " want=" + MusicOut.LastBgm + "/" + MusicOut.LastBgs;
             case "tap": WorldInput.PressPadConfirm(); return "tap";
             case "state":
                 var b = new StringBuilder();

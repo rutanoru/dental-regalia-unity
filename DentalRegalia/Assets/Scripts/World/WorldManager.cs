@@ -209,8 +209,14 @@ namespace DentalRegalia.World
                 PartyStore.PendingWakeMessage = "";
                 m_busy++;
                 yield return Say(new[] { msg });
+                if (PartyStore.PendingWakeAt == "academy" && Current != null)
+                {
+                    bool closed = false;   // TK: 門をくぐった文のあと 学院を開く
+                    if (WorldBridge.OpenAcademy(Current.region, false, () => closed = true)) { yield return null; while (!closed && WorldBridge.UiOpen) yield return null; }
+                }
                 m_busy--;
             }
+            PartyStore.PendingWakeAt = "";
             if (!fromBattle) yield return EnterRoutine();
         }
 
@@ -359,6 +365,14 @@ namespace DentalRegalia.World
         bool WakePoint(MapData m, out int x, out int y, out Dir dir)
         {
             x = y = -1; dir = Dir.Down;
+            // Battle が書いた「目を覚ます所」(TK bossRetreat / uraBack)
+            string at = PartyStore.PendingWakeAt;
+            if (at == "academy")
+                foreach (var e in m.events)
+                    if (e.IsTransfer && e.toMap != null && e.toMap.EndsWith("_academy") && m.IsPassable(e.x, e.y + 1)) { x = e.x; y = e.y + 1; dir = Dir.Up; return true; }
+            if (at == "spring")
+                foreach (var e in m.events)
+                    if (WorldSpring.Is(e, m.id)) { x = e.x; y = e.y + 1; dir = Dir.Up; return true; }
             var anchors = m.raw?.Obj("extra")?.Obj("anchors") ?? m.raw?.Obj("anchors");
             if (m.kind == "town")
             {
@@ -701,6 +715,7 @@ namespace DentalRegalia.World
             else if (e.church || e.kind == "church") body = ChurchRoutine(e);
             else if (e.academy) body = AcademyRoutine(e);
             else if (e.IsBoss || e.kind == "boss") body = BossRoutine(npc);
+            else if (WorldSpring.Is(e, Current.id)) body = SpringRoutine();
             else if (e.kind == "circle") body = CircleRoutine(e);
             else if (e.IsTransfer || e.StepEntry(GameFlow.State.step)?.hasDest == true) body = MoveEventRoutine(e);
             else
@@ -843,6 +858,16 @@ namespace DentalRegalia.World
             if (yes) { RecordPosition(); PartyStore.Commit(); GameFlow.Save(); yield return Say(new[] { "冒険の記録を つけた。" }); }
         }
 
+        /// <summary>花の泉(TK nakama.js battle2: 飲むと全快、ura_rest の旗、オートセーブ)。旗が立つと、裏の章で倒れた時に ここで目を覚ます。</summary>
+        IEnumerator SpringRoutine()
+        {
+            yield return Say(new[] { "白百合の 根もとに、澄んだ 水が 湧いている。\nひと口 飲むと、痛みが すっと 引いていった。" });
+            PartyStore.HealAll(); PlaySe("heal"); GameFlow.State.SetFlag("ura_rest");
+            yield return Say(new[] { "みんなの HPと MPが すべて もどった!" });
+            RecordPosition(); PartyStore.Commit(); GameFlow.Save();
+            UIKit.Toast("オートセーブしました");
+        }
+
         IEnumerator AcademyRoutine(MapEventData e)
         {
             bool closed = false;
@@ -899,7 +924,8 @@ namespace DentalRegalia.World
                 yield break;
             }
             bool yes = false;
-            yield return AskYN("光の魔法陣だ。\nダンジョンの外へ 出ますか?", b => yes = b);
+            var own = WorldBridge.LinesFor(e);   // U5 は「白い 光の 魔法陣だ。王の間へ 戻りますか?」
+            yield return AskYN(own != null && own.Length > 0 && own[0].Contains("魔法陣だ") ? own[0] : "光の魔法陣だ。\nダンジョンの外へ 出ますか?", b => yes = b);
             if (!yes) yield break;
             PlaySe("teleport");
             if (e.IsTransfer) yield return TransferRoutine(e.toMap, e.toX, e.toY, e.toHasDir ? e.toDir : (Dir?)null, true, "none");

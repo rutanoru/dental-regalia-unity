@@ -65,7 +65,7 @@ public class AudioDirector : MonoBehaviour
 
     BattleView m_view;
     string m_bgm = "", m_bgs = "";            // 頼んだ物(ファイルの名前)
-    float m_rate = 1f, m_cut = 20000f, m_free, m_poll, m_joinAt = -99f;
+    float m_rate = 1f, m_cut = 20000f, m_duck = 1f, m_quizAt, m_free, m_poll, m_joinAt = -99f;
     int m_members = -1;
     // 土地の曲の覚え
     string m_mapId, m_raw; bool m_fall, m_clear; MusicTrack m_track;
@@ -96,6 +96,14 @@ public class AudioDirector : MonoBehaviour
         return m_track;
     }
 
+    // 問いの画面(戦闘・学院・迷宮のしかけ)が出ているか。毎フレームは探さない
+    BattleQuizView m_quiz;
+    bool QuizOpen()
+    {
+        if (m_quiz == null && Time.unscaledTime >= m_quizAt) { m_quizAt = Time.unscaledTime + 0.3f; m_quiz = FindAnyObjectByType<BattleQuizView>(); }
+        return m_quiz != null && m_quiz.IsOpen;
+    }
+
     /// <summary>いま鳴らすべき曲。決められない間(読みこみ中)は false。</summary>
     bool Decide(out MusicTrack t, out bool land)
     {
@@ -109,6 +117,13 @@ public class AudioDirector : MonoBehaviour
             string map = c != null ? c.id : GameFlow.State.mapId;
             int region = map != null && map.Length > 1 && char.IsDigit(map[1]) ? map[1] - '0' : m_view.Troop.Region;
             t.bgm = MusicMap.Battle(m_view.Bgm, m_view.Troop.Boss, string.Join("・", m_view.Troop.Troop.Select(e => e.Def.Name)), map, region);
+            // ボスが みな 残り3割を 切ったら 少し 速く(TK battle.js)
+            if (m_view.Troop.Boss && m_view.System != null)
+            {
+                int n = 0; bool low = true;
+                foreach (var e in m_view.System.En) if (e.Boss && e.Part == null && e.Alive) { n++; if (e.Hp >= e.MHp * 0.3f) low = false; }
+                if (n > 0 && low) t.rate = 1.045f;
+            }
             return true;
         }
         if (scene != GameFlow.WorldScene) { t.bgm = "Theme1"; return true; }
@@ -139,11 +154,13 @@ public class AudioDirector : MonoBehaviour
         string bgm = MusicMap.File(t.bgm), bgs = MusicMap.File(t.bgs);
         if (bgm != m_bgm)
         {
-            m_bgm = bgm; m_rate = 1f; m_cut = 20000f;
+            m_bgm = bgm; m_rate = 1f; m_cut = 20000f; m_duck = 1f;
             MusicOut.Bgm(bgm, s_in, s_out, s_head);
             s_in = s_out = -1f; s_head = false;
         }
-        if (bgm != "" && (t.rate != m_rate || t.cut != m_cut)) { m_rate = t.rate; m_cut = t.cut; MusicOut.Tone(t.rate, t.cut, 0.5f); }
+        float duck = 1f;
+        if (QuizOpen()) { t.cut = Mathf.Min(t.cut, 2400f); duck = 0.6f; }   // 考える間は曲を遠くに(TK quiz.js)
+        if (bgm != "" && (t.rate != m_rate || t.cut != m_cut || duck != m_duck)) { m_rate = t.rate; m_cut = t.cut; m_duck = duck; MusicOut.Tone(t.rate, t.cut, 0.6f, duck); }
         if (bgs != m_bgs) { m_bgs = bgs; MusicOut.Bgs(bgs); }
     }
 

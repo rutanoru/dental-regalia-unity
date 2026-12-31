@@ -40,7 +40,7 @@ namespace DentalRegalia.Story.Tests
         {
             bool done = false; void Fin(string s) { if (s == id) done = true; }
             StoryRunner.ScriptFinished += Fin;
-            if (!StoryRunner.Start(id)) { s_log.AppendLine("始められない"); done = true; }
+            if (!(StoryRunner.IsRunning && StoryRunner.CurrentScript == id) && !StoryRunner.Start(id)) { s_log.AppendLine("始められない"); done = true; }
             float t0 = Time.realtimeSinceStartup, tb = -1; string last = null;
             while (!done && Time.realtimeSinceStartup - t0 < 460f)
             {
@@ -93,6 +93,12 @@ namespace DentalRegalia.Story.Tests
             }
             if (goal == null)
                 for (int i = 0; i < zones.Count; i++) { if (hit[i]) continue; var z = zones[i]; foreach (var p in from.Keys) if (p != c && p.x >= (int)z["x0"] && p.x <= (int)z["x1"] && p.y >= (int)z["y0"] && p.y <= (int)z["y1"]) { int n = Len(p); if (n < best) { best = n; goal = p; face = p; what = "踏む所" + i; } } if (goal == null) s_log.AppendLine($"  届かない 踏む所{i}"); else break; }
+            if (goal == null && (bool)F("s_out"))   // 用が 済んだら 出口へ
+                foreach (var p in from.Keys)
+                {
+                    var tn = wm.Current.TileName(p.x, p.y); bool ex = tn == "TEXIT" || tn == "DOOR" || tn == "MAT" || tn == "STAIRD" || tn == "STAIRU" || (wm.Current.kind == "field" && (p.x == 0 || p.x == wm.Current.w - 1));
+                    if (ex && p != c && Len(p) < best) { best = Len(p); goal = p; face = p; what = "出口 " + tn; }
+                }
             if (goal == null) { s_log.AppendLine("  行き先が ない " + Now()); yield return new WaitForSecondsRealtime(2f); yield break; }
             s_log.AppendLine($"  〔{StoryRoam.Goal}〕{what} へ {best}歩");
             var path = new List<Vector2Int>(); for (var p = goal.Value; p != c; p = from[p]) path.Insert(0, p);

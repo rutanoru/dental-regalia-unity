@@ -277,7 +277,7 @@ function me(name) {
 },
 DrAudio_Vol: function (b, s) { if (window.DRAU) window.DRAU.vol(b, s); },
 DrAudio_Bgm: function (n, fin, fout, head) { if (!window.DRAU) return; var o = {}; if (fin >= 0) o.in = fin; if (fout >= 0) o.out = fout; if (head) o.head = true; window.DRAU.reset(); window.DRAU.bgm(UTF8ToString(n) || null, o); },
-DrAudio_Tone: function (rate, cut, sec) { if (window.DRAU) window.DRAU.tone({ rate: Math.round(rate * 1000) / 1000, cut: cut, duck: 1 }, sec); },
+DrAudio_Tone: function (rate, cut, duck, sec) { if (window.DRAU) window.DRAU.tone({ rate: Math.round(rate * 1000) / 1000, cut: cut, duck: Math.round(duck * 100) / 100 }, sec); },
 DrAudio_Bgs: function (n) { if (window.DRAU) window.DRAU.bgs(UTF8ToString(n) || null); },
 DrAudio_Me: function (n) { if (window.DRAU) window.DRAU.me(UTF8ToString(n)); },
 DrAudio_Ly: function (mode, reps, back, wait, from) { if (!window.DRAU) return; var o = { reps: reps || 1 }; if (from > 0) o.from = from; if (!back) o.back = false; if (wait >= 0) o.wait = wait; window.DRAU.lullaby(UTF8ToString(mode), o); },

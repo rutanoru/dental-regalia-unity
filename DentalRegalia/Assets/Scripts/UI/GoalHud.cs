@@ -29,7 +29,7 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
         var h = s_inst = root.gameObject.AddComponent<GoalHud>(); h.m_layer = root;
         var ar = UIStyle.NewRect("Arrow", root); h.m_arrow = ar.gameObject.AddComponent<ArrowMark>(); h.m_arrow.raycastTarget = false;
         ar.anchorMin = ar.anchorMax = Vector2.zero; ar.pivot = new Vector2(0.5f, 0.5f); ar.sizeDelta = new Vector2(10, 10);
-        h.m_bg = UIStyle.MakeImage("Pill", root, UIStyle.SelectSprite, new Color(10 / 255f, 20 / 255f, 60 / 255f, 0.82f));
+        h.m_bg = UIStyle.MakeImage("Pill", root, UIStyle.PanelSprite, new Color(0.16f, 0.22f, 0.5f, 0.9f));
         h.m_bg.type = Image.Type.Sliced; h.m_bg.raycastTarget = true; h.m_pill = h.m_bg.rectTransform;
         h.m_text = UIStyle.MakeText("Text", h.m_pill, "", 18, TextAlignmentOptions.Left); h.m_text.raycastTarget = false;
         h.m_pill.gameObject.SetActive(false); ar.gameObject.SetActive(false);
@@ -66,7 +66,7 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
     {
         m_shown = t; m_ver = UILayout.Version; bool port = UILayout.Portrait;
         // 折り返しは 語の 切れ目で。右の メニューの ボタンより 下に 置くので、横いっぱいまで 使える
-        float size = port ? 20f : UILayout.Touch ? 24f : 18f, maxW = Mathf.Min(port ? UIKit.SW - 20 : 600f, UILayout.FullW - 20);
+        float size = port ? 20f : UILayout.Touch ? 24f : 18f, maxW = Mathf.Min(port ? UIKit.SW - 20 : 760f, UILayout.FullW - 20);
         m_text.fontSize = size; m_text.text = DialogueWindow.KeepAll(t);
         m_text.textWrappingMode = TextWrappingModes.Normal;
         var p = m_text.GetPreferredValues(m_text.text, maxW - 24, 1000);

@@ -263,7 +263,7 @@ namespace DentalRegalia.World
             try
             {
                 Apply(wm, mi);
-                var pack = MapPackLoader.Peek(m.id);
+                var pack = MapPackLoader.Peek(string.IsNullOrEmpty(m.packId) ? m.id : m.packId);
                 Texture2D tex = null;
                 if (pack != null && !string.IsNullOrEmpty(mi.image)) pack.Extra.TryGetValue(mi.image, out tex);
                 if (tex == null && mi.sprites.Count > 0) Debug.LogWarning("[DungeonMech] " + m.id + ": 仕掛けの絵 " + mi.image + " が無い");

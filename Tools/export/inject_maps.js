@@ -185,6 +185,8 @@
     opts = opts || {};
     freeMaps(null);
     useState(canon);
+    if (/^I/.test(id) && !S.flags.clear) delete S.flags.fall; // 部屋の 絵は 昼の 窓で 書き出す(黒い 月の 間の 窓は Unity の WorldRoomDark が 塗る)
+    for (const f of opts.after || []) S.flags[f] = true; // 主を 鎮めた 後の 絵(export_after.js)
     enterMap(id);
     const M = CUR;
     const evs0 = EVS.slice();
@@ -285,5 +287,5 @@
       extra: { town: M.town || null, dun: M.dun || null, tower: M.tower || null, castle: M.castle ? { x: M.castle.x, y: M.castle.y, w: M.castle.w, h: M.castle.h } : null, up: M.up || null, down: M.down || null, bossAt: M.bossAt || null, exitAt: M.exitAt || null, entry: M.entry || null, exit: M.exit || null, floors: M.kind === 'dungeon' && !M.ura && !M.kin ? dunFloors(M.r) : null, f: M.f != null ? M.f : null, ura: !!M.ura, kin: !!M.kin }
     };
   }
-  window.EXPM = { exportMap, freeMaps, useState };
+  window.EXPM = { exportMap, freeMaps, useState, pack };
 })();

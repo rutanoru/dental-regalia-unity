@@ -56,8 +56,14 @@ namespace DentalRegalia.World
             Root = new GameObject("Map_" + map.id).transform;
             Root.SetParent(transform, false);
             BuildGround(map, lm.Ground);
-            if (lm.Atlas != null) BuildObjectsAtlas(map, lm.Atlas);
+            ObjectBounds.Clear();
+            if (lm.Atlas != null) BuildObjectsAtlas(map, lm.Atlas, false);
             else if (map.objects.Count > 0) Debug.LogWarning("[World] " + map.id + ": アトラスが無いので物を置かない");
+            if (map.objects.Exists(o => o.alt))   // 進み具合で変わる家具・病人(WorldRoomVariants)
+            {
+                var alt = TkTexture.Load(WorldRoomVariants.AtlasPath);
+                if (alt != null) BuildObjectsAtlas(map, alt, true); else Debug.LogWarning("[World] room_variants_atlas が無い");
+            }
             return Root;
         }
 
@@ -126,7 +132,10 @@ namespace DentalRegalia.World
             mesh.RecalculateBounds();
             if (tex == null) Debug.LogWarning("[World] ground texture not found: " + m.id);
             else { tex.filterMode = FilterMode.Point; tex.wrapMode = M > 0 ? TextureWrapMode.Mirror : TextureWrapMode.Clamp; }
-            var mat = Own(WorldAssets.MakeGround(groundTemplate, tex != null ? tex : Texture2D.grayTexture));
+            Texture face = tex != null ? tex : (Texture)Texture2D.grayTexture;
+            var dark = WorldRoomDark.Make(m, tex, GameFlow.State);   // 黒い月の間の部屋は 窓が夜
+            if (dark != null) face = Own(dark);
+            var mat = Own(WorldAssets.MakeGround(groundTemplate, face));
             var go = MakeRenderer("Ground", mesh, mat, ShadowCastingMode.Off);
             NoReveal(go);
             go.transform.SetParent(Root, false);
@@ -228,7 +237,7 @@ namespace DentalRegalia.World
         }
 
 
-        void BuildObjectsAtlas(MapData m, Texture2D atlas)
+        void BuildObjectsAtlas(MapData m, Texture2D atlas, bool alt)
         {
             atlas.filterMode = FilterMode.Point; atlas.wrapMode = TextureWrapMode.Clamp;
             var stands = new List<MapObjectData>();
@@ -236,9 +245,9 @@ namespace DentalRegalia.World
             var cast = new Quads();
             var flat = new Quads();
             int flatOrder = 0, skipped = 0;
-            ObjectBounds.Clear();
             foreach (var o in m.objects)
             {
+                if (o.alt != alt) continue;
                 if (!o.hasRect || o.w <= 0 || o.h <= 0) { skipped++; continue; }
                 int v0 = cast.v.Count;
                 AddObject(m, o, stands, AtlasUv(o, atlas), cast, flat, ref flatOrder);
@@ -252,7 +261,7 @@ namespace DentalRegalia.World
             }
             if (skipped > 0) Debug.LogWarning("[World] " + m.id + ": rect の無い物 " + skipped + " 個を飛ばした");
             var mat = Own(WorldAssets.MakeCutout(cutoutTemplate, atlas));
-            var parent = new GameObject("Objects").transform;
+            var parent = new GameObject(alt ? "ObjectsAlt" : "Objects").transform;
             parent.SetParent(Root, false);
             if (cast.Count > 0) { MakeRenderer("Boards", Own(cast.ToMesh("Boards_" + m.id)), mat, ShadowCastingMode.On).transform.SetParent(parent, false); RendererCount++; }
             if (flat.Count > 0) { MakeRenderer("Flats", Own(flat.ToMesh("Flats_" + m.id)), mat, ShadowCastingMode.Off).transform.SetParent(parent, false); RendererCount++; }

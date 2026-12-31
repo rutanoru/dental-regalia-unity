@@ -153,7 +153,7 @@ namespace DentalRegalia.Story
             if (s["tell"] != null && (int)s["tell"] == (int)s["lv"]) return;
             if (ty == "talk" || ty == "gift" || ty == "gold") return;
             s["tell"] = (int)s["lv"];
-            Toast($"♥ {Nm(id)}が 何か 話したそうに している(メニュー →「きずな」)");
+            Toast($"♥ {Nm(id)}が 話したそうに している\n(メニュー →「きずな」)");
         }
         public static Action<string> ToastHook;   // 試験用
         static void Toast(string t)

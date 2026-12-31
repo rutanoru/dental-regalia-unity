@@ -22,7 +22,7 @@ namespace DentalRegalia.Story
         /// <summary>段の 目的の 代わりに 出す 文(王城の 地下を 歩く あいだ)。無ければ null。</summary>
         public static string GoalOverride => StoryWalk.GoalText();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void HookWorld() { World.WorldManager.MenuBlocked = () => MenuBlocked; }
+        static void HookWorld() { World.WorldManager.MenuBlocked = () => { if (!MenuBlocked) return false; UIKit.Toast("メニューは、この ひとときの あとで 開ける"); return true; }; }
 
         static SaveData S => GameFlow.State;
 
@@ -88,10 +88,15 @@ namespace DentalRegalia.Story
         }
 
         /// <summary>マップに 入った(読み込み 後)。TK の onMapEnter / townArrival / 地下の arrive / DIRECTOR.check。</summary>
+        static string s_lastMap;
         public static void OnMapEnter(string mapId)
         {
             if (string.IsNullOrEmpty(mapId)) return;
             if (!StoryRunner.IsRunning) StoryState.SoloEnd();   // ひとりの 場面の 途中で 終わった 記録を 読んだ とき
+            // 幼いころの 迷宮:階段で 次の 地図へ 移ると ひと休み(nakama.js:4912)
+            bool k0 = s_lastMap != null && s_lastMap.Length > 0 && s_lastMap[0] == 'K', k1 = mapId[0] == 'K';
+            if (k0 && k1 && s_lastMap != mapId && !IsNewGame) { PartyStore.HealAll(); PartyStore.Commit(); if (Application.isPlaying) UIKit.Toast("階段で ひと休み。みんなの 元気が 戻った"); }
+            s_lastMap = mapId;
             // 町に 入った(nakama.js:345 setMap の 包み:T<n> だけ)→ 絆の「町を 訪れる」
             StoryKz.OnMapEnter(mapId);   // nakama.js:1380(T・I の 地図)
             if (System.Text.RegularExpressions.Regex.IsMatch(mapId, "^T\\d+$")) StoryBond.OnTown(StoryBond.TownOf(mapId), PartyStore.Current.Members.Select(m => m.Id).ToList());
@@ -131,7 +136,7 @@ namespace DentalRegalia.Story
         /// <summary>試験用:「幼いころの 序章を 見た」(null なら PlayerPrefs)。</summary>
         public static bool? KinriSeenOverride;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { KinriSeenOverride = null; s_elder = null; s_vary = null; }
+        static void ResetStatics() { KinriSeenOverride = null; s_elder = null; s_vary = null; s_lastMap = null; }
         static bool KinriSeenNow => KinriSeenOverride ?? StoryState.KinriSeen;
 
         /// <summary>kinri_story.js:875 prologue:初めては 幼いころの 序章から。2回目からは 聞く(いいえなら 本編の 朝から)。</summary>
@@ -174,6 +179,10 @@ namespace DentalRegalia.Story
                 var body = StoryQuest.TalkFor(e);
                 if (body != null) return StoryRunner.StartRoutine("qx_" + (string)(e["qid"] ?? e["rq"] ?? "prop"), body);
             }
+
+            // 0) 王妃の 肖像画(壁):文を 差しかえ、絵を 大きく 見せる(nakama.js:3570-3589)
+            if (kind == "examine" && e["lines"] is JArray pl && pl.Count > 0 && StoryText.IsPortrait((string)pl[0]))
+                return ShowText(string.Join("\f", LinesFor(eventJson, mapId) ?? pl.Select(z => (string)z).ToArray()));
 
             // 0) 交流:仲間でない 人(王・女王・隊長・巫女・ルナ)に 町で 話しかけた(nakama.js:1391)
             {
@@ -372,7 +381,7 @@ namespace DentalRegalia.Story
         static JObject Vary { get { if (s_vary == null) { var ta = Resources.Load<TextAsset>("Story/vary"); s_vary = ta != null ? JObject.Parse(ta.text) : new JObject(); } return s_vary; } }
         public static string[] VaryLines(JObject e, string mapId)
         {
-            if (mapId == null || S == null || S.HasFlag("kid") || e["x"] == null || !(Vary[mapId + "|" + (int)e["x"] + "," + (int)e["y"]] is JArray rows)) return null;
+            if (mapId == null || S == null || S.HasFlag("kid") && mapId[0] != 'K' || e["x"] == null || !(Vary[mapId + "|" + (int)e["x"] + "," + (int)e["y"]] is JArray rows)) return null;
             foreach (var r in rows)
             {
                 if (S.step < (int)r["from"] || S.step > (int)r["to"]) continue;

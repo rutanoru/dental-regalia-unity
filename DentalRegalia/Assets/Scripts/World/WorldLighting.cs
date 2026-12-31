@@ -317,6 +317,8 @@ namespace DentalRegalia.World
                     md.saturation -= 10f;
                 }
             }
+            // 部屋: TK は 画面に rgba(25,10,50,0.16) を 重ねる(同じ 暗さに なる 線形の 倍率)
+            if (kind == "room" && WorldRoomDark.IsDark(st) && WorldRoomDark.Knows(m.id)) { md.name += "+fall"; md.filter = Color.Lerp(md.filter, Color.white, TintToWhite) * new Color(0.74f, 0.70f, 0.80f); }
             return md;
         }
 
@@ -345,9 +347,12 @@ namespace DentalRegalia.World
                 if (md.night > 0f || !md.name.EndsWith("+fall")) md.filter = Color.Lerp(md.filter, Color.white, TintToWhite);   // 蝕の落日の紫は TK も画面に重ねる(町は 別の 暗さ)
                 if (md.night > 0f)
                 {
-                    // 黒い 月の 町: 暗さは DRNight が 重ねるので、日かげと 四隅は 薄く。霧の町・最果ての村は TK の 同じ 所と 明るさを 合わせる(線形の 倍率)
+                    // 黒い 月の 町: 暗さは DRNight が 重ねるので、日かげと 四隅は 薄く。倍率は 灯りから 離れた 同じ 地面の 画面の 値を TK と 比べて 決めた(途中版 31 で 計測)
                     if (md.vignette < 0f || md.vignette > 0.12f) md.vignette = 0.12f;
-                    int rg = map.region; if (rg == 4) md.filter *= 1.3f; else if (rg == 7) md.filter *= 1.2f;
+                    int rg = map.region;
+                    if (rg == 3) md.filter *= new Color(0.97f, 1f, 1.14f);
+                    else if (rg == 4) md.filter *= 1.08f;
+                    else if (rg == 6) md.filter *= new Color(0.8f, 0.76f, 0.94f);
                 }
                 if (p.kind == "room") { md.sunMul *= 1.15f; md.ambMul *= 1.12f; }   // 色を戻したぶん 暗くならないように
                 float pe = md.postExposure; md.postExposure = 0f;   // 露出は光の強さへ畳む
@@ -398,6 +403,7 @@ namespace DentalRegalia.World
             }
             ApplyVolume(md);
             ApplyHoles(md, map, WorldManager.Instance != null && WorldManager.Instance.builder != null ? WorldManager.Instance.builder.standTilt : 8f);
+            FreeGlow(); ApplyGlow(md, map, mapRoot);
 
             // プレイヤーの灯り
             if (p.playerLightIntensity > 0f && !md.flat && player != null)

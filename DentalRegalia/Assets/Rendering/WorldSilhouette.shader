@@ -48,7 +48,8 @@ Shader "DentalRegalia/WorldSilhouette"
                 clip(i.wy - 0.03);   // 足もとが 地面の下へ 少し入った分は 描かない(足の下に 白い線が 出るため)
                 half a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a;
                 clip(a - _Cutoff);
-                return half4(_SilColor.rgb, _SilColor.a);
+                // 柵の 柱などに 足もとだけ 掛かった 所は 重ねない(水色の 四角に 見える)。体まで 隠れた ときに 出す
+                return half4(_SilColor.rgb, _SilColor.a * smoothstep(0.25, 0.5, i.wy));
             }
             ENDHLSL
         }

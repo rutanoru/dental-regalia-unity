@@ -433,7 +433,7 @@ namespace DentalRegalia.Story
                 {
                     cat = "交流", title = $"{(string)c["name"]}の 頼み", giver = (string)c["name"], where = (bool?)c["npc"] == true ? (string)c["where"] ?? "" : "旅の 仲間",
                     lines = new List<string> { s.txt ?? "" }, prog = s.state == "ready" || s.state == "offer" ? "話を 聞ける" : (s.prog != "" ? s.prog : "進行中"),
-                    reward = $"交流 {StoryKz.Lv(id) + 1}/10", ready = s.state == "ready", offer = s.state == "offer",
+                    reward = $"交流が 深まる({StoryKz.Lv(id)} → {Math.Min(10, StoryKz.Lv(id) + 1)})",   // TK の 行に ready・offer は 無い
                 });
             }
             return o;
@@ -445,8 +445,8 @@ namespace DentalRegalia.Story
             {
                 if (Status(q) != "offer") continue; int r = I(q["r"]);
                 if (r != 0 && !S.HasFlag("town:" + r)) continue;
-                o.Add(new QuestRow { cat = "未受注", title = (string)q["title"], giver = (string)q["giver"]["name"], where = (string)q["giverWhere"],
-                    lines = new List<string> { "この 依頼主は、頭の上に「!」が 出ている。話しかけると 引き受けられる。" }, prog = "まだ 受けていない", reward = RewardText(q), offer = true });
+                o.Add(new QuestRow { cat = "依頼", title = (string)q["title"], giver = (string)q["giver"]["name"], where = (string)q["giverWhere"],
+                    lines = new List<string> { "この 依頼主は、頭の上に「!」が 出ている。話しかけると 引き受けられる。" }, prog = "話を 聞きに いこう", reward = RewardText(q), offer = true });
             }
             return o;
         }

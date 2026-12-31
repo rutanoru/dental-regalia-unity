@@ -46,11 +46,16 @@ public class StageButtons : MonoBehaviour
         s_inst.m_back.SetActive(false); s_inst.m_menu.SetActive(false); s_inst.m_bar.SetActive(false);
     }
 
+    internal static void PlaceBack(RectTransform rt) { float b = Mathf.Max(50, UILayout.Hit); UIStyle.Place(rt, new Vector2(1, 1), new Vector2(-8, -8), new Vector2(b, b)); }
+    internal static void PlaceMenu(RectTransform rt) => UIStyle.Place(rt, new Vector2(1, 1), UILayout.Portrait ? new Vector2(-8, -8) : new Vector2(-20, -14), new Vector2(124, Mathf.Max(46, UILayout.Hit)));
+    /// <summary>右上の 釦(メニュー・×)の 下の 端。今は 隠れて いても、窓が 閉じれば 出るので いつも 数える。</summary>
+    internal static float Bottom => Mathf.Max(8f + Mathf.Max(50, UILayout.Hit), (UILayout.Portrait ? 8f : 14f) + Mathf.Max(46, UILayout.Hit));
+    internal static RectTransform MenuRt => s_inst != null && s_inst.m_menu.activeInHierarchy ? (RectTransform)s_inst.m_menu.transform : null;
+    internal static RectTransform BackRt => s_inst != null && s_inst.m_back.activeInHierarchy ? (RectTransform)s_inst.m_back.transform : null;
+
     void Arrange()
     {
-        m_ver = UILayout.Version; bool port = UILayout.Portrait; float hit = UILayout.Hit;
-        float b = Mathf.Max(50, hit); UIStyle.Place((RectTransform)m_back.transform, new Vector2(1, 1), new Vector2(-8, -8), new Vector2(b, b));
-        UIStyle.Place((RectTransform)m_menu.transform, new Vector2(1, 1), port ? new Vector2(-8, -8) : new Vector2(-20, -14), new Vector2(124, Mathf.Max(46, hit)));
+        m_ver = UILayout.Version; PlaceBack((RectTransform)m_back.transform); PlaceMenu((RectTransform)m_menu.transform);
         UIStyle.Place((RectTransform)m_bar.transform, new Vector2(0.5f, 0), new Vector2(0, 7), new Vector2(UIKit.SW - 16, Mathf.Max(54, UILayout.BackBar - 14)));
     }
 

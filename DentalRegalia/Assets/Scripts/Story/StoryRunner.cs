@@ -40,8 +40,11 @@ namespace DentalRegalia.Story
     {
         public IEnumerator Say(string[] pages)
         {
+            // 王妃の 肖像画を 見て いる 間は、絵を 大きく(nakama.js:3584)
+            bool pic = pages != null && pages.Length > 0 && StoryText.IsPortrait(pages[0]) && Application.isPlaying;
             bool done = false; DialogueService.Show(pages, () => done = true);
-            while (!done) yield return null;
+            try { if (pic) World.SceneArt.Portrait(true); while (!done) yield return null; }
+            finally { if (pic) World.SceneArt.Portrait(false); }
         }
         public IEnumerator Narrate(string text)
         {

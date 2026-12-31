@@ -84,6 +84,7 @@ public class ProbeBridge : MonoBehaviour
             case "ui": return Ui(a);
             case "say": DialogueService.Show(string.Join(" ", a, 1, a.Length - 1), null); return "say";
             case "toast": UIKit.Toast(string.Join(" ", a, 1, a.Length - 1)); return "toast";
+            case "toastrect": return "toastrect " + UIToast.Report();
             case "narr": DialogueService.Narrate(string.Join(" ", a, 1, a.Length - 1), null); return "narr";
             case "art": if (a[1] == "-") SceneArt.Hide(); else SceneArt.Show(a[1]); return "art";
             case "white":   // white 0=なし 1=白い 溶暗 2=白い 色味(検分用)

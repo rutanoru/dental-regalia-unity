@@ -10,6 +10,57 @@ namespace DentalRegalia.World.Tests
     public class WorldPhase3Tests
     {
         [Test]
+        public void RoomsChangeWithTheStory()
+        {
+            var was = JsonUtility.ToJson(GameFlow.State); void Set(SaveData v) => JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(v), GameFlow.State);
+            try
+            {
+                MapData Room(string id, System.Action<SaveData> f)
+                {
+                    var st = new SaveData { step = 9 }; f(st); Set(st);
+                    var p = MapPackLoader.Parse(id, System.IO.File.ReadAllBytes(System.IO.Path.Combine(Application.streamingAssetsPath, "tk/maps", id + ".drmp")));
+                    Assert.IsNotNull(p, id); var m = MapData.FromJson(p.Json, WorldAssets.TkRoot); m.id = id; WorldRoomVariants.Apply(m, st); return m;
+                }
+                int Alt(MapData m) => m.objects.Count(o => o.alt);
+                Assert.AreEqual(0, Alt(Room("I4_clinic", s => { })));
+                Assert.AreEqual(4, Alt(Room("I4_clinic", s => s.SetFlag("boss4"))));   // 大蛇を 倒すと 寝台が 4 つ 空く
+                var c = Room("I4_clinic", s => { s.SetFlag("boss4"); s.SetFlag("clear"); }); Assert.AreEqual(6, Alt(c)); Assert.AreEqual(6, c.objects.Count(o => o.key == "bedC"));
+                var a = Room("I0_emma", s => { }); var e = Room("I0_emma", s => { s.SetFlag("clear"); s.extraJson = "{\"ss\":{\"st\":{\"emma\":4},\"end\":{\"emma\":\"good\"},\"keep\":{},\"night\":{},\"pg\":0}}"; });
+                Assert.AreEqual('1', a.pass[56]); Assert.AreEqual('0', e.pass[56]); Assert.AreEqual(4, Alt(e));
+                Assert.AreEqual(1, Alt(Room("T3", s => s.step = 9))); var t3 = Room("T3", s => s.step = 5); Assert.AreEqual(0, Alt(t3)); Assert.AreEqual(1, t3.objects.Count(o => o.key == "furnace"));   // 巨人を 倒すまで 大炉は 黒い 炎
+                Assert.AreEqual(1, Alt(Room("F1", s => s.SetFlag("boss1")))); Assert.AreEqual(1, Alt(Room("D5_4", s => s.SetFlag("clear"))));
+                Assert.AreEqual("F0", WorldMapSource.PackId("F0")); var fs = new SaveData { step = 12 }; fs.SetFlag("fall"); Set(fs); Assert.AreEqual("F0_after", WorldMapSource.PackId("F0"));
+                foreach (var o in e.objects) if (o.alt) Assert.IsTrue(o.hasRect);
+            }
+            finally { JsonUtility.FromJsonOverwrite(was, GameFlow.State); }
+        }
+
+        [Test]
+        public void BlackMoonRoomsHaveNightWindows()
+        {
+            var day = new SaveData { step = 9 }; var fall = new SaveData { step = 12 }; fall.SetFlag("fall"); var clear = new SaveData { step = 18 }; clear.SetFlag("fall"); clear.SetFlag("clear");
+            var m = new MapData { id = "I0_castle", kind = "room", w = 19, h = 14, region = 0 };
+            var src = new Texture2D(912, 672, TextureFormat.RGBA32, false); var px = new Color32[912 * 672]; for (int i = 0; i < px.Length; i++) px[i] = new Color32(200, 200, 200, 255); src.SetPixels32(px); src.Apply();
+            Assert.IsNull(WorldRoomDark.Make(m, src, day)); Assert.IsNull(WorldRoomDark.Make(m, src, clear));
+            var rt = WorldRoomDark.Make(m, src, fall); Assert.IsNotNull(rt); Assert.AreEqual(912, rt.width);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(src); return; }   // 絵を 描けない Editor では、画素は 途中版の 画面で 見る
+            var was = RenderTexture.active; RenderTexture.active = rt; var o = new Texture2D(912, 672, TextureFormat.RGBA32, false); o.ReadPixels(new Rect(0, 0, 912, 672), 0, 0); o.Apply(); RenderTexture.active = was;
+            Color32 At(int x, int y) => o.GetPixel(x, 671 - y);
+            var win = At(2 * 48 + 14, 60); var moon = At(2 * 48 + 30, 30); var floor = At(500, 600); var ray = At(2 * 48 + 24, 100);   // I0_castle の 窓は 升 2・4・13
+            Object.DestroyImmediate(o); Object.DestroyImmediate(src); rt.Release(); Object.DestroyImmediate(rt);
+            Assert.That((int)win.r, Is.InRange(76, 84), "窓 " + win); Assert.That((int)win.b, Is.InRange(106, 114), "窓 " + win);   // 200*.25 + (40,20,80)*.75
+            Assert.That((int)moon.r, Is.InRange(14, 22), "月 " + moon); Assert.That((int)floor.r, Is.InRange(197, 203), "床 " + floor); Assert.That((int)ray.r, Is.InRange(190, 196), "光 " + ray);
+        }
+
+        [Test]
+        public void PortraitShowsAndCloses()
+        {
+            SceneArt.Portrait(false);
+            Assert.AreEqual(412f, PortraitView.HeightFor(624f)); Assert.AreEqual(620f, PortraitView.HeightFor(1700f));
+            var t = TkTexture.Load("TK/pic/P_sel"); Assert.IsNotNull(t); Assert.AreEqual(582, t.width); Assert.AreEqual(780, t.height);
+        }
+
+        [Test]
         public void EncounterBaseMatchesTk()
         {
             Assert.AreEqual(44, WorldManager.EncBase("field", 3));
@@ -201,6 +252,35 @@ namespace DentalRegalia.World.Tests
 
         /// <summary>World の シェーダの すべての パスが、使う キーワードの 組で WebGL 向けに 通る(29・30 で DepthOnly だけ 失敗して いた)。</summary>
         [Test]
+        public void CalmedDungeonsHaveTheirOwnPicture()
+        {
+            // 坑道の 溶岩は 巨人、沼神殿の 水は 大蛇を 倒すと 変わる。通行・出来事は 前と 同じ、灯りの 色だけ 変わる
+            foreach (var d in new[] { "D3_", "D4_" })
+                for (int i = d == "D3_" ? 1 : 0; i < 4; i++)
+                {
+                    var ms = new List<MapData>();
+                    foreach (var id in new[] { d + i, d + i + WorldMapSource.AfterSuffix })
+                    {
+                        var p = MapPackLoader.Parse(id, System.IO.File.ReadAllBytes(System.IO.Path.Combine(Application.streamingAssetsPath, "tk/maps/" + id + ".drmp")));
+                        ms.Add(MapData.FromJson(p.Json, WorldAssets.TkRoot));
+                        Object.DestroyImmediate(p.Ground); Object.DestroyImmediate(p.Atlas); foreach (var t in p.Extra.Values) Object.DestroyImmediate(t);
+                    }
+                    Assert.AreEqual(d + i, ms[1].id); Assert.AreEqual(ms[0].events.Count, ms[1].events.Count); Assert.AreEqual(ms[0].lights.Count, ms[1].lights.Count, d + i);
+                    for (int y = 0; y < ms[0].h; y++) for (int x = 0; x < ms[0].w; x++) Assert.AreEqual(ms[0].IsPassable(x, y), ms[1].IsPassable(x, y), d + i);
+                    if (d == "D3_") Assert.IsTrue(ms[1].lights.Exists(l => ((Color32)l.color).r == 255 && ((Color32)l.color).g == 120) && !ms[1].lights.Exists(l => ((Color32)l.color).r == 150), d + i + " の 溶岩の 色");
+                }
+        }
+
+        [Test]
+        public void DungeonLightsHaveColour()
+        {
+            // TK dungeon2.js: 灯りの 色と ゆらぎの 種類。坑道の 溶岩は 巨人を 鎮めると 紫 → 赤
+            Assert.IsFalse(WorldLighting.GlowSlow(new Color32(255, 160, 70, 255)), "松明"); Assert.IsFalse(WorldLighting.GlowSlow(new Color32(150, 70, 230, 255)), "溶岩");
+            Assert.IsTrue(WorldLighting.GlowSlow(new Color32(170, 120, 255, 255)), "水晶"); Assert.IsTrue(WorldLighting.GlowSlow(new Color32(255, 230, 150, 255)), "天球儀");
+            Assert.IsNotNull(Resources.Load<Shader>("TK/scene/WorldGlow"));
+        }
+
+        [Test]
         public void WorldShadersCompileForWebGL()
         {
             var sets = new[]
@@ -212,7 +292,7 @@ namespace DentalRegalia.World.Tests
                 new[] { "_SURFACE_TYPE_TRANSPARENT", "_EMISSION", "_RECEIVE_SHADOWS_OFF" },
             };
             var bad = new List<string>(); var ran = new HashSet<string>();
-            foreach (var n in new[] { "DentalRegalia/WorldReveal", "DentalRegalia/WorldSilhouette" })
+            foreach (var n in new[] { "DentalRegalia/WorldReveal", "DentalRegalia/WorldSilhouette", "DentalRegalia/WorldGlow" })
             {
                 var sh = Shader.Find(n); Assert.IsNotNull(sh, n);
                 var sub = UnityEditor.ShaderUtil.GetShaderData(sh).GetSubshader(0);

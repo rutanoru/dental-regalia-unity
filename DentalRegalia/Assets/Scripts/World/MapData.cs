@@ -92,6 +92,8 @@ namespace DentalRegalia.World
         public string key; public int tx = -1, ty = -1;
         /// <summary>MapPack 形式: atlas の中の位置(px、左上原点)。</summary>
         public bool hasRect;
+        /// <summary>WorldRoomVariants が置いた物。別のアトラス(room_variants_atlas)の絵。</summary>
+        public bool alt;
         public float rx, ry, rw, rh;
     }
 
@@ -227,6 +229,8 @@ namespace DentalRegalia.World
     public class MapData
     {
         public string id;
+        /// <summary>読んだ 絵の 名(ふつうは id と 同じ。主を 鎮めた 後の 迷宮は id_after)。</summary>
+        public string packId;
         public string name;
         public string kind;
         public string role;
@@ -401,6 +405,31 @@ namespace DentalRegalia.World
             return e;
         }
 
+        /// <summary>objects の 1 件を読む。</summary>
+        public static MapObjectData ObjectFrom(Dictionary<string, object> od)
+        {
+            var mo = new MapObjectData
+            {
+                sprite = od.Str("sprite"),
+                x = (float)od.Num("x"),
+                y = (float)od.Num("y"),
+                w = (float)od.Num("w"),
+                h = (float)od.Num("h"),
+                layer = od.Str("layer", "stand"),
+                key = od.Str("key"),
+            };
+            var cell = od.Obj("tile"); if (cell != null) { mo.tx = (int)cell.Num("x"); mo.ty = (int)cell.Num("y"); }
+            mo.footY = od.Has("footY") ? (float)od.Num("footY") : mo.y + mo.h;
+            var rc = od.Obj("rect");
+            if (rc != null)
+            {
+                mo.hasRect = true;
+                mo.rx = (float)rc.Num("x"); mo.ry = (float)rc.Num("y");
+                mo.rw = (float)rc.Num("w", mo.w); mo.rh = (float)rc.Num("h", mo.h);
+            }
+            return mo;
+        }
+
         public static MapData FromJson(string json, string root)
         {
             var d = MiniJson.Parse(json) as Dictionary<string, object>;
@@ -499,26 +528,7 @@ namespace DentalRegalia.World
                 foreach (var o in objs)
                 {
                     if (!(o is Dictionary<string, object> od)) continue;
-                    var mo = new MapObjectData
-                    {
-                        sprite = od.Str("sprite"),
-                        x = (float)od.Num("x"),
-                        y = (float)od.Num("y"),
-                        w = (float)od.Num("w"),
-                        h = (float)od.Num("h"),
-                        layer = od.Str("layer", "stand"),
-                        key = od.Str("key"),
-                    };
-                    var cell = od.Obj("tile"); if (cell != null) { mo.tx = (int)cell.Num("x"); mo.ty = (int)cell.Num("y"); }
-                    mo.footY = od.Has("footY") ? (float)od.Num("footY") : mo.y + mo.h;
-                    var rc = od.Obj("rect");
-                    if (rc != null)
-                    {
-                        mo.hasRect = true;
-                        mo.rx = (float)rc.Num("x"); mo.ry = (float)rc.Num("y");
-                        mo.rw = (float)rc.Num("w", mo.w); mo.rh = (float)rc.Num("h", mo.h);
-                    }
-                    m.objects.Add(mo);
+                    m.objects.Add(ObjectFrom(od));
                 }
             }
 

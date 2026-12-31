@@ -5,8 +5,8 @@
 どれも縮めたり隠したりはしていない(中身をそのまま読める)。"""
 import sys,os,json,shutil,base64,struct
 src,dst=map(os.path.abspath,sys.argv[1:3]); LIM=6*1024*1024
-if os.path.exists(dst): assert os.path.exists(os.path.join(dst,'.packed')),'公開用フォルダではない'; shutil.rmtree(dst)
-os.makedirs(dst+'/Build'); open(dst+'/.packed','w').close(); man={}
+if os.path.exists(dst): assert any(os.path.exists(os.path.join(dst,m)) for m in ('.packed','.packing')),'公開用フォルダではない'; shutil.rmtree(dst)
+os.makedirs(dst+'/Build'); open(dst+'/.packing','w').close(); man={}
 b64=lambda b: base64.b64encode(b).decode()
 def drmp(d):
     assert d[:4]==b'DRMP'; n=struct.unpack_from('<I',d,8)[0]; js=d[12:12+n].decode(); json.loads(js); p=12+n; k=struct.unpack_from('<I',d,p)[0]; p+=4; im=[]
@@ -27,6 +27,7 @@ for r,_,fs in os.walk(src):
         elif f.endswith('.drmp'): open(b[:-5]+'.json','w').write(drmp(open(a,'rb').read()))
         else: shutil.copy2(a,b)
 open(dst+'/Build/parts.js','w').write('window.DR_PARTS='+json.dumps(man,separators=(',',':'))+';\n')
+os.rename(dst+'/.packing',dst+'/.packed')   # 全部 書き終えた 印(途中で 開かれないように 最後に 置く)
 al=[os.path.join(r,f) for r,_,fs in os.walk(dst) for f in fs if f!='.packed']; big=max((os.path.getsize(p),os.path.relpath(p,dst)) for p in al)
 print('ファイル',len(al),'合計',sum(map(os.path.getsize,al))>>20,'MB 最大',big[0]>>20,'MB',big[1]); bad=[p for p in al if os.path.getsize(p)>32<<20]
 if bad or len(al)>512: sys.exit('公開の上限(1ファイル 32MiB・512 個)を超えている: '+str(bad))

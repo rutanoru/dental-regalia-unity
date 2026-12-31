@@ -25,6 +25,10 @@ namespace DentalRegalia.Battle
 
         public bool IsOpen { get; private set; }
         public QuizQuestion Question => q;
+        /// <summary>答え終えて 解説を 見せているか</summary>
+        public bool Answered => answered;
+        /// <summary>元の 選択肢 c が、画面の 上から 何番目に 出ているか(検査が 読む)</summary>
+        public int IndexOf(int c) => order == null ? -1 : order.IndexOf(c);
 
         Canvas canvas;
         RectTransform win, view, content, resultBox, timerBack;

@@ -38,6 +38,10 @@ public static class UILayout
     /// <summary>試験用: 1=指あり、-1=指なし、0=自動。</summary>
     public static int TestTouch;
 
+    static Vector2 s_testSize;
+    /// <summary>試験用: 画面の大きさ(0 なら 本物)を 決めて、すぐ 測りなおす。</summary>
+    internal static void SetTest(float w, float h, int touch, float dpr) { s_testSize = new Vector2(w, h); TestTouch = touch; TestDpr = dpr; s_frame = -1; Tick(); }
+
     static int s_frame = -1, s_ver;
     static bool s_port, s_touch, s_seen;
     static float s_fw = LW, s_fh = LH, s_hit = 44f, s_scale = 1f;
@@ -56,6 +60,7 @@ public static class UILayout
         if (!s_seen) { var ts = Touchscreen.current; if (Application.isMobilePlatform || (ts != null && ts.primaryTouch.press.isPressed)) s_seen = true; }
         bool touch = TestTouch != 0 ? TestTouch > 0 : s_seen;
         float w = Mathf.Max(1, Screen.width), h = Mathf.Max(1, Screen.height);
+        if (s_testSize.x > 0) { w = s_testSize.x; h = s_testSize.y; }
         float dpr = TestDpr > 0 ? TestDpr : Dpr(w), css = w / dpr;
         bool port = h > w * 1.02f;
         float fw, fh;
@@ -71,7 +76,7 @@ public static class UILayout
     public static void Attach(Canvas c) { if (c != null && c.GetComponent<UILayoutCanvas>() == null) c.gameObject.AddComponent<UILayoutCanvas>(); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_frame = -1; s_ver = 0; s_port = s_touch = s_seen = false; s_fw = LW; s_fh = LH; s_scale = 1f; TestDpr = 0; TestTouch = 0; }
+    static void ResetStatics() { s_frame = -1; s_ver = 0; s_port = s_touch = s_seen = false; s_fw = LW; s_fh = LH; s_scale = 1f; TestDpr = 0; TestTouch = 0; s_testSize = Vector2.zero; }
 }
 
 /// <summary>CanvasScaler を <see cref="UILayout"/> に合わせる。</summary>

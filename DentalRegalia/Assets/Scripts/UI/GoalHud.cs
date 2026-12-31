@@ -67,7 +67,13 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
 
     void Place(string t)
     {
-        m_shown = t; m_ver = UILayout.Version; bool port = UILayout.Portrait;
+        m_shown = t; m_ver = UILayout.Version; PlacePill(m_pill, m_text, t);
+    }
+
+    internal static RectTransform PillRt => s_inst != null && s_inst.m_pill.gameObject.activeInHierarchy ? s_inst.m_pill : null;
+    internal static void PlacePill(RectTransform m_pill, TextMeshProUGUI m_text, string t)
+    {
+        bool port = UILayout.Portrait;
         // 折り返しは 語の 切れ目で。右の メニューの ボタンより 下に 置くので、横いっぱいまで 使える
         float size = port ? 20f : UILayout.Touch ? 24f : 18f, maxW = Mathf.Min(port ? UIKit.SW - 20 : 760f, UILayout.FullW - 20);
         m_text.fontSize = size; m_text.text = DialogueWindow.KeepAll(t);

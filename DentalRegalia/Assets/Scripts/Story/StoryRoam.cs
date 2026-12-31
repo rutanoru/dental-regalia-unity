@@ -17,6 +17,8 @@ namespace DentalRegalia.Story
     public static class StoryRoam
     {
         /// <summary>ROAM の 中(歩いて いる 間も、調べた 物の 文が 出て いる 間も)。</summary>
+        /// <summary>試験用:その場で 済ませる とき、2回目に 話した 文も 流す。</summary>
+        public static bool SyncAgain;
         public static bool Active { get; private set; }
         /// <summary>いま プレイヤーが 動かせる(World は 物語の 演出中と 見なさない)。</summary>
         public static bool Free { get; private set; }
@@ -56,7 +58,7 @@ namespace DentalRegalia.Story
             var wm = WorldManager.Instance;
             if (StoryRunner.RunSync || WorldStoryStage.ForceInstant || !(StoryRunner.Stage is IStoryActorStage) || wm == null)
             {
-                for (int i = 0; i < s_spots.Count; i++) { Count(i); yield return runOps(Ops(s_spots[i]["first"])); }
+                for (int i = 0; i < s_spots.Count; i++) { Count(i); yield return runOps(Ops(s_spots[i]["first"])); if (SyncAgain) yield return runOps(Ops(s_spots[i]["again"])); }
                 for (int i = 0; i < s_zones.Count; i++) { s_hit[i] = true; yield return runOps(Ops(s_zones[i]["ops"])); }
                 yield break;
             }

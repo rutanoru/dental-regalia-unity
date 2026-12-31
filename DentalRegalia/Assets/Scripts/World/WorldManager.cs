@@ -201,6 +201,7 @@ namespace DentalRegalia.World
             yield return LoadRoutine(id, x, y, dir, !fromBattle, woke);
             m_busy--;
 
+            if (fromBattle) m_stage?.RestoreAfterBattle();
             if (fromBattle) yield return AfterBattle();
             // 全滅して宿で目を覚ました文(PartyStore.PendingWakeMessage)
             if (!string.IsNullOrEmpty(PartyStore.PendingWakeMessage))

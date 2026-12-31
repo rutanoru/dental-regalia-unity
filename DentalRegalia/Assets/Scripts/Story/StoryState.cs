@@ -35,7 +35,7 @@ namespace DentalRegalia.Story
         /// <summary>"@id" は「その 仲間が いるか」(TK has(id))。</summary>
         public static string FlagValue(string k)
         {
-            if (k.Length > 1 && k[0] == '@') { string id = k.Substring(1); return PartyStore.Current.Members.Any(m => m.Id == id) ? "true" : "false"; }
+            if (k.Length > 1 && k[0] == '@') { string id = k.Substring(1); if (Extra()["solo"] is JArray sl) return sl.Any(z => (string)z == id) ? "true" : "false"; /* ひとりの 場面では、もとの 顔ぶれで */ return PartyStore.Current.Members.Any(m => m.Id == id) ? "true" : "false"; }
             for (int i = 0; i <= 9; i++) if (S.HasFlag(k + "#" + i)) return i.ToString();
             return S.HasFlag(k) ? "true" : "false";
         }

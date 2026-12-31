@@ -22,7 +22,7 @@ namespace DentalRegalia.World.Tests
         static List<string> AllPackIds()
         {
             var ids = new List<string>();
-            foreach (var f in Directory.GetFiles(MapsDir, "*.drmp")) ids.Add(Path.GetFileNameWithoutExtension(f));
+            foreach (var f in Directory.GetFiles(MapsDir, "*.drmp")) if (!f.EndsWith(WorldMapSource.AfterSuffix + ".drmp")) ids.Add(Path.GetFileNameWithoutExtension(f));
             ids.Sort(StringComparer.Ordinal);
             return ids;
         }

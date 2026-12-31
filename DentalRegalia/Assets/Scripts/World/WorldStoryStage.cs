@@ -30,7 +30,7 @@ namespace DentalRegalia.World
         /// <summary>試験用: 人物を置いた記録(台本 id, key, シート, x, y, 主人公の x, y, 置き方)。</summary>
         public static readonly List<string> PlaceLog = new List<string>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { PlaceLog.Clear(); ForceInstant = false; }
+        static void ResetStatics() { PlaceLog.Clear(); ForceInstant = false; s_back = null; s_backFrom = null; }
 
         public WorldStoryStage(IStoryStage inner, WorldManager world) { Inner = inner; m_world = world; }
 
@@ -129,12 +129,25 @@ namespace DentalRegalia.World
             // Unity は World を 読み直すので、控えて おいて 戻った 舞台に 立て直す
             var snap = Snapshot();
             // 人物は 戦闘の 画面に 替わるまで 残す(先に 消すと、溶暗の 間に 扉や 相手が 消えて 見える)
+            if (Inner is LiveStage) { s_back = snap; s_backFrom = this; }
             yield return Inner.Battle(req, r);
-            ClearActors(true);
+            if (s_back != null || !(Inner is LiveStage)) ClearActors(true);   // まだ なら ここで(ふだんは RestoreAfterBattle が 済ませて いる)
+            s_back = null; s_backFrom = null;
             var st = Active ?? this;
             // 地図が まだ 組まれて いないと 立て直せず、後から 組まれた 地図に 台本の 人物が 居ない
             if (Inner is LiveStage) { var w = WaitWorld(st.m_world); while (w.MoveNext()) yield return w.Current; }
             st.Restore(snap);
+        }
+
+        static Snap s_back; static WorldStoryStage s_backFrom;
+        /// <summary>戦闘から 戻った 地図を 組み終えた 所(まだ 溶暗の 下)で 台本の 人物を 立て直す。明けてから 扉や 相手が 現れるのを 防ぐ。</summary>
+        internal void RestoreAfterBattle()
+        {
+            var sn = s_back; if (sn == null) return;
+            if (!StoryRunner.IsRunning) { s_back = null; s_backFrom = null; return; }   // 台本が 途中で 打ち切られた 時の 残り
+            if (s_backFrom != null && s_backFrom != this) s_backFrom.ClearActors(true);
+            s_back = null; s_backFrom = null;
+            Restore(sn);
         }
 
         sealed class Snap

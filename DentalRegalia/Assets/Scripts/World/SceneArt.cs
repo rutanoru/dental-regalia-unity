@@ -77,12 +77,12 @@ namespace DentalRegalia.World
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            IsShowing = false; Current = null; Changed = null; Calm = false; Epilogue = false; GoldArmed = false; s_moon = null; s_view = null; s_viewCam = null;
+            IsShowing = false; Current = null; Changed = null; Calm = false; Epilogue = false; GoldArmed = false; s_moon = null; s_view = null; s_viewCam = null; s_portrait = null;
             SceneManager.sceneLoaded -= OnScene; SceneManager.sceneLoaded += OnScene;
         }
 
         // 戦闘・タイトルへ移ったら、出しっぱなしの絵を残さない
-        static void OnScene(Scene s, LoadSceneMode m) { if (m == LoadSceneMode.Single) { Hide(); if (s_view != null) s_view.Clear(); } }
+        static void OnScene(Scene s, LoadSceneMode m) { if (m == LoadSceneMode.Single) { Hide(); Portrait(false); if (s_view != null) s_view.Clear(); } }
 
         public static bool Has(string key) { key = Strip(key); return key != null && (s_art.ContainsKey(key) || TkTexture.Exists("TK/scene/" + key)); }
         static string Strip(string key) => key != null && key.StartsWith("s:") ? key.Substring(2) : key;
@@ -128,6 +128,18 @@ namespace DentalRegalia.World
             Current = k;
             if (!IsShowing) { IsShowing = true; Raise(true); }
         }
+
+        static PortraitView s_portrait;
+        /// <summary>王妃の肖像画を調べている間、絵を大きく出す(TK nakama.js showPortrait)。地図の上・会話窓の下。同じ値を何度呼んでもよい。</summary>
+        public static void Portrait(bool on)
+        {
+            if (!on) { if (s_portrait != null) UnityEngine.Object.Destroy(s_portrait.gameObject); s_portrait = null; return; }
+            if (s_portrait != null) return;
+            var tex = TkTexture.Load("TK/pic/P_sel");
+            if (tex == null) { Debug.LogWarning("[SceneArt] 肖像画の絵が無い"); return; }
+            s_portrait = PortraitView.Create(tex);
+        }
+        public static bool PortraitShown => s_portrait != null;
 
         public static void Hide() { EndView(0.7f); HideArt(); Current = null; }
 
@@ -246,6 +258,53 @@ namespace DentalRegalia.World
                 if (k >= 1f) Drop(ref m_old, m_cur != null ? m_cur.Tex : null);
             }
             if (m_alphaTo <= 0f && m_group.alpha <= 0f) Clear();
+        }
+    }
+
+    /// <summary>大きく出した肖像画と落ち影(TK: 上から 12px、縦横比 582:780、drop-shadow(0 6px 10px rgba(0,0,0,.55)))。</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public sealed class PortraitView : MaskableGraphic
+    {
+        const float Aspect = 582f / 780f, Top = 12f, Drop = 6f, Blur = 10f;
+        RawImage m_im; Vector2 m_was;
+
+        public static PortraitView Create(Texture2D tex)
+        {
+            var c = UIStyle.CreateCanvas("Portrait", SceneArt.SortingOrder + 1);
+            var ray = c.GetComponent<GraphicRaycaster>(); if (ray != null) Destroy(ray);
+            var v = c.gameObject.AddComponent<PortraitView>(); v.raycastTarget = false; v.color = new Color(0f, 0f, 0f, 0.55f);
+            var go = new GameObject("Picture", typeof(RectTransform)) { layer = 5 }; go.transform.SetParent(c.transform, false);
+            v.m_im = go.AddComponent<RawImage>(); v.m_im.texture = tex; v.m_im.raycastTarget = false;
+            var rt = v.m_im.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            v.Place(); return v;
+        }
+
+        /// <summary>TK の高さ(px)。画面の高さから窓と操作の場所を引いた残り。412 から 620 の間。</summary>
+        public static float HeightFor(float screenH) => Mathf.Clamp(screenH - 420f, 412f, 620f);
+        // この画面(高さに合わせる)での、TK の 1px の大きさ
+        float Unit => rectTransform.rect.height / Mathf.Max(1f, UILayout.FullH);
+
+        void Place()
+        {
+            float h = HeightFor(UILayout.SH) * Unit; var rt = m_im.rectTransform;
+            rt.sizeDelta = new Vector2(h * Aspect, h); rt.anchoredPosition = new Vector2(0f, -Top * Unit);
+            m_was = rectTransform.rect.size; SetVerticesDirty();
+        }
+        void LateUpdate() { if (m_im != null && m_was != rectTransform.rect.size) Place(); }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear(); if (m_im == null) return;
+            var sz = m_im.rectTransform.sizeDelta; var r = rectTransform.rect; float u = Unit, b = Blur * u;
+            float cx = r.center.x, cy = r.yMax - (Top + Drop) * u - sz.y * 0.5f;
+            // ぼけた縁: 内側 b から外側 b まで、濃さを 1→0 に(4×4 の点)
+            float[] xs = { -sz.x / 2 - b, -sz.x / 2 + b, sz.x / 2 - b, sz.x / 2 + b }, ys = { -sz.y / 2 - b, -sz.y / 2 + b, sz.y / 2 - b, sz.y / 2 + b };
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++)
+            {
+                var c = color; if (x == 0 || x == 3 || y == 0 || y == 3) c.a = 0f;
+                vh.AddVert(new Vector3(cx + xs[x], cy + ys[y]), c, Vector2.zero);
+            }
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) { int i = y * 4 + x; vh.AddTriangle(i, i + 4, i + 5); vh.AddTriangle(i, i + 5, i + 1); }
         }
     }
 

@@ -40,6 +40,7 @@ namespace DentalRegalia.World.Tests
             s_maps = new Dictionary<string, MapData>();
             foreach (var f in Directory.GetFiles(MapsDir, "*.drmp"))
             {
+                if (f.EndsWith(WorldMapSource.AfterSuffix + ".drmp")) continue;
                 var b = File.ReadAllBytes(f);
                 int len = BitConverter.ToInt32(b, 8);
                 var json = Encoding.UTF8.GetString(b, 12, len);

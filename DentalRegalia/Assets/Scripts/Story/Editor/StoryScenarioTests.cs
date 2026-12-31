@@ -996,5 +996,79 @@ namespace DentalRegalia.Story.Tests
             }
             StringAssert.Contains("もう 歌って", StoryQuest.Tx(q, "findLine"));
         }
+
+        /// <summary>幼いころの 森:階段で 次の 地図へ 移ると 全快する(nakama.js:4912)。同じ 地図の 読み直し・ほかの 地図では しない。</summary>
+        [Test]
+        public void Story2_KidStairs_Heal()
+        {
+            S.SetFlag("prologue", true); var m = PartyStore.Current.Members[0];
+            void Go(string id, bool healed) { m.Hp = 1; StoryDirector.OnMapEnter(id); Assert.AreEqual(healed, m.Hp > 1, id); }
+            Go("F0", false); Go("K1", false); Go("K1", false); Go("K2", true); Go("F0", false);
+        }
+
+        /// <summary>調べ物・町の 人の 文が、顔ぶれ・旗で TK と 同じに 変わる(正解 tk_vary.json は TK の 出来事を 仲間を 入れ替えて 動かして 取った 画面の 文)。</summary>
+        [Test]
+        public void Story2_Map_VaryLines()
+        {
+            var fx = JArray.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_vary.json")); var bad = new List<string>(); int n = 0;
+            foreach (JArray x in fx)
+            {
+                S.flags.Clear(); foreach (var f in new[] { "prologue", "mashaJoin", "boss0", "boss1", "boss2", "boss3", "boss4", "boss5", "boss6", "boss7", "fall" }) S.SetFlag(f, true);
+                S.step = (int)x[2]; if (S.step >= 18) foreach (var f in new[] { "clear", "boss8", "sword", "broken", "selene", "ura_intro" }) S.SetFlag(f, true);
+                var want = ((JArray)x[7]).Select(z => (string)z).ToList(); var k = (JArray)x[3]; var v = (JArray)x[4];
+                for (int i = 0; i < k.Count; i++) { var key = (string)k[i]; if (key[0] == '@') { want.Remove(key.Substring(1)); if ((bool)v[i]) want.Add(key.Substring(1)); } else StoryState.Apply(new JObject { ["op"] = "flag", ["k"] = key, ["v"] = v[i] }); }
+                foreach (var id in PartyStore.Current.Members.Select(m => m.Id).ToList()) if (id != "hero" && !want.Contains(id)) PartyStore.RemoveMember(id);
+                foreach (var id in want) if (!PartyStore.Current.Members.Any(m => m.Id == id)) PartyStore.AddMember(id, 10);
+                var at = ((string)x[1]).Split(','); var e = new JObject { ["x"] = int.Parse(at[0]), ["y"] = int.Parse(at[1]) };
+                var u = StoryDirector.VaryLines(e, (string)x[0]); string a = u == null ? "(無い)" : string.Join("\f", u), b = string.Join("\f", ((JArray)x[6]).Select(z => (string)z)); n++;
+                if (a != b) bad.Add($"{x[0]} {x[1]} 段{x[2]} {k.ToString(Newtonsoft.Json.Formatting.None)}={v.ToString(Newtonsoft.Json.Formatting.None)}\n U:{a}\n T:{b}");
+            }
+            Assert.IsEmpty(bad, bad.Count + "/" + n + "\n" + string.Join("\n", bad.Take(6))); Assert.Greater(n, 30);
+        }
+
+        /// <summary>王妃の 肖像画:絵に 合わせた 文に 差しかわる(nakama.js:3582)。入れ子の「 」は『 』に(6556)。</summary>
+        [Test]
+        public void Story2_Portrait_Text()
+        {
+            Assert.AreEqual("王妃セレネの 肖像画。\n膝の 本に 手を 添えて、静かに ほほえんでいる。", StoryText.Final("王妃セレネの 肖像画。\n白百合を 抱いて、静かに ほほえんでいる。"));
+            Assert.AreEqual("ソルト「先生は『はい』と。」", StoryText.Kagi("ソルト「先生は「はい」と。」"));
+            Assert.IsNotNull(Resources.Load<TextAsset>("TK/pic/P_sel"), "肖像画の 絵");
+        }
+        // <combo>
+        sealed class ComboStage : IStoryStage
+        {
+            readonly IStoryStage m; public readonly List<string> T = new List<string>(); int k; static readonly int[] Plan = { 0, 0, 1, 1, 2 };
+            public ComboStage(IStoryStage s) { m = s; }
+            public System.Collections.IEnumerator Say(string[] p) { T.AddRange(p.SelectMany(x => x.Split('\f'))); yield break; }
+            public System.Collections.IEnumerator Narrate(string t) { T.AddRange(t.Split('\f')); yield break; }
+            public System.Collections.IEnumerator Ask(string q, string[] o, int c, int[] r) { if (q == "どうする?") r[0] = Plan[k++ % 5]; else { r[0] = 0; T.Add("?" + q); } yield break; }
+            public System.Collections.IEnumerator Curtain(bool on) => m.Curtain(on);
+            public System.Collections.IEnumerator Transfer(string map, int x, int y, string dir) => m.Transfer(map, x, y, dir);
+            public System.Collections.IEnumerator Battle(EncounterRequest req, bool[] r) => m.Battle(req, r);
+            public void Save() => m.Save();
+            public System.Collections.IEnumerator Wait(float sec) { yield break; }
+        }
+        /// <summary>台本の 文が、仲間・旗の どの 組でも TK と 同じ(正解 tk_combo.json は、TK の 場面を 組ごとに 動かして 取った 画面の 文)。</summary>
+        [Test]
+        public void Story2_Combos_MatchTk()
+        {
+            var fx = JArray.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_combo.json")); var bad = new List<string>(); int n = 0;
+            foreach (JObject x in fx)
+            {
+                S.flags.Clear(); S.extraJson = ""; PartyStore.Clear(); PartyStore.NewGame();
+                foreach (var f in new[] { "prologue", "mashaJoin" }) S.SetFlag(f, true); S.step = 17;
+                foreach (var f in ((JObject)x["f"]).Properties()) StoryState.Apply(new JObject { ["op"] = "flag", ["k"] = f.Name, ["v"] = f.Value });
+                var want = ((JArray)x["party"]).Select(z => (string)z).ToList();
+                foreach (var id in PartyStore.Current.Members.Select(m => m.Id).ToList()) if (id != "hero" && !want.Contains(id)) PartyStore.RemoveMember(id);
+                foreach (var id in want) if (!PartyStore.Current.Members.Any(m => m.Id == id)) PartyStore.AddMember(id, 40);
+                var st = new ComboStage(m_stage); StoryRunner.Stage = st; StoryRoam.SyncAgain = true; try { StoryRunner.Start((string)x["id"]); } finally { StoryRoam.SyncAgain = false; } n++;
+                var a = st.T; int e0 = a.IndexOf("―― それぞれの その後 ――"), e1 = a.FindIndex(t => t.StartsWith("ひとつの 旅が 終わった。"));
+                if (e0 >= 0 && e1 > e0) { a.RemoveRange(e0, e1 - e0 + 1); a.Insert(e0, "#EPI"); }
+                var b = ((JArray)x["t"]).Select(t => StoryText.Kagi((string)t)).ToList(); int i = 0; while (i < a.Count && i < b.Count && a[i] == b[i]) i++;
+                if (i < a.Count || i < b.Count) bad.Add($"{x["id"]} 旗{x["f"].ToString(Newtonsoft.Json.Formatting.None)} 顔ぶれ{string.Join(",", want)} {i}/{a.Count}/{b.Count}\n U:{(i < a.Count ? a[i] : "(終わり)")}\n T:{(i < b.Count ? b[i] : "(終わり)")}");
+            }
+            Assert.IsEmpty(bad, bad.Count + "/" + n + "\n" + string.Join("\n", bad.Take(8))); Assert.Greater(n, 20);
+        }
+        // </combo>
     }
 }

@@ -12,6 +12,22 @@ public static partial class GameMenu
     static readonly string[] FieldKinds = { "heal", "mp", "elixir", "cure", "revive", "seed", "warp", "escape", "repel" };
     static bool FieldUsable(ItemDef it) => it != null && FieldKinds.Contains(it.Kind);
 
+    /// <summary>依頼の 礼の 品の ひとこと(TK nakama.js の eq / eq2 の note。性能の 説明の 後に 付く)。</summary>
+    static readonly Dictionary<string, string> EqNote = new Dictionary<string, string> {
+        { "s2Knife", "見習いタクが ひとりで 打った 一本目" },
+        { "s2Lamp", "渡した人の 字が 底に 彫ってある" },
+        { "s2Button", "取りもどした ボタンを つないだもの" },
+        { "s2Apron", "パン屋の 母ゆずり。粉も ゼリーも はじく" },
+        { "s2Hood", "カヤの おばあちゃんが 編んだ" },
+        { "s2Saddle", "ラクダの 歯形つき。蛇も よけて 通る" },
+        { "s2Board", "雪の中で 三十年。まだ 割れない" },
+        { "s2Sling", "ロルフの 妻が 縫った。よだれの 跡つき" },
+        { "s2Chisel", "柄に 毛糸が 巻いて ある" },
+        { "s2Coin", "向こう岸で 受けとった 最初の 一枚" },
+        { "s2Shell", "内がわが まだ ほんのり 温かい" },
+        { "s2Lid", "最後の ひと晩を ともした つぼの" },
+    };
+
     /// <summary>TK eqDesc: 「武器　攻撃力+4　装備:アリア・リン…」</summary>
     internal static string EqDesc(string id)
     {
@@ -23,7 +39,7 @@ public static partial class GameMenu
         foreach (var c in new[] { "hero", "rin", "ganz", "salt", "nox", "masha" })   // core.js CHAR_IDS
             if (d.EqLetter.TryGetValue(c, out var l) && !string.IsNullOrEmpty(l) && (e.Eq ?? "").Contains(l) && (c == "hero" || p.Members.Any(m => m.Id == c)))
                 who.Add(c == "hero" ? GameFlow.HeroName : (d.MemberNames.TryGetValue(c, out var n) && n != null ? n : c));
-        return (UIData.SlotName.TryGetValue(e.Slot ?? "", out var sn) ? sn : "") + "　" + string.Join(" ", parts) + "　装備:" + (who.Count > 0 ? string.Join("・", who) : "今の 仲間には いない");
+        return (UIData.SlotName.TryGetValue(e.Slot ?? "", out var sn) ? sn : "") + "　" + string.Join(" ", parts) + "　装備:" + (who.Count > 0 ? string.Join("・", who) : "今の 仲間には いない") + (EqNote.TryGetValue(id, out var note) ? "　" + note : "");
     }
 
     /// <summary>TK healPrev: 使うとどうなるか。pw2 は幅のある回復の上。</summary>

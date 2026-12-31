@@ -142,7 +142,7 @@ public static partial class GameMenu
     static string Str(Func<string, string> f, string id) { try { return f != null ? f(id) ?? "" : ""; } catch (Exception e) { Debug.LogException(e); return ""; } }
 
     // ---------------- クエスト ----------------
-    static readonly string[] QTabs = { "進行中", "達成済み", "すべて" };
+    static readonly string[] QTabs = { "進行中", "受けられる", "達成済み" };
 
     static IEnumerator QuestScene()
     {
@@ -150,7 +150,7 @@ public static partial class GameMenu
         while (true)
         {
             var all = MenuBridge.Call(MenuBridge.QuestRows, null) ?? new List<QuestRow>();
-            var list = all.Where(x => tab == 2 || (tab == 1 ? x.done : !x.done)).ToList();
+            var list = all.Where(x => tab == 2 ? x.done : tab == 1 ? x.offer : !x.done && !x.offer).ToList();
             var st = UIKit.MenuStage("Quest");
             bool port = UILayout.Portrait; float LW = port ? UIKit.SW : 344, th = Mathf.Max(32f, UILayout.Hit);
             float lH = port ? Mathf.Min(UIKit.SH * 0.44f, Mathf.Max(1, list.Count) * Mathf.Max(36f, UILayout.Hit) + th + 52) : UIKit.SH;
@@ -182,7 +182,7 @@ public static partial class GameMenu
                 string stc = x.done ? "#8fe39a" : x.ready ? "#ffd24a" : x.offer ? "#ff9f6a" : "#cfe0ff";
                 sb.Append("<size=14><color=#9fb0d8>").Append(F(x.cat)).Append("</color></size>\n");
                 sb.Append("<size=22><b>").Append(F(x.title)).Append("</b></size>\n");
-                sb.Append("<size=18><color=").Append(stc).Append('>').Append(x.done ? "✔ 達成" : x.ready ? "★ 報告できる" : x.offer ? "未受注" : "進行中").Append("</color></size>\n");
+                sb.Append("<size=18><color=").Append(stc).Append('>').Append(x.done ? "✔ 達成" : x.ready ? "★ 報告できる" : x.offer ? "まだ 受けていない" : "進行中").Append("</color></size>\n");
                 void Row(string k, string v) => sb.Append("<color=#ffe08a>").Append(k).Append("</color><pos=72>").Append(F(v)).Append('\n');
                 Row("依頼主", x.giver); Row("場所", x.where); Row("報酬", x.reward); Row("状況", x.prog);
                 sb.Append("<color=#5a6488>――――――――――――――――――――</color>\n<size=16>");

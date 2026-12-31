@@ -32,6 +32,7 @@ public static class TalkFace
     public static string For(string name, string face)
     {
         if (string.IsNullOrEmpty(name) || name == GameFlow.HeroName || name == "リン" || name == "ガンツ" || name == "ソルト" || name == "ノクス") return face;
+        var wm = WorldManager.Instance; if (s_talk && wm != null && wm.BusyCount == 0) End();   // その人の 話が 終わって いる(TK は 話の 間だけ 覚える)
         bool generic = Generic.Contains(name);
         if (!s_talk) return generic ? null : face;
         s_first ??= name;

@@ -169,7 +169,7 @@ namespace DentalRegalia.World
             // TK: 主人公の升の 横の真ん中・上から 14px を中心に 半径 pr、95% 抜く。物の灯りは 85%、半径が 5% ゆらぐ
             Vector3 c = m_player != null ? m_player.position : Vector3.zero;
             int n = 0;
-            if (m_player != null) m_holeBuf[n++] = new Vector4(c.x, c.z + 10f / 48f, m_flatPr, 0.95f);
+            if (m_player != null) m_holeBuf[n++] = new Vector4(c.x, WorldCamera.PlayerCellCenter(c).z + 10f / 48f, m_flatPr, 0.95f);   // TK hole(rx + 24, ry + 14)。position は 足元
             m_holeOrder.Clear();
             for (int i = 0; i < m_holes.Count; i++)
             {
@@ -342,7 +342,13 @@ namespace DentalRegalia.World
             Color sunCol = Desat(p.sunColor * md.sunTint), ambSky = Desat(p.ambientSky * md.ambTint), ambEq = Desat(p.ambientEquator * md.ambTint), ambGr = Desat(p.ambientGround * md.ambTint);
             if (!md.flat)
             {
-                if (!md.name.EndsWith("+fall")) md.filter = Color.Lerp(md.filter, Color.white, TintToWhite);   // 蝕の落日の紫は TK も画面に重ねる
+                if (md.night > 0f || !md.name.EndsWith("+fall")) md.filter = Color.Lerp(md.filter, Color.white, TintToWhite);   // 蝕の落日の紫は TK も画面に重ねる(町は 別の 暗さ)
+                if (md.night > 0f)
+                {
+                    // 黒い 月の 町: 暗さは DRNight が 重ねるので、日かげと 四隅は 薄く。霧の町・最果ての村は TK の 同じ 所と 明るさを 合わせる(線形の 倍率)
+                    if (md.vignette < 0f || md.vignette > 0.12f) md.vignette = 0.12f;
+                    int rg = map.region; if (rg == 4) md.filter *= 1.3f; else if (rg == 7) md.filter *= 1.2f;
+                }
                 if (p.kind == "room") { md.sunMul *= 1.15f; md.ambMul *= 1.12f; }   // 色を戻したぶん 暗くならないように
                 float pe = md.postExposure; md.postExposure = 0f;   // 露出は光の強さへ畳む
                 float ambLin = Lum(ambSky * md.ambMul) * Mathf.Pow(2f, pe);
@@ -360,7 +366,7 @@ namespace DentalRegalia.World
                 sun.intensity = p.sunIntensity * md.sunMul;
                 sun.enabled = sun.intensity > 0f;
                 sun.shadows = LightShadows.Soft;
-                sun.shadowStrength = p.shadowStrength;
+                sun.shadowStrength = p.shadowStrength * (md.night > 0f ? 0.6f : 1f);
                 sun.transform.rotation = Quaternion.Euler(md.sunEuler.x, md.sunEuler.y, 0f);
             }
             RenderSettings.ambientMode = AmbientMode.Trilight;

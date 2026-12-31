@@ -87,7 +87,7 @@ public class ProbeBridge : MonoBehaviour
             case "narr": DialogueService.Narrate(string.Join(" ", a, 1, a.Length - 1), null); return "narr";
             case "art": if (a[1] == "-") SceneArt.Hide(); else SceneArt.Show(a[1]); return "art";
             case "white":   // white 0=なし 1=白い 溶暗 2=白い 色味(検分用)
-                { var fx = w.worldCamera.GetComponent<WorldScreenFx>(); int m = I(a, 1, 0); fx.fadeColor = fx.tintColor = Color.white; fx.fade.Set(m == 1 ? 1f : 0f); fx.tint.Set(m == 2 ? 0.6f : 0f); return "white " + WorldWhiteDark.WhiteScene; }
+                { var fx = WorldScreenFx.For(w.worldCamera.GetComponent<Camera>()); int m = I(a, 1, 0); fx.fadeColor = fx.tintColor = Color.white; fx.fade.Set(m == 1 ? 1f : 0f); fx.tint.Set(m == 2 ? 0.6f : 0f); return "white " + WorldWhiteDark.WhiteScene; }
             case "pad":   // pad 項目=値 …(検分用。GameOptions の 欄の 名)
                 for (int i = 1; i < a.Length; i++) { var kv = a[i].Split('='); var fi = typeof(GameOptionsData).GetField(kv[0]); if (fi != null) fi.SetValue(GameOptions.Data, System.Convert.ChangeType(kv[1], fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)); }
                 GameOptions.Save(); return "pad";

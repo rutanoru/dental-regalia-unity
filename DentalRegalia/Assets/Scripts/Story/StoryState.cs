@@ -32,8 +32,10 @@ namespace DentalRegalia.Story
             if (v != null && v.Type == JTokenType.Integer) S.SetFlag(k + "#" + (int)v, true);
         }
         /// <summary>旗の 値("1" "2"… / 値の 無い 旗は "true"、立って いなければ "false")。</summary>
+        /// <summary>"@id" は「その 仲間が いるか」(TK has(id))。</summary>
         public static string FlagValue(string k)
         {
+            if (k.Length > 1 && k[0] == '@') { string id = k.Substring(1); return PartyStore.Current.Members.Any(m => m.Id == id) ? "true" : "false"; }
             for (int i = 0; i <= 9; i++) if (S.HasFlag(k + "#" + i)) return i.ToString();
             return S.HasFlag(k) ? "true" : "false";
         }

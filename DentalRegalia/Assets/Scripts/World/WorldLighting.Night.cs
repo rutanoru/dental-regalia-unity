@@ -13,7 +13,7 @@ namespace DentalRegalia.World
     {
         struct Lamp { public float x, z, r, seed; }
         readonly List<Lamp> m_lamps = new List<Lamp>();
-        float m_nightTown, m_night, m_nt, m_nightTilt; bool m_nightRoom;
+        float m_nightTown, m_night, m_nt, m_nightTilt; bool m_nightRoom; float m_nightOut;
         static WorldLighting s_live;
 
         /// <summary>今の 夜の 濃さ(試験用)。</summary>
@@ -49,7 +49,7 @@ namespace DentalRegalia.World
 
         void SetupNight(Mood md, MapData map, float tiltDeg)
         {
-            s_live = this; m_lamps.Clear(); m_night = m_nt = 0f;
+            s_live = this; m_lamps.Clear(); m_night = m_nt = m_nightOut = 0f; WorldStoryStage.Talking = false;
             m_nightRoom = map.kind == "room"; m_nightTown = !md.flat && map.kind == "town" ? md.night : 0f;
             float t = tiltDeg * Mathf.Deg2Rad; m_nightTilt = (1f - Mathf.Sin(t)) / Mathf.Cos(t);
             if (!m_nightRoom && m_nightTown <= 0f) return;
@@ -69,7 +69,14 @@ namespace DentalRegalia.World
         {
             if (m_nightTown > 0f) { PushNight(m_nightTown, new Color(15f / 255f, 7f / 255f, 44f / 255f)); return; }
             if (!m_nightRoom) return;
-            if (m_night > 0f && !WorldBridge.StoryBusy) m_night = 0f;   // 操作が 返ったら 明るく
+            if (m_night > 0f)
+            {
+                // 操作が 返ったら 明るく。宿の 夜話は StoryBusy に ならず 続けて 主人の「おはようございます」に なるので、舞台の 外の 会話が 開いたら 朝(窓が 閉じる 途中と 間違えないよう 少し 待つ)
+                var wm = WorldManager.Instance;
+                bool free = wm != null && !wm.Busy, outside = DialogueService.IsOpen && !WorldStoryStage.Talking && !StoryRunner.IsRunning;
+                m_nightOut = free || outside ? m_nightOut + Time.unscaledDeltaTime : 0f;
+                if (m_nightOut > 0.3f) m_night = 0f;
+            }
             if (m_nt <= 0f && m_night <= 0f) return;
             m_nt = Mathf.MoveTowards(m_nt, m_night, Mathf.Min(0.1f, Time.unscaledDeltaTime) * 1.6f);
             if (m_nt <= 0.01f && m_night <= 0f) { m_nt = 0f; m_darkVec = Vector4.zero; Shader.SetGlobalVector(DarkId, Vector4.zero); return; }
@@ -80,7 +87,7 @@ namespace DentalRegalia.World
         {
             Vector3 c = m_player != null ? m_player.position : Vector3.zero;
             int n = 0;
-            if (m_player != null) m_holeBuf[n++] = new Vector4(c.x, c.z + 14f / 48f, 120f / 48f, 0.42f);
+            if (m_player != null) m_holeBuf[n++] = new Vector4(c.x, WorldCamera.PlayerCellCenter(c).z + 14f / 48f, 120f / 48f, 0.42f);   // TK spot(px + 24, py + 10): 升の 上端から 10(position は 足元)
             m_holeOrder.Clear();
             for (int i = 0; i < m_lamps.Count; i++)
             {

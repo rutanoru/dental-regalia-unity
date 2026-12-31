@@ -269,7 +269,7 @@ namespace DentalRegalia.Story
             for (int i = 0; i < ops.Count && !s_aborted; i++)
             {
                 var o = ops[i]; string op = (string)o["op"];
-                yield return Pace(o);
+                { var pe = Pace(o); while (pe.MoveNext()) yield return pe.Current; }   // 待たない ときに 1コマ 使わない
                 switch (op)
                 {
                     case "say":
@@ -362,7 +362,7 @@ namespace DentalRegalia.Story
                         {
                             // 前に どう 答えたか(旗の 値)で 変わる 所。当てはまる 値が 無ければ ops
                             var of = o["of"] as JObject; string v = StoryState.FlagValue((string)o["flag"]);
-                            var sub = of?[v] as JArray ?? (v == "true" ? of?["1"] as JArray : null) ?? o["ops"] as JArray;
+                            var sub = of?[v] as JArray ?? (v == "true" ? of?["1"] as JArray : v != "false" ? of?["true"] as JArray : null) ?? o["ops"] as JArray;
                             if (sub != null) yield return RunOps(sub.ToList());
                             break;
                         }

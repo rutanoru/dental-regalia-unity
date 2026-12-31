@@ -75,9 +75,11 @@ public class TitleScreen : MonoBehaviour
     RenderTexture Small(float a, float b)
     {
         var src = titleSprite.texture; var r = titleSprite.textureRect;
-        var t = new RenderTexture(24, 12, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        var mid = RenderTexture.GetTemporary(192, 96, 0); mid.filterMode = FilterMode.Bilinear;
+        var t = new RenderTexture(48, 24, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        // 半分ずつ 縮める(一度に 縮めると 星の 点だけが 拾われて 四角い むらに なる)
+        var mid = RenderTexture.GetTemporary(768, 384, 0); mid.filterMode = FilterMode.Bilinear;
         Graphics.Blit(src, mid, new Vector2(r.width / src.width, r.height * (b - a) / src.height), new Vector2(r.x / src.width, (r.y + r.height * (1 - b)) / src.height));
+        for (int w = 384; w >= 96; w /= 2) { var n = RenderTexture.GetTemporary(w, w / 2, 0); n.filterMode = FilterMode.Bilinear; Graphics.Blit(mid, n); RenderTexture.ReleaseTemporary(mid); mid = n; }
         Graphics.Blit(mid, t); RenderTexture.ReleaseTemporary(mid); return t;
     }
     void OnDestroy() { if (m_skyT != null) m_skyT.Release(); if (m_waterT != null) m_waterT.Release(); if (m_fullT != null) m_fullT.Release(); }

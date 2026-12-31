@@ -97,8 +97,13 @@ namespace DentalRegalia.World
         public int ActorCount { get { int n = 0; foreach (var a in m_actors.Values) if (a != null) n++; return n; } }
 
         // ---------------- IStoryStage ----------------
-        public IEnumerator Narrate(string text) { WorldLighting.NightCue(text); return Inner.Narrate(text); }
-        public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Inner.Ask(question, options, cancelIndex, r);
+        static int s_talk;
+        /// <summary>舞台が 文か 選択を 出して いる 間(宿の 主人など 舞台の 外の 会話と 見分ける。WorldLighting の 夜)。</summary>
+        public static bool Talking { get => s_talk > 0; internal set { if (!value) s_talk = 0; } }
+        static IEnumerator Talk(IEnumerator e) { s_talk++; while (e.MoveNext()) yield return e.Current; if (s_talk > 0) s_talk--; }
+        public IEnumerator Say(string[] pages) => Talk(SayPages(pages));
+        public IEnumerator Narrate(string text) { WorldLighting.NightCue(text); return Talk(Inner.Narrate(text)); }
+        public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Talk(Inner.Ask(question, options, cancelIndex, r));
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
         public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(true); return Inner.Transfer(map, x, y, dir); }
         public IEnumerator Battle(EncounterRequest req, bool[] r)
@@ -233,7 +238,7 @@ namespace DentalRegalia.World
                         var d = DirUtil.Parse((string)o["d"]);
                         float sec = (o["ms"] != null ? (float)o["ms"] : 260f) / 1000f;
                         // TK startMove は 待たない(walk の wait(ms + 10) は 台本の 時計 at で 表れる)。同じ 人の 次の 歩きは 前の 歩きの 後
-                        yield return MoveOp(a, d, sec);
+                        { var mv = MoveOp(a, d, sec); while (mv.MoveNext()) yield return mv.Current; }
                         break;
                     }
                 case "face":
@@ -291,7 +296,7 @@ namespace DentalRegalia.World
                         break;
                     }
                 default:
-                    yield return ActFx(o);
+                    { var fx = ActFx(o); while (fx != null && fx.MoveNext()) yield return fx.Current; }   // すぐ 終わる 命令は 1コマも 待たない(入れ子の yield return は 終わって いても 1コマ かかる)
                     break;
             }
         }

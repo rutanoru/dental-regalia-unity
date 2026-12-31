@@ -21169,7 +21169,7 @@
      "op": "actor",
      "a": "a9",
      "spr": {
-      "type": "s2_tongs"
+      "type": "s2_tongs_l"
      },
      "x": 10,
      "y": 8,
@@ -21179,7 +21179,7 @@
      "how": "put",
      "m": "T3",
      "at": 395862,
-     "sheet": "chars/s2_tongs",
+     "sheet": "chars/s2_tongs_l",
      "rel": {
       "a": "a7",
       "dx": 0,
@@ -27902,6 +27902,15 @@
      "op": "say",
      "t": "王妃セレネ「ずっと、冷たかったの。\n痛みを ひとりで 抱えると、心は 凍ってしまうのね。」",
      "at": 456800
+    },
+    {
+     "op": "spr",
+     "a": "a5",
+     "spr": {
+      "type": "s2arm_sel"
+     },
+     "sheet": "chars/s2arm_sel",
+     "at": 459800
     },
     {
      "op": "say",
@@ -44157,7 +44166,7 @@
      "op": "actor",
      "a": "a3",
      "spr": {
-      "type": "s2_tongs"
+      "type": "s2_tongs_l"
      },
      "x": 9,
      "y": 19,
@@ -44167,7 +44176,7 @@
      "how": "put",
      "m": "F3",
      "at": 83200,
-     "sheet": "chars/s2_tongs",
+     "sheet": "chars/s2_tongs_l",
      "rel": {
       "a": "a1",
       "dx": 0,

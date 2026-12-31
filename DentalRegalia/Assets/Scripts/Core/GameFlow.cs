@@ -178,7 +178,7 @@ public static class GameFlow
     public static void ContinueFrom(SaveData d)
     {
         s_state = d; s_playAcc = 0f; PendingEncounter = null; LastBattleOutcome = BattleOutcome.None; ReturningFromBattle = false;
-        LoadScene(WorldScene, 0.35f, () => { Save(); UIKit.Toast("ふっかつのじゅもんで 再開しました"); });   // その場から 再開し、オートにも 書いておく(TK と 同じ)
+        LoadScene(WorldScene, 0.35f, () => { Save(); CoreRunner.Run(ToastWhenReady("ふっかつのじゅもんで 再開しました")); });   // その場から 再開し、オートにも 書いておく(TK と 同じ)
     }
 
     /// <summary>枠 slot へセーブ(0..2=ファイル、3=オート)。成功で true。</summary>
@@ -267,6 +267,15 @@ public static class GameFlow
     {
         if (IsTransitioning) { Debug.LogWarning("[GameFlow] 遷移中に LoadScene(" + sceneName + ") が呼ばれた"); return; }
         CoreRunner.Run(LoadRoutine(sceneName, fade, onLoaded));
+    }
+
+    // 地図が 開き、暗転が 明けてから 知らせる
+    static IEnumerator ToastWhenReady(string text)
+    {
+        float end = Time.unscaledTime + 30f;
+        while (Time.unscaledTime < end && (DentalRegalia.World.WorldManager.Instance == null || DentalRegalia.World.WorldManager.Instance.Current == null || DentalRegalia.World.WorldManager.Instance.Loading)) yield return null;
+        for (float t = 0f; t < 0.6f; t += Mathf.Min(Time.unscaledDeltaTime, 0.1f)) yield return null;
+        UIKit.Toast(text);
     }
 
     static IEnumerator LoadRoutine(string sceneName, float fade, Action onLoaded)

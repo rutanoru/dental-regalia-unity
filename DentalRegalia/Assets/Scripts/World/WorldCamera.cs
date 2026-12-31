@@ -291,15 +291,34 @@ namespace DentalRegalia.World
         /// <summary>シーン中の Volume の DepthOfField(Gaussian)へ、カメラ距離に合わせた開始/終了を入れる(実行時の複製に対して)。</summary>
         bool m_dofOff;
         /// <summary>背景の ぼかしを 切る(全面を 塗る 間)。</summary>
-        public bool DofOff { get => m_dofOff; set { if (m_dofOff == value) return; m_dofOff = value; if (driveDepthOfField) ApplyDof(); } }
+        public bool DofOff { get => m_dofOff; set { if (m_dofOff == value) return; m_dofOff = value; if (driveDepthOfField) ApplyDof(); NoVignette(value); } }
+
+        Volume m_noVg; VolumeProfile m_noVgProfile;
+        /// <summary>
+        /// 真っ白の 四隅が 灰色に ならないように(TK は 四隅まで 白)。ほかの 設定を 無効に すると 描画設定(RPAsset)の 既定の 周辺減光が
+        /// 代わりに 出るので、いちばん 上の Volume で 0 を 上書きする(地図の 入れ替わりで 光の 設定が 書き直されても 効く)。
+        /// </summary>
+        void NoVignette(bool on)
+        {
+            if (m_noVg == null)
+            {
+                if (!on) return;
+                m_noVgProfile = ScriptableObject.CreateInstance<VolumeProfile>(); m_noVgProfile.hideFlags = HideFlags.DontSave;
+                m_noVgProfile.Add<Vignette>(false).intensity.Override(0f);
+                var go = new GameObject("NoVignette") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+                m_noVg = go.AddComponent<Volume>(); m_noVg.isGlobal = true; m_noVg.priority = 1000f; m_noVg.sharedProfile = m_noVgProfile;
+            }
+            m_noVg.weight = on ? 1f : 0f;
+        }
+
+        void OnDestroy() { if (m_noVgProfile != null) { foreach (var c in m_noVgProfile.components) CoreUtils.Destroy(c); CoreUtils.Destroy(m_noVgProfile); } }
 
         public void ApplyDof()
         {
             m_appliedDist = BaseDistance;
             foreach (var v in FindObjectsByType<Volume>())
             {
-                if (v.sharedProfile == null) continue;
-                if (v.profile.TryGet(out Vignette vg)) vg.active = !m_dofOff;   // 真っ白の 四隅が 灰色に ならないように(TK は 四隅まで 白)
+                if (v.sharedProfile == null || v == m_noVg) continue;
                 if (v.profile.TryGet(out DepthOfField dof))
                 {
                     dof.mode.Override(DepthOfFieldMode.Gaussian);

@@ -131,7 +131,7 @@ namespace DentalRegalia.Story
         /// <summary>試験用:「幼いころの 序章を 見た」(null なら PlayerPrefs)。</summary>
         public static bool? KinriSeenOverride;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { KinriSeenOverride = null; }
+        static void ResetStatics() { KinriSeenOverride = null; s_elder = null; }
         static bool KinriSeenNow => KinriSeenOverride ?? StoryState.KinriSeen;
 
         /// <summary>kinri_story.js:875 prologue:初めては 幼いころの 序章から。2回目からは 聞く(いいえなら 本編の 朝から)。</summary>
@@ -180,9 +180,15 @@ namespace DentalRegalia.Story
                 var cid = StoryKz.NpcOf(e, mapId);
                 if (cid != null && StoryKz.WantsTalk(cid, out var linesFirst))
                 {
-                    var pre = linesFirst ? (LinesFor(eventJson) ?? e["lines"]?.Select(z => (string)z).ToArray()) : null;
+                    var pre = linesFirst ? (LinesFor(eventJson, mapId) ?? e["lines"]?.Select(z => (string)z).ToArray()) : null;
                     return StoryRunner.StartRoutine("kz_" + cid, KzInPerson(pre, cid));
                 }
+            }
+
+            // 0') 町の 長老役:礼は 1度だけ、二度目からは 次の 行き先
+            {
+                var el = ElderLine(e, mapId, true);
+                if (el != null) return StoryRunner.StartRoutine("elder", SayLines(el));
             }
 
             // 1) ボス(main.js bossEvent / shinen.js:725 / nakama.js 黒槍・地下)
@@ -323,6 +329,7 @@ namespace DentalRegalia.Story
         }
 
         /// <summary>段階に 合う 台詞(linesByStep の S.step を 含む もの)。無ければ null。</summary>
+        static System.Collections.IEnumerator SayLines(string[] l) { yield return StoryRunner.Stage.Say(l); }
         static System.Collections.IEnumerator KzInPerson(string[] pre, string cid)
         {
             if (pre != null && pre.Length > 0) yield return StoryRunner.Stage.Say(pre);
@@ -359,10 +366,48 @@ namespace DentalRegalia.Story
             catch (Exception) { return null; }
         }
 
-        public static string[] LinesFor(string eventJson)
+        // ---- 町の 長老役(TK elderLine:main.js:88 → shinen.js:639 → nakama.js:7174〜)と 王(kingLine)。表は Resources/Story/elder.json ----
+        static JObject s_elder;
+        static JObject Elder { get { if (s_elder == null) { var ta = Resources.Load<TextAsset>("Story/elder"); s_elder = ta != null ? JObject.Parse(ta.text) : new JObject(); } return s_elder; } }
+        /// <summary>その 人が 長老役・王なら いまの 文。ちがう・地図の 文の ままで よい とき null。
+        /// 救った 直後の 礼・黒い 空の 最初の 文は 1度だけ(talk = 話しかけた ときに 旗を 立てる)。</summary>
+        public static string[] ElderLine(JObject e, string mapId, bool talk)
+        {
+            var at = mapId != null ? Elder["at"]?[mapId] as JArray : null;
+            if (at == null || e["x"] == null || (int)e["x"] != (int)at[0] || (int)e["y"] != (int)at[1] || S == null || S.HasFlag("kid")) return null;
+            string t = mapId == "I0_castle" ? KingText() : ElderText(int.Parse(mapId.Substring(1)), talk);
+            if (t == null) return null;
+            var o = StoryText.Pages(t); return o.Length > 0 ? o : null;
+        }
+        static string KingText()
+        {
+            var k = Elder["king"];
+            if (S.HasFlag("clear")) return (string)k[S.HasFlag("ura_clear") ? "uraClear" : !S.HasFlag("ura_intro") ? "ura" : "clear"];
+            return S.HasFlag("fall") ? (string)k[S.HasFlag("oath") ? "oath" : "fall"] : null;
+        }
+        static string ElderText(int r, bool talk)
+        {
+            string rs = r.ToString(); int step = S.step, q = step == 16 && S.HasFlag("sword") ? 17 : step;
+            string Go() { string v = null; int best = -1; if ((Elder["go"] as JArray)?[r] is JObject g) foreach (var p in g.Properties()) { int n = int.Parse(p.Name); if (n <= q && n > best) { best = n; v = (string)p.Value; } } return v; }
+            string Base() { if (Elder["base"]?[rs] is not JObject b) return null; if (S.HasFlag("clear")) return (string)b["clear"]; string v = null; int best = -1; foreach (var p in b.Properties()) if (int.TryParse(p.Name, out int n) && n <= step && n > best) { best = n; v = (string)p.Value; } return v; }
+            if (S.HasFlag("clear")) return (string)Elder["free"]?[rs] ?? Base();
+            if (r == 0 && q >= 1) return Go();
+            if (r == 3 && q == 16) return null;
+            if (r >= 1 && r <= 4 && S.HasFlag("boss" + r))
+            {
+                if (!S.HasFlag("eldT" + r)) { if (talk) S.SetFlag("eldT" + r, true); if (!S.HasFlag("fall")) return (string)Elder["thx"][rs]; }
+                if (S.HasFlag("fall") && q < 16 && !S.HasFlag("eldF" + r)) { if (talk) S.SetFlag("eldF" + r, true); return (string)Elder["fall"][rs]; }
+                return Go();
+            }
+            if (r >= 5 && q >= 12 && !(r == 5 && q < 17)) return Go() ?? Base();
+            return Base();
+        }
+
+        public static string[] LinesFor(string eventJson, string mapId = null)
         {
             JObject e;
             try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception) { return null; }
+            var el = ElderLine(e, mapId ?? StoryText.MapId ?? StoryWorldBridge.CurrentMapId, false); if (el != null) return el;
             if (e["linesByStep"] is JArray arr)
             {
                 foreach (var en in arr)

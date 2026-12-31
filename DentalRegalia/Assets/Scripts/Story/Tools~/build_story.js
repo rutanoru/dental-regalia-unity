@@ -448,6 +448,17 @@ const out = {
   if (missing.size) { fs.writeFileSync(path.join(__dirname, 'missing_sheets.json'), JSON.stringify([...missing].map(x => JSON.parse(x)), null, 1)); if (!process.env.ALLOW_MISSING) throw new Error('歩行シートが 足りない(missing_sheets.json): ' + missing.size); }
 }
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
+// 火ばさみは ガンツの いる 側へ 向く(nakama.js:7575)/抱きとめられた 王妃は 横に なる(7598 s2arm。その 場の BEAT は 文の 前)
+{
+  let n = 0, m = 0;
+  for (const id in S) { let g = null; const go = (L, k) => { for (let i = 0; i < L.length; i++) { const o = L[i];
+    if (o.op === 'fol') g = (o.list || []).find(f => f.id === 'ganz') || g;
+    if (o.op === 'case') { go(o.ops || []); }
+    if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { if (!g) throw new Error('火ばさみ:ガンツの 位置'); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }
+    if (id === 'boss8' && o.op === 'say' && /その 体を 抱きとめた/.test(o.t || '')) { const sel = L.slice(0, i).reverse().find(x => x.op === 'spr' && x.spr && x.spr.k === 'sel'); if (!sel) throw new Error('抱く 母'); L.splice(i++, 0, { op: 'spr', a: sel.a, spr: { type: 's2arm_sel' }, sheet: 'chars/s2arm_sel', at: o.at }); m++; }
+  } }; go(S[id].ops); }
+  if (n !== 2 || m !== 1) throw new Error('絵の 差しかえ ' + n + ' ' + m);
+}
 // 逃げられる 戦い(TK で boss では ない もの)。逃げた あとの 道:マーシャは 文を 出して 去り、また 近くで 会う/影は 勝ったのと 同じ/森は そこで 終わる
 {
   let n = 0;

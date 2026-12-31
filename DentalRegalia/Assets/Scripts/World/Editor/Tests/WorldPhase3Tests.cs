@@ -180,5 +180,23 @@ namespace DentalRegalia.World.Tests
             Assert.Greater(Lamps("T0", true, out t, out c), 0); Assert.AreEqual(0.62f, t, 1e-4f); Assert.AreEqual(0f, c);
             Assert.AreEqual(0, Lamps("T0", false, out t, out _)); Assert.AreEqual(0f, t);
         }
+
+        [Test]
+        public void WhiteCoverHasNoVignetteEvenInCorners()
+        {
+            // 描画設定の 既定(RPAsset)の 減光が 代わりに 出ない ことまで、合成した 結果で 確かめる
+            var go = new GameObject("cam_test"); go.AddComponent<Camera>(); var vm = UnityEngine.Rendering.VolumeManager.instance; bool init = !vm.isInitialized;
+            UnityEngine.Rendering.VolumeProfile Prof(string n) => UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>("Assets/Settings/" + n + ".asset");
+            if (init) vm.Initialize(Prof("DefaultVolumeProfile"), Prof("SampleSceneProfile"));   // 後ろは PC/Mobile_RPAsset の 既定(減光 0.2)
+            try
+            {
+                var wc = go.AddComponent<WorldCamera>(); var stack = UnityEngine.Rendering.VolumeManager.instance.CreateStack();
+                float Read() { UnityEngine.Rendering.VolumeManager.instance.Update(stack, go.transform, 1); return stack.GetComponent<UnityEngine.Rendering.Universal.Vignette>().intensity.value; }
+                float normal = Read(); wc.DofOff = true; float white = Read(); wc.DofOff = false; float back = Read();
+                UnityEngine.Rendering.VolumeManager.instance.DestroyStack(stack);
+                if (init) Assert.Greater(normal, 0.1f); Assert.AreEqual(0f, white, 1e-5f); Assert.AreEqual(normal, back, 1e-5f); Debug.Log("[試験] ふだんの 周辺減光 " + normal);
+            }
+            finally { Object.DestroyImmediate(go); if (init) vm.Deinitialize(); }
+        }
     }
 }

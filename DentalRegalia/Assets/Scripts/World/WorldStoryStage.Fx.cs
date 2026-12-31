@@ -62,7 +62,7 @@ namespace DentalRegalia.World
         static readonly Regex SpeakerRe = new Regex("^([^「\\n]{1,14})「");
         static readonly Regex NotName = new Regex("[、。!?…]");
 
-        public IEnumerator Say(string[] pages)
+        IEnumerator SayPages(string[] pages)
         {
             if (pages == null || pages.Length == 0) yield break;
             bool live = Inner is LiveStage;

@@ -960,5 +960,29 @@ namespace DentalRegalia.Story.Tests
             Assert.AreEqual(18, S.step);
             m_bad.Clear();
         }
+
+        /// <summary>町の 長老役と 王:段・主・黒い 空・閉幕の 全部の 状態で、1度目と 2度目の 文が TK の 関数の 答えと 同じ(正解 tk_elder.json は TK の elderLine / kingLine を 動かした もの)。</summary>
+        [Test]
+        public void Story2_Elder_King()
+        {
+            var fx = JArray.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_elder.json"));
+            var at = JObject.Parse(Resources.Load<TextAsset>("Story/elder").text)["at"]; int n = 0; var bad = new List<string>();
+            var all = fx.SelectMany(x => ((string)x[2]).Split(',')).Distinct().ToArray();
+            foreach (JArray x in fx)
+            {
+                int r = (int)x[0]; string map = r < 0 ? "I0_castle" : "T" + r; S.step = (int)x[1];
+                foreach (var k in all) S.SetFlag(k, false); foreach (var k in ((string)x[2]).Split(',')) if (k != "") S.SetFlag(k, true);
+                S.SetFlag("eldT" + r, false); S.SetFlag("eldF" + r, false);
+                var e = new JObject { ["x"] = at[map][0], ["y"] = at[map][1] };
+                for (int i = 3; i < 5; i++)
+                {
+                    string tk = string.Join("\f", StoryText.Pages((string)x[i])); var look = StoryDirector.ElderLine(e, map, false); var u = StoryDirector.ElderLine(e, map, true);
+                    // null = 地図の 文の まま(主を 倒す 前・ガンツの 打ち直し)
+                    if (u == null) { if (r >= 5 || r < 0 || r == 0 || (S.HasFlag("boss" + r) && !(r == 3 && S.step == 16))) bad.Add($"{map} 段{S.step} {i - 2}度目:文が 無い"); continue; }
+                    n++; if (string.Join("\f", u) != tk || string.Join("\f", look) != tk) bad.Add($"{map} 段{S.step} {i - 2}度目 U:{u[0]} TK:{tk}");
+                }
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.Greater(n, 180);
+        }
     }
 }

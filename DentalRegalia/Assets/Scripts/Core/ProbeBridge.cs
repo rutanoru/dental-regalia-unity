@@ -60,6 +60,7 @@ public class ProbeBridge : MonoBehaviour
             case "battle":
                 GameFlow.StartBattle(new EncounterRequest { troopId = a[1], isBoss = a[1].StartsWith("boss") || a[1] == "vice", returnMap = s.mapId, returnX = s.x, returnY = s.y });
                 return "battle " + a[1];
+            case "weak": { var bv = BattleView.Current; if (bv == null || bv.System == null) return "weak -"; foreach (var e in bv.System.En) if (e.Hp > 1) e.Hp = 1; return "weak " + bv.System.En.Count; }   // 次の 一撃で 終わらせる(検分用)
             case "flag": for (int i = 1; i < a.Length; i++) if (!s.flags.Contains(a[i])) s.flags.Add(a[i]); return "flags " + string.Join(",", s.flags);
             case "unflag": for (int i = 1; i < a.Length; i++) DentalRegalia.Story.StoryState.SetFlag(a[i], false); return "flags " + string.Join(",", s.flags);
             case "beat": for (int i = 1; i < a.Length; i++) if (!s.beatenBosses.Contains(a[i])) s.beatenBosses.Add(a[i]); return "beaten " + string.Join(",", s.beatenBosses);
@@ -77,9 +78,13 @@ public class ProbeBridge : MonoBehaviour
             case "party": { var t = ""; foreach (var m in PartyStore.Current.Members) t += m.Id + ":" + m.Lv + ":" + m.Hp + " "; return "party " + t + "G" + PartyStore.Current.Gold; }
             case "auto": s_auto.Mash = a[1] == "1"; return "auto";
             case "lv": return ProbeAutoplay.Level(I(a, 1, 1));
-            case "story": return "story " + (a[1] == "epilogue" ? DentalRegalia.Story.StoryRunner.StartRoutine("epilogue", DentalRegalia.Story.StorySide.Epilogue()) : DentalRegalia.Story.StoryRunner.Start(a[1]));
+            case "story": return "story " + (a[1] == "epilogue" ? DentalRegalia.Story.StoryRunner.StartRoutine("epilogue", DentalRegalia.Story.StorySide.Epilogue()) : DentalRegalia.Story.StoryRunner.Start(a[1], null, I(a, 2, 0)));
             case "ui": return Ui(a);
             case "say": DialogueService.Show(string.Join(" ", a, 1, a.Length - 1), null); return "say";
+            case "pad":   // pad 項目=値 …(検分用。GameOptions の 欄の 名)
+                for (int i = 1; i < a.Length; i++) { var kv = a[i].Split('='); var fi = typeof(GameOptionsData).GetField(kv[0]); if (fi != null) fi.SetValue(GameOptions.Data, System.Convert.ChangeType(kv[1], fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)); }
+                GameOptions.Save(); return "pad";
+            case "padrect": return "padrect " + VirtualPad.ProbeRects();
             case "touch": UILayout.TestTouch = I(a, 1, 0); return "touch";
             case "music": return "music " + MusicOut.State() + " want=" + MusicOut.LastBgm + "/" + MusicOut.LastBgs;
             case "tap": WorldInput.PressPadConfirm(); return "tap";

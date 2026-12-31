@@ -321,7 +321,7 @@ public static partial class GameMenu
         }
         if (string.IsNullOrEmpty(text)) yield break;
         bool done = false;
-        DialogueService.Show(new[] { text }, () => done = true);
+        DialogueService.Show(new[] { UIData.Sword(text) }, () => done = true);
         while (!done) yield return null;
     }
 

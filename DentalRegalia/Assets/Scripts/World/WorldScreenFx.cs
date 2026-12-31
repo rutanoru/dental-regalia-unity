@@ -24,12 +24,15 @@ namespace DentalRegalia.World
             if (cam == null) return null;
             var fx = cam.GetComponent<WorldScreenFx>();
             if (fx == null) fx = cam.gameObject.AddComponent<WorldScreenFx>();
+            if (cam.GetComponent<WorldWhiteDark>() == null) cam.gameObject.AddComponent<WorldWhiteDark>();
             return fx;
         }
 
         void Awake() { m_cam = GetComponent<Camera>(); tint.Set(0f); fade.Set(0f); lb.Set(0f); }
 
-        Renderer Quad(string name, out Material mat, int queue)
+        Renderer Quad(string name, out Material mat, int queue) => MakeQuad(transform, name, out mat, queue);
+
+        public static Renderer MakeQuad(Transform parent, string name, out Material mat, int queue)
         {
             mat = null;
             if (WorldAssets.EffectMaterial == null) return null;
@@ -39,7 +42,7 @@ namespace DentalRegalia.World
             mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             mesh.RecalculateBounds(); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1000f);
             var go = new GameObject("Fx_" + name);
-            go.transform.SetParent(transform, false);
+            go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             mat = new Material(WorldAssets.EffectMaterial) { name = "Fx_" + name, renderQueue = queue };
@@ -72,10 +75,12 @@ namespace DentalRegalia.World
             float hh = Mathf.Tan(m_cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * d, hw = hh * m_cam.aspect;
             float ta = tint.Get(now), fa = fade.Get(now), la = lb.Get(now);
             float ka = m_flashDur > 0f ? 1f - (now - m_flashT0) / m_flashDur : 0f;
-            if (ta > 0.004f && m_tintR == null) m_tintR = Quad("tint", out m_tintM, 3990);
+            if (ta > 0.004f && m_tintR == null) m_tintR = Quad("tint", out m_tintM, 3988);
             if (fa > 0.004f && m_fadeR == null) m_fadeR = Quad("fade", out m_fadeM, 3992);
             if (ka > 0f && m_flashR == null) m_flashR = Quad("flash", out m_flashM, 3994);
             if (la > 0.004f && m_topR == null) { m_topR = Quad("lbTop", out m_barM, 3996); m_botR = Quad("lbBot", out _, 3996); if (m_botR != null) m_botR.sharedMaterial = m_barM; SetCol(m_barM, Color.black); }
+            // 真っ白・真っ黒の 上に 被写界深度の 縁取りが 残らないように
+            var wc = GetComponent<WorldCamera>(); if (wc != null) wc.DofOff = fa > 0.95f || (ta > 0.3f && WorldWhiteDark.IsLight(tintColor));
             Full(m_tintR, m_tintM, ta > 0.004f, new Color(tintColor.r, tintColor.g, tintColor.b, ta), d, hw, hh);
             Full(m_fadeR, m_fadeM, fa > 0.004f, new Color(fadeColor.r, fadeColor.g, fadeColor.b, fa), d, hw, hh);
             Full(m_flashR, m_flashM, ka > 0f, new Color(m_flashCol.r, m_flashCol.g, m_flashCol.b, Mathf.Clamp01(ka)), d, hw, hh);

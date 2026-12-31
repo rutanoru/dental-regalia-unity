@@ -9,7 +9,7 @@ using UnityEngine;
 /// <summary>
 /// TK menu.js saveScene(セーブ / ロード)。ファイル1〜3(ロードの時はオートも)。
 /// 行: 「ファイルN」・仲間の顔・主人公名 Lv・章・場所 プレイ時間。上書きは確認する。
-/// (TK の「ふっかつのじゅもん」は Unity 版に無い)
+/// セーブの時は最後に「ふっかつのじゅもん」(ブラウザの記録が消えても再開できる控え)。
 /// </summary>
 public static class SaveScreen
 {
@@ -22,17 +22,18 @@ public static class SaveScreen
         var menu = MenuList.Create(UIKit.Body(lw, 12, 10, 12, 10), 1, RowH, 24f);
         int n = loadMode ? GameFlow.SlotCount : GameFlow.FileSlots;
         var infos = new SaveData[n];
-        menu.RowDecorator = (i, area) => BuildRow(area, i, infos[i]);
+        menu.RowDecorator = (i, area) => { if (i < n) BuildRow(area, i, infos[i]); else JumonRow(area); };
         int result = loadMode ? -1 : 0;
         while (true)
         {
             for (int i = 0; i < n; i++) infos[i] = GameFlow.PeekSlot(i);
-            var items = Enumerable.Range(0, n).Select(i => new MenuEntry("", !loadMode || infos[i] != null)).ToList();
+            var items = Enumerable.Range(0, n).Select(i => new MenuEntry("", !loadMode || infos[i] != null)).ToList(); if (!loadMode) items.Add(new MenuEntry(""));
             var c = new Box<int>(-1);
             int start = Mathf.Min(n - 1, GameFlow.LastFileSlot);
             if (loadMode) { int latest = GameFlow.LatestSlot(); if (latest >= 0) start = latest; }
             yield return UIKit.Select(menu, items, c, new UIKit.SelectOpts { index = start, tapOnce = false });
             if (c.v < 0) break;
+            if (c.v == n) { yield return JumonScreen.Show(); continue; }
             if (loadMode) { UIKit.Se("save"); result = c.v; break; }
             if (infos[c.v] != null)
             {
@@ -49,6 +50,13 @@ public static class SaveScreen
     }
 
     static float RowH => UILayout.Portrait ? 132f : 124f;
+
+    static void JumonRow(RectTransform area)
+    {
+        bool port = UILayout.Portrait; float x = port ? 110 : 140, W = UIKit.SW - 32 - x;
+        var a = UIKit.Text(area, "じゅもん", port ? 21 : 24, port ? 8 : 12, 0, 120, RowH, TextAlignmentOptions.MidlineLeft); a.color = UIStyle.TitleColor;
+        UIKit.Text(area, "<b>ふっかつのじゅもん</b>\n<size=18>記録が 消えても タイトルで 入力して 再開できる 控え</size>", 22, x, 0, W, RowH, TextAlignmentOptions.MidlineLeft);
+    }
 
     static void BuildRow(RectTransform area, int i, SaveData d)
     {

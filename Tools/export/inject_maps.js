@@ -179,18 +179,20 @@
   }
   // ---- 1マップ ----
   // canon: 描画に使う状態(スナップの名前)。stepKeys: [{label, snap, step}]
+  // 町は 入口から入る: TK は主人公の足もとから歩ける升をたどり、建物に隠れた町人を見える升へ動かす(nakama.js unhide)。(0,0) からでは動かない
+  function enterMap(id) { const t = /^T(\d)$/.exec(id), at = t ? townEntry(+t[1]) : [0, 0]; setMap(id, at[0], at[1], 'down'); }
   async function exportMap(id, canon, stepKeys, opts) {
     opts = opts || {};
     freeMaps(null);
     useState(canon);
-    setMap(id, 0, 0, 'down');
+    enterMap(id);
     const M = CUR;
     const evs0 = EVS.slice();
     EVS = []; let pass = '';
     for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) pass += passable(x, y) ? '1' : '0';
     EVS = evs0;
     if (M.kind === 'field' && M.r === 7 && !EXP.CAP.keepSrc) { const src = await (await fetch('js/nakama.js')).text(), i = src.indexOf('  function darkKeep(g, cx, by)'), a = src.indexOf('{', i); let d = 0, j = a; for (; i > 0 && j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; } if (i > 0) EXP.CAP.keepSrc = src.slice(i, j + 1); }
-    const Rn = EXP.renderMap(M);
+    const Rn = opts.eventsOnly ? { objs: [], ground: EXP.nc(1, 1), lights: [] } : EXP.renderMap(M);
     const uniq = new Map(); const cvs = []; const objects = [];
     for (const o of Rn.objs) {
       const url = o.canvas.toDataURL('image/png'); let n = uniq.get(url);
@@ -214,7 +216,7 @@
     const keyOf = (e) => e.x + ',' + e.y + '|' + (sprKey(e.spr) || (e.npc ? 'npc' : e.boss ? 'boss' : (e.touch && !e.act) ? 'touch' : 'ex'));
     for (const sk of stepKeys) {
       useState(sk.snap); if (sk.step != null) S.step = sk.step;
-      setMap(id, 0, 0, 'down');
+      enterMap(id);
       const m = CUR; const list = EVS.slice();
       for (const e of list) {
         if (e.gone || e.temp) continue;
@@ -241,11 +243,11 @@
     // 最後の段階で cond が偽のため出ていない出来事は、その旗を立てた状態でもう一度記録する(クリア後の出口の魔法陣など)
     const flagPass = {};
     { const last = stepKeys[stepKeys.length - 1];
-      useState(last.snap); if (last.step != null) S.step = last.step; setMap(id, 0, 0, 'down');
+      useState(last.snap); if (last.step != null) S.step = last.step; enterMap(id);
       const flags = new Set(); for (const e of EVS) { if (e.gone || e.temp || !e.cond) continue; let ok = false; try { ok = !!e.cond(); } catch (x) { } if (!ok) { const fl = condFlag(e); if (fl) flags.add(fl); } }
       if (window.EXPM_TRACE) console.warn('flagpass ' + id + ' ' + [...flags].join(','));
       for (const fl of flags) {
-        useState(last.snap); if (last.step != null) S.step = last.step; S.flags[fl] = true; setMap(id, 0, 0, 'down');
+        useState(last.snap); if (last.step != null) S.step = last.step; S.flags[fl] = true; enterMap(id);
         const m = CUR, list = EVS.slice(), seen = new Set();
         for (const e of list) {
           if (e.gone || e.temp) continue;

@@ -97,7 +97,7 @@ public static class DialogueService
 }
 
 [DefaultExecutionOrder(-500)]   // マップ(既定 0)より先に入力を見て、使った決定は Consume する
-public class DialogueWindow : MonoBehaviour, IPointerClickHandler
+public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler
 {
     public class Job { public List<string> pages; public Action onDone; public bool keep, narrate, autoLast; }
 
@@ -350,7 +350,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         m_text.maxVisibleCharacters = 0;
         m_text.ForceMeshUpdate();
         m_total = m_text.textInfo.characterCount;
-        m_shown = 0; m_typing = true; m_tapped = false;
+        m_shown = 0; m_typing = true; m_tapped = false; m_pageT = Time.unscaledTime;
         m_pause.enabled = false;
     }
 
@@ -437,7 +437,22 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    public void OnPointerClick(PointerEventData e) { if (m_job != null) m_tapped = true; }
+    public void OnPointerClick(PointerEventData e) { if (m_job != null && !m_ffTap) m_tapped = true; m_ffTap = false; }
+    public void OnPointerDown(PointerEventData e) { m_press = true; m_ffTap = false; }
+    public void OnPointerUp(PointerEventData e) { m_press = false; }
+
+    // 早送り(TK core.js ffOn):会話の間に 決定・取消・Shift・画面を 押しはじめ、0.38 秒より 長く 押している 間
+    bool m_press, m_ffTap; float m_hold = -1f, m_pageT;
+    bool FastForward()
+    {
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        bool on = m_press || WorldInput.ConfirmHeld || (kb != null && (kb.shiftKey.isPressed || kb.xKey.isPressed || kb.escapeKey.isPressed));
+        if (!on) m_hold = 0f;                                    // 離している
+        else if (m_hold >= 0f && (m_hold > 0f || m_job != null)) m_hold += Time.unscaledDeltaTime;
+        if (on && m_hold == 0f) m_hold = -1f;                    // 会話の 前から 押していた 分は 数えない
+        bool ff = m_hold > 0.38f; if (ff && m_press) m_ffTap = true;
+        return ff;
+    }
 
     /// <summary>画面を 回した・挿絵が 出た/消えた 時に、今の 頁を 並べ直す。</summary>
     void Relayout()
@@ -460,6 +475,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         if (m_bustT < 1f) { m_bustT = Mathf.Min(1f, m_bustT + Time.unscaledDeltaTime / 0.25f); if (m_bust.enabled) SlideBust(); }
         if (IsBusy && (m_ver != UILayout.Version || m_art != SceneArt.IsShowing)) Relayout();
         if (m_log.activeSelf == ChoiceService.IsOpen) m_log.SetActive(!m_narrate && !ChoiceService.IsOpen);
+        bool ff = FastForward();
         if (LogScreen.IsOpen) { m_tapped = false; return; }
         if (m_job == null) return;
         if (LogScreen.KeyDown && !ChoiceService.IsOpen && Time.frameCount != m_openFrame) { UIModal.Run(LogScreen.Run()); return; }
@@ -467,6 +483,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler
         if (Time.frameCount != m_openFrame)
             input = WorldInput.ConfirmDown || WorldInput.CancelDown || m_tapped;
         m_tapped = false;
+        if (ff && Time.unscaledTime - m_pageT > 0.06f && !ChoiceService.IsOpen) input = true;
 
         bool last = m_page >= m_job.pages.Count - 1;
         if (m_typing)

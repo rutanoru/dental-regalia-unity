@@ -71,5 +71,41 @@ namespace DentalRegalia.Battle.Tests
             UnityEngine.Debug.Log("[勝率 TK/C#]\n" + string.Join("\n", rep));
             Assert.AreEqual(0, bad.Count, string.Join("\n", bad));
         }
+
+        /// <summary>裏ボス・闇の 仲間・回想の 2戦(capture_tk_extra.js)。能力は ぴったり、勝率と ターン数は ばらつきの 中</summary>
+        [Test]
+        public void ExtraFoes_MatchTk()
+        {
+            var D = BattleData.LoadDefault(); var rep = new List<string>(); var bad = new List<string>(); int ci = 0;
+            int per = int.TryParse(Environment.GetEnvironmentVariable("BAL_N"), out var bn) ? bn : 120;
+            foreach (JObject c in JArray.Parse(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Tests/Battle/Fixtures/tk_extra.json"))))
+            {
+                string foe = (string)c["foe"], diff = (string)c["diff"], id = $"{foe} {diff} Lv{(int?)c["snap"]["lv"] ?? (int?)c["lux"]}"; bool rec = foe.StartsWith("s2:"); var tk = c["tk"];
+                var rng = new Mulberry32((uint)(911 + 31 * ci++)); int w = 0, l = 0; double t = 0, t2 = 0;
+                for (int k = 0; k < per; k++)
+                {
+                    var p = MakeParty(D, (JObject)c["snap"]); var tr = TroopFactory.Make(D, p, foe, null, false, true, diff, rng);
+                    if (k == 0)
+                    {
+                        Assert.IsNull(tr.Error, id);
+                        for (int i = 0; i < tr.Troop.Count; i++) { var e = tr.Troop[i]; var a = $"{e.MHp} {e.Atk} {e.Df} {e.Spd}"; var z = tk["foe"][i]; var b = $"{z[0]} {z[1]} {z[2]} {z[4]}"; if (a != b) bad.Add($"{id} 敵の 能力 TK {b} / C# {a}"); }
+                        for (int i = 0; i < p.Members.Count; i++) { var m = p.Members[i]; var z = tk["st"][i]; var a = $"{p.Mhp(m)} {p.P(m, "atk")} {p.P(m, "def")} {p.P(m, "int")} {p.P(m, "spd")}"; var b = string.Join(" ", z.Select(x => x.ToString())); if (a != b) bad.Add($"{id} {m.Id}の 能力 TK {b} / C# {a}"); }
+                    }
+                    var bs = new BattleSystem(D, p, tr.Troop, new BattleOptions { Region = tr.Region, Boss = tr.Boss, Diff = diff, NoQuiz = tr.Recall, Duel = tr.Duel, Dungeon = true }, rng); bs.Start();
+                    while (bs.Result == BattleResult.None && bs.Turn <= 80)
+                    {
+                        if (!rec) { if (diff == "patient") bs.AskNeeded("turn"); else bs.KtAnswer(rng.Next() < 0.6, false); }
+                        bs.KtHold = bs.KtAutoHold(); bs.RunTurn(null);
+                    }
+                    if (bs.Result == BattleResult.Win) w++; else if (bs.Result == BattleResult.Lose) l++; t += bs.Turn; t2 += bs.Turn * (double)bs.Turn;
+                }
+                int tn = (int)tk["n"], tw = (int)tk["win"]; double pa = 100.0 * tw / tn, pb = 100.0 * w / per, ta = (double)tk["t"], tb = t / per, sd = Math.Max((double)tk["sd"], Math.Sqrt(Math.Max(0, t2 / per - tb * tb)));
+                double pp = (double)(tw + w) / (tn + per), f = 1.0 / tn + 1.0 / per, se = 100 * Math.Sqrt(Math.Max(pp * (1 - pp), 0.005) * f);
+                rep.Add($"{id}: {pa:0}/{pb:0}%  {ta:0.0}/{tb:0.0}T  z={(pb - pa) / se:0.0}");
+                if (Math.Abs(pa - pb) > 4 * se + 1 || Math.Abs(ta - tb) > 4 * sd * Math.Sqrt(f) + 0.2) bad.Add("ずれ " + rep[rep.Count - 1]);
+            }
+            UnityEngine.Debug.Log("[勝率 TK/C# 裏・闇・回想]\n" + string.Join("\n", rep));
+            Assert.AreEqual(0, bad.Count, string.Join("\n", bad));
+        }
     }
 }

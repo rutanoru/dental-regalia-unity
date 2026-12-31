@@ -102,7 +102,7 @@ public class TitleScreen : MonoBehaviour
         UIStyle.Place(m_tag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(Mathf.Min(800, W - 8), 26));
         m_press.fontSize = port ? 22 : 24;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));
-        float mh = m_menu.RowHeight * 4 + 26;
+        float mh = m_menu.RowHeight * 5 + 26;
         // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
         if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
         else UIStyle.Place(m_menuWin, Vector2.zero, new Vector2(28, 44), new Vector2(350, mh));
@@ -128,8 +128,8 @@ public class TitleScreen : MonoBehaviour
     {
         m_menuWin.gameObject.SetActive(true);
         bool has = GameFlow.HasSave;
-        // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション(Unity 版に じゅもんは 無い)
-        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>学院で学ぶ(学習のみ)</align>"), new MenuEntry("<align=center>オプション</align>") });
+        // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション
+        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>ふっかつのじゅもん</align>"), new MenuEntry("<align=center>学院で学ぶ(学習のみ)</align>"), new MenuEntry("<align=center>オプション</align>") });
         m_menu.Open(OnChoose, false, has ? 1 : 0);
     }
 
@@ -167,10 +167,15 @@ public class TitleScreen : MonoBehaviour
         }
         else if (i == 2)
         {
+            var d = new Box<SaveData>(null); yield return JumonScreen.Input(d);
+            if (d.v != null) { GameFlow.ContinueFrom(d.v); UIKit.Toast("ふっかつのじゅもんで 再開しました"); yield break; }
+        }
+        else if (i == 3)
+        {
             bool done = false; AcademyService.Open(-1, true, () => done = true);
             while (!done) yield return null;
         }
-        else if (i == 3) yield return OptionScreen.Run(false);
+        else if (i == 4) yield return OptionScreen.Run(false);
         OpenMenu();
     }
 }

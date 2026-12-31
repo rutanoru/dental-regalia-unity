@@ -199,6 +199,12 @@ const s2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_s2.json'), 'utf8
   for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.op === 'map') cur = o.id; else if (o.op === 'stage' && o.id !== 'WGATE' && o.id !== cur) { L.splice(++i, 0, { op: 'map', id: o.id, x: o.x, y: o.y, dir: o.dir, at: o.at }); cur = o.id; n++; } }
   if (n !== 1) throw new Error('D8_5 への 戻り ' + n);
 }
+// 白い 闇の 中の U5(ひとりで 歩く 所):TK は 出来事も 後ろの 仲間も 空(see の ev・f が [])。Unity は 地図を 読むと 両方 戻るので、ここで 消す
+{
+  const L = S.boss8.ops, i = L.findIndex(o => o.op === 'map' && o.id === 'U5'), e = L.slice(i).find(o => o.op === 'see');
+  if (i < 0 || e.m !== 'U5' || e.ev.length || e.f.length) throw new Error('U5 の 空の 見え方が 変わった');
+  L.splice(i + 1, 0, { op: 'fol', list: [], at: L[i].at }, { op: 'evs', gone: [[18, 9, 'uraW:k1']], moved: [], at: L[i].at });
+}
 // 三度とも「許さない」を 選んだ とき だけ、王妃の 文が 前に 足される(80_beats.js NEVER)。旗を 1つずつ 変えた 記録には 出ない ので、文を ソースから 取り出す
 {
   const t = src('js/nakama.js'), k = "B('王妃セレネ「……泣いて、いいのよ。」', '", a = t.indexOf(k); if (a < 0 || !t.slice(a, a + 400).includes('NEVER)')) throw new Error('NEVER の 文');

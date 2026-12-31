@@ -55,13 +55,29 @@ namespace DentalRegalia.World
         /// <summary>結末の題字の場面(後日談)では bg40 を夜明けにしない(TK VIS.epi)。</summary>
         public static bool Epilogue;
 
+        /// <summary>夜明けの 絵を 見た 後、王都に 着いたら 朝の 金色を 出す(TK GOLD。WorldWhiteDark が 使う)。</summary>
+        public static bool GoldArmed;
+        /// <summary>黒い 月が 砕ける 前置きが、幕の 明くのを 待っている(TK DAWN 1)。</summary>
+        public static bool DawnWaiting => s_moon != null;
+        static SceneMoonIntro s_moon;
+
+        /// <summary>幕が 明く 時に 呼ぶ: 1.25 秒 置いて 月が 砕け、夜明けの 絵に なるまで(8.6 秒)。</summary>
+        public static System.Collections.IEnumerator PlayDawn()
+        {
+            var m = s_moon; s_moon = null; if (m == null) yield break;
+            float t = 1.25f; while (t > 0f) { t -= Time.unscaledDeltaTime; yield return null; }
+            if (m == null) yield break;
+            m.Play(); GoldArmed = true;
+            t = SceneMoonIntro.Length; while (t > 0f && m != null) { t -= Time.unscaledDeltaTime; yield return null; }
+        }
+
         static SceneArtView s_view;
         static WorldCamera s_viewCam;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            IsShowing = false; Current = null; Changed = null; Calm = false; Epilogue = false; s_view = null; s_viewCam = null;
+            IsShowing = false; Current = null; Changed = null; Calm = false; Epilogue = false; GoldArmed = false; s_moon = null; s_view = null; s_viewCam = null;
             SceneManager.sceneLoaded -= OnScene; SceneManager.sceneLoaded += OnScene;
         }
 
@@ -107,6 +123,8 @@ namespace DentalRegalia.World
             if (tex == null && k != "dark") { Debug.LogWarning("[SceneArt] 絵が無い: " + key); HideArt(); Current = null; return; }
             if (s_view == null) s_view = SceneArtView.Create();
             s_view.Put(tex, look, Calm, FadeSec);
+            var gs = GameFlow.State; var wm = WorldManager.Instance;
+            if (k == "dawn" && gs != null && gs.HasFlag("clear") && gs.step < 18 && wm != null && wm.Current != null && wm.Current.kind != "town") s_moon = s_view.AddMoon();
             Current = k;
             if (!IsShowing) { IsShowing = true; Raise(true); }
         }
@@ -116,6 +134,7 @@ namespace DentalRegalia.World
         static void HideArt()
         {
             if (s_view != null) s_view.Out(FadeSec);
+            s_moon = null;
             if (!IsShowing) return;
             IsShowing = false; Raise(false);
         }
@@ -197,12 +216,17 @@ namespace DentalRegalia.World
             m_cur.canvasRenderer.SetAlpha(cross ? 0f : 1f);
         }
 
+        public SceneMoonIntro AddMoon()
+        {
+            var m = NewChild<SceneMoonIntro>("Moon", m_root); m.raycastTarget = false; return m;
+        }
+
         public void Out(float fade) { m_alphaTo = 0f; m_fade = fade; }
 
         /// <summary>すぐに消して絵の記憶を返す。</summary>
         public void Clear()
         {
-            m_alphaTo = 0f; m_group.alpha = 0f; Drop(ref m_old, null); Drop(ref m_cur, null); gameObject.SetActive(false);
+            m_alphaTo = 0f; m_group.alpha = 0f; foreach (var mi in GetComponentsInChildren<SceneMoonIntro>(true)) Destroy(mi.gameObject); Drop(ref m_old, null); Drop(ref m_cur, null); gameObject.SetActive(false);
         }
 
         static void Drop(ref SceneArtImage im, Texture keep)

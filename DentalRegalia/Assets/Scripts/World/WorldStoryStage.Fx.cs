@@ -455,6 +455,7 @@ namespace DentalRegalia.World
                         if (!string.IsNullOrEmpty(col)) fx.fadeColor = Col(col, Color.black);
                         float sec = Sec(o["ms"] != null ? (float)o["ms"] : 0f);
                         fx.fade.To((float)o["a"], sec, now);
+                        if ((float)o["a"] <= 0.01f && SceneArt.DawnWaiting && !Instant) yield return SceneArt.PlayDawn();
                         break;
                     }
                 case "flash": { var fx = Fx; if (fx != null && !Instant) fx.Flash(Col((string)o["col"], Color.white), (o["ms"] != null ? (float)o["ms"] : 300f) / 1000f); break; }

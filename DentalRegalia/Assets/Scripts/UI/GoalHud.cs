@@ -99,8 +99,8 @@ public class GoalHud : MonoBehaviour, IPointerClickHandler
         var world = new Vector3(cell.x - 0.5f, 0, -(cell.y - 0.5f));
         var sp = cam.WorldToScreenPoint(world); if (sp.z < 0) { sp.x = Screen.width - sp.x; sp.y = Screen.height - sp.y; sp.y = -Screen.height; }
         float k = UILayout.Scale, W = UILayout.FullW, H = UILayout.FullH, x = sp.x / k, y = sp.y / k, b = Mathf.Sin(Time.unscaledTime * 1000f / 260f) * 4f;
-        bool port = UILayout.Portrait, pad = UILayout.Touch && VirtualPad.Mode != VirtualPad.PadMode.Off;
-        float ks = port ? 1.3f : 1f, bottom = port && pad ? 250f : 10f, top = H - 60f;
+        bool port = UILayout.Portrait, pad = VirtualPad.Mode == VirtualPad.PadMode.On || (UILayout.Touch && VirtualPad.Mode == VirtualPad.PadMode.Auto);
+        float ks = port ? 1.3f : 1f, bottom = port && pad ? Mathf.Clamp(VirtualPad.TopEdge + 20f, 100f, H * 0.6f) : 10f, top = H - 60f;
         if (sp.z > 0 && x > 24 && x < W - 24 && y > bottom && y < top)
         {
             if (here) m_arrow.Set(x, y + 66f + b, -90f, 15f * ks);

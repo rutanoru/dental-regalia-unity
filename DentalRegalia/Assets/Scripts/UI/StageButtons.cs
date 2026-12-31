@@ -64,7 +64,7 @@ public class StageButtons : MonoBehaviour
         bool back = any && !port;
         bool menu = inGame && !StoryDirector.MenuBlocked && !StoryDirector.IsBusy && !UIModal.AnyOpen && !GameFlow.IsTransitioning && ScreenFader.Alpha < 0.05f;
         if (m_back.activeSelf != back) m_back.SetActive(back);
-        if (m_bar.activeSelf != (any && port)) m_bar.SetActive(any && port);
+        if (m_bar.activeSelf != (any && port && !VirtualPad.Preview)) m_bar.SetActive(any && port && !VirtualPad.Preview);
         if (m_menu.activeSelf != menu) m_menu.SetActive(menu);
     }
 

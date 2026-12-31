@@ -289,6 +289,10 @@ namespace DentalRegalia.World
         }
 
         /// <summary>シーン中の Volume の DepthOfField(Gaussian)へ、カメラ距離に合わせた開始/終了を入れる(実行時の複製に対して)。</summary>
+        bool m_dofOff;
+        /// <summary>背景の ぼかしを 切る(全面を 塗る 間)。</summary>
+        public bool DofOff { get => m_dofOff; set { if (m_dofOff == value) return; m_dofOff = value; if (driveDepthOfField) ApplyDof(); } }
+
         public void ApplyDof()
         {
             m_appliedDist = BaseDistance;
@@ -298,8 +302,8 @@ namespace DentalRegalia.World
                 if (v.profile.TryGet(out DepthOfField dof))
                 {
                     dof.mode.Override(DepthOfFieldMode.Gaussian);
-                    dof.gaussianStart.Override(DofStart);
-                    dof.gaussianEnd.Override(DofEnd);
+                    dof.gaussianStart.Override(DofStart + (m_dofOff ? 1000f : 0f));
+                    dof.gaussianEnd.Override(DofEnd + (m_dofOff ? 1000f : 0f));
                 }
             }
         }

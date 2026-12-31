@@ -11,10 +11,15 @@ using UnityEngine.UI;
 public class VirtualPad : MonoBehaviour
 {
     public enum PadMode { Auto, On, Off }
-    public static PadMode Mode = PadMode.Auto;
+    /// <summary>TK OPT.padMode(設定の「画面パッドの設定」)。</summary>
+    public static PadMode Mode => GameOptions.Data.padMode == "always" ? PadMode.On : GameOptions.Data.padMode == "off" ? PadMode.Off : PadMode.Auto;
+    /// <summary>設定の間の見本。窓が出ていても、表示しない設定でも見せる。</summary>
+    public static bool Preview;
+    /// <summary>パッドのいちばん上の高さ(座標)。</summary>
+    public static float TopEdge => s_inst != null ? s_inst.m_top : 0f;
     /// <summary>今のシーンで出してよいか(UIRoot がシーンごとに決める)。</summary>
     public static bool SceneAllowsPad = true;
-    public static bool IsVisible => s_inst != null && s_inst.m_group.alpha > 0.5f;
+    public static bool IsVisible => s_inst != null && s_inst.m_group.alpha > 0.01f;
 
     static VirtualPad s_inst;
 
@@ -50,17 +55,65 @@ public class VirtualPad : MonoBehaviour
     internal static readonly Color KeyColor = new Color(0.24f, 0.32f, 0.72f, 0.72f), KeyHi = new Color(0.55f, 0.68f, 1f, 0.95f);
     RectTransform m_dp, m_a, m_b; Image[] m_keys; int m_ver = -1;
 
-    // 大きさと置き場所(TK の #pad。縦・横とも実寸 44px 以上)
-    void Arrange()
+    float m_top, m_fit = -1f;
+    static GameOptionsData O => GameOptions.Data;
+    const float LandU = 1.6f, PortU = 1.23f;   // 実寸 1px に 当たる 座標(実機の 大きさの 目安)
+
+    // 十字と A・B の かたまりの 大きさ。もとの 大きさ(100%)は 実寸 44px 以上
+    static void Dims(float fit, out float key, out float off, out float r, out float gap, out float aw, out float ah, out float dg)
     {
-        m_ver = UILayout.Version; bool port = UILayout.Portrait;
-        float k = Mathf.Max(port ? 66f : 70f, UILayout.Hit), r = port ? 92f : 98f;
-        float cx = Mathf.Max(port ? 129 : 145, k * 1.5f + 8), cy = Mathf.Max(port ? 128 : 124, k * 1.5f + 8);
-        UIStyle.Place(m_dp, new Vector2(0, 0), new Vector2(cx - k * 1.5f, cy - k * 1.5f), new Vector2(k * 3, k * 3));
-        Vector2[] p = { new Vector2(0, k), new Vector2(0, -k), new Vector2(-k, 0), new Vector2(k, 0) };
-        for (int i = 0; i < 4; i++) UIStyle.Place(m_keys[i].rectTransform, new Vector2(0.5f, 0.5f), p[i], new Vector2(k, k));
-        UIStyle.Place(m_a, new Vector2(1, 0), port ? new Vector2(-30, 107) : new Vector2(-39, 68), new Vector2(r, r));
-        UIStyle.Place(m_b, new Vector2(1, 0), port ? new Vector2(-141, 59) : new Vector2(-159, 17), new Vector2(r, r));
+        bool port = UILayout.Portrait;
+        key = Mathf.Max(port ? 66f : 70f, UILayout.Hit) * O.padScale * O.padD * fit;
+        off = key * (1f + 0.36f * (O.padGap - 1f));   // TK: (168 + 40*(間隔-1)) の 中に 58 の 釦
+        float kab = O.padScale * O.padAB * fit; r = (port ? 92f : 98f) * kab;
+        gap = r * 0.21f * O.padGap; dg = r * 0.52f;
+        aw = O.padABLay == "col" ? r : r * 2 + gap; ah = O.padABLay == "diag" ? r + dg : O.padABLay == "col" ? r * 2 + gap : r;
+    }
+    static float MarginX => O.padX * (UILayout.Portrait ? PortU : LandU);
+    static float SideNeed(float fit) { Dims(fit, out var k, out var o, out _, out _, out var aw, out _, out _); return Mathf.Max(o * 2 + k, aw) + MarginX; }
+
+    // 窓が出ている間、816 の窓の脇に入る縮め方(0 なら入らない)
+    static float SideFit()
+    {
+        if (!UILayout.SideRoom) return 0f;
+        float room = (UILayout.FullW - UILayout.LW) * 0.5f + 24f, w = SideNeed(1f) - MarginX, f = Mathf.Min(1f, (room - MarginX) / w);
+        return f >= 0.55f ? f : 0f;
+    }
+
+    // 大きさと置き場所(TK の #pad と kinri.js padDims)
+    void Arrange(float fit)
+    {
+        m_ver = UILayout.Version; m_fit = fit; bool port = UILayout.Portrait; float W = UILayout.FullW, H = UILayout.FullH, mx = MarginX;
+        Dims(fit, out var key, out var off, out var r, out var gap, out var aw, out var ah, out var dg);
+        // 画面に 入りきらない 分は 縮める
+        float dw = off * 2 + key, f2 = Mathf.Min((W - 2 * mx - 16f) / (dw + aw), (H - 90f) / Mathf.Max(dw, ah));
+        if (f2 < 1f) { f2 = Mathf.Max(0.4f, f2); Dims(fit * f2, out key, out off, out r, out gap, out aw, out ah, out dg); dw = off * 2 + key; }
+        float tall = Mathf.Max(dw, ah), by = port ? 29f : 18f, y = Mathf.Min(by + O.padY * (port ? PortU : LandU), Mathf.Max(by, H - tall - 70f));
+        float dy = port ? y + (tall - dw) * 0.5f : y, ay = port ? y + (tall - ah) * 0.5f : y;
+        float dx = O.padSwap ? W - mx - dw : mx, ax = O.padSwap ? mx : W - mx - aw;
+        m_top = y + tall;
+        UIStyle.Place(m_dp, new Vector2(0, 0), new Vector2(dx, dy), new Vector2(dw, dw));
+        Vector2[] p = { new Vector2(0, off), new Vector2(0, -off), new Vector2(-off, 0), new Vector2(off, 0) };
+        for (int i = 0; i < 4; i++) UIStyle.Place(m_keys[i].rectTransform, new Vector2(0.5f, 0.5f), p[i], new Vector2(key, key));
+        bool col = O.padABLay == "col";
+        UIStyle.Place(m_b, new Vector2(0, 0), new Vector2(ax, ay), new Vector2(r, r));
+        UIStyle.Place(m_a, new Vector2(0, 0), new Vector2(col ? ax : ax + r + gap, ay + (col ? r + gap : O.padABLay == "diag" ? dg : 0f)), new Vector2(r, r));
+        float fs = r / (port ? 92f : 98f);
+        foreach (var b in new[] { m_a, m_b }) { var t = (RectTransform)b.Find("Label"); t.localScale = new Vector3(fs, fs, 1); }
+        foreach (var k in m_keys) k.transform.Find("Arrow").localScale = Vector3.one * (key / (port ? 66f : 70f));
+    }
+
+    /// <summary>検分用: 上下左右と A・B の 中心(画面の 割合、左上が 0)と 大きさ(座標)。</summary>
+    public static string ProbeRects()
+    {
+        if (s_inst == null) return "-"; var sb = new System.Text.StringBuilder(); string[] n = { "U", "D", "L", "R", "A", "B" }; var c = new Vector3[4];
+        for (int i = 0; i < 6; i++)
+        {
+            var t = i < 4 ? s_inst.m_keys[i].rectTransform : i == 4 ? s_inst.m_a : s_inst.m_b; t.GetWorldCorners(c);
+            var m = (c[0] + c[2]) * 0.5f; var ci = System.Globalization.CultureInfo.InvariantCulture;
+            sb.Append(n[i]).Append('=').Append((m.x / Screen.width).ToString("0.000", ci)).Append(',').Append((1f - m.y / Screen.height).ToString("0.000", ci)).Append(',').Append(((c[2].x - c[0].x) / Screen.width).ToString("0.000", ci)).Append(' ');
+        }
+        return sb.Append("alpha=").Append(s_inst.m_group.alpha).Append(" fit=").Append(s_inst.m_fit).ToString();
     }
 
     static RectTransform MakeButton(RectTransform root, string key, string label, bool confirm)
@@ -79,22 +132,27 @@ public class VirtualPad : MonoBehaviour
 
     void Update()
     {
-        if (m_ver != UILayout.Version) Arrange();
+        bool modal = UIModal.AnyOpen && !Preview; float side = modal && !UILayout.Portrait ? SideFit() : 0f, fit = modal && side > 0f ? side : 1f;
+        if (m_ver != UILayout.Version || !Mathf.Approximately(m_fit, fit)) Arrange(fit);
         // 横長で左右に余りがあれば、会話や窓の間も脇に出したまま(TK の重ね表示)。無ければ、窓が出ている間は隠す
-        bool want = SceneAllowsPad && (UILayout.SideRoom || !UIModal.AnyOpen) &&
-                    (Mode == PadMode.On || (Mode == PadMode.Auto && UILayout.Touch));
-        float a = want ? 1f : 0f;
-        if (m_group.alpha != a)
+        var mode = Mode; bool want = Preview || (SceneAllowsPad && (side > 0f || !modal) && (mode == PadMode.On || (mode == PadMode.Auto && UILayout.Touch)));
+        // 見本が 窓に 重なる 画面では、押した 指を 下の 一覧へ 通す
+        bool hit = want && !(Preview && !UILayout.Portrait && SideFit() < 1f);
+        float a = want ? Mathf.Clamp(O.padOp, 0.3f, 1f) : 0f;
+        if (m_group.alpha != a || m_group.blocksRaycasts != hit)
         {
-            m_group.alpha = a; m_group.blocksRaycasts = want;
-            if (!want) { m_dpad.Release(); WorldInput.SetPadConfirmHeld(false); }
+            m_group.alpha = a; m_group.blocksRaycasts = hit;
+            if (!hit) { m_dpad.Release(); WorldInput.SetPadConfirmHeld(false); }
         }
     }
 
+    void OnEnable() { GameOptions.Changed += Dirty; }
+    void OnDisable() { GameOptions.Changed -= Dirty; }
+    void Dirty() { m_ver = -1; }
     void OnDestroy() { if (s_inst == this) s_inst = null; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_inst = null; SceneAllowsPad = true; Mode = PadMode.Auto; }
+    static void ResetStatics() { s_inst = null; SceneAllowsPad = true; Preview = false; }
 
     // ------------------------------------------------------------
     class DPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler

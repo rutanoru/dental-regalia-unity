@@ -15,6 +15,12 @@ public class GameOptionsData
     public bool guide = true;                 // 目的の案内(札と方角)
     public int bspd = 1;                      // 戦闘の速さ 1/2/4
     public string fx = "full";                // 画面の光とゆれ full / calm(ひかえめ)
+    // 画面パッド(TK kinri.js PAD_DEF。余白・高さは 実寸の px)
+    public string padMode = "auto";           // auto / always / off
+    public float padScale = 1f, padD = 1f, padAB = 1f, padGap = 1f, padOp = 1f;
+    public int padX = 24, padY = 0;
+    public bool padSwap = false;
+    public string padABLay = "diag";          // diag / row / col
     public string subj = "";                  // 出題科目(タブ区切り。空なら全部)
 }
 

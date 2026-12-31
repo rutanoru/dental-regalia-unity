@@ -777,6 +777,65 @@ namespace DentalRegalia.Story.Tests
             Done();
         }
 
+        /// <summary>人物の 出し入れを 書きとめる 舞台(ほかは 試験の 舞台へ)。</summary>
+        sealed class ActorSpy : IStoryStage, IStoryActorStage
+        {
+            readonly IStoryStage m; public readonly HashSet<string> Up = new HashSet<string>(); public int Put, Max;
+            public ActorSpy(IStoryStage s) { m = s; }
+            public System.Collections.IEnumerator Say(string[] pages) => m.Say(pages);
+            public System.Collections.IEnumerator Narrate(string text) => m.Narrate(text);
+            public System.Collections.IEnumerator Ask(string q, string[] o, int c, int[] r) => m.Ask(q, o, c, r);
+            public System.Collections.IEnumerator Curtain(bool on) => m.Curtain(on);
+            public System.Collections.IEnumerator Transfer(string map, int x, int y, string dir) => m.Transfer(map, x, y, dir);
+            public System.Collections.IEnumerator Battle(EncounterRequest req, bool[] r) => m.Battle(req, r);
+            public void Save() => m.Save();
+            public System.Collections.IEnumerator Wait(float sec) { yield break; }
+            public System.Collections.IEnumerator Act(Newtonsoft.Json.Linq.JToken op)
+            {
+                var k = (string)op["op"]; var id = (string)op["a"];
+                if (k == "actor") { Up.Add(id); Put++; Max = System.Math.Max(Max, Up.Count); } else if (k == "exit") Up.Remove(id);
+                yield break;
+            }
+        }
+
+        /// <summary>「その後」の 景色の 人:次の 景色へ 移る ときと 終わる ときに 片づく(前の 場所の 人が 残らない)。</summary>
+        [Test]
+        public void Story2_Epilogue_PeopleLeave()
+        {
+            S.SetFlag("prologue", true); S.SetFlag("clear", true); S.step = 18; S.mapId = "T0";
+            var spy = new ActorSpy(m_stage); StoryRunner.Stage = spy;
+            var views = (Newtonsoft.Json.Linq.JObject)StoryData.Root["epi"]["views"]; int most = 0, all = 0;
+            foreach (var v in views.Properties()) { int n = v.Value.Count(o => (string)o["op"] == "actor"); most = System.Math.Max(most, n); all += n; }
+            Assert.Greater(most, 0);
+            StoryRunner.Drive(StorySide.Epilogue());
+            Assert.AreEqual(all, spy.Put); Assert.LessOrEqual(spy.Max, most, "前の 景色の 人が 残った"); Assert.IsEmpty(spy.Up);
+            Done();
+        }
+
+        /// <summary>クリア後、連れて いない ノクスだけが 霧の 町に いる(main.js:45)。</summary>
+        [Test]
+        public void Story2_ClearNox_InMistTown()
+        {
+            S.step = 18; bool Here(string m) => StoryDirector.ExtraPeople(m).Any(j => j.Contains("……なんだ、来たのか。"));
+            if (StoryState.InParty("nox")) PartyStore.RemoveMember("nox");
+            Assert.IsFalse(Here("T4"), "クリア前"); S.SetFlag("clear", true);
+            Assert.IsTrue(Here("T4")); Assert.IsFalse(Here("T3"));
+            var e = Newtonsoft.Json.Linq.JObject.Parse(StoryDirector.ExtraPeople("T4").First(j => j.Contains("……なんだ、来たのか。")));
+            Assert.AreEqual(26, (int)e["x"]); Assert.AreEqual(14, (int)e["y"]);
+            StoryState.Join("nox", 40); Assert.IsFalse(Here("T4"), "仲間に いる とき");
+            Done();
+        }
+
+        /// <summary>倒した U2 の 騎士と、仲間に した 迷宮の 魔物は 消える(判断の 側。地図が 呼ぶかは World の 試験)。</summary>
+        [Test]
+        public void Story2_Beaten_Gone()
+        {
+            const string vx = "{\"x\":20,\"y\":7,\"uraBoss\":\"gaius\",\"spr\":{\"type\":\"vx\"}}", nk = "{\"x\":26,\"y\":13,\"spr\":{\"type\":\"nk\",\"id\":\"puru\"}}";
+            Assert.AreEqual(true, StoryDirector.IsEventVisible(vx, "U2")); S.SetFlag("ura_gaius", true); Assert.AreEqual(false, StoryDirector.IsEventVisible(vx, "U2"));
+            Assert.AreEqual(true, StoryDirector.IsEventVisible(nk, "D0_0")); S.SetFlag("nkBack_puru", true); Assert.AreEqual(false, StoryDirector.IsEventVisible(nk, "D0_0"));
+            Done();
+        }
+
         /// <summary>台本の 挿絵の 頁:鍵は どれも 絵が あり、出した 絵は 台本の 終わりまでに 片づく。</summary>
         [Test]
         public void Story2_ArtKeysExist()

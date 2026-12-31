@@ -17,7 +17,6 @@ namespace DentalRegalia.World
         Texture2D m_sheet;
         /// <summary>歩行シートが 読めたか(無ければ 代用の 人形)。</summary>
         public bool HasSheet => m_sheet != null;
-        public bool Visible => m_visible;
         int m_cols = 3, m_rows = 4;
         Transform m_board;
         Renderer m_renderer;
@@ -137,6 +136,25 @@ namespace DentalRegalia.World
             var mats = m_renderer.sharedMaterials;
             m_renderer.sharedMaterials = new[] { mats[0], m };
         }
+
+        Material m_overMat, m_overBase;
+        /// <summary>画面の 色味(WorldScreenFx の 板)より 後に 描く(白い 闇の 中でも 薄れない)。0 で 元へ。</summary>
+        public void SetOverTint(int queue)
+        {
+            if (m_renderer == null) return;
+            var mats = m_renderer.sharedMaterials; if (mats.Length == 0) return;
+            if (queue <= 0)
+            {
+                if (m_overMat != null && mats[0] == m_overMat) { mats[0] = m_overBase; m_renderer.sharedMaterials = mats; }
+                if (m_overMat != null) { Destroy(m_overMat); m_overMat = null; m_overBase = null; }
+                return;
+            }
+            if (m_overMat != null && mats[0] == m_overMat) return;
+            if (m_overMat != null) Destroy(m_overMat);
+            m_overBase = mats[0]; m_overMat = new Material(m_overBase) { name = "OverTint", renderQueue = queue };
+            mats[0] = m_overMat; m_renderer.sharedMaterials = mats;
+        }
+        public bool Visible => m_visible;
 
         public void SetLift(float lift) { m_lift = lift; ApplyBoardY(); }
 

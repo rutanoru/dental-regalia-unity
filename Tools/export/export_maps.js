@@ -76,6 +76,7 @@ async function newPage(b, errs) {
   // --part=i/n … 全マップを n 個に分けた i 番目だけ(同時に流す用。歩行シートの表は .work/chars_part<i>.json に出し、merge_chars.js でまとめる)
   const partArg = process.argv.find(a => a.startsWith('--part='));
   const part = partArg ? partArg.slice(7).split('/').map(Number) : null;
+  const evOnly = process.argv.includes('--events'); // 絵は描き直さず、前の書き出しの 人・出来事だけを 入れかえる(絵が 変わっていないと 分かっているとき用)
   const want = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'maps/index.json'), 'utf8'));
   const maps = idx.maps.filter((m, i) => !m.error && (!want.length || want.includes(m.id)) && (!part || i % part[1] === part[0]));
@@ -88,7 +89,7 @@ async function newPage(b, errs) {
   for (const [k, v] of Object.entries(ci.chars)) {
     const f = path.join(OUT, (v.file || 'chars/' + k) + '.png');
     if (!v.hash && fs.existsSync(f)) v.hash = md5(fs.readFileSync(f).toString('base64'));
-    if (v.hash) sheetHash[v.hash] = k;
+    if (v.hash && !sheetHash[v.hash]) sheetHash[v.hash] = k; // 同じ絵に 別名があるときは 先に書き出した名で(流し直しても 名が 入れかわらない)
   }
   const b = await chromium.launch();
   let errs = [], cur = null, count = 0;
@@ -98,15 +99,17 @@ async function newPage(b, errs) {
     count++;
     const pl = plan(m);
     let r;
-    try { r = await cur.p.evaluate(([id, canon, keys]) => EXPM.exportMap(id, canon, keys), [m.id, pl.canon, pl.keys]); }
-    catch (e) { console.log('FAIL', m.id, e.message.slice(0, 300)); try { await cur.p.close(); } catch (x) { } cur = null; continue; }
+    try { r = await cur.p.evaluate(([id, canon, keys, eventsOnly]) => EXPM.exportMap(id, canon, keys, { eventsOnly }), [m.id, pl.canon, pl.keys, evOnly]); }
+    catch (e) { process.exitCode = 1; console.log('FAIL', m.id, e.message.slice(0, 300)); try { await cur.p.close(); } catch (x) { } cur = null; continue; }
     const dir = path.join(WORK, m.id); mkdirp(dir);
+    if (!evOnly) {
     fs.writeFileSync(path.join(dir, 'ground.png'), Buffer.from(r.groundPNG.split(',')[1], 'base64'));
     fs.writeFileSync(path.join(dir, 'atlas.png'), Buffer.from(r.atlasPNG.split(',')[1], 'base64'));
     // ダンジョンの仕掛け(絵: mech.png、水が引いた後の地面: flood_<id>.png)
     for (const f of fs.readdirSync(dir)) if (/^(mech|flood_.*)\.png$/.test(f)) fs.unlinkSync(path.join(dir, f));
     if (r.mechPNG) fs.writeFileSync(path.join(dir, 'mech.png'), Buffer.from(r.mechPNG.split(',')[1], 'base64'));
     if (r.floodPNG) for (const [k, u] of Object.entries(r.floodPNG)) fs.writeFileSync(path.join(dir, 'flood_' + k + '.png'), Buffer.from(u.split(',')[1], 'base64'));
+    }
     if (r.mechErr) console.log('  MECH_ERR', r.mechErr);
     // イベント(段階ごとにまとめる)と歩行シート
     const events = [];
@@ -143,7 +146,8 @@ async function newPage(b, errs) {
       }
     }
     if (r.err) json.renderError = r.err;
-    fs.writeFileSync(path.join(dir, 'map.json'), JSON.stringify(rnDeep(json)));
+    const jf = path.join(dir, 'map.json');
+    fs.writeFileSync(jf, JSON.stringify(evOnly ? Object.assign(JSON.parse(fs.readFileSync(jf, 'utf8')), { events: rnDeep(json).events }) : rnDeep(json)));
     const nl = events.filter(e => e.linesByStep && e.linesByStep.length > 1).length;
     console.log(`${m.id} ${r.w}x${r.h} obj=${r.objects.length} atlas=${r.atlasW}x${r.atlasH} ev=${events.length} varying=${nl} t=${((Date.now() - t0) / 1000).toFixed(0)}s${r.err ? ' RENDER_ERR ' + String(r.err).slice(0, 120) : ''}`);
     if (errs.length) { console.log('  page errors:', errs.slice(0, 3).map(s => s.slice(0, 200)).join(' | ')); errs.length = 0; }

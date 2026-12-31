@@ -166,13 +166,26 @@ public static class GameFlow
     /// <summary>オートセーブ(TK autoSave)。</summary>
     public static void Save() => SaveSlot(AutoSlot);
 
+    /// <summary>今の位置・旗・パーティを State へ書きそろえる(セーブとふっかつのじゅもんの直前)。</summary>
+    public static void Snapshot()
+    {
+        try { BeforeSave?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+        try { DentalRegalia.Battle.PartyStore.Commit(); } catch (Exception e) { Debug.LogException(e); }
+        State.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+
+    /// <summary>渡された記録から続ける(ふっかつのじゅもん)。</summary>
+    public static void ContinueFrom(SaveData d)
+    {
+        s_state = d; s_playAcc = 0f; PendingEncounter = null; LastBattleOutcome = BattleOutcome.None; ReturningFromBattle = false;
+        LoadScene(WorldScene, 0.35f, () => Save());   // その場から 再開し、オートにも 書いておく(TK と 同じ)
+    }
+
     /// <summary>枠 slot へセーブ(0..2=ファイル、3=オート)。成功で true。</summary>
     public static bool SaveSlot(int slot)
     {
         if (slot < 0 || slot >= SlotCount) return false;
-        try { BeforeSave?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
-        try { DentalRegalia.Battle.PartyStore.Commit(); } catch (Exception e) { Debug.LogException(e); }
-        State.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        Snapshot();
         try
         {
             SaveStore.LastWriteFailed = false;

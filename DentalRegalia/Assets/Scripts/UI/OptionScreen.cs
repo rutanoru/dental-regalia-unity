@@ -8,7 +8,7 @@ using UnityEngine;
 
 /// <summary>
 /// TK menu.js optionScene(+ kinri.js の「難易度」と説明文)。左右で値を替え、決定で次の値へ。
-/// Unity 版に無い項目は出さない: 仲間の歩行・戦闘の表示(絵が1種類)、画面の広さ・縦持ちの操作面(いつも画面いっぱい・大きいボタン)、画面パッドの設定。
+/// Unity 版に無い項目は出さない: 仲間の歩行・戦闘の表示(絵が1種類)、画面の広さ・縦持ちの操作面(いつも画面いっぱい・大きいボタン)。
 /// </summary>
 public static class OptionScreen
 {
@@ -28,11 +28,12 @@ public static class OptionScreen
         if (inGame) L.Add(new Def { name = "難易度", show = () => DifficultyPicker.Name(GameFlow.State.difficulty), open = PickDiff,
             step = d => DifficultyPicker.Set(DifficultyPicker.Next(GameFlow.State.difficulty, d)),
             help = () => "いまは《" + DifficultyPicker.Name(GameFlow.State.difficulty) + "》。決定で 説明を見ながら選べます" });
+        L.Add(new Def { name = "画面パッドの設定", show = () => "▶", open = PadScene, help = () => "ボタンの大きさ・濃さ・位置などを 細かく変えます" });
         Add("BGM 音量", () => o.bgm + "%", d => o.bgm = Cycle(o.bgm, Vol, d));
         Add("環境音 音量", () => o.bgs + "%", d => o.bgs = Cycle(o.bgs, Vol, d));
         Add("効果音 音量", () => o.se + "%", d => o.se = Cycle(o.se, Vol, d));
         Add("常時ダッシュ", () => o.dash ? "ON" : "OFF", d => o.dash = !o.dash, "移動を最初から走りにします(Shiftで歩く)");
-        Add("文章の速さ", () => new[] { "おそい", "ふつう", "はやい", "瞬間" }[Mathf.Clamp(o.msgSpd, 0, 3)], d => o.msgSpd = (o.msgSpd + d + 4) % 4);
+        Add("文章の速さ", () => new[] { "おそい", "ふつう", "はやい", "瞬間" }[Mathf.Clamp(o.msgSpd, 0, 3)], d => o.msgSpd = (o.msgSpd + d + 4) % 4, "決定・Shift・画面を 押しつづけると、会話も 戦闘も 早送りします");
         Add("戦闘の速さ", () => o.bspd >= 4 ? "最速" : o.bspd == 2 ? "はやい" : "ふつう", d => o.bspd = Cycle(o.bspd, Spd, d), "戦闘の 文章と 動きの 速さ。");
         Add("画面の光とゆれ", () => o.fx == "calm" ? "ひかえめ" : "ふつう", d => o.fx = o.fx == "calm" ? "full" : "calm", "「ひかえめ」:強い光を 弱め、画面を ゆらしません");
         Add("目的の案内", () => o.guide ? "表示する" : "表示しない", d => o.guide = !o.guide, "次の 目的地を、町に 入ったときと 画面の 端の 矢印で 知らせます");
@@ -92,6 +93,58 @@ public static class OptionScreen
         var k = new Box<string>(null);
         yield return DifficultyPicker.Pick(false, k);
         if (k.v != null) DifficultyPicker.Set(k.v);
+    }
+
+    static int Near(float v, float[] vals) { int b = 0; for (int i = 1; i < vals.Length; i++) if (Mathf.Abs(vals[i] - v) < Mathf.Abs(vals[b] - v)) b = i; return b; }
+    static float Turn(float v, float[] vals, int d) => vals[(Near(v, vals) + d + vals.Length) % vals.Length];
+
+    /// <summary>TK kinri.js KIN.padScene。見本を見ながら、左右か決定で値を替える。</summary>
+    static IEnumerator PadScene()
+    {
+        float[] all = { 0.6f, 0.7f, 0.8f, 0.9f, 1f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f }, part = { 0.7f, 0.8f, 0.9f, 1f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, gap = { 1f, 1.25f, 1.5f, 1.75f, 2f },
+            op = { 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f }, xs = { 0, 8, 16, 24, 32, 48, 64 }, ys = { 0, 10, 20, 30, 40, 60, 80, 100, 130, 160 };
+        string[] md = { "auto", "always", "off" }, mdN = { "自動(タッチ端末)", "常に表示", "表示しない" }, lay = { "diag", "row", "col" }, layN = { "ななめ(Aが上)", "横一列", "たて一列(Aが上)" }, gapN = { "標準", "少し広い", "広い", "かなり広い", "いちばん広い" };
+        var o = GameOptions.Data; var L = new List<Def>(); string Pct(float v) => Mathf.RoundToInt(v * 100) + "%";
+        void Add(string n, Func<string> show, Action<int> step, string help) => L.Add(new Def { name = n, show = show, step = step, help = () => help });
+        Add("表示", () => NameOf(o.padMode, md, mdN), d => o.padMode = Cycle(o.padMode, md, d), "自動:スマホで 表示。横持ちは 画面に 重ねて 出します");
+        Add("全体の大きさ", () => Pct(o.padScale), d => o.padScale = Turn(o.padScale, all, d), "パッド全体の大きさ(画面に入らない分は 自動で縮めます)");
+        Add("十字キーの大きさ", () => Pct(o.padD), d => o.padD = Turn(o.padD, part, d), "十字キーだけの大きさ(全体の大きさに 掛け合わせます)");
+        Add("A・Bボタンの大きさ", () => Pct(o.padAB), d => o.padAB = Turn(o.padAB, part, d), "A・Bボタンだけの大きさ(全体の大きさに 掛け合わせます)");
+        Add("ボタンの間隔", () => gapN[Near(o.padGap, gap)], d => o.padGap = Turn(o.padGap, gap, d), "押しまちがいが多いときは 広げてください");
+        Add("A・Bの並び", () => NameOf(o.padABLay, lay, layN), d => o.padABLay = Cycle(o.padABLay, lay, d), "A・Bボタンの 並べ方");
+        Add("不透明度", () => Pct(o.padOp), d => o.padOp = Turn(o.padOp, op, d), "うすくすると 後ろの画面が 見えます");
+        Add("左右の余白", () => o.padX + "px", d => o.padX = (int)Turn(o.padX, xs, d), "画面の端から ボタンまでの 距離");
+        Add("高さ(持ち上げ)", () => o.padY + "px", d => o.padY = (int)Turn(o.padY, ys, d), "ボタンを 下の端から 持ち上げます");
+        Add("左右の入れかえ", () => o.padSwap ? "十字キーを右に" : "十字キーを左に", d => o.padSwap = !o.padSwap, "十字キーと A・B の 左右を入れかえます");
+        L.Add(new Def { name = "初期設定にもどす", show = () => "", help = () => "すべての項目を はじめの値に もどします" });
+        L.Add(new Def { name = "もどる", show = () => "", help = () => "設定を終えて もどります" });
+
+        VirtualPad.Preview = true; int ci = 0;
+        float hh = UILayout.Portrait ? 92 : 72, H = UILayout.Portrait ? Mathf.Clamp(UIKit.SH + UILayout.BackBar - hh - 262f, 240f, 580f) : UIKit.SH - hh;   // 縦は 下に 見本の 場所を 残す
+        var st = UIKit.MenuStage("PadOption");
+        try
+        {
+            var help = UIKit.HelpWin(st, 0, 0, UIKit.SW, hh); help.textWrappingMode = TextWrappingModes.Normal; help.enableAutoSizing = true; help.fontSizeMin = 14; help.fontSizeMax = 21;
+            var w = UIKit.Win(st, 0, hh, UIKit.SW, H, "Options");
+            var menu = MenuList.Create(UIKit.Body(w, 12, 10, 12, 10), 1, 42f, 24f);
+            Func<List<MenuEntry>> items = () => L.Select(x => new MenuEntry(x.name, true, x.show())).ToList();
+            void Step(int i, int d) { L[i].step(d); GameOptions.Save(); UIKit.Se("cursor"); int cur = menu.Cursor; menu.SetItems(items()); menu.SetCursor(cur); help.text = L[i].help(); }
+            var c = new Box<int>(-1);
+            while (true)
+            {
+                c.v = -1;
+                yield return UIKit.Select(menu, items(), c, new UIKit.SelectOpts { index = ci, onSel = i => help.text = L[i].help(), lr = (d, i) => { if (L[i].step != null) Step(i, d); } });
+                if (c.v < 0 || c.v == L.Count - 1) break;
+                ci = c.v;
+                if (ci == L.Count - 2)
+                {
+                    var n = new GameOptionsData(); o.padMode = n.padMode; o.padScale = n.padScale; o.padD = n.padD; o.padAB = n.padAB; o.padGap = n.padGap; o.padOp = n.padOp;
+                    o.padX = n.padX; o.padY = n.padY; o.padSwap = n.padSwap; o.padABLay = n.padABLay; GameOptions.Save();
+                }
+                else { L[ci].step(1); GameOptions.Save(); }
+            }
+        }
+        finally { VirtualPad.Preview = false; UIKit.Destroy(st); }
     }
 
     /// <summary>TK subjPicker: 出題する科目(複数可)。</summary>

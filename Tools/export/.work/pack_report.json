@@ -1,46 +1,121 @@
 [
 {
-"id": "I0_s2q",
-"bytes": 139713,
-"json": 4173,
-"ground": 121316,
+"id": "T0",
+"bytes": 1396802,
+"json": 80098,
+"ground": 1183328,
 "q": 85,
-"atlas": 14200,
+"atlas": 133352,
 "atlasMode": "p256",
-"atlasErr": 0.0012,
+"atlasErr": 0.015,
 "atlasWH": [
-256,
-255
+4096,
+2168
 ],
 "extra": 0
 },
 {
-"id": "I0_s2m",
-"bytes": 67230,
-"json": 2829,
-"ground": 55630,
+"id": "T1",
+"bytes": 1382463,
+"json": 95232,
+"ground": 979874,
 "q": 85,
-"atlas": 8747,
+"atlas": 307333,
 "atlasMode": "p256",
-"atlasErr": 0.0121,
+"atlasErr": 0.0096,
 "atlasWH": [
-256,
-147
+4096,
+1928
 ],
 "extra": 0
 },
 {
-"id": "I0_s2c",
-"bytes": 73661,
-"json": 2358,
-"ground": 41396,
+"id": "T2",
+"bytes": 1371775,
+"json": 59260,
+"ground": 865446,
 "q": 85,
-"atlas": 29883,
+"atlas": 447045,
 "atlasMode": "rgba",
-"atlasErr": 0.0309,
+"atlasErr": 0.0207,
 "atlasWH": [
-256,
-161
+4096,
+1857
+],
+"extra": 0
+},
+{
+"id": "T3",
+"bytes": 858745,
+"json": 102653,
+"ground": 615379,
+"q": 85,
+"atlas": 140689,
+"atlasMode": "p256",
+"atlasErr": 0.004,
+"atlasWH": [
+4096,
+1989
+],
+"extra": 0
+},
+{
+"id": "T4",
+"bytes": 976912,
+"json": 69478,
+"ground": 593994,
+"q": 85,
+"atlas": 313416,
+"atlasMode": "p256",
+"atlasErr": 0.003,
+"atlasWH": [
+4096,
+2043
+],
+"extra": 0
+},
+{
+"id": "T5",
+"bytes": 870533,
+"json": 65206,
+"ground": 621571,
+"q": 85,
+"atlas": 183732,
+"atlasMode": "p256",
+"atlasErr": 0.0062,
+"atlasWH": [
+4096,
+2237
+],
+"extra": 0
+},
+{
+"id": "T6",
+"bytes": 1066084,
+"json": 50535,
+"ground": 894371,
+"q": 85,
+"atlas": 121154,
+"atlasMode": "p256",
+"atlasErr": 0.0049,
+"atlasWH": [
+4096,
+2089
+],
+"extra": 0
+},
+{
+"id": "T7",
+"bytes": 1559156,
+"json": 75452,
+"ground": 696541,
+"q": 85,
+"atlas": 787139,
+"atlasMode": "rgba",
+"atlasErr": 0.0229,
+"atlasWH": [
+4096,
+1965
 ],
 "extra": 0
 }

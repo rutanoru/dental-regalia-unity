@@ -471,6 +471,32 @@ namespace DentalRegalia.World
             return st.HasFlag("boss" + r) || (st.beatenBosses != null && (st.beatenBosses.Contains(n.ToString()) || st.beatenBosses.Contains("boss" + n)));
         }
 
+        /// <summary>旗・段階・倒したボス・Story から見て、その出来事が 今 出ているか(舞台の 出し入れは 含まない)。</summary>
+        public bool EventVisible(MapEventData e, MapData map)
+        {
+            var st = GameFlow.State;
+            bool on = e.VisibleAt(st.step)
+                && (string.IsNullOrEmpty(e.condFlag) || st.HasFlag(e.condFlag))
+                && (string.IsNullOrEmpty(e.hideFlag) || !st.HasFlag(e.hideFlag));
+            if (!on) { }
+            else if (!string.IsNullOrEmpty(e.condFlag) || !string.IsNullOrEmpty(e.hideFlag)) { }   // 旗で決まる(書き出しの cond / hideWhen)
+            else if (e.IsBoss || e.kind == "boss")
+            {
+                string troop = BossTroopId(e);
+                on = troop.StartsWith("boss") ? !BossBeaten(map.region) : !(st.beatenBosses != null && st.beatenBosses.Contains(troop));
+            }
+            else if (e.kind == "barrier") on = !BossBeaten(map.region);           // TK: r<7 && !S.flags['boss'+r]
+            else if (e.kind == "circle" && e.conditional) on = BossBeaten(map.region);  // TK: cond: S.flags['boss'+r]
+            // 幼いころの序章(K*): kidOnly は旗 kid の間だけ。Story が消す出来事(仲間になった魔物・ヤミガラス等)は Story に従う
+            if (on && e.raw != null && e.raw.Bool("kidOnly") && !st.HasFlag("kid")) on = false;
+            if (map.id.StartsWith("K") || e.sprType == "nk" || e.sprType == "vx")   // 迷宮の 闇に堕ちた仲間・地下の 騎士も Story が 決める
+            {
+                bool? sv = WorldBridge.IsEventVisible(e.Json, map.id);
+                if (sv.HasValue) on = on && sv.Value;
+            }
+            return on;
+        }
+
         /// <summary>倒したボス・ボス後の魔法陣・聖冠で消える結界・宝箱の開閉を今の状態に合わせる。</summary>
         WorldNpc SpawnEvent(MapEventData e)
         {
@@ -480,6 +506,8 @@ namespace DentalRegalia.World
             // 書き出しに 絵の 名が 無い 裏の 霊(spr {type:'ura', kind}: 白の 門の 奥の リリア など)は 台本の 人物と 同じ シートで
             if (string.IsNullOrEmpty(e.sprite) && e.sprType == "ura" && e.raw != null && e.raw.Get("spr") is Dictionary<string, object> us && us.Str("kind") is string uk && !string.IsNullOrEmpty(uk)
                 && WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/ura_" + uk) != null) e.sprite = "chars/ura_" + uk;
+            // 揺り籠の そばの 白い花(ura_clear の 後)など、書き出しに 絵の 名が 無い 小道具
+            if (string.IsNullOrEmpty(e.sprite) && e.sprType != null && e.sprType.StartsWith("s2") && WorldAssets.LoadTexture(WorldAssets.TkRoot, "chars/" + e.sprType) != null) e.sprite = "chars/" + e.sprType;
             // U5 の 揺り籠の 王: 書き出しは 会話の 途中(騎士に 変わった 後)の 絵を 記録している。TK の 最初は 白い 王(ura:king)で、台本の evSpr が k1→k2→k3 と 変える
             if (e.sprite == "chars/uraW_k1" && e.kind == "boss") e.sprite = "chars/ura_king";
             Texture2D sheet = string.IsNullOrEmpty(e.sprite) ? null : WorldAssets.LoadTexture(WorldAssets.TkRoot, e.sprite);
@@ -530,25 +558,7 @@ namespace DentalRegalia.World
             {
                 if (n == null) continue;
                 var e = n.Data;
-                bool on = e.VisibleAt(st.step)
-                    && (string.IsNullOrEmpty(e.condFlag) || st.HasFlag(e.condFlag))
-                    && (string.IsNullOrEmpty(e.hideFlag) || !st.HasFlag(e.hideFlag));
-                if (!on) { }
-                else if (!string.IsNullOrEmpty(e.condFlag) || !string.IsNullOrEmpty(e.hideFlag)) { }   // 旗で決まる(書き出しの cond / hideWhen)
-                else if (e.IsBoss || e.kind == "boss")
-                {
-                    string troop = BossTroopId(e);
-                    on = troop.StartsWith("boss") ? !BossBeaten(Current.region) : !(st.beatenBosses != null && st.beatenBosses.Contains(troop));
-                }
-                else if (e.kind == "barrier") on = !BossBeaten(Current.region);           // TK: r<7 && !S.flags['boss'+r]
-                else if (e.kind == "circle" && e.conditional) on = BossBeaten(Current.region);  // TK: cond: S.flags['boss'+r]
-                // 幼いころの序章(K*): kidOnly は旗 kid の間だけ。Story が消す出来事(仲間になった魔物・ヤミガラス等)は Story に従う
-                if (on && e.raw != null && e.raw.Bool("kidOnly") && !st.HasFlag("kid")) on = false;
-                if (Current.id.StartsWith("K"))
-                {
-                    bool? sv = WorldBridge.IsEventVisible(e.Json, Current.id);
-                    if (sv.HasValue) on = on && sv.Value;
-                }
+                bool on = EventVisible(e, Current);
                 if (!on && StoryShown.Contains(n)) on = true;
                 if (on && StoryHidden.Contains(n)) on = false;
                 n.SetActive(on);

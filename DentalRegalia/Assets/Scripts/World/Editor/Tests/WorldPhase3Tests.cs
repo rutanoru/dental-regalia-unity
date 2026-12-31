@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using DentalRegalia.Data;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -95,5 +97,66 @@ namespace DentalRegalia.World.Tests
             try { c.Setup(b, null, 48, 8f, Color.white); Assert.Greater(c.HeadTopLocal.z, 0.05f); }
             finally { Object.DestroyImmediate(g); Object.DestroyImmediate(b.gameObject); }
         }
-    }
+    
+        // ---- 条件で 消える 出来事(旗を 立てる前は 出る・立てた後は 保存して 読み直しても 出ない) ----
+        static MapData ReadMap(string id)
+        {
+            var p = MapPackLoader.Parse(id, System.IO.File.ReadAllBytes(System.IO.Path.Combine(Application.streamingAssetsPath, "tk/maps/" + id + ".drmp")));
+            if (p.Ground != null) Object.DestroyImmediate(p.Ground);
+            if (p.Atlas != null) Object.DestroyImmediate(p.Atlas);
+            foreach (var x in p.Extra.Values) if (x != null) Object.DestroyImmediate(x);
+            return MapData.FromJson(p.Json, WorldAssets.TkRoot);
+        }
+
+        static readonly System.Reflection.FieldInfo StateField = typeof(GameFlow).GetField("s_state", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+        [Test]
+        public void EventsVanishAfterTheirFlagAndStayGone()
+        {
+            var keep = StateField.GetValue(null);
+            var go = new GameObject("wm_test"); go.SetActive(false); var wm = go.AddComponent<WorldManager>();
+            var bad = new List<string>(); int n = 0;
+            try
+            {
+                void Check(string map, System.Func<MapEventData, bool> pick, string flag, bool before)
+                {
+                    var hits = 0; var m1 = ReadMap(map);
+                    foreach (var e in m1.events)
+                    {
+                        if (!pick(e)) continue;
+                        hits++; n++;
+                        StateField.SetValue(null, new SaveData { step = 18 });
+                        if (wm.EventVisible(e, m1) != before) bad.Add(map + " " + flag + " 前");
+                        GameFlow.State.SetFlag(flag);
+                        if (wm.EventVisible(e, m1) != !before) bad.Add(map + " " + flag + " 後");
+                    }
+                    if (hits != 1) { bad.Add(map + " " + flag + " の 出来事が " + hits); return; }
+                    // 保存して 読み直した 状態と、読み直した 地図で
+                    StateField.SetValue(null, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(GameFlow.State)));
+                    var m2 = ReadMap(map);
+                    foreach (var e in m2.events) if (pick(e) && wm.EventVisible(e, m2) != !before) bad.Add(map + " " + flag + " 読み直し");
+                }
+                foreach (var (map, id) in new[] { ("D0_0", "puru"), ("D1_1", "pokkle"), ("D2_1", "ciel"), ("D3_2", "kohaku"), ("D4_2", "grin"), ("D5_3", "yata"), ("D6_3", "iwao"), ("D7_4", "lux") })
+                    Check(map, e => e.sprType == "nk" && e.Json.Contains("\"" + id + "\""), "nkBack_" + id, true);
+                Check("U2", e => e.sprType == "vx", "ura_gaius", true);
+                Check("U5", e => e.sprType == "s2_lily", "ura_clear", false);
+            }
+            finally { StateField.SetValue(null, keep); Object.DestroyImmediate(go); }
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            Assert.That(n, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void WhiteDarkFollowsTk()
+        {
+            // 道の 先: まっすぐ 上へ 6 升。壁なら 横へ 寄って 進む。行き止まりなら 無し
+            Assert.IsTrue(WorldWhiteDark.Ahead((x, y) => x == 5 && y >= 0, 5, 20, out var ax, out var ay)); Assert.AreEqual((5, 14), (ax, ay));
+            Assert.IsTrue(WorldWhiteDark.Ahead((x, y) => y >= 18 ? x == 5 : x == 7, 5, 20, out ax, out ay)); Assert.AreEqual((7, 14), (ax, ay));
+            Assert.IsFalse(WorldWhiteDark.Ahead((x, y) => false, 5, 20, out _, out _));
+            Assert.AreEqual(1f, WorldWhiteDark.GoldAt(9f), 1e-4f); Assert.AreEqual(0.5f, WorldWhiteDark.GoldAt(19.5f), 1e-3f); Assert.AreEqual(0f, WorldWhiteDark.GoldAt(30f), 1e-4f);
+            Assert.IsTrue(WorldWhiteDark.IsLight(Color.white)); Assert.IsFalse(WorldWhiteDark.IsLight(new Color(0.02f, 0.03f, 0.12f)));
+            var c = SceneMoonIntro.Cracks(); Assert.AreEqual(11, c.Length);
+            foreach (var p in c) { Assert.AreEqual(1f, p[p.Count - 1].magnitude, 1e-3f); Assert.AreEqual(0f, p[0].magnitude); }
+        }
+}
 }

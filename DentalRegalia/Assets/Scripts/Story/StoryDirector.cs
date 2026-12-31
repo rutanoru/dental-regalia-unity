@@ -131,7 +131,7 @@ namespace DentalRegalia.Story
         /// <summary>試験用:「幼いころの 序章を 見た」(null なら PlayerPrefs)。</summary>
         public static bool? KinriSeenOverride;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { KinriSeenOverride = null; s_elder = null; }
+        static void ResetStatics() { KinriSeenOverride = null; s_elder = null; s_vary = null; }
         static bool KinriSeenNow => KinriSeenOverride ?? StoryState.KinriSeen;
 
         /// <summary>kinri_story.js:875 prologue:初めては 幼いころの 序章から。2回目からは 聞く(いいえなら 本編の 朝から)。</summary>
@@ -366,6 +366,31 @@ namespace DentalRegalia.Story
             catch (Exception) { return null; }
         }
 
+        // ---- 顔ぶれ・旗で 変わる 地図の 文(台本の 外)。TK の 出来事を 仲間を 入れ替えて 動かして 取った 表 Resources/Story/vary.json(Tools~/dump_vary.js)----
+        //  {"地図|x,y":[{from,to,k:[条件の 名],t:[[その 値, [差しかえ 前の 文]]…]}]}
+        static JObject s_vary;
+        static JObject Vary { get { if (s_vary == null) { var ta = Resources.Load<TextAsset>("Story/vary"); s_vary = ta != null ? JObject.Parse(ta.text) : new JObject(); } return s_vary; } }
+        public static string[] VaryLines(JObject e, string mapId)
+        {
+            if (mapId == null || S == null || S.HasFlag("kid") || e["x"] == null || !(Vary[mapId + "|" + (int)e["x"] + "," + (int)e["y"]] is JArray rows)) return null;
+            foreach (var r in rows)
+            {
+                if (S.step < (int)r["from"] || S.step > (int)r["to"]) continue;
+                var now = ((JArray)r["k"]).Select(k => StoryState.FlagValue((string)k)).ToArray(); JToken loose = null;
+                foreach (var t in (JArray)r["t"])
+                {
+                    var v = ((JArray)t[0]).Select(VaryVal).ToArray();
+                    if (v.SequenceEqual(now)) { loose = t; break; }
+                    if (loose == null && v.Select(x => x != "false").SequenceEqual(now.Select(x => x != "false"))) loose = t;
+                }
+                if (loose == null) return null;
+                var o = ((JArray)loose[1]).SelectMany(x => StoryText.Pages((string)x)).ToArray();
+                return o.Length > 0 ? o : null;
+            }
+            return null;
+        }
+        static string VaryVal(JToken x) => x.Type == JTokenType.Boolean ? ((bool)x ? "true" : "false") : x.ToString();
+
         // ---- 町の 長老役(TK elderLine:main.js:88 → shinen.js:639 → nakama.js:7174〜)と 王(kingLine)。表は Resources/Story/elder.json ----
         static JObject s_elder;
         static JObject Elder { get { if (s_elder == null) { var ta = Resources.Load<TextAsset>("Story/elder"); s_elder = ta != null ? JObject.Parse(ta.text) : new JObject(); } return s_elder; } }
@@ -407,7 +432,9 @@ namespace DentalRegalia.Story
         {
             JObject e;
             try { e = JObject.Parse(eventJson ?? "{}"); } catch (Exception) { return null; }
-            var el = ElderLine(e, mapId ?? StoryText.MapId ?? StoryWorldBridge.CurrentMapId, false); if (el != null) return el;
+            mapId = mapId ?? StoryText.MapId ?? StoryWorldBridge.CurrentMapId;
+            var el = ElderLine(e, mapId, false); if (el != null) return el;
+            var vl = VaryLines(e, mapId); if (vl != null) return vl;
             if (e["linesByStep"] is JArray arr)
             {
                 foreach (var en in arr)

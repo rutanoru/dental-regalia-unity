@@ -984,5 +984,17 @@ namespace DentalRegalia.Story.Tests
             }
             Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.Greater(n, 180);
         }
+
+        /// <summary>「風に 乗る うた」は、白い 月が 戻った 後だけ 文が ぜんぶ 変わる(nakama.js:5366)。</summary>
+        [Test]
+        public void Story2_Quest_AfterMoon()
+        {
+            var q = StoryQuest.Quests.First(x => (string)x["id"] == "q_r7_1");
+            foreach (var (k, a, b) in new[] { ("offer", "まだ 聞こえるか 確かめて", "ぴたりと 止んで"), ("progress", "歌が 聞こえたら 十分さ", "何も 聞こえなくても"), ("complete", "聞こえたかい", "静かだったかい"), ("after", "先に はずしたねえ", "いい お客でねえ"), ("summary", "まだ聞こえるか", "どうなったか") })
+            {
+                S.SetFlag("clear", false); StringAssert.Contains(a, StoryQuest.Tx(q, k)); S.SetFlag("clear", true); StringAssert.Contains(b, StoryQuest.Tx(q, k));
+            }
+            StringAssert.Contains("もう 歌って", StoryQuest.Tx(q, "findLine"));
+        }
     }
 }

@@ -26,6 +26,8 @@ namespace DentalRegalia.Story
                 return s_root;
             }
         }
+        /// <summary>依頼の 文。白い 月が 戻った 後(clear)だけ 変わる 依頼が ある(nakama.js:5366「風に 乗る うた」)。</summary>
+        public static string Tx(JToken q, string k) => (string)(S.HasFlag("clear") ? q["clear"]?[k] : null) ?? (string)q[k];
         static SaveData S => GameFlow.State;
         public static IEnumerable<JObject> Quests => (Root["quests"] as JArray ?? new JArray()).OfType<JObject>();
         public static JObject Q(string id) => Quests.FirstOrDefault(q => (string)q["id"] == id);
@@ -131,19 +133,19 @@ namespace DentalRegalia.Story
             var st = Status(q); var r = new int[1]; var g = (string)q["giver"]["name"];
             if (st == "offer")
             {
-                yield return Say((string)(S.HasFlag("boss4") ? q["offer4"] : null) ?? (string)q["offer"]);
+                yield return Say((string)(S.HasFlag("boss4") ? q["offer4"] : null) ?? Tx(q, "offer"));
                 if ((string)q["type"] == "quiz") { Accept(q); yield return QuizTalk(q); yield break; }
                 yield return StoryRunner.Stage.Ask($"依頼「{(string)q["title"]}」を 引き受けますか?", new[] { "はい", "いいえ" }, 1, r);
                 if (r[0] == 0) { Accept(q); StoryAudio.Se("ok"); }
                 else yield return Say($"{g}「……そう。気が 向いたら、また 声を かけてね。」");
                 yield break;
             }
-            if (st == "active") { if ((string)q["type"] == "quiz") yield return QuizTalk(q); else yield return Say((string)q["id"] == PoleQ ? System.Text.RegularExpressions.Regex.Replace((string)q["progress"], "あと \\d+本", $"あと {PolesLeft()}本") : (string)q["progress"]); yield break; }
+            if (st == "active") { if ((string)q["type"] == "quiz") yield return QuizTalk(q); else yield return Say((string)q["id"] == PoleQ ? System.Text.RegularExpressions.Regex.Replace((string)q["progress"], "あと \\d+本", $"あと {PolesLeft()}本") : Tx(q, "progress")); yield break; }
             if (st == "ready" && Root["choose"]?[(string)q["id"]] is JObject ch) { yield return Choose(q, ch); yield break; }
             if (st == "ready")
             {
                 if ((string)q["type"] == "item") PartyStore.AddItem((string)q["target"]["item"], -I(q["target"]["n"]));
-                yield return Say((string)q["complete"]); yield return Finish(q); yield break;
+                yield return Say(Tx(q, "complete")); yield return Finish(q); yield break;
             }
             if (st == "done") yield return Say(After(q));
         }
@@ -155,7 +157,7 @@ namespace DentalRegalia.Story
                 foreach (var c in cs) if (StoryText.Cond(c[0])) return (string)c[1];
                 return (string)cs.Last()[1];
             }
-            return (string)q["after"];
+            return Tx(q, "after");
         }
         /// <summary>選ぶ 四件(TK story2 chTalk)。答えは s.ch(1・2)に 残る。</summary>
         static IEnumerator Choose(JObject q, JObject c)
@@ -233,8 +235,8 @@ namespace DentalRegalia.Story
             var r = new int[1];
             yield return StoryRunner.Stage.Ask($"{g}「{(string)t["q"]}」", ord.Select(i => (string)ch[i]).ToArray(), -1, r);
             int c = r[0] < 0 ? -1 : ord[r[0]];
-            if (c == I(t["a"])) { StoryAudio.Se("ok"); yield return Say($"{g}「正解!\n{(string)t["explain"]}」"); yield return Say((string)q["complete"]); yield return Finish(q); }
-            else if (c < 0) yield return Say((string)q["progress"]);
+            if (c == I(t["a"])) { StoryAudio.Se("ok"); yield return Say($"{g}「正解!\n{(string)t["explain"]}」"); yield return Say(Tx(q, "complete")); yield return Finish(q); }
+            else if (c < 0) yield return Say(Tx(q, "progress"));
             else { StoryAudio.Se("buzzer"); yield return Say($"{g}「うーん、ちがうなあ。\nゆっくり 考えて、また 答えを 聞かせて。」"); }
         }
         public static IEnumerator TalkRecv(JObject q)
@@ -340,7 +342,7 @@ namespace DentalRegalia.Story
                 bool hit = (string)t["place"] == "dungeon" ? System.Text.RegularExpressions.Regex.IsMatch(mapId, "^D" + pr + "_") : mapId == "F" + pr;
                 if (!hit) continue;
                 Edit((string)q["id"], o => o["v"] = 1);
-                foreach (var fp in StoryText.Pages((string)t["findLine"])) yield return StoryRunner.Stage.Narrate(fp);
+                foreach (var fp in StoryText.Pages(Tx(q, "findLine") ?? (string)t["findLine"])) yield return StoryRunner.Stage.Narrate(fp);
                 Toast($"{(string)q["giver"]["name"]}に 知らせよう");
             }
         }
@@ -394,7 +396,7 @@ namespace DentalRegalia.Story
             foreach (var q in Quests)
             {
                 var st = Status(q); if (st == "locked" || st == "offer") continue;
-                var lines = new List<string> { (string)q["summary"] }; var t = q["target"];
+                var lines = new List<string> { Tx(q, "summary") }; var t = q["target"];
                 if ((string)q["type"] == "deliver") lines.Add($"届け先:{(string)t["toName"]}({(string)q["recvWhere"]})");
                 if ((string)q["type"] == "visit") lines.Add($"行き先:{PlaceName(t)}");
                 if (Root["choose"]?[(string)q["id"]] is JObject cq && Done((string)q["id"], -1)) lines.Add("結末: " + (string)cq["out"][I(St((string)q["id"])["ch"]) - 1]);

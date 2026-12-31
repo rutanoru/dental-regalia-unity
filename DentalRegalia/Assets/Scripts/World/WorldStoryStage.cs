@@ -105,7 +105,24 @@ namespace DentalRegalia.World
         public IEnumerator Narrate(string text) { WorldLighting.NightCue(text); return Talk(Inner.Narrate(text)); }
         public IEnumerator Ask(string question, string[] options, int cancelIndex, int[] r) => Talk(Inner.Ask(question, options, cancelIndex, r));
         public IEnumerator Curtain(bool on) => Inner.Curtain(on);
-        public IEnumerator Transfer(string map, int x, int y, string dir) { ClearActors(true); return Inner.Transfer(map, x, y, dir); }
+        public IEnumerator Transfer(string map, int x, int y, string dir)
+        {
+            ClearActors(true);
+            var w = m_world; bool live = Inner is LiveStage && w != null && WorldMapSource.Exists(map);
+            if (live) { var r = WaitWorld(w); while (r.MoveNext()) yield return r.Current; }
+            int n = w != null ? w.TransferCount : 0;
+            yield return Inner.Transfer(map, x, y, dir);
+            // LiveStage は 地図の id で 着いたと 見るので、同じ 地図へ 移る とき(回想の 回廊 → 回廊)は 組み直す 前に 戻って くる。
+            // そこで 並べた 人物は 組み直しで 消えるので、本当に 組み終えるまで 待つ
+            if (live) { float t = 0f; while (w != null && w.TransferCount == n && t < WaitMax) { t += Time.unscaledDeltaTime; yield return null; } }
+        }
+        const float WaitMax = 8f;
+        /// <summary>World が 地図を 組み終えるまで 待つ(戦闘から 戻った 直後は 舞台だけ 先に できて いる)。</summary>
+        static IEnumerator WaitWorld(WorldManager w)
+        {
+            float t = 0f;
+            while (w != null && (w.Current == null || w.Loading) && t < WaitMax) { t += Time.unscaledDeltaTime; yield return null; }
+        }
         public IEnumerator Battle(EncounterRequest req, bool[] r)
         {
             // TK の 戦闘は 地図の 上に 重なるだけで、台本の 人物・消した 出来事は そのまま 残る(戦闘の 後も 話し続ける)。
@@ -115,6 +132,8 @@ namespace DentalRegalia.World
             yield return Inner.Battle(req, r);
             ClearActors(true);
             var st = Active ?? this;
+            // 地図が まだ 組まれて いないと 立て直せず、後から 組まれた 地図に 台本の 人物が 居ない
+            if (Inner is LiveStage) { var w = WaitWorld(st.m_world); while (w.MoveNext()) yield return w.Current; }
             st.Restore(snap);
         }
 

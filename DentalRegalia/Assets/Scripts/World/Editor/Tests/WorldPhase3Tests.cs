@@ -198,5 +198,42 @@ namespace DentalRegalia.World.Tests
             }
             finally { Object.DestroyImmediate(go); if (init) vm.Deinitialize(); }
         }
+
+        /// <summary>World の シェーダの すべての パスが、使う キーワードの 組で WebGL 向けに 通る(29・30 で DepthOnly だけ 失敗して いた)。</summary>
+        [Test]
+        public void WorldShadersCompileForWebGL()
+        {
+            var sets = new[]
+            {
+                new string[0], new[] { "_ALPHATEST_ON" }, new[] { "_ALPHATEST_ON", "INSTANCING_ON" },
+                new[] { "_ALPHATEST_ON", "_MAIN_LIGHT_SHADOWS", "_SHADOWS_SOFT", "_ADDITIONAL_LIGHTS" },
+                new[] { "_ALPHATEST_ON", "_MAIN_LIGHT_SHADOWS_CASCADE", "_SHADOWS_SOFT_MEDIUM", "_ADDITIONAL_LIGHTS", "_ADDITIONAL_LIGHT_SHADOWS", "_CLUSTER_LIGHT_LOOP" },
+                new[] { "_ALPHATEST_ON", "_MAIN_LIGHT_SHADOWS_SCREEN", "_ADDITIONAL_LIGHTS_VERTEX", "_SCREEN_SPACE_OCCLUSION" },
+                new[] { "_SURFACE_TYPE_TRANSPARENT", "_EMISSION", "_RECEIVE_SHADOWS_OFF" },
+            };
+            var bad = new List<string>(); var ran = new HashSet<string>();
+            foreach (var n in new[] { "DentalRegalia/WorldReveal", "DentalRegalia/WorldSilhouette" })
+            {
+                var sh = Shader.Find(n); Assert.IsNotNull(sh, n);
+                var sub = UnityEditor.ShaderUtil.GetShaderData(sh).GetSubshader(0);
+                for (int i = 0; i < sub.PassCount; i++)
+                {
+                    var p = sub.GetPass(i);
+                    foreach (var t in new[] { UnityEditor.Rendering.ShaderType.Vertex, UnityEditor.Rendering.ShaderType.Fragment })
+                    {
+                        if (!p.HasShaderStage(t)) continue;
+                        foreach (var k in sets)
+                        {
+                            var r = p.CompileVariant(t, k, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, UnityEditor.BuildTarget.WebGL);
+                            ran.Add(p.Name);
+                            foreach (var m in r.Messages) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) bad.Add($"{n} {p.Name}/{t} [{string.Join(" ", k)}] {m.message} {m.file}:{m.line}");
+                            if (!r.Success && r.Messages.Length == 0) bad.Add($"{n} {p.Name}/{t} [{string.Join(" ", k)}] 失敗");
+                        }
+                    }
+                }
+            }
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            Assert.That(ran, Is.SupersetOf(new[] { "ForwardLit", "ShadowCaster", "DepthOnly", "DepthNormals", "Silhouette" }));
+        }
     }
 }

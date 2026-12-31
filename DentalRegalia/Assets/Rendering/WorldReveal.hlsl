@@ -3,6 +3,9 @@
 #ifndef DR_WORLD_REVEAL_INCLUDED
 #define DR_WORLD_REVEAL_INCLUDED
 
+// LinearToSRGB / SRGBToLinear。DepthOnly などの パスは 自分では 読み込んでいない
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+
 float4 _DRRevealPosWS;   // xyz = 主人公の胸のあたり(ワールド), w = 1 で有効
 float4 _DRRevealParams;  // x = 半径(ワールド), y = 残す割合(0.35 なら 35% 残る), z = 手前とみなす奥行きの差, w = 縁のぼかし(0..1)
 float _DRMaxLit;         // > 0 なら 光を受けた色を 元の絵 × この値 で頭打ちにする(WorldLighting が迷宮で 1 を入れる)

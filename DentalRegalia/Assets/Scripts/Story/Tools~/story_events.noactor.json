@@ -319,7 +319,7 @@
   },
   "stairsLocked": {
    "text": "地下へ 続く 階段だ。\n太い 鎖が かけられ、札が 下がっている。\f『王命により 立入を 禁ず』",
-   "src": "js/nakama.js:2930"
+   "src": "js/nakama.js:2940"
   },
   "dunExit": {
    "text": "光の魔法陣だ。\nダンジョンの外へ 出ますか?",
@@ -47677,7 +47677,7 @@
   },
   "castle_stairs_locked": {
    "id": "castle_stairs_locked",
-   "from": "js/nakama.js:2930",
+   "from": "js/nakama.js:2940",
    "ops": [
     {
      "op": "say",

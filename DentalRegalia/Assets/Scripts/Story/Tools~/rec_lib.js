@@ -111,12 +111,12 @@ function installRecorder() {
     const A = R.act;
     // 遊べる 回想(STORY2.RC):始めと 終わり、主人公の 見た目の 差しかえ
     { const C = window.STORY2 && STORY2.RC; if (C) { if (!!C.on !== !!A.rcOn) { A.rcOn = !!C.on; R.ops.push(C.on ? { op: 'recall', on: true, id: 'lux', lv: 40, items: { gum: 5, xgum: 3 } } : { op: 'recall', on: false }); } const h = C.on && C.spr ? sprKey(C.spr) : null; if (h !== (A.rcSpr || null)) { A.rcSpr = h; R.ops.push({ op: 'heroSpr', spr: h ? sprClean(C.spr) : null }); } } }
-    if (CUR && CUR.id !== A.cur) { A.cur = CUR.id; R.ops.push({ op: 'stage', id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir }); A.plX = PL.x; A.plY = PL.y; A.plDir = PL.dir; }
-    if (PL.x !== A.plX || PL.y !== A.plY) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); }
+    if (CUR && CUR.id !== A.cur) { A.cur = CUR.id; A.tele = 1; R.ops.push({ op: 'stage', id: CUR.id, x: PL.x, y: PL.y, dir: PL.dir }); A.plX = PL.x; A.plY = PL.y; A.plDir = PL.dir; }
+    if (PL.x !== A.plX || PL.y !== A.plY) { A.plX = PL.x; A.plY = PL.y; R.ops.push({ op: 'heroAt', x: PL.x, y: PL.y }); A.tele = 1; }
     if (!!PL.hidden !== A.plHid) { A.plHid = !!PL.hidden; R.ops.push({ op: 'heroHide', v: A.plHid }); }
     if (PL.dir !== A.plDir) { A.plDir = PL.dir; R.ops.push({ op: 'face', a: 'hero', dir: PL.dir }); }
     // 仲間(FOL)の 顔ぶれ・位置が 主人公の 歩き以外で 変わった
-    try { const fj = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); if (fj !== A.fol) { const moved = A.folHero !== A.plX + ',' + A.plY; A.fol = fj; A.folHero = A.plX + ',' + A.plY; if (!moved || A.folIds !== (FOL || []).map(f => f.id).join(',')) R.ops.push({ op: 'fol', list: (FOL || []).map(f => ({ id: f.id, x: f.x, y: f.y, dir: f.dir })) }); A.folIds = (FOL || []).map(f => f.id).join(','); } } catch (e) { }
+    try { const fj = JSON.stringify((FOL || []).map(f => [f.id, f.x, f.y, f.dir])); if (fj !== A.fol) { const moved = A.folHero !== A.plX + ',' + A.plY; A.fol = fj; A.folHero = A.plX + ',' + A.plY; const apart = A.tele && (FOL || []).some(f => f.x !== PL.x || f.y !== PL.y); if (apart || !moved || A.folIds !== (FOL || []).map(f => f.id).join(',')) R.ops.push({ op: 'fol', list: (FOL || []).map(f => ({ id: f.id, x: f.x, y: f.y, dir: f.dir })) }); A.folIds = (FOL || []).map(f => f.id).join(','); } } catch (e) { } A.tele = 0;   // 瞬間移動(heroAt・地図の 切りかえ)と 同時に 置き直した 並びは 歩きの 続きでは ない
     // 地図の 出来事が 作り直された(段階が 進んで EVS を 組み直す など): 古い 物が 3 つ以上 消え、新しい 物が 3 つ以上 増えた。
     // 新しい 物は 台本の 人物では なく 地図の 出来事なので、基準を 取り直す(Unity は 段階に 合わせて 出来事を 出し直す)
     if (A.evBase) {

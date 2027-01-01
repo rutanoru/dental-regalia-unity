@@ -24,6 +24,8 @@ public static class UILayout
     public static float SW { get { Tick(); return s_port ? s_fw : LW; } }
     public static float SH { get { Tick(); return s_port ? s_fh - BackBar : LH; } }
     public static float Hit { get { Tick(); return s_touch ? s_hit : 0f; } }
+    /// <summary>実寸 1px(CSS)あたりの 座標。</summary>
+    public static float Px { get { Tick(); return s_px; } }
     /// <summary>縦持ちの「もどる」の帯の高さ。</summary>
     public static float BackBar { get { Tick(); return s_port ? Mathf.Max(54f, s_hit) + 14f : 0f; } }
     /// <summary>画面の点 → 座標の倍率(CanvasScaler.scaleFactor)。</summary>
@@ -44,7 +46,7 @@ public static class UILayout
 
     static int s_frame = -1, s_ver;
     static bool s_port, s_touch, s_seen;
-    static float s_fw = LW, s_fh = LH, s_hit = 44f, s_scale = 1f;
+    static float s_fw = LW, s_fh = LH, s_hit = 44f, s_scale = 1f, s_px = 1f, s_css;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern int DrUi_CssWidth();
@@ -68,15 +70,15 @@ public static class UILayout
         else if (w / h < LW / LH) { fw = LW; fh = LW * h / w; }
         else { fh = LH; fw = LH * w / h; }
         float hit = Mathf.Min(80f, Mathf.Ceil(44.4f / Mathf.Max(0.3f, css / fw)));
-        if (port == s_port && touch == s_touch && Mathf.Approximately(fw, s_fw) && Mathf.Approximately(fh, s_fh) && Mathf.Approximately(hit, s_hit) && Mathf.Approximately(w / fw, s_scale)) return;
-        s_port = port; s_touch = touch; s_fw = fw; s_fh = fh; s_hit = hit; s_scale = w / fw; s_ver++;
+        if (port == s_port && touch == s_touch && Mathf.Approximately(fw, s_fw) && Mathf.Approximately(fh, s_fh) && Mathf.Approximately(hit, s_hit) && Mathf.Approximately(css, s_css) && Mathf.Approximately(w / fw, s_scale)) return;
+        s_port = port; s_touch = touch; s_fw = fw; s_fh = fh; s_hit = hit; s_scale = w / fw; s_css = css; s_px = fw / css; s_ver++;
     }
 
     /// <summary>このキャンバスを、この座標の大きさに合わせ続ける。</summary>
     public static void Attach(Canvas c) { if (c != null && c.GetComponent<UILayoutCanvas>() == null) c.gameObject.AddComponent<UILayoutCanvas>(); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_frame = -1; s_ver = 0; s_port = s_touch = s_seen = false; s_fw = LW; s_fh = LH; s_scale = 1f; TestDpr = 0; TestTouch = 0; s_testSize = Vector2.zero; }
+    static void ResetStatics() { s_frame = -1; s_ver = 0; s_port = s_touch = s_seen = false; s_fw = LW; s_fh = LH; s_scale = s_px = 1f; s_css = 0; TestDpr = 0; TestTouch = 0; s_testSize = Vector2.zero; }
 }
 
 /// <summary>CanvasScaler を <see cref="UILayout"/> に合わせる。</summary>

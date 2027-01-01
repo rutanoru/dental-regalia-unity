@@ -137,7 +137,7 @@ namespace DentalRegalia.Battle
             if (pool.Count == 0) pool = D.Monsters.Where(m => m.Reg == 0 && m.Ml <= 4).ToList();
             var kinds = R.Shuffle(pool.ToList()).Take(R.Rint(1, 2)).ToList();
             int n = R.Rint(n0, n1); var list = new List<Enemy>();
-            for (int i = 0; i < n; i++) list.Add(BattleSystem.MkEnemy(D, R.Pick(kinds), 0, diff));
+            for (int i = 0; i < n; i++) list.Add(BattleSystem.MkEnemy(D, R.Pick(kinds), 0, diff, true));
             return list;
         }
 
@@ -153,9 +153,9 @@ namespace DentalRegalia.Battle
             {
                 var d = R.Pick(kinds);
                 if (up != 0) { d = d.Clone(); d.Ml = d.Ml + up; }
-                list.Add(BattleSystem.MkEnemy(D, d, 0, diff));
+                list.Add(BattleSystem.MkEnemy(D, d, 0, diff, true));
             }
-            if (R.Next() < U.RareChance && D.Rare != null) list[list.Count - 1] = BattleSystem.MkEnemy(D, D.Rare, 0, diff);
+            if (R.Next() < U.RareChance && D.Rare != null) list[list.Count - 1] = BattleSystem.MkEnemy(D, D.Rare, 0, diff, true);
             return list;
         }
 
@@ -215,7 +215,7 @@ namespace DentalRegalia.Battle
             {
                 // kinri_story.js 720: battle([mkEnemy(CROW, 0)], { boss: true, r: 0 })。禁裏の森(CUR.kin)なので 背景は forest
                 res.Boss = true; res.Kid = true; res.Region = 0; res.Bgm = TroopResult.BgmBoss;
-                if (D.Extra.TryGetValue("kidCrow", out var cr)) res.Troop.Add(BattleSystem.MkEnemy(D, cr, 0, diff));
+                if (D.Extra.TryGetValue("kidCrow", out var cr)) res.Troop.Add(BattleSystem.MkEnemy(D, cr, 0, diff, true));
                 else res.Error = "bosses.json の extra.kidCrow が ない";
                 res.Back = new BattlebackInfo { Name = "nbb_forest" };
             }
@@ -238,11 +238,11 @@ namespace DentalRegalia.Battle
                 if (key == "puruFoes")
                 {
                     var pool = D.Monsters.Where(m => m.Reg == 0 && m.Ml >= 1 && m.Ml <= 2).ToList();
-                    res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff)); res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff));
+                    res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff, true)); res.Troop.Add(BattleSystem.MkEnemy(D, R.Pick(pool), 0, diff, true));
                 }
                 else if (!D.KidFoes.TryGetValue(key, out var kf)) res.Error = "kid_foes.json に " + key + " が ない";
-                else if (key == "rot") { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); }
-                else { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff)); res.Boss = true; res.Bgm = TroopResult.BgmBoss; }
+                else if (key == "rot") { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff, true)); res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff, true)); }
+                else { res.Troop.Add(BattleSystem.MkEnemy(D, kf, 0, diff, true)); res.Boss = true; res.Bgm = TroopResult.BgmBoss; }
             }
             else if (troopId.StartsWith("boss") && int.TryParse(troopId.Substring(4), out n))
             {
@@ -270,7 +270,7 @@ namespace DentalRegalia.Battle
                 else if (U.Boss.TryGetValue(key, out var b))
                 {
                     res.Boss = true; res.Bgm = TroopResult.BgmDemon; res.UraFloor = U.BossFloor.TryGetValue(key, out var bf) ? bf : Math.Max(0, U.FloorBg.Count - 1);
-                    res.Troop.Add(BattleSystem.MkEnemy(D, b, 0, diff));
+                    res.Troop.Add(BattleSystem.MkEnemy(D, b, 0, diff, true));
                 }
                 else { res.Error = "裏の 群れが ない: " + key; res.Troop = BattleSystem.MakeTroop(D, party, 8, R, diff); }
                 string bg = res.UraFloor >= 0 && res.UraFloor < U.FloorBg.Count ? U.FloorBg[res.UraFloor] : "prison";
@@ -305,7 +305,7 @@ namespace DentalRegalia.Battle
                 {
                     var def = D.FindMonster(nm) ?? (UraData.Load().Mon.TryGetValue(nm ?? "", out var um) ? um : null);
                     if (def == null) { Debug.LogWarning("[Battle] 敵が 見つからない: " + nm); continue; }
-                    list.Add(BattleSystem.MkEnemy(D, def, res.Region, diff));
+                    list.Add(BattleSystem.MkEnemy(D, def, res.Region, diff, res.Ura || res.Kid));
                     if (def.Boss) { res.Boss = true; if (res.Bgm == TroopResult.BgmBattle) res.Bgm = TroopResult.BgmBoss; }
                 }
                 if (list.Count > 0) res.Troop = list;

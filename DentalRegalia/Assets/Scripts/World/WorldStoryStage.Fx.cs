@@ -172,6 +172,80 @@ namespace DentalRegalia.World
             return e.npc || e.isExtra || e.sprType == "person" || e.sprType == "char" || e.sprType == "ura" || e.kind == "npc";
         }
 
+        /// <summary>
+        /// 仲間を 台本の 升へ。keep:1 は 動かさず 見える ように だけ、lay:1 は その時の 空き 升へ(初めて 出る 時だけ)。
+        /// 近くの 升へは 0.26 秒で 歩いて ほどける(TK lay)。遠い 時・集まる 時・目を 覚まして いない 時は その場に 置く。
+        /// </summary>
+        void Stand(WorldCharacter m, JToken it, bool fresh)
+        {
+            bool was = m.Visible, keep = it["keep"] != null && (int)it["keep"] != 0;
+            m.SetVisible(true);
+            if (keep && (!fresh || it["x"] == null)) return;
+            if (it["lay"] != null && (int)it["lay"] != 0)
+            {
+                if (!fresh) return;   // もう 出ている 人は 動かさない
+                if (LayCell(out var c, out var ld)) { if (Instant) m.Place(c.x, c.y, ld); else { m.MoveToCell(c, 0.26f); m.Face(ld); } }
+                return;
+            }
+            var h = Player.Cell; var at = it["x"] != null && it["y"] != null ? new Vector2Int((int)it["x"], (int)it["y"]) + m_off : h;
+            if (!InStage(at.x, at.y)) at = h;
+            var d = DirUtil.Parse((string)it["dir"] ?? "down"); var from = m.Cell;
+            bool slide = !Instant && was && at != h && at != from && Mathf.Abs(at.x - from.x) + Mathf.Abs(at.y - from.y) <= 4;
+            if (slide) { m.MoveToCell(at, 0.26f); m.Face(d); }
+            else if (at == from) m.Face(d);
+            else m.Place(at.x, at.y, d);
+        }
+
+        /// <summary>TK lay(nakama.js:7241): 控えの 人が となりに 出る 空き 升と 向き。</summary>
+        bool LayCell(out Vector2Int cell, out Dir dir)
+        {
+            var w = m_world; var h = Player.Cell; var hf = Player.Facing; cell = h; dir = hf;
+            var used = new HashSet<Vector2Int> { h };
+            if (m_void == null) foreach (var n in w.Npcs) if (n != null && n.Active && !(n.Data != null && n.Data.IsTransfer && !n.Blocks)) used.Add(n.Character != null ? n.Character.Cell : n.Cell);
+            foreach (var c in m_actors.Values)
+            {
+                if (c == null) continue;
+                var e = c.Cell; used.Add(e); used.Add(new Vector2Int(e.x, e.y + 1));   // 顔の すぐ 前
+                if (e.x == h.x && Mathf.Abs(e.y - h.y) < 6) for (int y = Mathf.Min(e.y, h.y) + 1; y < Mathf.Max(e.y, h.y); y++) used.Add(new Vector2Int(e.x, y));
+                if (e.y == h.y && Mathf.Abs(e.x - h.x) < 6) for (int x = Mathf.Min(e.x, h.x) + 1; x < Mathf.Max(e.x, h.x); x++) used.Add(new Vector2Int(x, e.y));
+            }
+            foreach (var m in Followers.Members) if (m != null && m.Visible) used.Add(m.Cell);
+            foreach (var m in Followers.Extras.Values) if (m != null) used.Add(m.Cell);
+            var dv = DirUtil.Delta(hf); float best = float.MaxValue;
+            for (int a = -3; a <= 3; a++)
+                for (int b = -3; b <= 3; b++)
+                {
+                    int d = Mathf.Abs(a) + Mathf.Abs(b); if (d == 0 || d > 4) continue;
+                    var c = new Vector2Int(h.x + a, h.y + b); if (used.Contains(c) || !Passable(c.x, c.y)) continue;
+                    var tn = m_void != null ? "FLOOR" : w.Current.TileName(c.x, c.y);
+                    if (tn == "DOOR" || tn == "TEXIT" || tn == "MAT" || tn == "STAIRD" || tn == "STAIRU") continue;
+                    int fr = a * dv.x + b * dv.y; bool line = a * dv.y == 0 && b * dv.x == 0;
+                    if (fr > 0 && line) continue;   // 主人公の 目の前は あけて おく
+                    float s = d + (fr > 0 ? 1.5f : fr < 0 && line ? 0.6f : 0f) + (Covered(c) > 0.3f ? 6f : 0f) + (b > 1 ? 1f : 0f);
+                    if (s < best - 0.001f) { best = s; cell = c; }
+                }
+            if (best == float.MaxValue) return false;
+            WorldCharacter near = null; int nd = int.MaxValue;
+            foreach (var c in m_actors.Values) if (c != null) { int d = Mathf.Abs(c.Cell.x - cell.x) + Mathf.Abs(c.Cell.y - cell.y); if (d < nd) { nd = d; near = c; } }
+            if (near != null) { var q = near.Cell - cell; dir = DirUtil.FromDelta(q.x, q.y); }
+            return true;
+        }
+
+        /// <summary>升の 人が 手前の 物に 隠れる 割合(TK VIS.covered は 絵の 画素、ここは 物の 枠で 見る)。</summary>
+        float Covered(Vector2Int c)
+        {
+            if (m_void != null) return 0f;
+            int n = 0; float ts = m_world.Current.ts, foot = (c.y + 1) * ts;
+            for (int j = 0; j < 6; j++)
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = c.x * ts + 12 + i * 8, y = c.y * ts - 4 + j * 8;
+                    foreach (var o in m_world.Current.objects)
+                        if (!o.alt && o.layer != "flat" && o.y + o.h > foot + 1 && x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h) { n++; break; }
+                }
+            return n / 24f;
+        }
+
         /// <summary>話し手(舞台の 人物・後ろの 仲間)。見つからなければ null。</summary>
         public WorldCharacter SpeakerChar(string page)
         {
@@ -183,6 +257,7 @@ namespace DentalRegalia.World
             if (!(NameChar.TryGetValue(tail, out var id) || NameChar.TryGetValue(nm, out id) || FollowerAlias.TryGetValue(nm, out id))) return null;
             for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
                 if (Followers.Ids[i] == id && Followers.Members[i] != null && Followers.Members[i].Visible) return Followers.Members[i];
+            if (Followers.Extras.TryGetValue(id, out var ex) && ex != null) return ex;
             return null;
         }
 
@@ -347,8 +422,8 @@ namespace DentalRegalia.World
                         }
                         if (list == null || list.Count == 0) { fo.SetVisible(false); m_folHidden = true; break; }
                         // 加わった ばかりの 仲間が まだ 居なければ 並びを 作り直す
-                        bool missing = false;
-                        foreach (var it in list) { bool has = false; foreach (var id in fo.Ids) if (id == (string)it["id"]) has = true; if (!has) missing = true; }
+                        bool missing = false; var line = WorldBridge.PartyIds();
+                        for (int i = 1; i < line.Count && i < 4; i++) if (!Has(fo.Ids, line[i])) foreach (var it in list) if ((string)it["id"] == line[i]) missing = true;
                         if (missing) w.GatherFollowers();
                         for (int i = 0; i < fo.Members.Count; i++)
                         {
@@ -356,11 +431,17 @@ namespace DentalRegalia.World
                             string id = i < fo.Ids.Count ? fo.Ids[i] : null;
                             JToken hit = null; foreach (var it in list) if ((string)it["id"] == id) { hit = it; break; }
                             if (hit == null) { m.SetVisible(false); continue; }
-                            int x = (int)hit["x"] + m_off.x, y = (int)hit["y"] + m_off.y;
-                            if (!InStage(x, y)) { x = Player.Cell.x; y = Player.Cell.y; }
-                            m.Place(x, y, DirUtil.Parse((string)hit["dir"] ?? "down"));
-                            m.SetVisible(true);
+                            Stand(m, hit, false);
                         }
+                        // 控えの 人(隊列の 3 人に 居ない 仲間): 主人公の 升から となりへ 出る
+                        var gone = new List<string>(fo.Extras.Keys);
+                        foreach (var it in list)
+                        {
+                            string id = (string)it["id"]; if (string.IsNullOrEmpty(id) || Has(fo.Ids, id)) continue;
+                            bool fresh = !gone.Remove(id);
+                            Stand(fo.Extra(id, w.builder, Player), it, fresh);
+                        }
+                        foreach (var id in gone) fo.RemoveExtra(id);
                         m_folHidden = false;
                         break;
                     }

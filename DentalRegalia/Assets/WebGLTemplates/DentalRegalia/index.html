@@ -15,8 +15,11 @@ html,body{margin:0;height:100%;background:#0b1024;color:#f4efdf;overflow:hidden;
 #pct{font-variant-numeric:tabular-nums}
 #bar{height:10px;margin-top:8px;background:#26304f;border-radius:5px;overflow:hidden}
 #fill{height:100%;width:0;background:#e8c874;transition:width .2s}
+#bar{position:relative}
+#bar::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:go 1.4s linear infinite;will-change:transform}
+@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 #err{display:none;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd6cf}
-@media (prefers-reduced-motion:reduce){#load,#fill{transition:none}}
+@media (prefers-reduced-motion:reduce){#load,#fill{transition:none}#bar::after{animation:none;content:none}}
 </style>
 </head>
 <body>
@@ -42,13 +45,13 @@ html,body{margin:0;height:100%;background:#0b1024;color:#f4efdf;overflow:hidden;
   if (window.DR_PARTS) window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input.url, e = parts[url.split("?")[0].split("/").pop()];
     if (!e || !url.includes("Build/")) return realFetch(input, init);
-    let i = 0;
+    // 次の 1 つだけ先に取りに行く(それ以上は 手もとの メモリの 山が 高くなる)
+    let i = 0; const ahead = [], get = f => { const p = realFetch("Build/" + f).then(r => { if (!r.ok) throw new Error(r.status + " " + f); return r.json(); }); p.catch(() => {}); return p; };
     const body = new ReadableStream({
       async pull(c) {
-        if (i >= e.files.length) return c.close();
-        const r = await realFetch("Build/" + e.files[i++]);
-        if (!r.ok) throw new Error(r.status + " " + e.files[i - 1]);
-        c.enqueue(unbase64((await r.json()).data));
+        while (ahead.length < 2 && i < e.files.length) ahead.push(get(e.files[i++]));
+        if (!ahead.length) return c.close();
+        c.enqueue(unbase64((await ahead.shift()).data));
       }
     }, { highWaterMark: 1 });
     return new Response(body, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(e.size) } });

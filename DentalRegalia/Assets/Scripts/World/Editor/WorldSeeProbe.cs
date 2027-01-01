@@ -199,7 +199,9 @@ namespace DentalRegalia.World.EditorTools
             var uF = new List<string>();
             var fw = wm.followers;
             if (fw != null) for (int i = 0; i < fw.Members.Count && i < fw.Ids.Count; i++) if (fw.Members[i] != null && fw.Members[i].Visible) uF.Add(fw.Ids[i]);
-            if (string.Join(",", tkF.Take(3)) != string.Join(",", uF)) bad.Add($"後ろの 仲間が 違う TK [{string.Join(",", tkF)}] / Unity [{string.Join(",", uF)}](仲間 {string.Join(",", WorldBridge.PartyIds())} / 作った {string.Join(",", fw != null ? fw.Ids : new List<string>())})");
+            if (fw != null) foreach (var kv in fw.Extras) if (kv.Value != null && kv.Value.Visible) uF.Add(kv.Key);
+            if (string.Join(",", tkF.OrderBy(x => x, System.StringComparer.Ordinal)) != string.Join(",", uF.OrderBy(x => x, System.StringComparer.Ordinal)))   // 控えの 人(4 人目から)も 比べる
+                bad.Add($"後ろの 仲間が 違う TK [{string.Join(",", tkF)}] / Unity [{string.Join(",", uF)}](仲間 {string.Join(",", WorldBridge.PartyIds())} / 作った {string.Join(",", fw != null ? fw.Ids : new List<string>())})");
             // 主人公の 隠れ
             bool tkHid = (bool?)tk["hid"] ?? false, uHid = !wm.player.Character.Visible || wm.player.Character.Alpha <= 0.01f;
             if (tkHid != uHid) bad.Add($"主人公の 見え方が 違う TK {(tkHid ? "隠れ" : "見え")} / Unity {(uHid ? "隠れ" : "見え")}");
@@ -212,7 +214,7 @@ namespace DentalRegalia.World.EditorTools
             if (!uHid) Add(uCnt, "chars/party_hero");
             foreach (var a in tkA) Add(tCnt, actSheets.GetValueOrDefault(a));
             foreach (var k in tkEv.Keys) if (uEv.TryGetValue(k, out var n)) Add(tCnt, n.Data.sprite);
-            foreach (var f in tkF.Take(3)) Add(tCnt, "chars/party_" + f);
+            foreach (var f in tkF) Add(tCnt, "chars/party_" + f);
             if (!tkHid) Add(tCnt, "chars/party_hero");
             foreach (var kv in uCnt) if (kv.Value >= 2 && kv.Value > tCnt.GetValueOrDefault(kv.Key)) bad.Add($"同じ 人が {kv.Value} 人 {kv.Key}(TK {tCnt.GetValueOrDefault(kv.Key)})");
         }

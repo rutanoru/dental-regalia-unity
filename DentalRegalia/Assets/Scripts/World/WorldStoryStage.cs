@@ -171,6 +171,7 @@ namespace DentalRegalia.World
                 sn.fol = new List<(string, Vector2Int, Dir, bool)>();
                 for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
                 { var m = Followers.Members[i]; if (m != null) sn.fol.Add((Followers.Ids[i], m.Cell, m.Facing, m.Visible)); }
+                foreach (var kv in Followers.Extras) if (kv.Value != null) sn.fol.Add((kv.Key, kv.Value.Cell, kv.Value.Facing, true));
             }
             if (m_world != null)
                 foreach (var n in m_world.Npcs)
@@ -204,6 +205,7 @@ namespace DentalRegalia.World
             if (sn.fol != null && Followers != null)
             {
                 m_folTouched = true;
+                foreach (var f in sn.fol) if (!Has(Followers.Ids, f.id) && PartyHas(f.id)) Followers.Extra(f.id, w.builder, Player).Place(f.cell.x, f.cell.y, f.dir);
                 for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
                     foreach (var f in sn.fol)
                         if (f.id == Followers.Ids[i] && Followers.Members[i] != null) { Followers.Members[i].Place(f.cell.x, f.cell.y, f.dir); Followers.Members[i].SetVisible(f.visible); break; }
@@ -230,7 +232,7 @@ namespace DentalRegalia.World
             if (m_heroMark != null) m_heroMark.Set(null, m_world != null ? m_world.builder : null);
             if (m_heroHidden && Player != null) Player.SetVisible(true);
             m_heroHidden = false;
-            if ((m_folHidden || m_folTouched) && Followers != null) Followers.SetVisible(true);
+            if ((m_folHidden || m_folTouched) && Followers != null) Followers.ShowHidden(Player);
             m_folHidden = false; m_folTouched = false;
         }
 
@@ -299,7 +301,10 @@ namespace DentalRegalia.World
                     {
                         // TK が PL.x / PL.y を直に書きかえる場面(kinri_story.js sceneStone など)
                         int x = (int)o["x"], y = (int)o["y"];
-                        if (InStage(x, y)) { Player.Place(x, y, Player.Facing); GatherFollowers(); m_off = Vector2Int.zero; }
+                        if (!InStage(x, y)) break;
+                        var was = Player.Cell; Player.Place(x, y, Player.Facing); GatherFollowers(); m_off = Vector2Int.zero;
+                        // 遠くへ 移ったら カメラも すぐ 主人公へ(TK の カメラは いつも 主人公が 中心)
+                        if (Cam != null && Mathf.Abs(x - was.x) + Mathf.Abs(y - was.y) > 1) Cam.Snap();
                         break;
                     }
                 case "heroSpr":
@@ -332,6 +337,9 @@ namespace DentalRegalia.World
                     break;
             }
         }
+
+        static bool Has(IReadOnlyList<string> ids, string id) { for (int i = 0; i < ids.Count; i++) if (ids[i] == id) return true; return false; }
+        static bool PartyHas(string id) => WorldBridge.PartyIds().Contains(id);
 
         void GatherFollowers()
         {
@@ -382,7 +390,7 @@ namespace DentalRegalia.World
         public Vector2Int NearFree(int minD, int maxD, List<Vector2Int> avoid)
         {
             var h = Player.Cell; var fol = new List<Vector2Int>();
-            if (Followers != null && !m_folHidden) foreach (var m in Followers.Members) if (m != null) fol.Add(m.Cell);
+            if (Followers != null && !m_folHidden) { foreach (var m in Followers.Members) if (m != null) fol.Add(m.Cell); foreach (var m in Followers.Extras.Values) if (m != null) fol.Add(m.Cell); }
             Vector2Int best = default; int bd = int.MaxValue, by = int.MaxValue; bool found = false;
             for (int y = h.y - maxD; y <= h.y + maxD; y++)
                 for (int x = h.x - maxD; x <= h.x + maxD; x++)

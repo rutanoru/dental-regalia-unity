@@ -134,9 +134,11 @@ namespace DentalRegalia.Story
             if (string.IsNullOrEmpty(s)) return s;
             Load();
             s = Fix(s); if (s == "") return s;
-            if (IsPortrait(s)) s = s.Replace("白百合を 抱いて、静かに ほほえんでいる。", "膝の 本に 手を 添えて、静かに ほほえんでいる。");
+            s = Portrait(s);
             return Kagi(StoryState.NkRename(string.Join("\f", s.Split('\f').SelectMany(p => Post(p).Split('\f')))));
         }
+        /// <summary>大きく 出す 絵(書斎の 椅子で 本を 膝に)に 合わせて 文を 改める(nakama.js:3582 PDESC)。</summary>
+        public static string Portrait(string s) => IsPortrait(s) ? s.Replace("白百合を 抱いて、静かに ほほえんでいる。", "膝の 本に 手を 添えて、静かに ほほえんでいる。") : s;
         /// <summary>王妃の 肖像画の 前の 文か(nakama.js:3584。絵を 大きく 見せる)。</summary>
         public static bool IsPortrait(string s) => s != null && (s.StartsWith("王妃セレネの 肖像画。", StringComparison.Ordinal) || s.StartsWith("国王と ふたり、肖像画の 前に 立った。", StringComparison.Ordinal));
         /// <summary>話し手の「 」の 中の「 」は『 』に(nakama.js:6556 kagi)。頁ごとに 数えなおす。</summary>

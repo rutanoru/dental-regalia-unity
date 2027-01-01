@@ -31,7 +31,7 @@ namespace DentalRegalia.World.Tests
                 }
                 Lies("bed", 48, 102, -14, 14, 15); Lies("bedC", 48, 100, -15, 14, 15); Lies("pallet", 48, 88, 1, 0, 7);
                 var k = Of("bunk", 48, 134, -44); Assert.AreEqual(86f / 48f, k.max.y, 0.01f); Assert.AreEqual(-(96 + 90) / 48f, k.min.z, 0.01f); Assert.AreEqual(47f / 48f, k.size.z, 0.05f);
-                Assert.That(Of("bedScreen", 10, 126, -34).max.y, Is.InRange(2.3f, 2.7f));       // ついたては 立つ(絵の 126px ぶん)
+k = Of("bedScreen", 10, 126, -34); Assert.AreEqual(54f / 48f, k.max.y, 0.01f); Assert.AreEqual(72f / 48f, k.size.z, 0.01f); Assert.AreEqual(-(96 + 92) / 48f, k.min.z, 0.01f);   // ついたては 寝台の 横に 沿って 立つ
                 Assert.That(Of("shelf", 53, 58, 30).max.y, Is.GreaterThan(1f));
                 Object.DestroyImmediate(tex);
             }

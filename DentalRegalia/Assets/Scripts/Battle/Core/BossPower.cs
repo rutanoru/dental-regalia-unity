@@ -1,5 +1,5 @@
 // ボスに 挑む 前の「国試浪人の めやす」の 計算(TK nakama.js 7870-7889 BATTLE2.hint / bossEvent)。
-//  国試浪人(ronin)で、前に 出る 4人の 平均レベルが ボスの レベル − 6 に 届かない ときだけ 出す。
+//  国試浪人(ronin)で、前に 出る 4人の 平均レベルが ボスの レベル − 3 に 届かない ときだけ 出す。
 //  学院で 1レベル 上げるのに 要る 問題数 = 1 ÷(1問の 割合 × 正答率)。正答率は 30問 以上 答えて いれば 本人の もの、まだなら 6割。
 using System;
 using System.Linq;
@@ -9,7 +9,7 @@ namespace DentalRegalia.Battle
     public sealed class BossPower
     {
         /// <summary>TK B2.GAP</summary>
-        public const int Gap = 6;
+        public const int Gap = 3;
         public int Lv, Need, Questions;
         public string Text => $"いまの 力:Lv{Lv}　めやす:Lv{Need}\n学院で あと {Questions}問ほど 学ぶと、互角に 戦えます。";
 

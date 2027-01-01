@@ -253,7 +253,7 @@ namespace DentalRegalia.World
             m_busy--;
             yield return WaitStory();
             RefreshEvents();
-            GatherFollowers();
+            SettleFollowers();
         }
 
         // ================= マップ読み込み =================
@@ -351,12 +351,19 @@ namespace DentalRegalia.World
 
         public void GatherFollowers()
         {
-            if (followers != null && Current != null) 
-            {
-                var ids = WorldBridge.PartyIds();
-                if (ForcedFollowers != null && s_forcedMap == Current.id) { ids = new List<string>(ForcedFollowers); ids.Insert(0, "hero"); }
-                followers.Gather(builder, player.Character, ids);
-            }
+            if (followers != null && Current != null) followers.Gather(builder, player.Character, FollowerIds());
+        }
+
+        /// <summary>場面・話・メニューの後: 仲間を集めず、立っている所に残す(TK と同じ)。</summary>
+        void SettleFollowers()
+        {
+            if (followers != null && Current != null) followers.Settle(builder, player.Character, FollowerIds());
+        }
+
+        List<string> FollowerIds()
+        {
+            if (ForcedFollowers == null || s_forcedMap != Current.id) return WorldBridge.PartyIds();
+            var ids = new List<string>(ForcedFollowers); ids.Insert(0, "hero"); return ids;
         }
 
         /// <summary>
@@ -440,7 +447,7 @@ namespace DentalRegalia.World
             yield return WaitStory();
             m_busy--;
             RefreshEvents();
-            GatherFollowers();
+            SettleFollowers();
         }
 
         IEnumerator WaitStory()
@@ -461,7 +468,7 @@ namespace DentalRegalia.World
             if (roam && !m_wasRoam && WorldStoryStage.Active != null) WorldStoryStage.Active.RoamStart();
             m_wasRoam = roam;
             if (StoryRecall.On) m_recallStory = true; else if (!b && !roam) m_recallStory = false;
-            if (m_storyWasBusy && !b && !roam && Current != null && !m_loading) { RefreshEvents(); RefreshPartyLook(); GatherFollowers(); }
+            if (m_storyWasBusy && !b && !roam && Current != null && !m_loading) { RefreshEvents(); RefreshPartyLook(); SettleFollowers(); }
             m_storyWasBusy = b || roam;   // 途中で 歩ける 間は まだ 場面の 中(隠した 仲間を 戻さない)
         }
 
@@ -671,13 +678,13 @@ namespace DentalRegalia.World
             while (!closed() && WorldBridge.UiOpen) yield return null;
             m_busy--;
             RefreshEvents();
-            GatherFollowers();
+            SettleFollowers();
         }
 
         /// <summary>先頭が歩き出した(隊列を動かす)。</summary>
         public void OnPlayerStepStart(Vector2Int from, float duration)
         {
-            if (followers != null) followers.Follow(from, duration);
+            if (followers != null) { followers.ClearExtras(); followers.Follow(from, duration); }
         }
 
         // ================= イベントの実行 =================
@@ -720,7 +727,7 @@ namespace DentalRegalia.World
                 yield return WaitStory();
                 m_busy--;
                 RefreshEvents();
-                GatherFollowers();
+                SettleFollowers();
                 yield break;
             }
             int ver = MapVersion;

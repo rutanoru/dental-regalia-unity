@@ -118,7 +118,8 @@ namespace DentalRegalia.Battle
         // ------------------------------------------------------------------
         //  敵を作る(mkEnemy + kinri.js 難易度の補正)
         // ------------------------------------------------------------------
-        public static Enemy MkEnemy(BattleData D, MonsterDef def, int? r, string diffKey = null)
+        /// <param name="keep">幼いころの 森と 裏の 迷宮:経験値と お金は 前の 量の まま(TK KIN.keep。r=9 も 同じ)</param>
+        public static Enemy MkEnemy(BattleData D, MonsterDef def, int? r, string diffKey = null, bool keep = false)
         {
             var d = def;
             if (r == 9) { d = def.Clone(); d.Ml = JsMath.Or(def.Ml, 50) + (def.Boss ? 0 : 30); }
@@ -126,7 +127,7 @@ namespace DentalRegalia.Battle
             var e = new Enemy
             {
                 Def = d, Name = d.Name, Hp = st.Hp, MHp = st.Hp, Mp = st.Mp * (d.Boss ? 3 : 1), Atk = st.Atk, Df = st.Def, Spd = st.Spd, Exp = st.Exp, Gold = st.Gold, Ml = st.Ml,
-                Boss = d.Boss, Metal = d.Metal, Weak = d.Weak, Resist = d.Resist, R = r
+                Boss = d.Boss, Metal = d.Metal, Weak = d.Weak, Resist = d.Resist, R = r, Keep = keep
             };
             var df = D.Diff(diffKey);
             StatFix fx = null;
@@ -139,8 +140,9 @@ namespace DentalRegalia.Battle
             if (e.Boss) e.MagM = JsMath.Or(fx.Mag, 1) * df.Batk / 0.92;              // ボスの 息・魔法
             double ml = e.Metal ? (!r.HasValue ? 10 : 3 + 6 * Math.Min(8, Math.Max(0, r.Value))) : JsMath.Or(e.Ml, 1);
             double pr = r.HasValue && D.PaceR.TryGetValue(r.Value, out var a) ? JsMath.Or(a, 1) : 1, gr = r.HasValue && D.GoldR.TryGetValue(r.Value, out var b) ? JsMath.Or(b, 1) : 1;
-            e.Exp = Math.Max(1, JsMath.RoundI(e.Exp * D.ExpCurve(ml) * df.Exp * (e.Boss ? 1 : D.Pace * pr)));
-            e.Gold = JsMath.RoundI(e.Gold * df.Gold * (e.Boss ? 1 : D.Pace * gr));
+            double kp = keep || r == 9 ? (e.Boss ? 1 : 1.4 / D.Pace) * (diffKey == "ronin" ? 1.25 : 1) : 1;
+            e.Exp = Math.Max(1, JsMath.RoundI(e.Exp * D.ExpCurve(ml) * df.Exp * kp * (e.Boss ? 1 : D.Pace * pr)));
+            e.Gold = JsMath.RoundI(e.Gold * df.Gold * kp * (e.Boss ? 1 : D.Pace * gr));
             return e;
         }
 

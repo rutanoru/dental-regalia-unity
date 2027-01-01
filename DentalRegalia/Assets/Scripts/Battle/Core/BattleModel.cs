@@ -74,6 +74,8 @@ namespace DentalRegalia.Battle
         public double MagM = 1;
         /// <summary>mkEnemy の r(仲間を 呼ぶ ときに 使う)</summary>
         public int? R;
+        /// <summary>幼いころ・裏の 敵(経験値と お金が 前の 量)。呼ばれて 来る 敵も 同じに する</summary>
+        public bool Keep;
         /// <summary>役割つきの 隊:盾 / 溜 / 癒 と、はじめから ためている 技</summary>
         public string Role = "", Open;
         /// <summary>途中で 増えた 敵・ヒュドラの 首(体は Part)</summary>

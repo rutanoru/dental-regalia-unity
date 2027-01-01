@@ -40,23 +40,30 @@ const OUT = path0.join(__dirname, 'tk_troops.json');
           res.ura.push({ diff, f, seed: seed + f, troop: take(makeTroop(0)) });
         }
         // ボス
+        CUR = CUR0;
         for (let n = 0; n < GD.BOSSES.length; n++) {
           const r = n >= 10 ? 9 : n >= 8 ? 8 : n;
           res.boss.push({ diff, n, troop: take([mkEnemy(GD.BOSSES[n], r)]) });
         }
+        CUR = { id: 'U4', r: 0, kind: 'dungeon', ura: true, uraF: 4 };   // 裏(KIN.keep)
         for (const k of ['gaius', 'c1', 'c2', 'c3']) res.boss.push({ diff, ura: k, troop: take([mkEnemy(URA.BOSS[k], 0)]) });
         // 物語の ボス:ヴァイス(nakama.js 538 mkEnemy(VX.BOSS, 7))・ヤミガラス(kinri_story.js 720 mkEnemy(CROW, 0))
+        CUR = CUR0;
         res.extra.push({ diff, id: 'vice', troop: take([mkEnemy(VX.BOSS, 7)]) });
+        CUR = { id: 'K3', r: 0 }; S.flags.kid = true;   // 幼いころ(KIN.keep)
         res.extra.push({ diff, id: 'kid:crow', troop: take([mkEnemy(KINRI.CROW, 0)]) });
         // 序章の 台本の 戦闘(nakama.js 248-253 adapter.battle)
         for (const k of ['grin', 'iwao', 'lux']) res.extra.push({ diff, id: 'kid:' + k, troop: take([mkEnemy(NKD.KID_FOES[k], 0)]) });
         res.extra.push({ diff, id: 'kid:rot', troop: take([mkEnemy(NKD.KID_FOES.rot, 0), mkEnemy(NKD.KID_FOES.rot, 0)]) });
+        CUR = CUR0; S.flags.kid = false;
         // 闇に 堕ちた 仲間(nakama.js 250 adapter.battle('dark:'+id):mkEnemy(darkDef(id), ctx.r)。r = MON[id].reg)
         for (const id of NKD.ORDER) if (NKD.MON[id] && NKD.MON[id].dark) res.extra.push({ diff, id: 'nk:' + id, r: NKD.MON[id].reg, troop: take([mkEnemy(NKD.darkDef(id), NKD.MON[id].reg)]) });
+        CUR = { id: 'K3', r: 0 }; S.flags.kid = true;
         for (const seed of [2, 9, 33, 71]) {
           Math.random = srand(seed); const pool = GD.MONSTERS.filter(m => m.reg === 0 && m.ml >= 1 && m.ml <= 2);
           res.extra.push({ diff, id: 'kid:puruFoes', seed, troop: take([mkEnemy(pick(pool), 0), mkEnemy(pick(pool), 0)]) });
         }
+        CUR = CUR0; S.flags.kid = false;
       }
     } finally { Math.random = R0; window.se = se0; CUR = CUR0; S.diff = 'normal'; }
     return res;

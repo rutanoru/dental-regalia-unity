@@ -106,8 +106,17 @@ void DRRevealClip(float4 positionCS)
     if (dpx.y < 0.0) dpx.y = min(0.0, dpx.y + _DRRevealShape.x * rpx);
     float d = length(dpx) / max(rpx, 1.0);
     if (d >= 1.0) return;
+    // 低い 所(宝箱・寝台・机・木の 根もと)は 主人公を ほとんど 隠さないので 抜かない(高さ 0.9〜1.3 升の 間で なめらかに)
+#if UNITY_REVERSED_Z
+    float rz = positionCS.z;
+#else
+    float rz = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, positionCS.z);
+#endif
+    float hi = ComputeWorldSpacePosition(positionCS.xy / _ScaledScreenParams.xy, rz, UNITY_MATRIX_I_VP).y;
+    if (hi < 0.9) return;
     float keep = lerp(_DRRevealParams.y, 1.0, smoothstep(1.0 - _DRRevealParams.w, 1.0, d));
     keep *= smoothstep(0.2, 0.5, d);   // 主人公の 真上は まるごと 抜く(網目が 顔に かからないように)
+    keep = lerp(1.0, keep, smoothstep(0.9, 1.3, hi));
     clip(keep - DRBayer4((uint2)positionCS.xy) + 1e-4);
 }
 #endif

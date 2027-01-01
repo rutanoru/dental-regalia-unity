@@ -418,6 +418,23 @@ namespace DentalRegalia.Battle.Tests
             }
         }
 
+        // ---------------- 負けた あとの 一言 ----------------
+        [Test]
+        public void DefeatHint_PicksWhatApplies()
+        {
+            var p = PartySave.NewGame(data, "ミオ"); var hero = p.Members[0]; hero.Lv = 20; p.Gold = 500; var fl = new HashSet<string>();
+            string w = data.Equips.Keys.First(k => data.Equips[k].Slot == "w" && p.CanEquip(hero, k) && !hero.Eq.ContainsValue(k));
+            var shop = new[] { new KeyValuePair<string, long>(w, 500) }; double g = 9;
+            List<string> L(int top, double ml) => DefeatHint.Lines(data, p, "町", shop, id => id == w ? g : 5, top, ml, fl.Contains);
+            var ids = data.DarkFoes.Where(k => k.Value.Reg == 0).Select(k => k.Key).ToList(); Assert.IsNotEmpty(ids);
+            var three = L(0, 24); Assert.AreEqual(2, three.Count, "2行まで"); Assert.AreEqual("町の 店に、いまより 強い 装備が ありそうだ。", three[0]); StringAssert.Contains("黒い もや", three[1]);
+            p.Gold = 499; StringAssert.Contains("黒い もや", L(0, 23).Single(), "Lv20 は 23-3 に 届く"); Assert.IsEmpty(L(-1, 23), "闇の 仲間の 戦いでは 数えない");
+            foreach (var id in ids) fl.Add("nkBack_" + id);
+            Assert.IsEmpty(L(0, 23)); Assert.AreEqual("まだ 少し、力が 足りない。(いま Lv20　めやす Lv21)", L(0, 24).Single());
+            Assert.IsNotEmpty(L(1, 23), "次の 地方の 仲間"); p.Gold = 500; Assert.AreEqual(1, L(0, 23).Count);
+            p.Equips[w] = 1; Assert.IsEmpty(L(0, 23), "手持ちに 同じ 物が あれば 言わない"); p.Equips.Remove(w); g = 5; Assert.IsEmpty(L(0, 23), "得が なければ 言わない");
+        }
+
         // ---------------- もう一度(箱を 保つ) ----------------
         [Test]
         public void Retry_RestoresIntoSameBoxes()

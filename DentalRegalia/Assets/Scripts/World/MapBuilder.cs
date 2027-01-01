@@ -284,6 +284,7 @@ namespace DentalRegalia.World
                     }
                 default:
                     if (o.key == "bunk" && o.h > 130f) { AddBunk(m, o, uvf, cast); break; }
+                    if (o.key == "bedScreen") { AddScreen(m, o, uvf, cast); break; }
                     if (Lie(o.key, out var lie)) { AddLying(m, o, lie, uvf, cast, flat); break; }
                     AddBoard(m, o, Mathf.Clamp(o.footY, o.y, o.y + o.h), 0f, uvf, cast, flat, false);
                     break;
@@ -325,6 +326,22 @@ namespace DentalRegalia.World
             {
                 float c = i * 41f;
                 Wall(c, c + 7, -(yb + 43) / ts, 0, Post, 43 - Post, 43); Wall(c, c + 7, -(yb + 90) / ts, 0, Post, 90 - Post, 90);
+            }
+        }
+
+        /// <summary>
+        /// 療養の寝台のついたて(TK の絵は横から見た 10×126。上から見下ろした奥行きと高さが 1 つの帯に入っている): 寝台の横に沿って奥へのびる、高さ 1 升あまりの布の板。
+        /// 左右の面は、帯の行を奥行きに当てる(布の継ぎ目の横木が、折れ目の柱に見える)。
+        /// </summary>
+        static void AddScreen(MapData m, MapObjectData o, UvFn uvf, Quads q)
+        {
+            const float High = 54f; float ts = m.ts, h = High / ts, x0 = o.x / ts, x1 = (o.x + o.w) / ts, zf = -(o.y + o.h) / ts, zb = -(o.y + High) / ts, fTop = 1f - High / o.h;
+            q.Add(new Vector3(x0, h, zb), new Vector3(x1, h, zb), new Vector3(x1, h, zf), new Vector3(x0, h, zf), uvf(0, 0), uvf(1, 0), uvf(1, fTop), uvf(0, fTop), Vector3.up);
+            q.Add(new Vector3(x0, 0, zf), new Vector3(x0, h, zf), new Vector3(x1, h, zf), new Vector3(x1, 0, zf), uvf(0, 1), uvf(0, fTop), uvf(1, fTop), uvf(1, 1), Vector3.up);
+            for (int s = 0; s < 2; s++)
+            {
+                float x = s == 0 ? x0 + 2f / ts : x1 - 2f / ts;   // 布は 横木より 少し 内側
+                q.Add(new Vector3(x, 0, zb), new Vector3(x, h, zb), new Vector3(x, h, zf), new Vector3(x, 0, zf), uvf(0.25f, 0), uvf(0.65f, 0), uvf(0.65f, 1), uvf(0.25f, 1), Vector3.up);
             }
         }
 

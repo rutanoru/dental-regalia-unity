@@ -9093,15 +9093,15 @@
     2.7,
     3.5
    ],
-   "exp": 0.7,
-   "gold": 1.1,
+   "exp": 0.56,
+   "gold": 0.88,
    "study": 0.07,
    "qNg": 0.7,
    "esc": -0.1,
    "lose": 0.5,
    "desc": [
     "ふつうの敵の HPが ノーマルの約1.2倍・攻撃力 約1.1倍。ボスの HPも 約1.1倍",
-    "戦闘の経験値は ノーマルの 6割ほど",
+    "戦闘の経験値は ノーマルの 半分ほど",
     "叡智の問い:見返りが 大きい(放つと 威力2倍〜3.5倍)。不正解だと その ターンは 0.7倍",
     "逃げにくく、道中の 全滅で 所持金が半分",
     "学院:1問正解ごとに 次のレベルまでの7%。学ぶほど強くなる"
@@ -9131,8 +9131,8 @@
   },
   "砂の古王セトラ": {
    "hp": 0.95,
-   "atk": 1.61,
-   "mag": 1.57
+   "atk": 1.5295,
+   "mag": 1.4915
   },
   "ラーヴァタイタン": {
    "hp": 0.83,
@@ -9141,23 +9141,23 @@
   },
   "ヒュドラ": {
    "hp": 0.68,
-   "atk": 1.52,
-   "mag": 1.45
+   "atk": 1.4592,
+   "mag": 1.392
   },
   "氷竜グレイシア": {
-   "hp": 0.95,
-   "atk": 1.59,
-   "mag": 1.48
+   "hp": 0.874,
+   "atk": 1.3833,
+   "mag": 1.2876
   },
   "魔将アビス": {
-   "hp": 1.68,
-   "atk": 1.64,
-   "mag": 1.57
+   "hp": 1.512,
+   "atk": 1.4268,
+   "mag": 1.3659
   },
   "蝕の魔王カリオス": {
    "hp": 1.92,
-   "atk": 1.62,
-   "mag": 1.56
+   "atk": 1.5714,
+   "mag": 1.5132
   },
   "蝕神カリオス": {
    "hp": 1.48,
@@ -9171,8 +9171,8 @@
   },
   "蝕の魔王カリオストロ": {
    "hp": 1.92,
-   "atk": 1.62,
-   "mag": 1.56
+   "atk": 1.5714,
+   "mag": 1.5132
   },
   "蝕神カリオストロ": {
    "hp": 1.48,
@@ -9181,8 +9181,8 @@
   },
   "骨竜ボルカース": {
    "hp": 0.63,
-   "atk": 1.66,
-   "mag": 1.66
+   "atk": 1.6102,
+   "mag": 1.6102
   },
   "黒槍のヴァイス": {
    "hp": 2,
@@ -9414,19 +9414,22 @@
   50,
   50
  ],
- "PACE": 1.4,
+ "PACE": 1.75,
  "PACE_R": {
+  "2": 1.2,
   "3": 1.45,
-  "5": 1.35,
-  "7": 1.55,
-  "8": 1.12
+  "4": 1.5,
+  "5": 2,
+  "6": 1.5,
+  "7": 2.3,
+  "8": 1.7
  },
  "GOLD_R": {
-  "2": 1.95,
+  "2": 2.3,
   "3": 1.5,
-  "4": 1.2,
-  "5": 1.6,
-  "6": 1,
+  "4": 1.8,
+  "5": 2.4,
+  "6": 1.2,
   "7": 0.95,
   "8": 0.9
  },
@@ -9442,7 +9445,7 @@
   "kin_expCurve": "ml => Math.max(1, KIN.EXPK.a * Math.pow(Math.max(1, ml), KIN.EXPK.b))",
   "innPrice": "function innPrice(r) { return [6, 12, 20, 32, 45, 60, 80, 100][r] || 50; }",
   "makeTroop": "function (r) {\n    const L = _mt.apply(this, arguments);\n    try { if (CUR && CUR.ura || !window.QX || !Array.isArray(L) || !L.length) return L;\n      for (const q of QX.DATA) { if (q.type !== 'kill') continue; const s = QS2()[q.id]; if (!s || s.s !== 1 || QX.ready(q)) continue;\n        const d = GD.MONSTERS.find(m => m.name === q.target.mon); if (!d || d.reg !== r || L.some(e => e.name === d.name) || Math.random() > 0.6) continue;\n        const i = L.findIndex(e => !e.metal && !e.boss); if (i >= 0) L[i] = mkEnemy(d, r); if (L.length > 1 && !L[1].metal && Math.random() < 0.5) L[1] = mkEnemy(d, r); break; } } catch (e) { }\n    return L; }",
-  "mkEnemy": "function (def, r) {\n      const e = _mk.apply(this, arguments);\n      try {\n        const d = KIN.D(), fx = (e.boss ? KIN.BOSS_FIX[e.name] : (r != null && KIN.REG_FIX[r])) || {};\n        const hm = (e.boss ? d.bhp : d.ehp) * (fx.hp || 1), am = (e.boss ? d.batk : d.eatk) * (fx.atk || 1);\n        if (!e.metal) { e.hp = e.mhp = Math.max(1, Math.round(e.mhp * hm)); }\n        e.atk = Math.max(1, Math.round(e.atk * am));\n        if (e.boss) e.magM = (fx.mag || 1) * d.batk / 0.92;   // ボスの 息・魔法\n        const ml = e.metal ? (r == null ? 10 : 3 + 6 * Math.min(8, Math.max(0, r))) : (e.ml || 1);\n        e.exp = Math.max(1, Math.round(e.exp * KIN.expCurve(ml) * d.exp * (e.boss ? 1 : KIN.PACE * (KIN.PACE_R[r] || 1))));\n        e.gold = Math.round(e.gold * d.gold * (e.boss ? 1 : KIN.PACE * (KIN.GOLD_R[r] || 1)));\n      } catch (err) { console.warn('[kinri] mkEnemy', err); }\n      return e;\n    }"
+  "mkEnemy": "function (def, r) {\n      const e = _mk.apply(this, arguments);\n      try {\n        const d = KIN.D(), fx = (e.boss ? KIN.BOSS_FIX[e.name] : (r != null && KIN.REG_FIX[r])) || {};\n        const hm = (e.boss ? d.bhp : d.ehp) * (fx.hp || 1), am = (e.boss ? d.batk : d.eatk) * (fx.atk || 1);\n        if (!e.metal) { e.hp = e.mhp = Math.max(1, Math.round(e.mhp * hm)); }\n        e.atk = Math.max(1, Math.round(e.atk * am));\n        if (e.boss) e.magM = (fx.mag || 1) * d.batk / 0.92;   // ボスの 息・魔法\n        const ml = e.metal ? (r == null ? 10 : 3 + 6 * Math.min(8, Math.max(0, r))) : (e.ml || 1);\n        e.exp = Math.max(1, Math.round(e.exp * KIN.expCurve(ml) * d.exp * KIN.keep(e.boss, r) * (e.boss ? 1 : KIN.PACE * (KIN.PACE_R[r] || 1))));\n        e.gold = Math.round(e.gold * d.gold * KIN.keep(e.boss, r) * (e.boss ? 1 : KIN.PACE * (KIN.GOLD_R[r] || 1)));\n      } catch (err) { console.warn('[kinri] mkEnemy', err); }\n      return e;\n    }"
  },
  "_note": "TK の GD(関数は _fnSource に文字列で)+ KIN.DIFFS/EXPK/BOSS_FIX/REG_FIX(kinri.js)+ MEMBER_NAME/START_EQ/EQ_LETTER(state.js)。名前は ボルカースに 改名済み"
 }

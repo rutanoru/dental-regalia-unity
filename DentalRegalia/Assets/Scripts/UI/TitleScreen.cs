@@ -19,6 +19,15 @@ public class TitleScreen : MonoBehaviour
     MenuList m_menu;
     bool m_started;
 
+    Sprite m_badge;
+    /// <summary>学院の 徽章(TK .tbadge)。</summary>
+    Sprite Badge()
+    {
+        if (m_badge != null) return m_badge;
+        var t = TkTexture.Load("drmap/badge"); if (t == null) return null;
+        return m_badge = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), t.width);
+    }
+
     void Start()
     {
         var canvas = UIStyle.CreateCanvas("TitleCanvas", 10, transform);
@@ -115,7 +124,7 @@ public class TitleScreen : MonoBehaviour
         m_press.fontSize = port ? 22 : 24;
         UIStyle.Place(m_press.rectTransform, new Vector2(0.5f, 0), new Vector2(0, port ? 70 : 40), new Vector2(Mathf.Min(800, W - 8), 34));
         // 横の 指の 画面で 1列だと 題字に 掛かる 時は、TK と 同じ 2列3行に
-        bool two = !port && Mathf.Max(44f, UILayout.Hit) * 5 + 56 > H * 0.46f; m_menu.SetGrid(two ? 2 : 1, 44f);
+        bool two = !port && Mathf.Max(44f, UILayout.Hit) * 5 + 56 > H * 0.46f; m_menu.SetGrid(two ? 2 : 1, 44f, port);
         float mh = m_menu.RowHeight * (two ? 3 : 5) + 26;
         // 絵(題字と城)を隠さないよう、横は左下、縦は下の中央に
         if (port) UIStyle.Place(m_menuWin, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(Mathf.Min(400, W - 24), mh));
@@ -144,7 +153,7 @@ public class TitleScreen : MonoBehaviour
         m_menuWin.gameObject.SetActive(true);
         bool has = GameFlow.HasSave;
         // TK: ニューゲーム / コンティニュー / ふっかつのじゅもん / 学院で学ぶ / オプション
-        m_menu.SetItems(new[] { new MenuEntry("<align=center>ニューゲーム</align>"), new MenuEntry("<align=center>コンティニュー</align>", has), new MenuEntry("<align=center>ふっかつのじゅもん</align>"), new MenuEntry("<align=center>学院で学ぶ(学習のみ)</align>"), new MenuEntry("<align=center>オプション</align>") });
+        m_menu.SetItems(new[] { new MenuEntry("ニューゲーム"), new MenuEntry("コンティニュー", has), new MenuEntry("ふっかつのじゅもん"), new MenuEntry("学院で学ぶ(学習のみ)", icon: Badge()), new MenuEntry("オプション") });
         m_menu.Open(OnChoose, false, has ? 1 : 0);
     }
 

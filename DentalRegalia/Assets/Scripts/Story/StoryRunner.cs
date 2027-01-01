@@ -40,11 +40,8 @@ namespace DentalRegalia.Story
     {
         public IEnumerator Say(string[] pages)
         {
-            // 王妃の 肖像画を 見て いる 間は、絵を 大きく(nakama.js:3584)
-            bool pic = pages != null && pages.Length > 0 && StoryText.IsPortrait(pages[0]) && Application.isPlaying;
             bool done = false; DialogueService.Show(pages, () => done = true);
-            try { if (pic) World.SceneArt.Portrait(true); while (!done) yield return null; }
-            finally { if (pic) World.SceneArt.Portrait(false); }
+            while (!done) yield return null;
         }
         public IEnumerator Narrate(string text)
         {
@@ -136,7 +133,7 @@ namespace DentalRegalia.Story
         public static event Action<string> ScriptFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { SkipPre = false; CurBoss = -1; Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; LastArt = null; }
+        static void ResetStatics() { s_at0.Clear(); SkipPre = false; CurBoss = -1; Stage = new LiveStage(); RunSync = false; IsRunning = false; CurrentScript = null; LastScript = null; ScriptFinished = null; s_aborted = false; s_curtain = false; s_fade = false; s_pic = false; LastArt = null; }
 
         static bool s_heroSpr, s_aborted, s_curtain, s_fade, s_pic;
 
@@ -222,24 +219,27 @@ namespace DentalRegalia.Story
         // 各 op の at まで 待つ(人物の 歩き・カメラ・効果が TK と 同じ 間合いで 重なる)。台詞は 読む 間を 3000ms と して 記録したので、
         // 台詞の あとは at + 3000 から 数える(読む 時間は プレイヤーの もの)。選択・戦闘・場所移り・差しこみの 後は 次の at に 合わせ直す
         public const float ReadMs = 3000f, MaxGapMs = 3000f;
-        static float s_vt = float.NaN;
+        static float s_vt = float.NaN, s_rt;   // s_rt: 時計が s_vt に なった 実際の 時刻(吹き出し など、命令 そのものに かかった 分は 間から 引く)
         static IEnumerator Pace(JToken o)
         {
             var at = o["at"];
             if (at == null || at.Type == JTokenType.Null) yield break;
             float t = (float)at;
-            if (float.IsNaN(s_vt)) { s_vt = t; yield break; }
+            if (float.IsNaN(s_vt)) { s_vt = t; s_rt = Time.time; yield break; }
             float gap = t - s_vt;
             // 記録の 外で 進んだ 時計(はじめの 前置き・別の 台本・長い 遊びの 間)は 待たない
-            if (gap > 0f && gap <= MaxGapMs && Stage is IStoryActorStage act) yield return act.Wait(gap / 1000f);
-            if (t > s_vt) s_vt = t;
+            if (gap > 0f && gap <= MaxGapMs && Stage is IStoryActorStage act) { float rest = gap / 1000f - (Time.time - s_rt); if (rest > 0f) yield return act.Wait(rest); }
+            if (t > s_vt) { s_vt = t; s_rt = Time.time; }
         }
-        static void Read(JToken o) { var at = o["at"]; if (at != null && at.Type != JTokenType.Null) s_vt = (float)at + ReadMs; else s_vt = float.NaN; }
+        static void Read(JToken o) { var at = o["at"]; if (at != null && at.Type != JTokenType.Null) s_vt = (float)at + ReadMs; else s_vt = float.NaN; s_rt = Time.time; }
         static void Resync() { s_vt = float.NaN; }
 
+        /// <summary>この 台本の 中で 変えた 旗の、台本が 始まった 時の 値。at0 の 付いた case は これで 枝を 選ぶ(記録の 枝は「始まりの 旗」の 違いで 取った もの)。</summary>
+        static readonly Dictionary<string, string> s_at0 = new Dictionary<string, string>();
         static IEnumerator RunRoutine(string id, JArray ops, Action onDone, int skipUntilBattle)
         {
-            IsRunning = true; CurrentScript = id; s_aborted = false; s_fade = false; s_pic = false; s_vt = 0f;
+            s_at0.Clear();
+            IsRunning = true; CurrentScript = id; s_aborted = false; s_fade = false; s_pic = false; s_vt = 0f; s_rt = Time.time;
             if (skipUntilBattle > 0) s_vt = float.NaN;
             IEnumerable<JToken> list = ops;
             if (skipUntilBattle > 0)
@@ -267,6 +267,13 @@ namespace DentalRegalia.Story
 
         /// <summary>流れて いる 台本の 中で、別の 操作列を 続けて 流す(結末の 景色など)。</summary>
         public static IEnumerator Play(JArray ops) { Resync(); yield return RunOps(ops.ToList()); Resync(); }
+        /// <summary>台詞。王妃の 肖像画を 見て いる 間は、絵を 大きく 出す(nakama.js:3584。舞台は 頁ごとに 会話窓を 直に 呼ぶ ので、舞台の 外で 包む)。</summary>
+        public static IEnumerator SayPic(string[] pages)
+        {
+            bool pic = pages != null && pages.Length > 0 && StoryText.IsPortrait(pages[0]) && Application.isPlaying;
+            try { if (pic) World.SceneArt.Portrait(true); yield return Stage.Say(pages); }
+            finally { if (pic) World.SceneArt.Portrait(false); }
+        }
         static IEnumerator RunOps(List<JToken> ops)
         {
             for (int i = 0; i < ops.Count && !s_aborted; i++)
@@ -285,7 +292,7 @@ namespace DentalRegalia.Story
                             if (StoryState.GanzCarryText != null)
                                 for (int k = 0; k < pages.Count; k++)
                                     if (pages[k] != null && pages[k].StartsWith("ガンツが 仲間に くわわった!")) { pages[k] += StoryState.GanzCarryText; StoryState.GanzCarryText = null; break; }
-                            if (!SkipPre) yield return Stage.Say(pages.ToArray());
+                            if (!SkipPre) yield return SayPic(pages.ToArray());
                             Read(lastSay);
                             break;
                         }
@@ -335,7 +342,8 @@ namespace DentalRegalia.Story
                             float a = (float)o["a"];
                             string col = (string)o["col"];
                             bool black = string.IsNullOrEmpty(col) || col == "#000" || col == "#000000";
-                            if (Stage is IStoryActorStage fx) { var fe = fx.Act(o); while (fe != null && fe.MoveNext()) yield return fe.Current; }
+                            // 舞台が あれば 溶暗は 舞台だけ(TK の fadeTo と 同じ 長さ)。幕も 重ねると 1回ごとに 0.5秒 長く なり、明ける 所も 見えない
+                            if (Stage is IStoryActorStage fx) { var fe = fx.Act(o); while (fe != null && fe.MoveNext()) yield return fe.Current; s_rt = Time.time; break; }   // 夜明けの 絵(約 10秒)の 後の 間は 引かない
                             bool on;
                             if (a <= 0.01f) on = false;
                             else if (a >= 0.99f && black) on = true;
@@ -364,7 +372,7 @@ namespace DentalRegalia.Story
                     case "case":
                         {
                             // 前に どう 答えたか(旗の 値)で 変わる 所。当てはまる 値が 無ければ ops
-                            var of = o["of"] as JObject; string v = StoryState.FlagValue((string)o["flag"]);
+                            var of = o["of"] as JObject; var cf = (string)o["flag"]; string v = o["at0"] != null && s_at0.TryGetValue(cf, out var v0) ? v0 : StoryState.FlagValue(cf);
                             var sub = of?[v] as JArray ?? (v == "true" ? of?["1"] as JArray : v != "false" ? of?["true"] as JArray : null) ?? o["ops"] as JArray;
                             if (sub != null) yield return RunOps(sub.ToList());
                             break;
@@ -455,6 +463,7 @@ namespace DentalRegalia.Story
                             break;
                         }
                     default:
+                        if (op == "flag" && (string)o["k"] is string fk && !s_at0.ContainsKey(fk)) s_at0[fk] = StoryState.FlagValue(fk);
                         StoryState.Apply(o);
                         if (op == "save") Stage.Save();
                         break;

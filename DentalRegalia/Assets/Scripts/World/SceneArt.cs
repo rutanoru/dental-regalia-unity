@@ -65,10 +65,29 @@ namespace DentalRegalia.World
         public static System.Collections.IEnumerator PlayDawn()
         {
             var m = s_moon; s_moon = null; if (m == null) yield break;
-            float t = 1.25f; while (t > 0f) { t -= Time.unscaledDeltaTime; yield return null; }
+            s_dawnHold = 0f; s_dawnTap = false;
+            float t = 1.25f; while (t > 0f) { t -= Time.unscaledDeltaTime; DawnSkip(0f); yield return null; }
             if (m == null) yield break;
             m.Play(); GoldArmed = true;
-            t = SceneMoonIntro.Length; while (t > 0f && m != null) { t -= Time.unscaledDeltaTime; yield return null; }
+            for (t = 0f; t < SceneMoonIntro.Length && m != null; t += Time.unscaledDeltaTime)
+            {
+                if (DawnSkip(t)) { WorldInput.Consume(); UnityEngine.Object.Destroy(m.gameObject); break; }   // 下の 夜明けの 絵に なる
+                yield return null;
+            }
+        }
+
+        static float s_dawnHold; static bool s_dawnTap;
+        /// <summary>夜明けを 飛ばすか(TK play の guard 500): 0.5 秒 後から 決定・取消・画面を 押して 離す。0.38 秒より 長く 押し続けて いれば 0.4 秒 後から。</summary>
+        static bool DawnSkip(float t)
+        {
+            var p = UnityEngine.InputSystem.Pointer.current; var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool down = p != null && p.press.isPressed, tap = false;
+            if (p != null && p.press.wasPressedThisFrame) s_dawnTap = true;
+            if (WorldInput.Move != Vector2Int.zero) s_dawnTap = false;   // 仮想パッドの 方向は 数えない
+            else if (!down && s_dawnTap) { tap = true; s_dawnTap = false; }
+            bool held = (down && s_dawnTap) || WorldInput.ConfirmHeld || (kb != null && (kb.shiftKey.isPressed || kb.xKey.isPressed || kb.escapeKey.isPressed));
+            s_dawnHold = held ? s_dawnHold + Time.unscaledDeltaTime : 0f;
+            return (t >= 0.5f && (tap || WorldInput.ConfirmDown || WorldInput.CancelDown)) || (t > 0.4f && s_dawnHold > 0.38f);
         }
 
         static SceneArtView s_view;

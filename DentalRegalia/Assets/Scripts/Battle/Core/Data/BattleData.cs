@@ -44,9 +44,9 @@ namespace DentalRegalia.Battle
         public Dictionary<string, StatFix> BossFix = new Dictionary<string, StatFix>();
         public Dictionary<int, StatFix> RegFix = new Dictionary<int, StatFix>();
         /// <summary>KIN.PACE / PACE_R / GOLD_R(kinri.js):遭遇を 減らした ぶん、ふつうの敵 1戦の 経験値・お金を 増やす</summary>
-        public double Pace = 1.4;
-        public Dictionary<int, double> PaceR = new Dictionary<int, double> { { 3, 1.45 }, { 5, 1.35 }, { 7, 1.55 }, { 8, 1.12 } };
-        public Dictionary<int, double> GoldR = new Dictionary<int, double> { { 2, 1.95 }, { 3, 1.5 }, { 4, 1.2 }, { 5, 1.6 }, { 6, 1 }, { 7, 0.95 }, { 8, 0.9 } };
+        public double Pace = 1.75;
+        public Dictionary<int, double> PaceR = new Dictionary<int, double> { { 2, 1.2 }, { 3, 1.45 }, { 4, 1.5 }, { 5, 2 }, { 6, 1.5 }, { 7, 2.3 }, { 8, 1.7 } };
+        public Dictionary<int, double> GoldR = new Dictionary<int, double> { { 2, 2.3 }, { 3, 1.5 }, { 4, 1.8 }, { 5, 2.4 }, { 6, 1.2 }, { 7, 0.95 }, { 8, 0.9 } };
         /// <summary>GD.FORMS:地方ごとの 決まった 組</summary>
         public Dictionary<int, List<string[]>> Forms = new Dictionary<int, List<string[]>>();
         /// <summary>GD.STEAL:系統ごとの 盗める 品(boss は GD.BOSSES の 順)</summary>

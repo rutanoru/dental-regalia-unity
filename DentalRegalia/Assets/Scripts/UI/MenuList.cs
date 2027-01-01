@@ -14,8 +14,10 @@ public struct MenuEntry
     public string help;      // 選んでいる間に出す説明。null 可
     public Sprite icon;      // 字の 前の 印(道具・装備)。null 可
     public float iconX;      // 印の 左端(0=字の 頭。字は その分 右へ)
+    public float iconY, iconSize;   // 印の 上下の ずれ(上が +)と 大きさ(0=IconSize)。2行の 行などに
+    public bool iconFree;    // 印を 置いても 字を 動かさない
     public MenuEntry(string label, bool enabled = true, string right = null, string help = null, Sprite icon = null, float iconX = 0)
-    { this.label = label; this.enabled = enabled; this.right = right; this.help = help; this.icon = icon; this.iconX = iconX; }
+    { this.label = label; this.enabled = enabled; this.right = right; this.help = help; this.icon = icon; this.iconX = iconX; iconY = iconSize = 0; iconFree = false; }
 }
 
 /// <summary>
@@ -46,11 +48,14 @@ public class MenuList : MonoBehaviour
     public static float IconSize => UILayout.Portrait ? 28f : 32f;
     public static float IconStep => IconSize + (UILayout.Portrait ? 6f : 8f);
     /// <summary>列の数と 行の高さを 替える(並べた 項目は そのまま)。</summary>
-    public void SetGrid(int columns, float rowHeight)
+    public void SetGrid(int columns, float rowHeight, bool boxed = false)
     {
-        rowHeight = Mathf.Max(rowHeight, UILayout.Hit); if (columns == Columns && Mathf.Approximately(rowHeight, RowHeight)) return;
+        rowHeight = Mathf.Max(rowHeight, UILayout.Hit); if (columns == Columns && Mathf.Approximately(rowHeight, RowHeight) && boxed == Boxed) return;
+        Boxed = boxed;
         Columns = Mathf.Max(1, columns); RowHeight = rowHeight; int pend = m_pending; SetItems(m_items.ToArray()); m_pending = pend; Refresh(IsOpen || KeepSelection);
     }
+    /// <summary>右の 字の ために 空ける 幅の 下限。</summary>
+    public float RightMin = 60f;
     /// <summary>字を行の中央にそろえる。</summary>
     public bool Center;
     /// <summary>「保留」の色を付ける行(TK formation の .pend)。-1 で無し。</summary>
@@ -136,12 +141,12 @@ public class MenuList : MonoBehaviour
             float lx = Center ? 6 : Accent != null ? 14 : 10; r.icon.enabled = it.icon != null && RowDecorator == null;
             if (r.icon.enabled)
             {
-                r.icon.sprite = it.icon; r.icon.color = new Color(1, 1, 1, c); float sz = Mathf.Min(IconSize, RowHeight);
-                var ir = r.icon.rectTransform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(0, 0.5f); ir.sizeDelta = new Vector2(sz, sz); ir.anchoredPosition = new Vector2(lx + it.iconX, 0);
-                if (it.iconX <= 0) lx += IconStep;
+                r.icon.sprite = it.icon; r.icon.color = new Color(1, 1, 1, c); float sz = Mathf.Min(it.iconSize > 0 ? it.iconSize : IconSize, RowHeight);
+                var ir = r.icon.rectTransform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(0, 0.5f); ir.sizeDelta = new Vector2(sz, sz); ir.anchoredPosition = new Vector2(lx + it.iconX, it.iconY);
+                if (it.iconX <= 0 && !it.iconFree) lx += IconStep;
             }
             r.label.rectTransform.offsetMin = new Vector2(lx, -8);
-            r.label.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(it.right) ? -8 : -8 - Mathf.Max(60, r.right.GetPreferredValues(it.right).x + 8), 0);
+            r.label.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(it.right) ? -8 : -8 - Mathf.Max(RightMin, r.right.GetPreferredValues(it.right).x + 8), 8);   // 上下を 同じだけ 広げる(右の 数字・印と 高さを そろえる)
         }
         int rows = (m_items.Count + Columns - 1) / Columns;
         m_content.sizeDelta = new Vector2(0, rows * RowHeight);

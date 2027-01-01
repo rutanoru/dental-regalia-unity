@@ -346,6 +346,8 @@ for (const [id, sc] of Object.entries(nk.scripts)) {
 // U1 の 入り口:ヴァイスが いない 時は、はじめの 2文で 終わる(TK で @vice を 外して 流した 記録と 同じ)。新しい 記録に 枝が あれば そのまま
 { const L = S.enter_U1.ops; if (!L.some(o => o.op === 'case' && o.flag === '@vice')) { const i = L.findIndex(o => o.op === 'say' && o.t === 'ヴァイス「…………。」'), j = L.findIndex(o => o.op === 'say' && /左の 腕で、抱くからだ/.test(o.t)); if (i < 0 || j < i) throw new Error('U1 の 入り口');
   const s0 = L[i - 1].op === 'fol' ? i - 1 : i, b = L.slice(s0, j + 1); L.splice(s0, b.length, { op: 'case', flag: '@vice', of: { true: b }, ops: [] }); } }
+// 場面の 途中で 同じ 旗が 立つ case は、始まりの 値で 選ぶ(StoryRunner の at0)。s2_recall・s2_kr は 場面の 中の 値で 変わるので 付けない(cmp_all.js で 両方 比べて 決めた)
+{ const AT0 = new Set(['vxBone', 'evd_ev_t3_scrap_iron', 'vxLuxMet']); const g = o => { if (Array.isArray(o)) o.forEach(g); else if (o && typeof o === 'object') { if (o.op === 'case' && AT0.has(o.flag)) o.at0 = 1; Object.values(o).forEach(g); } }; for (const k in S) g(S[k].ops); }
 // リリアに もう一度 話す(nakama.js:3044)
 {
   const L = src('js/nakama.js'), m = /if \(F\.ura_lilia\) \{ await say\(F\.ura_iwao \? ('(?:[^'\\]|\\.)*') : ('(?:[^'\\]|\\.)*')\); return; \}/.exec(L); if (!m) throw new Error('リリア 2回目');
@@ -532,10 +534,56 @@ const out = {
   if (missing.size) { fs.writeFileSync(path.join(__dirname, 'missing_sheets.json'), JSON.stringify([...missing].map(x => JSON.parse(x)), null, 1)); if (!process.env.ALLOW_MISSING) throw new Error('歩行シートが 足りない(missing_sheets.json): ' + missing.size); }
 }
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
+// 夜明けの カスト(town3_s16):操作を 返した あと、TK は 主人公が 町の 出口に 着くと (20,30) に 戻して 続ける。rec_main は 工房の 前(13,8)に 立った まま 進めた 記録なので、
+// 出口まで 歩いた 記録(rec_exit.js)と 対に して、T3 の 位置と 向きを 置きかえる。台詞の 並びは 同じ(ここで 確かめる)
+{
+  const RX = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_exit.json'), 'utf8')), key = f => f.id + ',' + f.x + ',' + f.y, FM = new Map(), PM = new Map(), AM = new Map();
+  const put = (M, k, v, w) => { const z = JSON.stringify(v); if (M.has(k) && M.get(k) !== z) throw new Error('出口の 対 ' + w + ' ' + k + ' ' + M.get(k) + ' ' + z); M.set(k, z); };
+  let head = null;
+  for (const r of RX) {
+    const cut = (L, f) => L.slice(L.findIndex(f) + 1), A = cut(r.pair.forge, o => o.op === 'roam' && o.map === 'T3' && o.out), B = cut(r.pair.exit, o => o.op === 'EXIT'), txt = L => L.filter(o => o.op === 'say' || o.op === 'narr' || o.op === 'choice').map(o => o.t || o.q).join('|');
+    if (txt(A) !== txt(B)) throw new Error('出口の 記録の 台詞が 違う');
+    const h = B.findIndex(o => o.op === 'heroAt'); if (h < 1 || B[h - 1].op !== 'fade' || B[h].x !== 20 || B[h].y !== 30) throw new Error('出口の heroAt'); head = B.slice(h - 1, h + 1);
+    // 台詞ごとに 区切り、その 時点の 並び・人物・場所を 対に する
+    const seg = L => { const S = []; let c = { fol: null, act: [], pl: [], map: null }, m = 'T3', fol = null; for (const o of L) { if (o.op === 'map') { m = o.id; if (m === 'T3') c.map = o; } if (m === 'T3') { if (o.op === 'fol') fol = o.list; if (o.op === 'actor') c.act.push(o); if (o.op === 'place') c.pl.push(o); } if (o.op === 'say' || o.op === 'narr') { c.fol = m === 'T3' ? fol : null; S.push(c); c = { act: [], pl: [], map: null }; } } return S; };
+    const X = seg(A), Y = seg(B); X.forEach((x, i) => { const y = Y[i];
+      if (x.fol && y.fol && x.fol.map(f => f.id).join() === y.fol.map(f => f.id).join()) put(FM, x.fol.map(key).join(' '), y.fol.map(f => ({ x: f.x, y: f.y, dir: f.dir })), '仲間');
+      if (x.act.length !== y.act.length || x.pl.length !== y.pl.length || !x.map !== !y.map) throw new Error('出口の 対の 数 ' + i);
+      x.act.forEach((o, j) => put(AM, (o.spr.kind || o.spr.type) + ',' + o.rx + ',' + o.ry, Object.fromEntries(['x', 'y', 'rx', 'ry', 'dir'].map(k => [k, y.act[j][k]])), '人物'));
+      x.pl.forEach((o, j) => put(PM, o.x + ',' + o.y, { x: y.pl[j].x, y: y.pl[j].y }, '場所')); if (x.map) put(PM, 'map', { x: y.map.x, y: y.map.y, dir: y.map.dir }, '地図'); }); }
+  let n = 0; const get = (M, k) => { if (!M.has(k)) throw new Error('出口の 対が 無い ' + k); n++; return JSON.parse(M.get(k)); };
+  const go = (L, s) => { for (let i = 0; i < L.length; i++) { const o = L[i];
+    if (o.op === 'roam') { if (o.map === 'T3' && o.out) { s.on = s.t3 = true; L.splice(i + 1, 0, ...head.map(z => Object.assign({}, z, { at: o.at }))); i += 2; } continue; }
+    if (o.op === 'map') { s.t3 = o.id === 'T3'; if (s.on && s.t3) Object.assign(o, get(PM, 'map')); continue; }
+    if (s.on && s.t3) {
+      if (o.op === 'fol') { const v = get(FM, o.list.map(key).join(' ')); o.list.forEach((f, j) => Object.assign(f, v[j])); }
+      if (o.op === 'actor') { const v = o.spr.type === 'vx' && o.rx === -3 && o.ry === 0 && o.near; Object.assign(o, get(AM, (o.spr.kind || o.spr.type) + ',' + o.rx + ',' + o.ry)); if (v) { const F = L.slice(i + 1, i + 3); if (F[0].op !== 'face' || F[0].a !== 'hero' || F[1].op !== 'face' || F[1].a !== o.a) throw new Error('ヴァイスの 向き'); F[0].dir = 'up'; L.splice(i + 2, 1); } }
+      if (o.op === 'place') Object.assign(o, get(PM, o.x + ',' + o.y));
+    }
+    if (o.op === 'case' || o.op === 'choice' || o.op === 'if') { const s0 = Object.assign({}, s); let z = s; for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) { const q = Object.assign({}, s0); go(b, q); z = q; } Object.assign(s, z); }
+  } };
+  go(S.town3_s16.ops, { on: false, t3: true }); if (n < 60) throw new Error('出口の 置きかえ ' + n); console.log('出口の 位置', n);
+}
+// FORGEBOX 工房(I3_forge)の 小箱を 調べた あと:自分で 歩いた 後なので、付いて 来た 三人は いまの 位置の まま(keep)、
+// 控えの リンと マーシャは 話す 時に 主人公の となりの 空きへ 出る(lay。nakama.js:7242)。rec_main は 歩かずに 進めた 記録なので 位置が 使えない
+{
+  let n = 0, ins = 0; const copy = o => JSON.parse(JSON.stringify(o));
+  const go = (L, on) => { for (let i = 0; i < (L || []).length; i++) { const o = L[i]; if (o.op === 'roam' && o.map === 'I3_forge') on = true; else if (o.op === 'map' || o.op === 'heroAt') on = false;
+    if (on && o.op === 'fol' && !o.fb) { o.fb = 1; n++;
+      for (const f of o.list) { if (['ganz', 'salt', 'nox'].includes(f.id)) f.keep = 1; else if (['rin', 'masha'].includes(f.id)) f.lay = 1; else throw new Error('工房の 並び ' + JSON.stringify(f)); }
+      // リンは 自分の せりふ(わたしの祈りも)の 前に 出る。マーシャは その 次の せりふの 前
+      let k = i - 1; while (k >= 0 && !(L[k].op === 'say' || L[k].op === 'narr')) k--;
+      if (k >= 0 && L[k].op === 'say' && L[k].t.startsWith('リン「わたしの祈りも')) { const c = copy(o); c.list = c.list.filter(f => f.id !== 'masha'); if (L[k].at != null) c.at = L[k].at; L.splice(k, 0, c); i++; ins++; } }
+    for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) go(b, on); } };
+  go(S.town3_s16.ops, false);
+  const clean = L => { for (const o of L || []) { delete o.fb; for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) clean(b); } }; clean(S.town3_s16.ops);
+  if (n < 3 || ins !== n) throw new Error('工房の 並び ' + n + '/' + ins); console.log('工房の 並び', n, ins);
+}
 // 火ばさみは ガンツの いる 側へ 向く(nakama.js:7575)/抱きとめられた 王妃は 横に なる(7598 s2arm。その 場の BEAT は 文の 前)
 {
   let n = 0, m = 0;
-  for (const id in S) { let g = null; const go = (L, k) => { for (let i = 0; i < L.length; i++) { const o = L[i];
+  for (const id in S) { let g = null; { const G = new Set(), f = o => { if (Array.isArray(o)) o.forEach(f); else if (o && typeof o === 'object') { if (o.op === 'fol') (o.list || []).filter(z => z.id === 'ganz').forEach(z => G.add(z.x + ',' + z.y)); Object.values(o).forEach(f); } }; f(S[id].ops); if (id === 'vx_road') { if (G.size !== 1) throw new Error('vx_road の ガンツ ' + [...G]); const [x, y] = [...G][0].split(',').map(Number); g = { x, y }; } }   // ガンツが 動かない 場面は 始まりの 位置
+    const go = (L, k) => { for (let i = 0; i < L.length; i++) { const o = L[i];
     if (o.op === 'fol') g = (o.list || []).find(f => f.id === 'ganz') || g;
     if (o.op === 'case' || o.op === 'choice' || o.op === 'if') { const g0 = g; let g1 = g; for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) { g = g0; go(b); g1 = g || g1; } g = g1; }
     if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { if (!g) throw new Error('火ばさみ:ガンツの 位置 ' + id + ' ' + i + '/' + L.length + ' ' + JSON.stringify(L.slice(Math.max(0, i - 12), i).map(x => [x.op, x.flag || x.a || x.t || '', x.list])).slice(0, 900)); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }

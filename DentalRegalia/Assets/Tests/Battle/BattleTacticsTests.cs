@@ -174,7 +174,7 @@ namespace DentalRegalia.Battle.Tests
                 var ask = c["ask"] as Newtonsoft.Json.Linq.JObject; string want = ask == null ? null : (string)ask["q"]; n++; if (h != null) shown++;
                 if (want != h?.Text) bad.Add($"{c["diff"]} ボス{c["r"]} Lv{c["lv"].ToString(Newtonsoft.Json.Formatting.None)} {c["n"]}/{c["c"]} TK {want} / C# {h?.Text}");
             }
-            Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.AreEqual(1610, n); Assert.AreEqual(385, shown);
+            Assert.IsEmpty(bad, string.Join("\n", bad.Take(8))); Assert.AreEqual(1610, n); Assert.AreEqual(413, shown);
         }
 
         /// <summary>勝って レベルが 上がる 戦い:上がる 前の 出来事は、前の 最大HP を 運ぶ(窓に 先の 値が 出ない)</summary>

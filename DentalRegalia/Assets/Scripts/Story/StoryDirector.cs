@@ -182,7 +182,7 @@ namespace DentalRegalia.Story
 
             // 0) 王妃の 肖像画(壁):文を 差しかえ、絵を 大きく 見せる(nakama.js:3570-3589)
             if (kind == "examine" && e["lines"] is JArray pl && pl.Count > 0 && StoryText.IsPortrait((string)pl[0]))
-                return ShowText(string.Join("\f", LinesFor(eventJson, mapId) ?? pl.Select(z => (string)z).ToArray()));
+                return ShowText(StoryText.Portrait(string.Join("\f", LinesFor(eventJson, mapId) ?? pl.Select(z => (string)z).ToArray())));
 
             // 0) 交流:仲間でない 人(王・女王・隊長・巫女・ルナ)に 町で 話しかけた(nakama.js:1391)
             {

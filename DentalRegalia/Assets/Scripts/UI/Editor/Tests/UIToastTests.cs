@@ -63,6 +63,31 @@ public class UIToastTests
         Assert.IsEmpty(bad, string.Join("\n", bad)); Assert.Greater(n, 500); Debug.Log("[EquipHelpFits] " + n + " 最小の 字 " + min);
     }
 
+    /// <summary>装備の 欄(横の 指の 画面=2行)と 一覧で、名前と 印と 右の 数字の 高さが そろう。題の 徽章も 読める。</summary>
+    [Test]
+    public void IconsLineUpWithNames()
+    {
+        Assert.IsNotNull(TkTexture.Load("drmap/badge"));
+        var d = DentalRegalia.Battle.PartyStore.Data; var p = new DentalRegalia.Battle.BattleParty(d); var m = new DentalRegalia.Battle.PartyMember { Id = "rin" };
+        foreach (var id in d.Equips.Keys)
+        {
+            UILayout.SetTest(844, 390, 1, 1f); m.Eq["w"] = id;
+            var win = UIKit.Win(m_root, 312, 200, UIKit.SW - 312, 160, "W"); var l = MenuList.Create(UIKit.Body(win, 12, 10, 12, 10), 2, 66f, 21f);
+            l.SetItems(new[] { GameMenu.SlotEntry(p, m, "w", true), new MenuEntry("ポーション", true, "×3", null, ItemIcon.Get(id)) });
+            for (int r = 0; r < 2; r++)
+            {
+                var row = System.Array.Find(l.GetComponentsInChildren<RectTransform>(), x => x.name == "Row" + r); var t = row.Find("Label").GetComponent<TMPro.TextMeshProUGUI>(); t.ForceMeshUpdate();
+                var ti = t.textInfo; Assert.IsFalse(t.isTextOverflowing, id); Assert.AreEqual(r == 0 ? 2 : 1, ti.lineCount, id); Assert.GreaterOrEqual(t.fontSize, 15f, id);
+                var li = ti.lineInfo[ti.lineCount - 1]; var ch = ti.characterInfo[li.firstVisibleCharacterIndex]; float cy = (ch.ascender + ch.descender) / 2;
+                float ty = row.InverseTransformPoint(t.transform.TransformPoint(new Vector3(0, cy, 0))).y, tx = row.InverseTransformPoint(t.transform.TransformPoint(ch.bottomLeft)).x;
+                var ic = (RectTransform)row.Find("Icon"); var c = new Vector3[4]; ic.GetWorldCorners(c); var lo = row.InverseTransformPoint(c[0]); var hi = row.InverseTransformPoint(c[2]);
+                Assert.AreEqual((lo.y + hi.y) / 2, ty, 4f, id + " 高さ 行" + r); Assert.Less(hi.x, tx + 1, id + " 印と 字が 重なる 行" + r);
+                Assert.GreaterOrEqual(lo.y, row.rect.yMin - 0.5f, id); Assert.LessOrEqual(hi.y, row.rect.yMax + 0.5f, id);
+            }
+            Object.DestroyImmediate(win.gameObject);
+        }
+    }
+
     /// <summary>印の 絵が、道具・装備の 全部に ある。</summary>
     [Test]
     public void EveryItemHasIcon()

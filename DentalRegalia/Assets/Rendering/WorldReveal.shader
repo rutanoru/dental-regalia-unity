@@ -183,6 +183,10 @@ Shader "DentalRegalia/WorldReveal"
                 #endif
                     return;
                 }
+            #if USE_VERTEX_SHADOW_COORD_INTERPOLATOR
+                // 地面: 影の 地図の ずらし(立てた 板は 光に 対して 急なので 0.3 升ほど ずれる)で 影が 足もとから 離れないように、光の すじに 沿って 奥で 比べる。地面より 下に 影を 落とす 物は ない
+                if (input.positionWS.y < 0.06) input.shadowCoord = TransformWorldToShadowCoord(input.positionWS - _MainLightPosition.xyz, false);
+            #endif
                 LitPassFragmentSimple(input, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers

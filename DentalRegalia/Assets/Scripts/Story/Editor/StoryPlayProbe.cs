@@ -78,7 +78,7 @@ namespace DentalRegalia.Story.Tests
         }
 
         static object F(string n) => typeof(StoryRoam).GetField(n, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-        static IEnumerator Roam()
+        internal static IEnumerator Roam()
         {
             var wm = WorldManager.Instance; var c = wm.player.Cell; var done = (bool[])F("s_done"); var hit = (bool[])F("s_hit"); var zones = (JArray)F("s_zones");
             Dictionary<Vector2Int, Vector2Int> from = new Dictionary<Vector2Int, Vector2Int> { [c] = c }; var q = new Queue<Vector2Int>(); q.Enqueue(c);

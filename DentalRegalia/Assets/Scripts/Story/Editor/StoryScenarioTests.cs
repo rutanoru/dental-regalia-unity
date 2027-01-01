@@ -1088,6 +1088,53 @@ namespace DentalRegalia.Story.Tests
             New(5, "nkMem"); Assert.IsTrue(Run("town3_s5").Any(t => t.StartsWith("ガンツ「おれ、旅の 鍛冶屋から")));
             New(5, "nkMem", "nkBack_puru", "nkBack_grin"); a = Run("town3_s5"); Assert.Contains("ガンツ「……え? プルルと グリンが、もう おまえと いっしょに いる!?」", a); Assert.IsTrue(a.Any(t => t.StartsWith("ガンツ「……だったら、残りの"))); Assert.IsFalse(a.Any(t => t.StartsWith("ガンツ「おれ、旅の 鍛冶屋から")));
         }
+        /// <summary>場面の 途中で 同じ 旗が 立っても、at0 の 付いた 枝は 始まりの 値で 選ぶ(記録の 枝は 始まりの 旗の 違い)。付いて いない 枝は その場の 値。</summary>
+        [Test]
+        public void Story2_CaseAt0_UsesFlagAtScriptStart()
+        {
+            var sc = (JObject)StoryData.Root["scripts"];
+            JObject C(string t, bool at0) { var c = JObject.Parse("{\"op\":\"case\",\"flag\":\"vxBone\",\"of\":{\"true\":[{\"op\":\"say\",\"t\":\"" + t + "後\"}]},\"ops\":[{\"op\":\"say\",\"t\":\"" + t + "前\"}]}"); if (at0) c["at0"] = 1; return c; }
+            sc["zz_at0"] = new JObject { ["id"] = "zz_at0", ["ops"] = new JArray { JObject.Parse("{\"op\":\"flag\",\"k\":\"vxBone\",\"v\":1}"), C("始", true), C("今", false) } };
+            try
+            {
+                foreach (bool had in new[] { false, true })
+                {
+                    S.flags.Clear(); S.extraJson = ""; if (had) S.SetFlag("vxBone", true);
+                    var st = new ComboStage(m_stage); StoryRunner.Stage = st; StoryRunner.Start("zz_at0"); Assert.AreEqual(had ? "始後|今後" : "始前|今後", string.Join("|", st.T));
+                }
+            }
+            finally { sc.Remove("zz_at0"); }
+        }
+        /// <summary>王の間の 肖像画:文は 絵(膝の 本)に 合わせて 出る(nakama.js:3582)。</summary>
+        [Test]
+        public void Story2_Portrait_TextMatchesPicture()
+        {
+            S.flags.Clear(); S.extraJson = ""; var st = new ComboStage(m_stage); StoryRunner.Stage = st;
+            Assert.IsTrue(StoryDirector.TryHandle("{\"kind\":\"examine\",\"x\":15,\"y\":1,\"lines\":[\"王妃セレネの 肖像画。\\n白百合を 抱いて、静かに ほほえんでいる。\"]}", "I0_castle"));
+            StringAssert.Contains("膝の 本に 手を 添えて、静かに ほほえんでいる。", string.Join("|", st.T));
+        }
+        /// <summary>差しかえの 規則を、交流・絆・依頼・サイドストーリー・旗・顔ぶれ・地図を 変えた 60 状態で TK(STORY2.fix)と 比べる。</summary>
+        [Test]
+        public void Story2_FixRules_MatchTk()
+        {
+            var j = JObject.Parse(System.IO.File.ReadAllText(Application.dataPath + "/Scripts/Story/Editor/tk_fix.json")); var keys = j["keys"].Select(k => (string)k).ToArray(); var tab = j["tab"].Select(k => (string)k).ToArray(); var sts = (JArray)j["sts"]; var bad = new List<string>(); int n = 0;
+            try
+            {
+                for (int si = 0; si < sts.Count; si++)
+                {
+                    var x = sts[si]; S.flags.Clear(); PartyStore.Clear(); PartyStore.NewGame(); S.step = (int)x["step"]; S.extraJson = ""; foreach (var f in new[] { "prologue", "mashaJoin" }) S.SetFlag(f, true);
+                    foreach (var f in ((JObject)x["f"]).Properties()) StoryState.Apply(new JObject { ["op"] = "flag", ["k"] = f.Name, ["v"] = f.Value });
+                    var want = x["party"].Select(z => (string)z).ToList(); foreach (var id in PartyStore.Current.Members.Select(m => m.Id).ToList()) if (id != "hero" && !want.Contains(id)) PartyStore.RemoveMember(id);
+                    foreach (var id in want) if (!PartyStore.Current.Members.Any(m => m.Id == id)) PartyStore.AddMember(id, 40);
+                    var ex = string.IsNullOrEmpty(S.extraJson) ? new JObject() : JObject.Parse(S.extraJson); var qs = new JObject(); foreach (var q in ((JObject)x["q"]).Properties()) qs[q.Name] = new JObject { ["s"] = 2, ["ch"] = q.Value };
+                    ex["qx"] = qs; ex["bond"] = new JObject { ["lux"] = new JObject { ["lv"] = x["bl"]["lux"] } }; var ss = new JObject { ["st"] = x["ss"].DeepClone(), ["pg"] = x["pg"], ["keep"] = new JObject() }; if ((bool)x["keep"]) ss["keep"]["hairpin"] = true; ex["ss"] = ss; S.extraJson = ex.ToString(Newtonsoft.Json.Formatting.None);
+                    PartyStore.Current.Kz = new JObject { ["lv"] = x["kl"].DeepClone() }; StoryText.MapId = (string)x["map"]; var rs = ((JArray)j["res"][si]).Select(q => (int)q).ToArray();
+                    for (int k = 0; k < keys.Length; k++) { n++; var t = StoryText.Fix(keys[k]); var w = tab[rs[k]]; if (t != w) bad.Add($"状態{si} {keys[k]}\n U:{t}\n T:{w}"); }
+                }
+            }
+            finally { StoryText.MapId = null; }
+            Assert.IsEmpty(bad, bad.Count + "/" + n + "\n" + string.Join("\n", bad.Take(10))); Assert.Greater(n, 40000);
+        }
         // </combo>
     }
 }

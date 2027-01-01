@@ -337,7 +337,7 @@ public class BattleHud : MonoBehaviour
     public bool PickingEnemy => m_enemy.gameObject.activeSelf && OpenList != null;
 
     /// <summary>魔法・特技・道具・入れ替えの 一覧(中段)と 説明窓(上)。</summary>
-    public IEnumerator PickList(IList<MenuEntry> items, Box<int> r, int cols, string head = null, int start = 0, string empty = "つかえるものが ない")
+    public IEnumerator PickList(IList<MenuEntry> items, Box<int> r, int cols, string head = null, int start = 0, string empty = "つかえるものが ない", int portCols = 1)
     {
         m_log.gameObject.SetActive(false); m_help.gameObject.SetActive(true); m_helpText.text = "";
         try
@@ -345,7 +345,7 @@ public class BattleHud : MonoBehaviour
             yield return Pick(m_skill, m_skillArea, () =>
             {
                 m_skillHead.text = head ?? ""; UIStyle.Stretch(m_skillArea, 14, 12, 14, string.IsNullOrEmpty(head) ? 12 : 44);
-                var l = MenuList.Create(m_skillArea, Port ? 1 : cols, 40, 22); l.EmptyText = empty; return l;
+                var l = MenuList.Create(m_skillArea, Port ? portCols : cols, 40, Port && portCols > 1 ? 19 : 22); if (Port && portCols > 1) l.RightMin = 0; l.EmptyText = empty; return l;
             }, items, r, true, start, j => m_helpText.text = (j >= 0 && j < items.Count ? items[j].help : null) ?? "", false);
         }
         finally { m_help.gameObject.SetActive(false); }

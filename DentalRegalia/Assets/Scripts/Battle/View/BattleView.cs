@@ -430,6 +430,25 @@ namespace DentalRegalia.Battle
         // ------------------------------------------------------------------
         //  負けた あと(nakama.js BATTLE2・ui3 の「もう一度」、bossRetreat、uraBack / 序章 kinri_story.js 527-534)
         // ------------------------------------------------------------------
+        /// <summary>負けた あとの 一言(計算は Core/DefeatHint)。迷宮の ボスと 闇の 仲間の 戦いだけ。幼いころと 裏では 出さない</summary>
+        string LoseHint(bool boss, bool ura)
+        {
+            if (!boss || ura || kid || Troop.Ura || Troop.Kid || Troop.Recall || Troop.Troop.Count == 0) return null;
+            try
+            {
+                int t = Party.LastTown; var shop = new List<KeyValuePair<string, long>>();
+                foreach (var k in new[] { "weapon:", "armor:" })
+                {
+                    var sd = UIData.Shop(k + t); if (sd == null) continue;
+                    foreach (var id in sd.ids) if (PartyStore.Data.Equips.TryGetValue(id, out var e)) shop.Add(new KeyValuePair<string, long>(id, sd.price.TryGetValue(id, out var pr) ? pr : (long)e.Price));
+                }
+                int top = Troop.BossIndex;   // 闇の 仲間の 戦いなどは -1(TK GD.BOSSES.indexOf(def))
+                var L = DefeatHint.Lines(PartyStore.Data, Party, UIData.TownName(t), shop, GameMenu.EqScoreOf, top, Troop.Troop[0].Def.Ml, GameFlow.State.HasFlag);
+                return L.Count == 0 ? null : string.Join("\n", L);
+            }
+            catch (Exception e) { Debug.LogWarning("[Battle] LoseHint: " + e); return null; }   // 一言の 失敗で 先へ 進めなく しない
+        }
+
         IEnumerator AfterLose(Box<bool> again)
         {
             var st = GameFlow.State; bool boss = Troop.Boss, ura = st.mapId != null && st.mapId.StartsWith("U"), rest = st.HasFlag("ura_rest");
@@ -439,7 +458,12 @@ namespace DentalRegalia.Battle
             WaitingGameOver = true; var c = new Box<int>(-1);
             var hud = BattleHud.Current; if (hud != null) hud.SetVisible(false);
             if (autoRetryAnswer >= 0) { yield return new WaitForSeconds(0.4f); c.v = Mathf.Min(autoRetryAnswer, ops.Count - 1); }
-            else yield return ChoiceService.AskRoutine("……まだ、終わりじゃない。\nどう しますか?", ops.ToArray(), -1, false, null, c);
+            else
+            {
+                string hint = LoseHint(boss, ura);
+                if (hint != null) { bool said = false; DialogueService.Show(hint, () => said = true); while (!said) yield return null; }
+                yield return ChoiceService.AskRoutine("……まだ、終わりじゃない。\nどう しますか?", ops.ToArray(), -1, false, null, c);
+            }
             if (hud != null) hud.SetVisible(true);
             WaitingGameOver = false;
             if (boss) { PartySave.RestoreInto(Party, snap, snapGold, true); PartyStore.Commit(); }      // お金・経験値・道具・記録は 増えも 減りも しない

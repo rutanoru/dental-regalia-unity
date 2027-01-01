@@ -153,7 +153,7 @@ namespace DentalRegalia.Story
         }
 
         // ---------------- 台本(nakama.js:1287 run)----------------
-        static IEnumerator Say(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.Stage.Say(p); }
+        static IEnumerator Say(string t) { var p = StoryText.Pages(t); if (p.Length > 0) yield return StoryRunner.SayPic(p); }
         static IEnumerator Narr(string t) { t = StoryText.Final(t); if (!string.IsNullOrEmpty(t)) yield return StoryRunner.Stage.Narrate(t); }
 
         /// <summary>結果は ok[0](false で 打ち切り)。</summary>

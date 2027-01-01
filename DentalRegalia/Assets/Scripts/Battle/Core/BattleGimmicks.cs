@@ -80,7 +80,7 @@ namespace DentalRegalia.Battle
         static void SetEye(Enemy e, string el) { e.Eye = el; e.Resist = el; e.Weak = el == "fire" ? "ice" : el == "ice" ? "fire" : "light"; }
         Enemy JoinFoe(MonsterDef d)
         {
-            var n = MkEnemy(D, d, 0, Opt.Diff); n.Mini = true; n.Inited = true; n.Exp = JsMath.RoundI(n.Exp / 2.0); n.Gold = JsMath.RoundI(n.Gold / 2.0);
+            var n = MkEnemy(D, d, 0, Opt.Diff, En.Any(x => x.Keep)); n.Mini = true; n.Inited = true; n.Exp = JsMath.RoundI(n.Exp / 2.0); n.Gold = JsMath.RoundI(n.Gold / 2.0);
             En.Add(n); Reindex(); return n;
         }
 
@@ -260,7 +260,7 @@ namespace DentalRegalia.Battle
             if (A.Call)
             {
                 e.Called = true; Log($"{e.Name}は 指笛を 吹いた!", 420);
-                if (R.Next() < 0.7) { var n = MkEnemy(D, e.Def, e.R, Opt.Diff); n.Mini = true; n.Inited = true; En.Add(n); Reindex(); NameEnemies(); Se("enc"); EvEnemy(BattleEventKind.EnemyJoined, n, text: "call"); Log($"{e.Def.Name}が 駆けつけた!", 460); }
+                if (R.Next() < 0.7) { var n = MkEnemy(D, e.Def, e.R, Opt.Diff, e.Keep); n.Mini = true; n.Inited = true; En.Add(n); Reindex(); NameEnemies(); Se("enc"); EvEnemy(BattleEventKind.EnemyJoined, n, text: "call"); Log($"{e.Def.Name}が 駆けつけた!", 460); }
                 else Log("……だれも 来なかった。", 420);
                 return;
             }

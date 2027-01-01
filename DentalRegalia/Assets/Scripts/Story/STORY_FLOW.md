@@ -123,6 +123,12 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 
 - `Story2_Combos_MatchTk`(Editor/tk_combo.json):文が変わる条件の組。
 - `Story2_Answers_MatchTk`(Editor/tk_answers.json):選択肢の2つ目以降の答えも。記録した全部の回を `cmp_all.js` で比べ、台本の枝を残らず通す分だけを試験に入れてある。
+- `Story2_FixRules_MatchTk`(Editor/tk_fix.json):差しかえの規則の元の文 845 を、交流・絆・依頼・国試・旗・顔ぶれ・場所を変えた 60 の状態で TK の `STORY2.fix` に通した結果と比べる。
+- `Story2_CaseAt0_UsesFlagAtScriptStart`:`at0` の付いた `case` は、台本が始まった時の旗で枝を選ぶ。
+- `Story2_Portrait_TextMatchesPicture`:王の間の肖像画の文が、大きい絵(膝の本)と合う。
+- `StoryTimeProbe`(Play で手で流す):台詞と台詞の間の長さを、TK の時計 `at` の差と比べる。
+- `Tools~/tkpos.js`→`cmp_pos.js`:TK 実機で場面を流して1文ごとに主人公・仲間・人物の位置と向きを取り、台本と比べる。`tkshot.js` は同じ場面の画面を撮る。
+- `fol` の `keep`:いまの位置のまま/`lay`:話す時に主人公のそばの空きへ出る(TK の lay())。工房(town3_s16)だけで使う。
 - `Story2_LateHoly_LiliaAgain_NkGot`:上の後から見る場面と、名前の並び。
 
 ## TK と違うところ、移していないもの

@@ -274,10 +274,12 @@ public class BattleHud : MonoBehaviour
     // 文の行数に 合わせて 高さを 変える(縦は いつも 同じ 高さ。はみ出す ときは 字を 縮める)
     void FitLog()
     {
-        float w = Port ? UILayout.FullW - 8 : UILayout.FullW - 12, max = Port ? PortLog : LogH;
-        m_logText.fontSize = Port ? 20 : 24; float h = 0;
-        for (int k = 0; k < 6; k++) { h = Mathf.Ceil(m_logText.GetPreferredValues(m_logText.text, w - 40, 0).y) + 20; if (h <= max) break; m_logText.fontSize -= 1.5f; }
-        if (Port) Top(m_log, StageH + 4, PortLog); else Top(m_log, 6, Mathf.Clamp(h, 56, max), 6, 6);
+        // 横画面では 味方の 立つ 右側を 空ける(3行に なると 一番上の 味方の 頭が 隠れる)。入りきらない 長い 文の ときだけ 幅 いっぱい
+        float max = Port ? PortLog : LogH, right = Port ? 4 : UILayout.FullW * 0.37f, size = Port ? 20 : 24, h = Fit(right);
+        if (!Port && h > max) { right = 6; h = Fit(right); }
+        for (int k = 0; k < 5 && h > max; k++) { size -= 1.5f; h = Fit(right); }
+        if (Port) Top(m_log, StageH + 4, PortLog); else Top(m_log, 6, Mathf.Clamp(h, 56, max), 6, right);
+        float Fit(float r) { m_logText.fontSize = size; return Mathf.Ceil(m_logText.GetPreferredValues(m_logText.text, UILayout.FullW - (Port ? 4 : 6) - r - 40, 0).y) + 20; }
     }
     public void ClearLog() { m_logLines.Clear(); m_logText.text = ""; if (!Port) m_log.gameObject.SetActive(false); }
 

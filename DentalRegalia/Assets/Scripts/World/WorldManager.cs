@@ -593,6 +593,18 @@ namespace DentalRegalia.World
             return true;
         }
 
+        /// <summary>歩き回る人が 立たない マス:戸口・出口・階段と、その となり(ふさがれると 中へ 入れない。TK scene_map.js byDoor)</summary>
+        public static bool ByDoor(MapData m, int x, int y)
+        {
+            bool D(int a, int b)
+            {
+                var t = m.TileName(a, b); if (t == "DOOR" || t == "TEXIT" || t == "MAT" || t == "STAIRU" || t == "STAIRD") return true;
+                foreach (var e in m.events) if (e.x == a && e.y == b && !e.block && !e.npc && (e.onTouch || e.IsTransfer)) return true;
+                return false;
+            }
+            return D(x, y) || D(x, y - 1) || D(x, y + 1) || D(x - 1, y) || D(x + 1, y);
+        }
+
         /// <summary>(x,y) の居るイベント(消えているものは除く)。</summary>
         public WorldNpc EventAt(int x, int y)
         {

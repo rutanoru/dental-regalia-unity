@@ -49,6 +49,27 @@ namespace DentalRegalia.World.Tests
             foreach (var id in packs) Assert.That(MapPackLoader.Exists(id), Is.True, "MapPackLoader.Exists(" + id + ")");
         }
 
+        /// <summary>歩き回る人は 戸口と その となりに 入らない(カストの 道具屋の 戸口に 人が 立つと 店に 入れなかった)</summary>
+        [Test]
+        public void WanderersKeepDoorwaysClear()
+        {
+            var t3 = ParsePack("T3"); var m3 = MapData.FromJson(t3.Json, WorldAssets.TkRoot); Free(t3);
+            Assert.That(WorldManager.ByDoor(m3, 12, 17) && WorldManager.ByDoor(m3, 12, 18), Is.True, "T3 の 道具屋の 戸口");
+            for (int r = 0; r < 8; r++)
+            {
+                var p = ParsePack("T" + r); var m = MapData.FromJson(p.Json, WorldAssets.TkRoot); Free(p);
+                int doors = 0, free = 0;
+                for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++)
+                {
+                    if (!m.IsPassable(x, y)) continue;
+                    if (m.TileName(x, y) == "DOOR") doors++;
+                    if (!WorldManager.ByDoor(m, x, y)) free++;
+                }
+                foreach (var e in m.events) if (e.IsTransfer && !e.block) Assert.That(WorldManager.ByDoor(m, e.x, e.y), Is.True, m.id + " " + e.x + "," + e.y);
+                Assert.That(doors + m.events.FindAll(e => e.IsTransfer && !e.block).Count, Is.GreaterThan(3), m.id + " の 戸口"); Assert.That(free, Is.GreaterThan(200), m.id + " の 歩ける 所");
+            }
+        }
+
         [Test]
         public void AllMapsParseAndBuild()
         {

@@ -162,7 +162,7 @@ namespace DentalRegalia.World
             var d = (Dir)Random.Range(0, 4);
             var n = Character.Cell + DirUtil.Delta(d);
             int r = Data.wanderRange;
-            if (Mathf.Abs(n.x - Home.x) <= r && Mathf.Abs(n.y - Home.y) <= r && wm.CanEnter(n.x, n.y, this))
+            if (Mathf.Abs(n.x - Home.x) <= r && Mathf.Abs(n.y - Home.y) <= r && wm.CanEnter(n.x, n.y, this) && !WorldManager.ByDoor(wm.Current, n.x, n.y))
                 Character.StepTo(d, 0.32f);
             else Character.Face(d);
         }

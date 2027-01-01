@@ -217,7 +217,7 @@ public class BattleHudBinder : MonoBehaviour
         var ms = req.Members; var cmds = new List<BattleCommand>(); int i = 0;
         while (i < ms.Count)
         {
-            var m = ms[i]; Hud.SetActiveMember(m_view.Shown.IndexOf(m)); RefreshFoes();
+            var m = ms[i]; int at = m_view.Shown.IndexOf(m); Hud.SetActiveMember(at); m_view.Stage.SetTurn(at); RefreshFoes();
             var ops = Sys.CommandsFor(m); var list = ops.Select(o => new MenuEntry(o.Label, o.Enabled)).ToList();
             if (Sys.Kt > 0)
             {
@@ -229,7 +229,7 @@ public class BattleHudBinder : MonoBehaviour
             yield return Hud.PickCommand(UIKit.Esc(Party.Name(m)), list, c, true, Mathf.Clamp(start, 0, list.Count - 1));
             if (c.v < 0)
             {
-                if (i == 0) { Hud.SetActiveMember(-1); yield break; }   // 3択へ もどる(result は null の まま)
+                if (i == 0) { Hud.SetActiveMember(-1); m_view.Stage.SetTurn(-1); yield break; }   // 3択へ もどる(result は null の まま)
                 i--; cmds.RemoveAt(cmds.Count - 1); continue;
             }
             if (c.v >= ops.Count)
@@ -249,7 +249,7 @@ public class BattleHudBinder : MonoBehaviour
             }
             if (cmd.v != null) { cmds.Add(cmd.v); i++; }
         }
-        Hud.SetActiveMember(-1); result.v = cmds;
+        Hud.SetActiveMember(-1); m_view.Stage.SetTurn(-1); result.v = cmds;
     }
 
     IEnumerator PickAct(PartyMember m, BattleCommandType type, Box<BattleCommand> cmd)

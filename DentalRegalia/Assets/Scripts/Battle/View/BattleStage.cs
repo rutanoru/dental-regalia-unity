@@ -39,6 +39,7 @@ namespace DentalRegalia.Battle
             public float px, py;          // 足もとの 位置(TK の 816×624 の 画面の px)
             public Color baseCol = Color.white, flash = Color.black;   // 地の 色・いま 光っている 色
             public EnemyMark mark; public bool gone, part; public int actorMark;
+            public Sv sv;                 // 戦闘用の 横向きの 絵(無ければ 歩行シート)
             public Transform bang, eye; public TextMeshPro arrow;
         }
         int fitW, fitH, fitV;
@@ -205,28 +206,29 @@ namespace DentalRegalia.Battle
             return hit;
         }
 
-        /// <summary>battle.js 80: 味方は 右に 斜めの列(歩行キャラの 左向き)</summary>
-        public void BuildParty(IList<PartyMember> list, System.Func<PartyMember, Texture2D> sheet)
+        /// <summary>味方は 右に 互い違いの 列。戦闘用の 絵(TK/sv/<svKey>)が 無ければ 歩行シートの 左向き</summary>
+        public void BuildParty(IList<PartyMember> list, System.Func<PartyMember, Texture2D> sheet, System.Func<PartyMember, string> svKey = null)
         {
-            partyArt = sheet;
+            partyArt = sheet; partySv = svKey ?? (m => m.Id); partyIds = new List<string>(); foreach (var m in list) partyIds.Add(m.Id); LayoutParty();
             for (int i = 0; i < list.Count; i++) party.Add(PutActor(i, list[i]));
         }
-        System.Func<PartyMember, Texture2D> partyArt;
-        /// <summary>入れ替え:i 番目の 人を かえる</summary>
+        System.Func<PartyMember, Texture2D> partyArt; System.Func<PartyMember, string> partySv;
+        /// <summary>入れ替え:i 番目の 人を かえる(立つ 場所は そのまま。TK BT.ap)</summary>
         public void ReplaceActor(int i, PartyMember m)
         {
             if (i < 0 || i >= party.Count) return;
             if (party[i].co != null) StopCoroutine(party[i].co);
-            Destroy(party[i].tr.gameObject); party[i] = PutActor(i, m); SetActorDown(i, m.Hp <= 0); ActorAct(i, false);
+            party[i].tr.gameObject.SetActive(false); Destroy(party[i].tr.gameObject); partyIds[i] = m.Id; party[i] = PutActor(i, m); SetActorDown(i, m.Hp <= 0); if (party[i].sv == null) ActorAct(i, null);
         }
         Actor PutActor(int i, PartyMember who)
         {
+                var sv = LoadSv(partySv(who)); if (sv != null) { sv.hp = Mathf.Max(0, who.Hp); sv.mhp = Mathf.Max(1, who.Hp); return PutSv(i, who.Id, sv); }
                 var tex = partyArt(who);
                 float fw, fh; Rect uv;
                 if (tex != null) { fw = tex.width / 3f; fh = tex.height / 4f; uv = FrameUV(tex, 1, 1); }
                 else { tex = PlaceholderTex(null); fw = 48; fh = 48; uv = new Rect(0, 0, 1, 1); }
                 footOff = FeetPx(tex) * CharPx;
-                var a = MakeSprite("Actor_" + who.Id, tex, uv, fw * CharPx, fh * CharPx, 596 + i * 44, 262 + i * 58, true);   // TK battle.js 80 の 斜めの 列
+                var a = MakeSprite("Actor_" + who.Id, tex, uv, fw * CharPx, fh * CharPx, 596 + i * 44, 262 + i * 58, true);
                 a.sheet = tex; a.frame = 1;
                 return a;
         }
@@ -314,7 +316,8 @@ namespace DentalRegalia.Battle
         {
             SetViewport(); FitBack();
             foreach (var kv in enemies) if (kv.Key.Alive && kv.Value.co == null && !kv.Value.part) Fit(kv.Value);
-            foreach (var a in party) if (a.co == null) { a.foot0 = PlaceActor(a.px, a.py); a.tr.position = a.basePos = a.foot0; }
+            LayoutParty();
+            for (int i = 0; i < party.Count; i++) { var a = party[i]; if (a.sv != null) a.foot0 = PlaceParty(i); else if (a.co == null) { a.foot0 = PlaceActor(a.px, a.py); a.tr.position = a.basePos = a.foot0; } }
             fitW = Screen.width; fitH = Screen.height; fitV = UILayout.Version;
         }
 
@@ -372,8 +375,10 @@ namespace DentalRegalia.Battle
             foreach (var kv in enemies) if (!kv.Value.gone && kv.Value.co == null && !kv.Value.part) kv.Value.quad.localPosition = new Vector3(0, HNow(kv.Value) * 0.5f + Mathf.Sin(t * 2.6f + kv.Value.basePos.x) * 0.02f, 0);
             float pulse = 0.5f + 0.5f * Mathf.Sin(t / 0.16f);
             foreach (var kv in enemies) Paint(kv.Key, kv.Value, pulse, t);
+            for (int i = 0; i < party.Count; i++) if (party[i].sv != null) UpdateSv(party[i], i, t);
             foreach (var a in party)
             {
+                if (a.sv != null) continue;
                 var c = a.baseCol; if (a.actorMark == 1) c *= new Color(0.78f, 0.8f, 0.86f); else if (a.actorMark == 2) c *= new Color(0.62f, 0.45f, 0.82f);
                 a.mat.SetColor("_BaseColor", c); a.mat.SetColor("_EmissionColor", a.flash + (a.actorMark == 3 ? new Color(1f, 0.86f, 0.47f) * (0.18f + 0.12f * pulse) : Color.black));
             }
@@ -450,7 +455,7 @@ namespace DentalRegalia.Battle
         //  演出
         // ------------------------------------------------------------------
         public Vector3 EnemyHead(Enemy e) => !enemies.TryGetValue(e, out var a) ? Vector3.zero : a.part ? a.quad.position : a.tr.position + Vector3.up * a.h * 0.6f;
-        public Vector3 ActorHead(int i) => i >= 0 && i < party.Count ? party[i].tr.position + Vector3.up * party[i].h * 0.8f : Vector3.zero;
+        public Vector3 ActorHead(int i) => i >= 0 && i < party.Count ? (party[i].sv != null ? party[i].tr.position + Vector3.up * 72 * PxOf(party[i]) : party[i].tr.position + Vector3.up * party[i].h * 0.8f) : Vector3.zero;   // 数字は TK の p.y-10(足もとの 74px 上)
 
         /// <summary>battle.js 133・138: 揺れ+点滅</summary>
         public void HitEnemy(Enemy e, int dmg, bool crit)
@@ -485,10 +490,12 @@ namespace DentalRegalia.Battle
         public void PopText(Enemy e, string t, Color c) { if (e != null && enemies.ContainsKey(e)) Popup(EnemyHead(e) + new Vector3(0, 0, -0.4f), t, c); }
         public void HealEnemy(Enemy e, int amount) { if (amount > 0) Popup(EnemyHead(e) + new Vector3(0, 0, -0.4f), amount.ToString(), new Color(0.5f, 1f, 0.56f)); }
 
-        public void ActorAct(int i, bool forward)
+        /// <summary>動き出す(構え)。act = attack/skill/spell/item/defend</summary>
+        public void ActorAct(int i, string act)
         {
             if (i < 0 || i >= party.Count) return;
-            var a = party[i]; if (a.co != null) StopCoroutine(a.co);
+            var a = party[i]; if (a.sv != null) { Motion(a.sv, act == "spell" ? SvMotion.Chant : MotionOf(act), 0.26f); return; }
+            bool forward = act == "attack"; if (a.co != null) StopCoroutine(a.co);
             a.co = StartCoroutine(StepCo(a, forward));
         }
         public void HitActor(int i, int dmg) => HitActor(i, dmg, null);
@@ -496,8 +503,8 @@ namespace DentalRegalia.Battle
         {
             if (i < 0 || i >= party.Count) return;
             var a = party[i];
-            if (a.co != null) StopCoroutine(a.co);
-            a.co = StartCoroutine(HitCo(a, dmg > 0));
+            if (a.sv != null) Motion(a.sv, dmg > 0 ? SvMotion.Damage : SvMotion.Evade, 0.45f);
+            else { if (a.co != null) StopCoroutine(a.co); a.co = StartCoroutine(HitCo(a, dmg > 0)); }
             Popup(ActorHead(i) + new Vector3(0, 0, -0.3f), dmg > 0 ? dmg.ToString() : "Miss", Color.white);
         }
         public void HealActor(int i, int amount, bool mp, string text = null)
@@ -508,7 +515,7 @@ namespace DentalRegalia.Battle
         public void SetActorDown(int i, bool down)
         {
             if (i < 0 || i >= party.Count) return;
-            var a = party[i];
+            var a = party[i]; if (a.sv != null) { a.sv.hp = down ? 0 : Mathf.Max(1, a.sv.hp); return; }
             a.quad.localRotation = down ? Quaternion.Euler(0, 0, 90) : Quaternion.identity;
             a.quad.localPosition = new Vector3(0, down ? a.h * 0.25f : a.h * 0.5f - a.foot, 0);
             a.baseCol = down ? new Color(0.6f, 0.55f, 0.6f) : Color.white;
@@ -600,7 +607,7 @@ namespace DentalRegalia.Battle
             Destroy(core); foreach (var p in ps) Destroy(p);
         }
 
-        void OnDestroy() { FreeAnims(); if (flashQuad != null) Destroy(flashQuad.gameObject); if (Cam != null) Cam.rect = new Rect(0, 0, 1, 1); }
+        void OnDestroy() { FreeAnims(); FreeSv(); if (flashQuad != null) Destroy(flashQuad.gameObject); if (Cam != null) Cam.rect = new Rect(0, 0, 1, 1); }
 
         /// <summary>設定「ひかえめ」では 揺らさない</summary>
         public void Shake(float sec) { if (!GameOptions.Calm) StartCoroutine(ShakeCo(sec)); }

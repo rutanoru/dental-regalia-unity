@@ -216,7 +216,9 @@ namespace DentalRegalia.Battle
             Stage.Init(spriteMaterial, shadowMaterial, overlayMaterial, backdropMaterial, volumeProfile);
             Stage.BuildBackground(backTex, backInfo.Pale, backInfo.Dark);
             Stage.BuildEnemies(Troop.Troop, e => EnemyArt.Load(e.Def));
-            Stage.BuildParty(Shown, SheetOf);
+            bool dun = req.battleback != null && req.battleback.StartsWith("dungeon"), fl = GameFlow.State.HasFlag("fall") && !GameFlow.State.HasFlag("clear");
+            Stage.SetAir(SvMotion.AirKey(backInfo.Dark, Troop.Ura, Troop.Kid, dun, fl, Troop.Region));
+            Stage.BuildParty(Shown, SheetOf, m => kid && (m.Id == "hero" || m.Id == "ganz") ? "kid_" + m.Id : m.Id);
             SyncMarks();
         }
         /// <summary>歩行シート。幼いころ(旗 kid)は 主人公と ガンツを 子どもの 絵で(TK kinri_story.js:44 / drawSV)</summary>
@@ -511,6 +513,7 @@ namespace DentalRegalia.Battle
         void SyncMarks()
         {
             Stage.ApplyMarks(System.En.Select(System.MarkOf)); foreach (var e in System.En) Stage.SetEnemyStatus(e);
+            for (int i = 0; i < Shown.Count; i++) Stage.SetActorState(i, Shown[i].Hp, Party.Mhp(Shown[i]), BattleSystem.StatusText(Shown[i], System), true);
             for (int i = 0; i < Shown.Count; i++) { var h = System.HeldOf(Shown[i]); Stage.SetActorMark(i, h != null ? (h.Kind == "web" ? 1 : 2) : Shown[i].Wall >= System.Turn ? 3 : 0); }
         }
         void PushAllHp()
@@ -525,7 +528,7 @@ namespace DentalRegalia.Battle
             {
                 OnEvent?.Invoke(ev);
                 int mi = ev.Member != null ? IndexOf(ev.Member) : -1;
-                if (mi >= 0 && ev.StatusAfter != null) { OnMaxChanged?.Invoke(mi, ev.MhpAfter, ev.MmpAfter); OnStatusChanged?.Invoke(mi, ev.StatusAfter); }
+                if (mi >= 0 && ev.StatusAfter != null) { OnMaxChanged?.Invoke(mi, ev.MhpAfter, ev.MmpAfter); OnStatusChanged?.Invoke(mi, ev.StatusAfter); Stage.SetActorState(mi, ev.HpAfter, ev.MhpAfter, ev.StatusAfter); }
                 switch (ev.Kind)
                 {
                     case BattleEventKind.Log:
@@ -542,8 +545,9 @@ namespace DentalRegalia.Battle
                     case BattleEventKind.EnemyStatus: Stage.SetEnemyStatus(ev.Enemy, ev.Asleep); break;
                     case BattleEventKind.ActorAct:
                         OnActiveMember?.Invoke(mi);
-                        Stage.ActorAct(mi, ev.Text == "attack");
-                        yield return Wait(ev.Text == "defend" ? 0 : 0.22f);   // battle.js 339
+                        Stage.ActorAct(mi, ev.Text);
+                        yield return Wait(ev.Text == "defend" ? 0 : 0.22f);   // battle.js 900
+                        Stage.ActorGo(mi, ev.Text);
                         break;
                     case BattleEventKind.ActorHit:
                         Stage.HitActor(mi, ev.Amount, ev.Elem); OnHpChanged?.Invoke(mi, ev.HpAfter, ev.MpAfter); break;
@@ -559,9 +563,10 @@ namespace DentalRegalia.Battle
                     case BattleEventKind.Pop:
                         if (ev.Enemy != null) Stage.PopText(ev.Enemy, ev.Text, string.IsNullOrEmpty(ev.Color) ? Color.white : CssColor(ev.Color)); else Stage.HealActor(mi, 0, false, ev.Text);
                         break;
+                    case BattleEventKind.Won: Stage.SetWon(); break;
                     case BattleEventKind.EnemyJoined: Stage.AddEnemy(ev.Enemy); break;
                     case BattleEventKind.Swap:
-                        { int k = IndexOf(ev.Other); if (k >= 0) { Shown[k] = ev.Member; Stage.ReplaceActor(k, ev.Member); OnPartyChanged?.Invoke(Shown); } break; }
+                        { int k = IndexOf(ev.Other); if (k >= 0) { Shown[k] = ev.Member; Stage.ReplaceActor(k, ev.Member); Stage.SetActorState(k, ev.Member.Hp, Party.Mhp(ev.Member), BattleSystem.StatusText(ev.Member, System), true); OnPartyChanged?.Invoke(Shown); } break; }
                     case BattleEventKind.Anim:
                         {
                             bool shown = ev.Enemy != null ? Stage.PlayAnim(ev.Text, ev.Enemy, ev.Scale) : Stage.PlayAnim(ev.Text, mi, ev.Scale);
@@ -579,7 +584,7 @@ namespace DentalRegalia.Battle
                         if (ev.Marks != null) { foreach (var k in ev.Marks) if (k.Alive) Stage.ReviveEnemy(k.Enemy); Stage.ApplyMarks(ev.Marks); }
                         if (ev.HpHidden != HpHidden) { HpHidden = ev.HpHidden; OnHpHidden?.Invoke(HpHidden); }
                         if (ev.PartyHp != null)
-                            for (int i = 0; i < ev.PartyHp.Length; i++) { OnMaxChanged?.Invoke(i, ev.PartyMhp[i], ev.PartyMmp[i]); OnHpChanged?.Invoke(i, ev.PartyHp[i], ev.PartyMp[i]); OnStatusChanged?.Invoke(i, ev.PartyStatus[i]); Stage.SetActorDown(i, ev.PartyHp[i] <= 0); }
+                            for (int i = 0; i < ev.PartyHp.Length; i++) { OnMaxChanged?.Invoke(i, ev.PartyMhp[i], ev.PartyMmp[i]); OnHpChanged?.Invoke(i, ev.PartyHp[i], ev.PartyMp[i]); OnStatusChanged?.Invoke(i, ev.PartyStatus[i]); Stage.SetActorState(i, ev.PartyHp[i], ev.PartyMhp[i], ev.PartyStatus[i]); Stage.SetActorDown(i, ev.PartyHp[i] <= 0); }
                         break;
                 }
             }

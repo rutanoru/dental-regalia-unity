@@ -60,7 +60,7 @@ namespace DentalRegalia.Battle
         public bool PlayAnim(string n, int i, float scale)
         {
             if (n == null || i < 0 || i >= party.Count) return false;
-            return Show(n, party[i].tr.position + Cam.transform.up * 44 * EnemyPx, EnemyPx * scale, -0.15f);
+            float px = PxOf(party[i]); return Show(n, party[i].tr.position + Cam.transform.up * 44 * px, px * scale, -0.15f);
         }
         /// <param name="near">カメラへ 寄せる 長さ。見かけの 位置と 大きさは 変えない</param>
         bool Show(string n, Vector3 at, float px, float near)

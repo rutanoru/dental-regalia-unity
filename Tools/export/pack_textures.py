@@ -7,7 +7,7 @@ from PIL import Image
 from scipy.ndimage import uniform_filter
 H=os.path.dirname(os.path.abspath(__file__)); RES=os.path.join(H,'../../DentalRegalia/Assets/Resources/TK'); ART=os.path.join(H,'art/TK')
 # 点で描いた絵(chars / walk)は劣化なしの PNG。描きこんだ絵(敵・顔・立ち絵)は JPG(q92, 4:4:4)+ 劣化なしの透明度
-KIND={'chars':(1,1,0),'walk':(1,1,0),'enemies':(2,0,1),'faces':(2,0,1),'battlebacks':(3,0,0),'pic':(3,0,0),'scene':(3,0,0),'deco':(2,0,1)}
+KIND={'chars':(1,1,0),'walk':(1,1,0),'sv':(1,1,0),'enemies':(2,0,1),'faces':(2,0,1),'battlebacks':(3,0,0),'pic':(3,0,0),'scene':(3,0,0),'deco':(2,0,1)}
 def fill(im):
     """透明な所の色を、まわりの色で埋める(JPG にした時に輪郭へ黒が にじまないように)"""
     a=np.asarray(im).astype(np.float32); al=a[...,3:]/255; rgb=a[...,:3]*(al>.5); w=(al>.5).astype(np.float32); out=rgb.copy(); have=w>0

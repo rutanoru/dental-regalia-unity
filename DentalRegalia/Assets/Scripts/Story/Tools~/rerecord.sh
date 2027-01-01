@@ -2,7 +2,7 @@
 # 物語の 台本(Resources/Story/story_events.json)を TK から 全部 取り直す(1 本で)。
 #   bash rerecord.sh [TK の フォルダ]        既定 /home/user/work/dr_tk2(公開版。書きかえない)
 # 要るもの: node と playwright(chromium)、python3 と Pillow。Unity Editor は 開いたままで よい(最後に 取りこみを 頼む)。
-# 流れ: TK を 8791 で 配信(動いて いなければ 立てて 終わりに 止める)→ rec_main → rec_extra → rec_kid → rec_nk → rec_s2 → rec_x4 → rec_x5 → rec_exit → rec_exit2 → rec_vxc(この順。
+# 流れ: TK を 8791 で 配信(動いて いなければ 立てて 終わりに 止める)→ rec_main → rec_extra → rec_kid → rec_nk → rec_s2 → rec_x4 → rec_x5 → rec_exit → rec_exit3 → rec_vxc(この順。
 #       rec_extra は rec_main の 書く state_*.json を 読む)→ build_story(足りない 歩行シートを 書き出す)→ 絵を 詰める → build_story → 試験の 基準
 # 注意: rec_lib は 枝ごとに 仲間を 集め直す(2027-01-01)。いまの 台本は この 直しの 前の 記録に 並びだけ 写した もの(mergef.js・fol_clean.js)で、通しの 取り直しは まだ 試して いない。
 #       町の人の 話し手の 答え(Editor/tk_speaker.json)は spk_gen.js → spk_talk.js(spk_pre.json を 読む)で 別に 取る
@@ -24,9 +24,9 @@ if ! curl -sf -o /dev/null "$TK_URL"; then
   for i in $(seq 1 50); do curl -sf -o /dev/null "$TK_URL" && break; sleep 0.2; done
 fi
 
-cp "$HERE"/rec_lib.js "$HERE"/rec_main.js "$HERE"/rec_extra.js "$HERE"/rec_kid.js "$HERE"/rec_nk.js "$HERE"/rec_s2.js "$HERE"/rec_x4.js "$HERE"/rec_x5.js "$HERE"/rec_exit.js "$HERE"/rec_exit2.js "$HERE"/rec_vxc.js "$HERE"/fol_vx.js "$HERE"/build_story.js "$WORK"/
+cp "$HERE"/rec_lib.js "$HERE"/rec_main.js "$HERE"/rec_extra.js "$HERE"/rec_kid.js "$HERE"/rec_nk.js "$HERE"/rec_s2.js "$HERE"/rec_x4.js "$HERE"/rec_x5.js "$HERE"/rec_exit.js "$HERE"/rec_exit3.js "$HERE"/rec_vxc.js "$HERE"/fol_vx.js "$HERE"/build_story.js "$WORK"/
 cd "$WORK"
-for r in rec_main rec_extra rec_kid rec_nk rec_s2 rec_x4 rec_x5 rec_exit rec_exit2 rec_vxc; do echo "== $r"; node $r.js > $r.log 2>&1 || { tail -20 $r.log; exit 1; }; done
+for r in rec_main rec_extra rec_kid rec_nk rec_s2 rec_x4 rec_x5 rec_exit rec_exit3 rec_vxc; do echo "== $r"; node $r.js > $r.log 2>&1 || { tail -20 $r.log; exit 1; }; done
 
 # 1 回目: 足りない 歩行シートを 調べる(missing_sheets.json)
 OUT="$WORK/story_events.try.json" ALLOW_MISSING=1 node build_story.js | tail -3

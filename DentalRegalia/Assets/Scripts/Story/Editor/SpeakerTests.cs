@@ -67,6 +67,20 @@ namespace DentalRegalia.Story.Tests
             Assert.That(t, Does.Contain("カリオストロ")); Assert.That(System.Text.RegularExpressions.Regex.IsMatch(t, "カリオス(?!トロ|タット)|ボーンドラゴン"), Is.False, t);
         }
 
+        /// <summary>地下へ 歩く 王妃には、どの 枝でも 兜の 騎士が ついて 来る(nakama.js:5696 FOL=s2vx)。</summary>
+        [Test]
+        public void Recall_KnightFollowsQueen()
+        {
+            var root = JObject.Parse(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Story/story_events").text); int n = 0; var bad = new List<string>();
+            foreach (var r in root["scripts"].SelectTokens("$..*").OfType<JObject>().Where(o => (string)o["op"] == "roam" && (string)o["map"] == "U1").ToList())
+            {
+                var L = (JArray)r.Parent; int i = L.IndexOf(r); bool ok = false; n++;
+                for (int j = i - 1; j >= 0 && (string)L[j]["op"] != "map"; j--) if ((string)L[j]["op"] == "fol" && L[j]["list"].Any(f => (string)f["id"] == "s2vx")) ok = true;
+                if (!ok) bad.Add(r.Path);
+            }
+            Assert.That(n, Is.GreaterThan(5)); Assert.That(bad, Is.Empty, string.Join("\n", bad));
+        }
+
         /// <summary>話しかけた 相手の 歩き絵から 決まる 顔(nakama.js:5004)。</summary>
         [Test]
         public void TalkFace_MatchesTk()

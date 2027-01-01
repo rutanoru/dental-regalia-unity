@@ -565,10 +565,16 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
   go(S.town3_s16.ops, { on: false, t3: true }); if (n < 60) throw new Error('出口の 置きかえ ' + n); console.log('出口の 位置', n);
 }
 // vx_road の 並び:前の 記録は 控えの 仲間が 初めから 並んで いた。顔ぶれの 組ごとに 仲間を 集め直して 取った 記録(rec_vxc.js)から 置く
-{ const L = [], r = require('./fol_vx')(S.vx_road.ops, JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_vxc.json'), 'utf8')), L); const bad = L.filter(l => l.startsWith('分けられない')); if (bad.length || r.ins < 50) throw new Error('vx_road の 並び ' + JSON.stringify(r) + ' ' + bad.slice(0, 2).join()); console.log('vx_road の 並び', JSON.stringify(r)); }
-// 町の 出口の 後の 並び(話す 時に 並ぶ・控えは 一人ずつ 出る)も、仲間を 集め直して 取った 記録(rec_exit2.json)から
-{ const L = [], X = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_exit2.json'), 'utf8')).map(r => ({ lux: r.add.includes('lux'), ciel: r.add.includes('ciel'), ops: r.pair.exit.slice(r.pair.exit.findIndex(o => o.op === 'EXIT') + 1) }));
-  const r = require('./fol_vx')(S.town3_s16.ops, X, L, { from: o => o.op === 'roam' && o.map === 'T3' && o.out }); const bad = L.filter(l => l.startsWith('分けられない')); console.log('出口の 後の 並び', JSON.stringify(r), bad.length, bad.slice(0, 3).join(' | ').slice(0, 900)); if (bad.length || r.ins < 30) throw new Error('出口の 後の 並び'); }
+{ const L = [], r = require('./fol_vx')(S.vx_road.ops, JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_vxc.json'), 'utf8')).map(r => Object.assign(r, { rec: !r.rc && !r.ans.length })), L); const bad = L.filter(l => l.startsWith('分けられない')); if (bad.length || r.ins < 50) throw new Error('vx_road の 並び ' + JSON.stringify(r) + ' ' + bad.slice(0, 2).join()); console.log('vx_road の 並び', JSON.stringify(r)); }
+// 町の 出口の 後の 並び(話す 時に 並ぶ・控えは 一人ずつ 出る)も、仲間を 集め直して 取った 記録(rec_exit3.json:回想を 見る・見ない・前に 見た、ルクスに 会った ことの 組も)から
+{ const L = [], X = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_exit3.json'), 'utf8')).map(r => ({ met: r.met, rc: !!r.rc, rec: !r.rc && !r.ans.length, lux: r.add.includes('lux'), ciel: r.add.includes('ciel'), ops: r.pair.exit.slice(r.pair.exit.findIndex(o => o.op === 'EXIT') + 1) }));
+  const r = require('./fol_vx')(S.town3_s16.ops, X, L, { from: o => o.op === 'roam' && o.map === 'T3' && o.out }); if (process.env.FOLLOG) fs.writeFileSync("fol_none_s16.txt", L.join("\n")); const bad = L.filter(l => l.startsWith('分けられない')); console.log('出口の 後の 並び', JSON.stringify(r), bad.length, bad.slice(0, 3).join(' | ').slice(0, 900)); if (bad.length || r.ins < 30) throw new Error('出口の 後の 並び'); }
+// 操作を 返した 後の 置き直しの 向き:TK は put(x,y,'down')・PL.dir='down'(nakama.js:5643・5687・6007)。記録の 間は もう その 向きだったので 命令が 残らず、歩いた 向きの ままに なる
+{ const DIR = { '侍女に 声を かけて、扉の 前へ 戻る': 'down', '扉を 開ける': 'down', '夜明けの カストを 出て、魔境の 東の 魔城へ': 'down' }; let n = 0;
+  const go = L => { if (!Array.isArray(L)) return; for (let i = 0; i < L.length; i++) { const o = L[i]; if (!o || typeof o !== 'object') continue;
+    if (o.op === 'roam' && DIR[o.goal]) { const j = L.findIndex((q, k) => k > i && k < i + 4 && q.op === 'heroAt'); if (j < 0) throw new Error('向き:heroAt が ない ' + o.goal); if (!(L[j + 1].op === 'face' && L[j + 1].a === 'hero')) { L.splice(j + 1, 0, { op: 'face', a: 'hero', dir: DIR[o.goal], at: L[j].at }); n++; } }
+    if (o.of && typeof o.of === 'object') Object.values(o.of).forEach(go); [o.ops, o.els].forEach(go); if (Array.isArray(o.branches)) o.branches.forEach(go); } };
+  for (const k of Object.keys(S)) go(S[k].ops); if (n < 15) throw new Error('操作の 後の 向き ' + n); console.log('操作の 後の 向き', n); }
 // 塔の 主:誰も 話さないので 仲間は 付いて 来た 位置の まま(記録の 前の 枝の 並びが 残って いた。集め直して 取ると 命令は 無い)
 { const L = S.boss9.ops, n = L.filter(o => o.op === 'fol').length; if (n !== 1 || L[0].op !== 'fol') throw new Error('boss9 の 並び ' + n); L.shift(); }
 // FORGEBOX 工房(I3_forge)の 小箱を 調べた あと:自分で 歩いた 後なので、付いて 来た 三人は いまの 位置の まま(keep)、

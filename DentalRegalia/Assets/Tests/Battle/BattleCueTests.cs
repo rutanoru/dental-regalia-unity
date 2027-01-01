@@ -12,6 +12,7 @@ namespace DentalRegalia.Battle.Tests
     public class BattleCueTests
     {
         static JObject s_fx;
+        [OneTimeSetUp] public void Fresh() => s_fx = null;   // 記録を 取り直した 時に、前の 物を 使わない
         static JObject Fx => s_fx ??= JObject.Parse(File.ReadAllText(Path.Combine(Application.dataPath, "Tests/Battle/Fixtures/tk_cues.json")));
 
         [Test]

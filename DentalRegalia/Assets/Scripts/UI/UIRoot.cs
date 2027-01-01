@@ -53,6 +53,7 @@ public class UIRoot : MonoBehaviour
         s_inst.CurrentScene = sceneName;
         // タイトルと戦闘は画面を直接タップして選ぶので、十字キーは World(と未知のシーン)だけで出す
         VirtualPad.SceneAllowsPad = sceneName != GameFlow.TitleScene && sceneName != GameFlow.BattleScene;
+        if (sceneName == GameFlow.WorldScene && DentalRegalia.Battle.QuizBank.Mode != "off" && DentalRegalia.Battle.PartyStore.Difficulty != "patient") CoreRunner.Run(DentalRegalia.Battle.QuizBank.Warm());
         DialogueService.CloseImmediate();
         ChoiceService.CloseImmediate();
         StoryScreen.CloseImmediate();

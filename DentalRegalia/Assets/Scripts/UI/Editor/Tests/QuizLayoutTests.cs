@@ -11,6 +11,14 @@ public class QuizLayoutTests
 {
     static readonly (int w, int h, int touch)[] Sizes = { (844, 390, 1), (390, 844, 1), (1366, 768, -1), (640, 360, 1), (360, 640, 1), (768, 1024, 1), (1024, 768, 1) };
     BattleQuizView m_v;
+    /// <summary>学院・試問の扉の 問いは、背景や 窓を 持つ UIRoot より 手前に 出る(裏に 隠れて 見えなかった)。</summary>
+    [Test] public void AcademyQuizIsInFront()
+    {
+        var root = UIStyle.CreateCanvas("TestRoot", UIRoot.SortingOrder); var layer = UIStyle.NewRect("Layer", root.transform); var v = BattleQuizView.Create(layer);
+        try { Assert.Greater(v.GetComponentInChildren<Canvas>(true).sortingOrder, UIRoot.SortingOrder); }
+        finally { Object.DestroyImmediate(v.gameObject); Object.DestroyImmediate(root.gameObject); }
+    }
+
     [SetUp] public void Up() => m_v = BattleQuizView.Create(null);
     [TearDown] public void Down() { Object.DestroyImmediate(m_v.gameObject); UILayout.SetTest(0, 0, 0, 0); }
 

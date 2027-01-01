@@ -56,11 +56,11 @@ namespace DentalRegalia.Battle
             float px = EnemyPx * ((a.part ? e.Part.Boss : e.Boss) ? 1.1f : 1) * (b.part || b.h0 <= 0 ? 1 : b.h / b.h0);
             return Show(n, a.part ? a.quad.position : a.tr.position + Vector3.up * a.h * 0.5f, px * scale, 0.7f);
         }
-        /// <summary>味方の 足もとに 出す(TK は 足もとの 7px 下が 中心。味方の 絵の 後ろに 描く)</summary>
+        /// <summary>味方に 出す(TK の 足もとは p.y+64、絵の 中心は p.y+20 = 足もとの 44px 上。味方の 絵の 後ろに 描く)</summary>
         public bool PlayAnim(string n, int i, float scale)
         {
             if (n == null || i < 0 || i >= party.Count) return false;
-            return Show(n, party[i].tr.position - Cam.transform.up * 7 * EnemyPx, EnemyPx * scale, -0.15f);
+            return Show(n, party[i].tr.position + Cam.transform.up * 44 * EnemyPx, EnemyPx * scale, -0.15f);
         }
         /// <param name="near">カメラへ 寄せる 長さ。見かけの 位置と 大きさは 変えない</param>
         bool Show(string n, Vector3 at, float px, float near)

@@ -3,7 +3,7 @@
 //        (Tools/export/quiz_bank.js で 作る。並びも TK と 同じ)と、序章の「こどもの問い」(kinri_story.js 564 KQ → kid.json)
 //  出し方: state.js 118-136 battlePool / pickQuestion(まちがえた問題を 3割で 優先、直近40問は 避ける)
 //  成績: state.js 102-113 REC / RLOG(セーブとは 別。PlayerPrefs の DR_QREC)
-//  大きいので、最初に 問題が 要る 時まで 読まない(成績だけ 見る 時は 読まない)
+//  大きいので、起動では 読まない。町などに 入ってから 少しずつ 読む(Warm)か、最初に 要る 時に 読む(成績だけ 見る 時は 読まない)
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,28 +57,67 @@ namespace DentalRegalia.Battle
             return ((JArray)o["QB"]).ToObject<List<QuizQuestion>>();
         }
         /// <summary>欄は \x1f、問題は \x1e で 区切った UTF-8(JSON より 速く、途中の ごみも 少ない)。</summary>
-        static List<QuizQuestion> LoadBank(string path)
+        static IEnumerator<bool> ParseBank(TextAsset ta, List<QuizQuestion> l)
         {
-            var l = new List<QuizQuestion>(7000); var ta = Resources.Load<TextAsset>(path);
-            if (ta == null) { Debug.LogError("[Battle] 問題が ない: Resources/" + path); return l; }
-            var b = ta.GetData<byte>().AsReadOnlySpan(); var utf = System.Text.Encoding.UTF8; var f = new List<string>(16); var same = new Dictionary<string, string>(); int st = 0;
+            var b = ta.GetData<byte>(); int n = b.Length, st = 0; var utf = System.Text.Encoding.UTF8; var f = new List<string>(16); var same = new Dictionary<string, string>();
             string Same(string x) { if (same.TryGetValue(x, out var y)) return y; same[x] = x; return x; }
-            for (int i = 0; i <= b.Length; i++)
+            while (st <= n)
+            {
+                st = ReadRow(b.AsReadOnlySpan(), st, utf, f);
+                var a = f[6].Split(','); var q = new QuizQuestion { id = f[0], s = Same(f[1]), t = Same(f[2]), q = f[3], e = f[4], r = Same(f[5]), a = new int[a.Length], c = new string[f.Count - 7] };
+                for (int k = 0; k < a.Length; k++) q.a[k] = int.Parse(a[k], System.Globalization.CultureInfo.InvariantCulture);
+                f.CopyTo(7, q.c, 0, q.c.Length); l.Add(q);
+                yield return true;
+            }
+            Resources.UnloadAsset(ta);
+        }
+        /// <summary>1問 分の 欄を f へ。次の 問題の 始まりを 返す</summary>
+        static int ReadRow(ReadOnlySpan<byte> b, int st, System.Text.Encoding utf, List<string> f)
+        {
+            f.Clear();
+            for (int i = st; ; i++)
             {
                 if (i < b.Length && b[i] != 0x1f && b[i] != 0x1e) continue;
                 f.Add(utf.GetString(b.Slice(st, i - st))); st = i + 1;
-                if (i < b.Length && b[i] == 0x1f) continue;
-                var a = f[6].Split(','); var q = new QuizQuestion { id = f[0], s = Same(f[1]), t = Same(f[2]), q = f[3], e = f[4], r = Same(f[5]), a = new int[a.Length], c = new string[f.Count - 7] };
-                for (int k = 0; k < a.Length; k++) q.a[k] = int.Parse(a[k], System.Globalization.CultureInfo.InvariantCulture);
-                f.CopyTo(7, q.c, 0, q.c.Length); l.Add(q); f.Clear();
+                if (i >= b.Length || b[i] == 0x1e) return st;
             }
-            Resources.UnloadAsset(ta);
-            return l;
+        }
+        const string BankPath = "BattleQuiz/quiz";
+        static IEnumerator<bool> parse; static List<QuizQuestion> part; static bool warming;
+        static void BeginParse(TextAsset ta)
+        {
+            part = new List<QuizQuestion>(7000);
+            if (ta == null) Debug.LogError("[Battle] 問題が ない: Resources/" + BankPath); else parse = ParseBank(ta, part);
+        }
+        /// <summary>問題を 少しずつ(1コマ 2ms)先に 読む。最初の 問いで 画面が 止まらない ように、町や 迷宮に 入って しばらく してから 始める。
+        /// 途中で 問題が 要れば、Ensure が 残りを その場で 読み切る。</summary>
+        public static System.Collections.IEnumerator Warm()
+        {
+            if (all != null || warming) yield break;
+            warming = true;
+            try
+            {
+                yield return new WaitForSecondsRealtime(3f);
+                if (all != null) yield break;
+                if (part == null) { var rq = Resources.LoadAsync<TextAsset>(BankPath); yield return rq; if (all != null) yield break; if (part == null) BeginParse(rq.asset as TextAsset); }
+                var sw = new System.Diagnostics.Stopwatch();
+                while (all == null)
+                {
+                    sw.Restart(); bool more = true;
+                    while (all == null && (more = parse != null && parse.MoveNext()) && sw.Elapsed.TotalMilliseconds < 2) { }
+                    if (!more) break;
+                    yield return null;
+                }
+                if (all == null) Ensure();
+            }
+            finally { warming = false; }
         }
         static void Ensure()
         {
             if (all != null) return;
-            all = LoadBank("BattleQuiz/quiz");
+            if (part == null) BeginParse(Resources.Load<TextAsset>(BankPath));
+            while (parse != null && parse.MoveNext()) { }
+            all = part; part = null; parse = null;
             kid = LoadList("BattleQuiz/kid");
             index = new Dictionary<string, QuizQuestion>();
             foreach (var q in all) index[q.id] = q;
@@ -186,6 +225,6 @@ namespace DentalRegalia.Battle
         public static int Correct { get { EnsureRec(); return recFile.c; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { RECENT.Clear(); KID_LAST.Clear(); recFile = null; all = null; kid = null; index = null; }
+        static void ResetStatics() { RECENT.Clear(); KID_LAST.Clear(); recFile = null; all = null; kid = null; index = null; parse = null; part = null; warming = false; }
     }
 }

@@ -148,6 +148,18 @@ namespace DentalRegalia.Battle.Tests
             Assert.IsNull(data.KidFoes["rot"].Nk);
         }
 
+        /// <summary>少しずつ 読む(Warm)途中で 問題が 要っても、残りを 読み切って 同じ 並びに なる。</summary>
+        [Test]
+        public void QuizBank_PartialWarmIsSame()
+        {
+            var F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static; var T = typeof(QuizBank);
+            var ids = QuizBank.All.Select(q => q.id + q.q.Length + "/" + q.c.Length).ToArray();
+            T.GetMethod("ResetStatics", F).Invoke(null, null);
+            T.GetMethod("BeginParse", F).Invoke(null, new object[] { Resources.Load<TextAsset>("BattleQuiz/quiz") });
+            var it = (IEnumerator<bool>)T.GetField("parse", F).GetValue(null); for (int i = 0; i < 1234; i++) Assert.IsTrue(it.MoveNext());
+            CollectionAssert.AreEqual(ids, QuizBank.All.Select(q => q.id + q.q.Length + "/" + q.c.Length).ToArray());
+        }
+
         /// <summary>問題(オリジナル 5,013 + 国試過去問 1,906)が、数・並び・問題文・選択肢・正答・解説・文献まで TK と 同じ。</summary>
         [Test]
         public void QuizBank_MatchesTk()

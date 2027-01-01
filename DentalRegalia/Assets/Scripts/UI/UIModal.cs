@@ -13,10 +13,16 @@ public static class UIModal
     static readonly List<object> s_owners = new List<object>();
     static readonly List<Coroutine> s_routines = new List<Coroutine>();
 
+    /// <summary>問いの 窓(戦闘・学院・試問の扉)。TK の #ov と 同じく、出ている間は パッド・目的・戻るの 上を 覆う。</summary>
+    public static bool QuizOpen => s_quiz != null || Time.frameCount <= s_quizEnd;   // 次の問いへ 替わる 間に パッドが 一瞬 出ないよう、閉じた 次のコマまで
+    static Component s_quiz; static int s_quizEnd = -1;
+    public static void BeginQuiz(Component c) => s_quiz = c;
+    public static void EndQuiz(Component c) { if (s_quiz == c) { s_quiz = null; s_quizEnd = Time.frameCount + 1; } }
+
     /// <summary>メニュー類(会話・語り以外)が開いているか。</summary>
     public static bool MenuOpen => s_owners.Count > 0;
     /// <summary>何かの UI の窓が開いているか(会話窓・選択肢・語りを含む)。World はこの間 動かさない。</summary>
-    public static bool AnyOpen => s_owners.Count > 0 || DialogueService.IsOpen || ChoiceService.IsOpen || StoryScreen.IsOpen;
+    public static bool AnyOpen => s_owners.Count > 0 || QuizOpen || DialogueService.IsOpen || ChoiceService.IsOpen || StoryScreen.IsOpen;
 
     public static void Begin(object owner) { if (owner != null && !s_owners.Contains(owner)) s_owners.Add(owner); }
     public static void End(object owner) { s_owners.Remove(owner); }
@@ -45,5 +51,5 @@ public static class UIModal
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { s_roots.Clear(); s_owners.Clear(); s_routines.Clear(); }
+    static void ResetStatics() { s_roots.Clear(); s_owners.Clear(); s_routines.Clear(); s_quiz = null; s_quizEnd = -1; }
 }

@@ -1,5 +1,5 @@
 // 歩行シートの表(chars/index.json)のうち、地図の書き出しでは取り直されない物(物語・追加の人物だけが使う・元の鍵が古いまま残った物)を、
-// いまの TK の描き方でもう一度取り、ちがう物だけ差し替える。 node refresh_chars.js(調べるだけ) / node refresh_chars.js --write
+// いまの TK の描き方でもう一度取り、ちがう物だけ差し替える。 node refresh_chars.js(調べるだけ) / node refresh_chars.js --write(--all で地図の人物も、--only=名前,名前 で その人物だけ)
 // 足もとの余白(data/feet.json)も差し替えた物だけ直す。ほかの行には触らない。
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'); const { execFileSync } = require('child_process');
@@ -8,7 +8,7 @@ const ART = path.join(__dirname, 'art/TK/chars'), idxF = path.join(OUT, 'chars/i
 (async () => {
   const idx = JSON.parse(fs.readFileSync(idxF, 'utf8')), used = new Set();
   for (const d of fs.readdirSync(path.join(__dirname, '.work/maps'))) for (const m of fs.readFileSync(path.join(__dirname, '.work/maps', d, 'map.json'), 'utf8').matchAll(/"chars\/([^"]+)"/g)) used.add(m[1]);
-  const L = Object.entries(idx.chars).filter(([k, v]) => !used.has(k) && v.src && v.src.type && !v.src.mist && !v.src.kid && !v.prop).map(([k, v]) => [k, v.src]);
+  const L = Object.entries(idx.chars).filter(([k, v]) => (process.argv.includes('--all') || !used.has(k)) && v.src && v.src.type && !v.src.mist && !v.src.kid && !v.prop).map(([k, v]) => [k, v.src]);
   const { b, p, errs } = await launch(); await p.addScriptTag({ path: path.join(__dirname, 'inject.js') }); await p.waitForTimeout(4000);
   const r = await p.evaluate(L => { if (typeof setMap === 'function') { S.step = 18; setMap('U4', 18, 20, 'down'); } const o = {}; for (const [k, s] of L) try { const e = EXP.eventSheet({ x: 0, y: 0, dir: 'down', spr: s }); o[k] = e ? { url: e.canvas.toDataURL('image/png'), fw: e.fw, fh: e.fh } : { err: 'null' }; } catch (e) { o[k] = { err: String(e) }; } return o; }, L);
   await b.close(); let n = 0; const ch = [];
@@ -16,6 +16,7 @@ const ART = path.join(__dirname, 'art/TK/chars'), idxF = path.join(OUT, 'chars/i
   for (const [k, v] of Object.entries(r)) {
     if (v.err) { console.log('取れない', k, v.err); continue; } const old = path.join(ART, k + '.png'), t = '/tmp/_rc.png'; fs.writeFileSync(t, Buffer.from(v.url.split(',')[1], 'base64'));
     const d = fs.existsSync(old) ? +execFileSync('python3', ['-I', '-c', cmp, old, t]) : -2; if (Math.abs(d) < 1 || (d > 0 && d < 60)) { n++; continue; }
+    const only = (process.argv.find(x => x.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean); if (only.length && !only.includes(k)) continue;
     ch.push(k); console.log('ちがう', k, `${idx.chars[k].fw}x${idx.chars[k].fh} -> ${v.fw}x${v.fh}`, 'px', d);
     if (process.argv.includes('--write')) { fs.copyFileSync(t, path.join(OUT, 'chars', k + '.png')); Object.assign(idx.chars[k], { fw: v.fw, fh: v.fh }); if (idx.chars[k].hash) idx.chars[k].hash = md5(v.url.split(',')[1]); }
   }

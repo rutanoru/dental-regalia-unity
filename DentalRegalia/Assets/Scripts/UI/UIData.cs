@@ -91,7 +91,7 @@ public static class UIData
         if (s_faceIndex.TryGetValue(name, out var k)) return k;
         // 幼いころの 序章で 名を 知る 前の ガンツ(TK では 顔なし。統括の 指示で 子どもの ガンツの 顔を 出す)
         if (name == "茶色い髪の少年" && KidOn) return "ganz";
-        return null;
+        return DentalRegalia.Story.StoryMenus.MonIdByName(name);   // つけた 名前(TK nk_data.js:84 idByName)
     }
 
     // ---------------- 物語 ----------------

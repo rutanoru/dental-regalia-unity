@@ -304,7 +304,12 @@ namespace DentalRegalia.World
                         if (!InStage(x, y)) break;
                         var was = Player.Cell; Player.Place(x, y, Player.Facing); GatherFollowers(); m_off = Vector2Int.zero;
                         // 遠くへ 移ったら カメラも すぐ 主人公へ(TK の カメラは いつも 主人公が 中心)
-                        if (Cam != null && Mathf.Abs(x - was.x) + Mathf.Abs(y - was.y) > 1) Cam.Snap();
+                        if (Cam != null && Mathf.Abs(x - was.x) + Mathf.Abs(y - was.y) > 1)
+                        {
+                            // 前の 話し手の 所へ 寄ったままだと、移った 先が 映らない(TK は 後ろの 仲間には 寄らないので 起きない)
+                            if (m_auto && !m_camScript) { Cam.storyW.Set(0f); Cam.storyZoom.Set(1f); Cam.storyFocusTarget = null; }
+                            Cam.Snap();
+                        }
                         break;
                     }
                 case "heroSpr":

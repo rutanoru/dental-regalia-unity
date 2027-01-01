@@ -128,6 +128,9 @@ namespace DentalRegalia.Story
             if (S != null && !string.IsNullOrEmpty(S.heroName) && In(p, S.heroName) && s_post.TryGetValue(p.Replace(S.heroName, "{H}"), out v)) return v;
             return p;
         }
+        static readonly System.Text.RegularExpressions.Regex KariosRe = new System.Text.RegularExpressions.Regex("カリオス(?!トロ|タット)");
+        /// <summary>改めた 名前(nakama.js:3480 カリオストロ・3807 ボルカース)。TK は 文にも メニューの 字にも かける。</summary>
+        public static string Rn(string s) => string.IsNullOrEmpty(s) ? s : KariosRe.Replace(s, "カリオストロ").Replace("ボーンドラゴン", "ボルカース");
         /// <summary>画面に 出す 文(差しかえ → 残りの 層 → 仲間に つけた 名前)。"" は 出さない。</summary>
         public static string Final(string s)
         {
@@ -135,7 +138,7 @@ namespace DentalRegalia.Story
             Load();
             s = Fix(s); if (s == "") return s;
             s = Portrait(s);
-            return Kagi(StoryState.NkRename(string.Join("\f", s.Split('\f').SelectMany(p => Post(p).Split('\f')))));
+            return Kagi(Rn(StoryState.NkRename(string.Join("\f", s.Split('\f').SelectMany(p => Post(p).Split('\f'))))));
         }
         /// <summary>大きく 出す 絵(書斎の 椅子で 本を 膝に)に 合わせて 文を 改める(nakama.js:3582 PDESC)。</summary>
         public static string Portrait(string s) => IsPortrait(s) ? s.Replace("白百合を 抱いて、静かに ほほえんでいる。", "膝の 本に 手を 添えて、静かに ほほえんでいる。") : s;

@@ -107,15 +107,16 @@ public static class OptionScreen
         var o = GameOptions.Data; var L = new List<Def>(); string Pct(float v) => Mathf.RoundToInt(v * 100) + "%";
         void Add(string n, Func<string> show, Action<int> step, string help) => L.Add(new Def { name = n, show = show, step = step, help = () => help });
         Add("表示", () => NameOf(o.padMode, md, mdN), d => o.padMode = Cycle(o.padMode, md, d), "自動:スマホで 表示。横持ちは 画面に 重ねて 出します");
+        Add("方向キーの形", () => o.padType == "cross" ? "十字キー" : "円形パッド", d => o.padType = o.padType == "cross" ? "stick" : "cross", "円形パッド:指を置いたまま すべらせて 歩けます");
         Add("全体の大きさ", () => Pct(o.padScale), d => o.padScale = Turn(o.padScale, all, d), "パッド全体の大きさ(画面に入らない分は 自動で縮めます)");
-        Add("十字キーの大きさ", () => Pct(o.padD), d => o.padD = Turn(o.padD, part, d), "十字キーだけの大きさ(全体の大きさに 掛け合わせます)");
+        Add("方向キーの大きさ", () => Pct(o.padD), d => o.padD = Turn(o.padD, part, d), "方向キーだけの大きさ(全体の大きさに 掛け合わせます)");
         Add("A・Bボタンの大きさ", () => Pct(o.padAB), d => o.padAB = Turn(o.padAB, part, d), "A・Bボタンだけの大きさ(全体の大きさに 掛け合わせます)");
         Add("ボタンの間隔", () => gapN[Near(o.padGap, gap)], d => o.padGap = Turn(o.padGap, gap, d), "押しまちがいが多いときは 広げてください");
         Add("A・Bの並び", () => NameOf(o.padABLay, lay, layN), d => o.padABLay = Cycle(o.padABLay, lay, d), "A・Bボタンの 並べ方");
         Add("不透明度", () => Pct(o.padOp), d => o.padOp = Turn(o.padOp, op, d), "うすくすると 後ろの画面が 見えます");
         Add("左右の余白", () => o.padX + "px", d => o.padX = (int)Turn(o.padX, xs, d), "画面の端から ボタンまでの 距離");
         Add("高さ(持ち上げ)", () => o.padY + "px", d => o.padY = (int)Turn(o.padY, ys, d), "ボタンを 下の端から 持ち上げます");
-        Add("左右の入れかえ", () => o.padSwap ? "十字キーを右に" : "十字キーを左に", d => o.padSwap = !o.padSwap, "十字キーと A・B の 左右を入れかえます");
+        Add("左右の入れかえ", () => o.padSwap ? "方向キーを右に" : "方向キーを左に", d => o.padSwap = !o.padSwap, "方向キーと A・B の 左右を入れかえます");
         L.Add(new Def { name = "初期設定にもどす", show = () => "", help = () => "すべての項目を はじめの値に もどします" });
         L.Add(new Def { name = "もどる", show = () => "", help = () => "設定を終えて もどります" });
 
@@ -138,7 +139,7 @@ public static class OptionScreen
                 ci = c.v;
                 if (ci == L.Count - 2)
                 {
-                    var n = new GameOptionsData(); o.padMode = n.padMode; o.padScale = n.padScale; o.padD = n.padD; o.padAB = n.padAB; o.padGap = n.padGap; o.padOp = n.padOp;
+                    var n = new GameOptionsData(); o.padMode = n.padMode; o.padType = n.padType; o.padScale = n.padScale; o.padD = n.padD; o.padAB = n.padAB; o.padGap = n.padGap; o.padOp = n.padOp;
                     o.padX = n.padX; o.padY = n.padY; o.padSwap = n.padSwap; o.padABLay = n.padABLay; GameOptions.Save();
                 }
                 else { L[ci].step(1); GameOptions.Save(); }

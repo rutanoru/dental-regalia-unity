@@ -600,7 +600,7 @@ namespace DentalRegalia.Battle
             Destroy(core); foreach (var p in ps) Destroy(p);
         }
 
-        void OnDestroy() { if (flashQuad != null) Destroy(flashQuad.gameObject); if (Cam != null) Cam.rect = new Rect(0, 0, 1, 1); }
+        void OnDestroy() { FreeAnims(); if (flashQuad != null) Destroy(flashQuad.gameObject); if (Cam != null) Cam.rect = new Rect(0, 0, 1, 1); }
 
         /// <summary>設定「ひかえめ」では 揺らさない</summary>
         public void Shake(float sec) { if (!GameOptions.Calm) StartCoroutine(ShakeCo(sec)); }

@@ -105,7 +105,7 @@ public static class UIKit
     public static string Up(string s) => "<color=#80ff90>" + s + "</color>";
     public static string Down(string s) => "<color=#ff8a8a>" + s + "</color>";
     /// <summary>TMP のリッチテキストとして解釈されないように(名前などに &lt; が入っても崩れないよう)。</summary>
-    public static string Esc(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace("<", "<noparse><</noparse>");
+    public static string Esc(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace("<", "<noparse><</noparse>").Replace('\u141F', '/');   // U+141F(過去問の「m¹ᐟ²」)は 字の 絵が 無い
 
     public static void Destroy(params Component[] cs) { foreach (var c in cs) if (c != null) { UIModal.Untrack(c.gameObject); UnityEngine.Object.Destroy(c.gameObject); } }
     public static void Destroy(GameObject go) { if (go != null) { UIModal.Untrack(go); UnityEngine.Object.Destroy(go); } }

@@ -77,6 +77,7 @@ public class AudioDirector : MonoBehaviour
     void Awake()
     {
         MusicOut.Init(gameObject);
+        Sfx.Warm();
         SceneManager.sceneLoaded += OnScene;
         OnScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
@@ -193,49 +194,24 @@ public class AudioDirector : MonoBehaviour
         if (s.name != GameFlow.BattleScene) return;
         m_view = FindAnyObjectByType<BattleView>();
         if (m_view == null) return;
-        m_view.OnEvent += OnBattleEvent; m_view.OnBattleStart += OnBattleStart; m_view.OnBattleEnd += OnBattleEnd;
+        m_view.OnEvent += OnBattleEvent;
+        // 戦いの 中の 音は BattleSystem が TK の se() と 同じ 順で 出す(BattleEventKind.Se)
+        m_view.OnBattleStart += OnBattleStart; m_view.OnBattleEnd += OnBattleEnd;
     }
     void OnBattleStart(BattleView v) { var q = GameFlow.PendingEncounter; Sfx.Play(q != null && q.isBoss ? "boss" : "enc"); }
+    void OnBattleEvent(BattleEvent e)
+    {
+        if (e.Kind != BattleEventKind.Won) return;
+        // 勝利の 文より 先に、曲を 止めて 鳴らす(TK victory():bgm(null) の あと me)
+        m_bgm = ""; MusicOut.Bgm("");
+        PlayMe(m_view != null && m_view.Troop != null && m_view.Troop.Boss ? "or_victory" : "Victory1");
+    }
     void OnBattleEnd(BattleResult r)
     {
         if (r == BattleResult.Win || r == BattleResult.Lose)
         {
-            // 曲を先に止める(TK victory():bgm(null) の あと me)
-            m_bgm = ""; MusicOut.Bgm("");
-            bool boss = m_view != null && m_view.Troop != null && m_view.Troop.Boss;
-            PlayMe(r == BattleResult.Lose ? "Gameover1" : boss ? "or_victory" : "Victory1");
+            if (r == BattleResult.Lose) { m_bgm = ""; MusicOut.Bgm(""); PlayMe("Gameover1"); }
         }
         else Sfx.Play("escape");
-    }
-
-    void OnBattleEvent(BattleEvent e)
-    {
-        switch (e.Kind)
-        {
-            case BattleEventKind.EnemyHit: Sfx.Play(e.Amount <= 0 ? "miss" : e.Crit ? "crit" : "hit"); break;
-            case BattleEventKind.EnemyKilled: Sfx.Play(e.Enemy != null && e.Enemy.Boss ? "bossCollapse" : "collapse"); break;
-            case BattleEventKind.EnemyHealed: Sfx.Play("heal"); break;
-            case BattleEventKind.EnemyFled: Sfx.Play("escape"); break;
-            case BattleEventKind.EnemyAct: Sfx.Play("attack", 0.5f); break;
-            case BattleEventKind.ActorAct:
-                Sfx.Play(e.Text == "attack" ? "sword" : e.Text == "spell" ? "chant" : e.Text == "skill" ? "skill" : e.Text == "item" ? "item" : null); break;
-            case BattleEventKind.ActorHit: Sfx.Play(e.Amount <= 0 ? "evade" : "hurt"); break;
-            case BattleEventKind.ActorHealed: Sfx.Play("heal"); break;
-            case BattleEventKind.ActorRevived: Sfx.Play("revive"); break;
-            case BattleEventKind.ActorDown: Sfx.Play("actorCollapse"); break;
-            case BattleEventKind.LevelUp: Sfx.Play("lvl"); break;
-            case BattleEventKind.Effect: Sfx.Play(ElemSe(e)); break;
-        }
-    }
-    static string ElemSe(BattleEvent e)
-    {
-        if (e.Text == "slash") return "slash";
-        if (e.Text == "sparkle") return "holy";
-        switch (e.Elem)
-        {
-            case "fire": return "fire"; case "ice": return "ice"; case "thunder": return "thunder"; case "wind": return "wind";
-            case "water": return "water"; case "holy": case "light": return "holy"; case "dark": return "dark"; case "pore": return "drain";
-            default: return "magic";
-        }
     }
 }

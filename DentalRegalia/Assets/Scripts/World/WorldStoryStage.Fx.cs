@@ -59,9 +59,6 @@ namespace DentalRegalia.World
 
         // ---------------- 台詞(1 頁ずつ 出して、頁ごとに 話し手へ カメラを 向ける)----------------
 
-        static readonly Regex SpeakerRe = new Regex("^([^「\\n]{1,14})「");
-        static readonly Regex NotName = new Regex("[、。!?…]");
-
         IEnumerator SayPages(string[] pages)
         {
             if (pages == null || pages.Length == 0) yield break;
@@ -89,10 +86,7 @@ namespace DentalRegalia.World
         public string SpeakerOf(string page)
         {
             if (string.IsNullOrEmpty(page)) return null;
-            var m = SpeakerRe.Match(page);
-            if (!m.Success) return null;
-            string nm = m.Groups[1].Value.Trim();
-            if (NotName.IsMatch(nm)) return null;
+            if (!DialogueWindow.ParseSpeaker(page, out var nm, out _)) return null;   // 名札と 同じ 判定(TK の 規則は そこに 1 つ)
             string Find(System.Func<JObject, bool> f) { foreach (var kv in m_spr) if (kv.Value != null && m_actors.TryGetValue(kv.Key, out var c) && c != null && f(kv.Value)) return kv.Key; return null; }
             string tail = Regex.Replace(nm, "^.*の", "");
             if (NameChar.TryGetValue(tail, out var ch) || NameChar.TryGetValue(nm, out ch))
@@ -251,9 +245,8 @@ namespace DentalRegalia.World
         {
             var key = SpeakerOf(page);
             if (key != null && m_actors.TryGetValue(key, out var c) && c != null) return c;
-            var m = page != null ? SpeakerRe.Match(page) : null;
-            if (m == null || !m.Success || Followers == null || m_folHidden) return null;
-            string nm = m.Groups[1].Value.Trim(), tail = Regex.Replace(nm, "^.*の", "");
+            if (Followers == null || m_folHidden || !DialogueWindow.ParseSpeaker(page, out var nm, out _)) return null;
+            string tail = Regex.Replace(nm, "^.*の", "");
             if (!(NameChar.TryGetValue(tail, out var id) || NameChar.TryGetValue(nm, out id) || FollowerAlias.TryGetValue(nm, out id))) return null;
             for (int i = 0; i < Followers.Members.Count && i < Followers.Ids.Count; i++)
                 if (Followers.Ids[i] == id && Followers.Members[i] != null && Followers.Members[i].Visible) return Followers.Members[i];

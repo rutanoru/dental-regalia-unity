@@ -38,11 +38,19 @@ function auInit() {
 }
 function audioUnlock() {
   if (AU.unlocked) return; AU.unlocked = true; setTimeout(auSynthWarm, 0);
-  auInit(); auWake();
+  auInit(); auWake(); seDecode();
   if (AU.pending) { const n = AU.pending; AU.pending = null; bgm(n); }
   if (AU.pendingBgs) { const n = AU.pendingBgs; AU.pendingBgs = null; bgs(n); }
   // よく 使う 短い曲と 戦闘曲は 先に 読んでおく(はじまりが 遅れないように)
   setTimeout(() => { for (const n of PRE) auLoad(n).catch(() => { }); }, 2500);
+}
+// 効果音(core.js の se):mp3 は Unity から 受けとり、音を 出せるように なった ときに まとめて 展開する
+const SE = {};
+function seDecode() { if (!AU.ctx) return; for (const k in SE) { const s = SE[k]; if (!s.raw) continue; const r = s.raw; s.raw = null; try { const p = AU.ctx.decodeAudioData(r, b => { s.b = b; }, e => warn('se ' + k, e)); if (p && p.catch) p.catch(() => { }); } catch (e) { warn('se ' + k, e); } } }
+function seAdd(k, ab) { SE[k] = { raw: ab, b: null, n: 0 }; if (AU.unlocked) seDecode(); }
+function sePlay(k, gain, rate) {
+  const e = SE[k]; if (!e || !e.b || !AU.ctx) return;
+  try { const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = e.b; if (rate > 0 && rate !== 1) s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(AU.lim); s.start(); e.n++; auNote('se', k, +gain.toFixed(3)); } catch (x) { }
 }
 // 端末が 音を 止めた あと(着信・画面を 閉じた など)に 起こす
 function auWake() { const c = AU.ctx; if (c && c.state !== 'running' && c.state !== 'closed' && !document.hidden && c.resume) { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } }
@@ -264,7 +272,7 @@ function me(name) {
 
   let warmQ = Promise.resolve();
   window.DRAU = {
-    AU, OPT, bgm, bgs, me, lullaby, lyRender, auLoad, auPosOf,
+    AU, OPT, SE, seAdd, sePlay, bgm, bgs, me, lullaby, lyRender, auLoad, auPosOf,
     vol(b, s) { if (OPT.bgm === b && OPT.bgs === s) return; OPT.bgm = b; OPT.bgs = s; bgmVol(); },
     tone(t, sec) { WT = { k: auKey(AU.unlocked ? AU.bgmName : AU.pending), t }; if (AU.unlocked && !(AU.me && AU.me.hold)) bgmTone(t, sec); },
     bgmTone, reset() { WT = {}; },
@@ -279,6 +287,8 @@ DrAudio_Vol: function (b, s) { if (window.DRAU) window.DRAU.vol(b, s); },
 DrAudio_Bgm: function (n, fin, fout, head) { if (!window.DRAU) return; var o = {}; if (fin >= 0) o.in = fin; if (fout >= 0) o.out = fout; if (head) o.head = true; window.DRAU.reset(); window.DRAU.bgm(UTF8ToString(n) || null, o); },
 DrAudio_Tone: function (rate, cut, duck, sec) { if (window.DRAU) window.DRAU.tone({ rate: Math.round(rate * 1000) / 1000, cut: cut, duck: Math.round(duck * 100) / 100 }, sec); },
 DrAudio_Bgs: function (n) { if (window.DRAU) window.DRAU.bgs(UTF8ToString(n) || null); },
+DrAudio_SeAdd: function (k, p, len) { if (window.DRAU) window.DRAU.seAdd(UTF8ToString(k), HEAPU8.slice(p, p + len).buffer); },
+DrAudio_SePlay: function (k, gain, rate) { if (window.DRAU) window.DRAU.sePlay(UTF8ToString(k), gain, rate); },
 DrAudio_Me: function (n) { if (window.DRAU) window.DRAU.me(UTF8ToString(n)); },
 DrAudio_Ly: function (mode, reps, back, wait, from) { if (!window.DRAU) return; var o = { reps: reps || 1 }; if (from > 0) o.from = from; if (!back) o.back = false; if (wait >= 0) o.wait = wait; window.DRAU.lullaby(UTF8ToString(mode), o); },
 DrAudio_LyStop: function (sec) { if (window.DRAU) window.DRAU.lyStop(sec); },

@@ -31,6 +31,9 @@ namespace DentalRegalia.Battle
         Pop,            // 頭上の 字(Enemy か Member、Text。中断! / 見切り / 捕)
         EnemyJoined,    // 敵が 増えた(分裂・指笛・ヒュドラの首)。Enemy
         Swap,           // 入れ替え(Member = 入った 人、Other = 下がった 人)
+        Anim,           // 戦闘アニメ(TK playAnim)。Text = 絵の 名前(無ければ Fx だけ)、相手 Enemy か Member、Scale、Ms = 後の 待ち(絵か Fx が 出た ときだけ)
+        Wait,           // TK の wait()。Ms
+        Won,            // 勝った 瞬間(TK victory() の 始め:曲を 止めて 勝利の 曲)
         Result,         // 戦闘の結果が 決まった(Text = win/lose/escape)
     }
 
@@ -44,6 +47,8 @@ namespace DentalRegalia.Battle
         public int Amount;
         public bool Crit, Mp;
         public string Elem, Color;
+        /// <summary>Anim:大きさ(192px の 何倍か)と、絵が 無い ときの 光(Effect の Text)</summary>
+        public float Scale; public string Fx;
         /// <summary>この出来事の 直後の HP / MP(味方は Member、敵は Enemy のもの)。</summary>
         public int HpAfter, MpAfter;
         /// <summary>味方の 出来事の 直後の 最大HP / 最大MP / 状態の字。計算は 先まで 進んで いるので、見た目は PartyMember では なく これを 使う</summary>

@@ -120,8 +120,12 @@ namespace DentalRegalia.Battle.Tests
             return ((JArray)f["replays"]).Select(r => (string)r["scenario"]["name"]);
         }
 
+        /// <summary>同じ 再生の 音・アニメ・待ちの 並び(BattleCueTests が 使う)</summary>
+        internal static List<string> Cues(string name) { var L = new List<string>(); var me = new BattleTkParityTests(); if (fx == null) me.Load(); me.Replay(name, L); return L; }
+
         [TestCaseSource(nameof(ReplayNames))]
-        public void FullBattleReplay(string name)
+        public void FullBattleReplay(string name) => Replay(name, null);
+        void Replay(string name, List<string> cues)
         {
             var rep = ((JArray)fx["replays"]).First(r => (string)r["scenario"]["name"] == name);
             Assert.IsNull(rep["error"], "TK 側の 取り込みが しくじっている");
@@ -146,11 +150,11 @@ namespace DentalRegalia.Battle.Tests
             string policy = (string)sc["policy"], ask = (string)sc["ask"] ?? "-", hold = (string)sc["hold"]; int swap = (int?)sc["swap"] ?? 0;
 
             var log = new List<string>();
-            void Take(BattleStep s) => log.AddRange(s.Events.Where(e => e.Kind == BattleEventKind.Log).Select(e => e.Text));
-            Take(bs.Start());
+            var party = p.BattleM(); void Take(BattleStep s) { log.AddRange(s.Events.Where(e => e.Kind == BattleEventKind.Log).Select(e => e.Text)); if (cues != null) BattleCueTests.Take(cues, bs, s, ref party); }
+            cues?.Add((bool?)sc["boss"] == true ? "*se boss" : "*se enc"); Take(bs.Start());
             while (bs.Result == BattleResult.None)
             {
-                int T = bs.Turn;
+                int T = bs.Turn; cues?.Add("#" + T);
                 Assert.LessOrEqual(T, 80, "長すぎる");
                 log.Add($"#{T} kt{bs.Kt} {string.Join(" ", p.Members.Select(m => $"{m.Id}:{m.Hp}/{m.Mp}"))} | {string.Join(" ", bs.En.Select(e => $"{e.Name}:{e.Hp}{(e.Alive ? "" : "x")}"))}");
                 if (escape.Contains(T)) { Take(bs.TryEscape()); continue; }
@@ -161,6 +165,7 @@ namespace DentalRegalia.Battle.Tests
                 if (hold != null) bs.KtHold = hold[(T - 1) % hold.Length] == 'h'; else if (policy == "tac") bs.KtHold = bs.KtAutoHold();
                 Take(bs.RunTurn(policy == "tac" ? null : bs.CommandableMembers().Select(m => Policy.Decide(bs, m, T, policy)).ToList()));
             }
+            if (cues != null) return;
             var exp = ((JArray)rep["log"]).Select(x => (string)x).ToList();
             for (int i = 0; i < Math.Min(exp.Count, log.Count); i++)
                 if (exp[i] != log[i]) Assert.Fail($"{name}: {i}行目が ちがう\n TK : {exp[i]}\n C# : {log[i]}\n--- それまで ---\n{string.Join("\n", exp.Take(i).Skip(Math.Max(0, i - 6)))}");

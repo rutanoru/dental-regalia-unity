@@ -148,6 +148,22 @@ namespace DentalRegalia.Battle.Tests
             Assert.IsNull(data.KidFoes["rot"].Nk);
         }
 
+        /// <summary>問題(オリジナル 5,013 + 国試過去問 1,906)が、数・並び・問題文・選択肢・正答・解説・文献まで TK と 同じ。</summary>
+        [Test]
+        public void QuizBank_MatchesTk()
+        {
+            var tk = File.ReadAllLines(Path.Combine(Application.dataPath, "Tests/Battle/Fixtures/tk_quiz.txt")); var all = QuizBank.All;
+            Assert.AreEqual(6919, tk.Length); Assert.AreEqual(tk.Length, all.Count); Assert.AreEqual(1906, all.Count(QuizBank.IsKako));
+            for (int i = 0; i < tk.Length; i++)
+            {
+                var q = all[i]; var s = $"id={q.id}\ns={q.s}\nt={q.t}\nq={q.q}\ne={q.e}\nr={q.r}\na={string.Join(",", q.a)}\n" + string.Concat(q.c.Select((x, k) => $"c{k}={x}\n"));
+                ulong h = 0xcbf29ce484222325; foreach (var b in System.Text.Encoding.UTF8.GetBytes(s)) h = (h ^ b) * 0x100000001b3;
+                Assert.AreEqual(tk[i], q.id + " " + h.ToString("x16"), q.id);
+                Assert.IsTrue(q.a.Length > 0 && q.a.All(a => a >= 0 && a < q.c.Length), q.id + " 正答の 番号");
+                Assert.IsTrue(QuizBank.Judge(q, q.a.Reverse().ToList()) && (q.a.Length == 1 || !QuizBank.Judge(q, q.a.Skip(1).ToList())), q.id + " 判定");
+            }
+        }
+
         [Test]
         public void KidQuiz_MatchesTk()
         {
@@ -356,7 +372,7 @@ namespace DentalRegalia.Battle.Tests
         [Test]
         public void QuizBank_LoadsTkQuestions()
         {
-            Assert.AreEqual(5013, QuizBank.All.Count, "TK data/qb.js の QB");
+            Assert.AreEqual(5013, QuizBank.All.Count(q0 => !QuizBank.IsKako(q0)), "TK data/qb.js の QB");
             Assert.AreEqual(12, QuizBank.Kid.Count, "kinri_story.js の KQ");
             var q = QuizBank.All.First(x => x.id == "N10-C1-001");
             Assert.AreEqual(new[] { 0 }, q.a);

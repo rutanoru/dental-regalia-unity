@@ -110,7 +110,7 @@
     "T7",
     "T1"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "mira": {
    "file": "chars/mira",
@@ -194,7 +194,7 @@
     "I5_palace",
     "I6_hq"
    ],
-   "hash": "9e64bd4962d6104a6563db260283c6a5"
+   "hash": "f687ed07e4f763e45bff14bec75cc036"
   },
   "m_waitress": {
    "file": "chars/m_waitress",
@@ -212,7 +212,7 @@
     "T6",
     "T7"
    ],
-   "hash": "4edc53076e16c818d7137ae147ab27a7"
+   "hash": "a0d0711ef6b072d9ef263a72633fb789"
   },
   "m_oldman": {
    "file": "chars/m_oldman",
@@ -241,7 +241,7 @@
     "T5",
     "I5_library"
    ],
-   "hash": "2cb0a9217c19bd21ffd3f786973a8350"
+   "hash": "f525522ef763366dffd7c73fe5e2a322"
   },
   "student2": {
    "file": "chars/student2",
@@ -400,7 +400,7 @@
    "usedIn": [
     "I0_castle"
    ],
-   "hash": "67229182352daac122a951f79696cc1a"
+   "hash": "885aee895e6cef436a3b33aa3edcbedd"
   },
   "maid": {
    "file": "chars/maid",
@@ -442,7 +442,7 @@
     "I6_academy",
     "I7_academy"
    ],
-   "hash": "6a7673332fb5af62ed80cdc44ce5f00e"
+   "hash": "c143c643201db499fe9b6e4e0dc62ac3"
   },
   "student1": {
    "file": "chars/student1",
@@ -501,7 +501,7 @@
     "I6_inn",
     "T7"
    ],
-   "hash": "4edc53076e16c818d7137ae147ab27a7"
+   "hash": "a0d0711ef6b072d9ef263a72633fb789"
   },
   "m_travel": {
    "file": "chars/m_travel",
@@ -516,7 +516,7 @@
    "usedIn": [
     "I0_inn"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "clerk": {
    "file": "chars/clerk",
@@ -548,7 +548,7 @@
     "T3",
     "T7"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "party_hero": {
    "usedIn": [],
@@ -561,7 +561,7 @@
     "type": "char",
     "id": "hero"
    },
-   "hash": "5b089db08d3275fe7455b1e6fa30b6a4"
+   "hash": "c74a884b64f00833995b0aed13768717"
   },
   "party_rin": {
    "usedIn": [],
@@ -587,12 +587,12 @@
     "type": "char",
     "id": "ganz"
    },
-   "hash": "8d241df1e4c160e1944a37fa13262ccd"
+   "hash": "620e8d30e9059b4045e4385a198bbc5b"
   },
   "party_salt": {
    "usedIn": [],
    "file": "chars/party_salt",
-   "fw": 48,
+   "fw": 52,
    "fh": 51,
    "cols": 3,
    "rows": 4,
@@ -600,7 +600,7 @@
     "type": "char",
     "id": "salt"
    },
-   "hash": "d9c48f21f4e1b27feba91dba56e4e353"
+   "hash": "c8c72bb6fe4751e19d3bbd83f53d30f9"
   },
   "party_nox": {
    "usedIn": [
@@ -779,7 +779,7 @@
     "I5_palace",
     "T0"
    ],
-   "hash": "9e64bd4962d6104a6563db260283c6a5"
+   "hash": "f687ed07e4f763e45bff14bec75cc036"
   },
   "priest": {
    "file": "chars/priest",
@@ -887,7 +887,7 @@
     "T6",
     "T7"
    ],
-   "hash": "09fd012eb0f12f37c95a444f94b114e6"
+   "hash": "9c3fb1dd8b235552b708f209d7dcd726"
   },
   "t5": {
    "file": "chars/t5",
@@ -906,7 +906,7 @@
     "T5",
     "T7"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "guard_3": {
    "file": "chars/guard_3",
@@ -1007,7 +1007,7 @@
     "I5_library",
     "I6_church"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "m_farmer": {
    "file": "chars/m_farmer",
@@ -1037,7 +1037,7 @@
     "T6",
     "T7"
    ],
-   "hash": "09fd012eb0f12f37c95a444f94b114e6"
+   "hash": "9c3fb1dd8b235552b708f209d7dcd726"
   },
   "mandra": {
    "file": "chars/mandra",
@@ -1071,7 +1071,7 @@
     "T6",
     "T7"
    ],
-   "hash": "09fd012eb0f12f37c95a444f94b114e6"
+   "hash": "9c3fb1dd8b235552b708f209d7dcd726"
   },
   "t10": {
    "file": "chars/t10",
@@ -1086,7 +1086,7 @@
    "usedIn": [
     "T2"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "guard_4": {
    "file": "chars/guard_4",
@@ -1101,7 +1101,7 @@
    "usedIn": [
     "T2"
    ],
-   "hash": "b00830979b9d0f22de13ef6b4c7b1cbb"
+   "hash": "bcff1587828d6c1de8747a16c36aaa55"
   },
   "npc6": {
    "file": "chars/npc6",
@@ -1117,7 +1117,7 @@
     "T2",
     "T4"
    ],
-   "hash": "135111f6352a72a127ca685ebaf793a4"
+   "hash": "979b7f3be778f03321b3e9ac9d347d84"
   },
   "redhair": {
    "file": "chars/redhair",
@@ -1169,7 +1169,7 @@
     "T5",
     "T6"
    ],
-   "hash": "ac3488a98967c996fd0a3e069bb1e461"
+   "hash": "88a0235bc35723eefde98414d3a372fa"
   },
   "m_desW": {
    "file": "chars/m_desW",
@@ -1185,7 +1185,7 @@
     "T2",
     "I2_inn"
    ],
-   "hash": "89c4ae5737b53052d47c108c10ad89e4"
+   "hash": "d1939689a504c274015b16997a3bbb6c"
   },
   "student3": {
    "file": "chars/student3",
@@ -1219,7 +1219,7 @@
     "T4",
     "T6"
    ],
-   "hash": "c347c826924910f5ac9000c09c6a2b30"
+   "hash": "02a29f3d559f988f9df86f2fa9fe929e"
   },
   "masterK": {
    "file": "chars/masterK",
@@ -1269,7 +1269,7 @@
     "I3_manor",
     "T6"
    ],
-   "hash": "16d457bd92fffef0bb6434c73f4464e9"
+   "hash": "60596ca46d162843c200504ca122b544"
   },
   "t8": {
    "file": "chars/t8",
@@ -1285,7 +1285,7 @@
     "T4",
     "T7"
    ],
-   "hash": "09fd012eb0f12f37c95a444f94b114e6"
+   "hash": "9c3fb1dd8b235552b708f209d7dcd726"
   },
   "wgirl": {
    "file": "chars/wgirl",
@@ -1300,7 +1300,7 @@
    "usedIn": [
     "T4"
    ],
-   "hash": "135111f6352a72a127ca685ebaf793a4"
+   "hash": "979b7f3be778f03321b3e9ac9d347d84"
   },
   "luna": {
    "file": "chars/luna",
@@ -1415,7 +1415,7 @@
     "I6_tobias",
     "T3"
    ],
-   "hash": "ac3488a98967c996fd0a3e069bb1e461"
+   "hash": "88a0235bc35723eefde98414d3a372fa"
   },
   "npc4": {
    "file": "chars/npc4",
@@ -1430,7 +1430,7 @@
    "usedIn": [
     "T7"
    ],
-   "hash": "96b293899a8692ecbbab4a8144c51583"
+   "hash": "d4d01dbccc27616028448fe7d0989542"
   },
   "miko": {
    "file": "chars/miko",
@@ -1476,7 +1476,7 @@
     "I7_inn",
     "T2"
    ],
-   "hash": "c3629a5d25e972aff0f92af1c0100117"
+   "hash": "3dd67e6703dd0692e112a2dd73ede809"
   },
   "chest_2": {
    "file": "chars/chest_2",
@@ -3797,7 +3797,7 @@
    "usedIn": [
     "T6"
    ],
-   "hash": "16d457bd92fffef0bb6434c73f4464e9"
+   "hash": "60596ca46d162843c200504ca122b544"
   },
   "s2_desk_x": {
    "file": "chars/s2_desk_x",
@@ -3896,7 +3896,7 @@
    "usedIn": [
     "I6_hq"
    ],
-   "hash": "16d457bd92fffef0bb6434c73f4464e9"
+   "hash": "60596ca46d162843c200504ca122b544"
   },
   "vx_x_3": {
    "file": "chars/vx_x_3",

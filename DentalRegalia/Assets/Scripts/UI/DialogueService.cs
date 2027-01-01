@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using DentalRegalia.Battle;
 using DentalRegalia.World;
 using TMPro;
 using UnityEngine;
@@ -123,6 +124,30 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
 
     static readonly Regex SpeakerRe = new Regex("^([^「\\n]{1,14})「([\\s\\S]*)$");
     static readonly Regex NotNameRe = new Regex("[、。!?！？…]");
+    static readonly Regex NotSpeakerRe = new Regex("^[((『〈―]|[はがをのに]$|[  ].*[とでも]$");   // 括弧・助詞で 終わる 句は 話し手で ない(TK nakama.js:7605)
+
+    /// <summary>「名前「…」」から 話し手と 本文を 取り出す(TK core.js parseSpeaker と nakama.js の 包み)。話し手が いなければ false で、本文は そのまま。</summary>
+    public static bool ParseSpeaker(string page, out string speaker, out string body)
+    {
+        speaker = null; body = page ?? "";
+        var m = SpeakerRe.Match(body);
+        if (!m.Success) return false;
+        string nm = m.Groups[1].Value.Trim();
+        if (NotNameRe.IsMatch(nm)) return false;
+        // 名づけた 名前(「あやの」など)は 助詞と 見ない
+        if (!IsPartyName(nm) && NotSpeakerRe.IsMatch(nm)) return false;
+        speaker = nm.Length > 0 ? nm : null; body = "「" + m.Groups[2].Value;
+        return speaker != null;
+    }
+
+    static bool IsPartyName(string nm)
+    {
+        if (nm == GameFlow.HeroName) return true;
+        var p = PartyStore.Current; if (p == null) return false;
+        foreach (var x in p.Members) if (MenuBridge.DisplayName(x.Id, p.Name(x)) == nm) return true;
+        foreach (var x in p.Benched.Values) if (MenuBridge.DisplayName(x.Id, p.Name(x)) == nm) return true;
+        return false;
+    }
     static readonly Color DimBack = new Color(0, 0, 0, UIStyle.Dk(0.5f)), Navy = new Color32(29, 42, 87, 255), PlateGold = new Color32(255, 233, 168, 255);
 
     // 語り(TK .msg.dim.center):白い 場面では 箱を 出さず 紺の 字に 白い にじみ(.white)。白い 溶暗と 白の門の 底では 帯も 敷かず、下へ(.wgt)
@@ -383,25 +408,71 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
 
     const float BodySize = 26f, MinBodySize = 17f;
 
+    const char ContMark = '\u0001';
+    float PageMinSize => Mathf.Max(MinBodySize, m_baseSize - 4f);
+
+    bool Fits(string body, float fs)
+    {
+        float room = m_text.rectTransform.rect.height;
+        m_text.fontSize = fs; m_text.text = KeepAll(body); FixWidows(m_text); m_text.ForceMeshUpdate();
+        return room <= 0 || m_text.textBounds.size.y <= room;
+    }
+    bool FitBody(string body, float min)
+    {
+        for (float fs = m_baseSize; ; fs -= 1f) { if (Fits(body, fs)) return true; if (fs <= min) return false; }
+    }
+
+    /// <summary>もとの 大きさで 入る 分の うち、切れ目の よい 所(改行・文の 終わり・読点の 順)。残りが 短すぎない よう、真ん中寄りを 好む。</summary>
+    int CutAt(string b)
+    {
+        int lo = 1, hi = b.Length - 1;
+        while (lo < hi) { int mid = (lo + hi + 1) / 2; if (Fits(b.Substring(0, mid).TrimEnd(), m_baseSize)) lo = mid; else hi = mid - 1; }
+        int pages = Mathf.CeilToInt(b.Length / (float)lo), want = Mathf.Min(lo, Mathf.CeilToInt(b.Length / (float)pages)), best = 0; float bs = -1e9f;
+        for (int i = 1; i <= lo; i++)
+        {
+            char c = b[i - 1], n = b[i]; if (c != '\n' && (NoLineStart.IndexOf(n) >= 0 || n == '―' || char.IsWhiteSpace(n))) continue;
+            float end = c == '\n' ? 60 : "。!?！？".IndexOf(c) >= 0 ? 50 : "…―".IndexOf(c) >= 0 ? 24 : c == '、' || char.IsWhiteSpace(c) ? 18 : 0;
+            if (end <= 0) continue;
+            float sc = end - Mathf.Abs(i - want) * 42f / Mathf.Max(1, lo); if (sc >= bs) { bs = sc; best = i; }
+        }
+        if (best > 0) return best;
+        for (int i = lo; i > 1; i--) if (NoLineStart.IndexOf(b[i]) < 0 && NoLineEnd.IndexOf(b[i - 1]) < 0) return i;
+        return lo;
+    }
+
+    /// <summary>検分用: 一つの 頁を 出し、分かれた 続きまで 送って、(頁の 数, 最小の 字, はみ出し, 出た 字)を 返す。</summary>
+    internal (int pages, float min, int over, string text) TestPage(string raw, bool narrate)
+    {
+        var keep = m_job; m_job = new Job { pages = new List<string> { raw }, narrate = narrate }; int over = 0; float min = 99; var sb = new StringBuilder();
+        for (m_page = 0; m_page < m_job.pages.Count; m_page++)
+        {
+            ShowPage(); m_text.maxVisibleCharacters = 99999; m_text.ForceMeshUpdate(); min = Mathf.Min(min, m_text.fontSize); sb.Append(m_body);
+            if (m_text.textBounds.size.y > m_text.rectTransform.rect.height + 0.5f) over++;
+        }
+        int n = m_job.pages.Count; m_job = keep; m_page = 0; m_typing = false; SetVisible(false); return (n, min, over, sb.ToString());
+    }
+
     void ShowPage()
     {
         string raw = m_job.pages[m_page] ?? "";
         string speaker = null, body = raw, face = null, bust = null;
-        if (!m_job.narrate)
+        bool cont = raw.Length > 0 && raw[0] == ContMark;   // 長い 頁を 分けた 続き(印 話し手 印 本文)
+        if (cont)
         {
-            var m = SpeakerRe.Match(raw);
-            if (m.Success && !NotNameRe.IsMatch(m.Groups[1].Value))
+            int k = raw.IndexOf(ContMark, 1); speaker = k > 1 ? raw.Substring(1, k - 1) : null; body = raw.Substring(k + 1);
+            if (speaker != null) { bust = UIData.BustKeyForName(speaker); face = TalkFace.For(speaker, UIData.FaceKeyForName(speaker)); }
+        }
+        else if (!m_job.narrate)
+        {
+            if (ParseSpeaker(raw, out speaker, out body))
             {
-                speaker = m.Groups[1].Value.Trim();
-                body = "「" + m.Groups[2].Value;
                 bust = UIData.BustKeyForName(speaker);
                 face = TalkFace.For(speaker, UIData.FaceKeyForName(speaker));
             }
         }
         SetBust(bust);
         if (m_bustKey != null) face = null;   // 立ち絵を 出す 人は 顔を 出さない(TK)
-        MusicCue.OnPage(body, speaker);
-        LogScreen.Add(speaker, body);
+        if (!cont) { MusicCue.OnPage(body, speaker); LogScreen.Add(speaker, body); }   // 記録は 分けずに 一つ
         var faceSprite = face != null ? UIData.FaceSprite(face) : null;
         Layout(m_job.narrate, faceSprite != null);
         m_face.sprite = faceSprite; m_face.enabled = faceSprite != null;
@@ -412,17 +483,19 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
             var size = m_name.GetPreferredValues(speaker);
             ((RectTransform)m_namePlate.transform).sizeDelta = new Vector2(Mathf.Max(100, size.x + 46), 50);
         }
-        m_body = body; m_text.maxVisibleCharacters = 99999;
-        // 窓に 収まる まで 字を 少しずつ 小さくする(4行の 台詞が 下に はみ出さない よう)
-        float room = m_text.rectTransform.rect.height;
-        for (float fs = m_baseSize; ; fs -= 1f)
+        m_text.maxVisibleCharacters = 99999;   // 字が 見えている 状態で 測る
+        // 窓に 収まる まで 字を 少し 小さくする。それでも 入らなければ、もとの 大きさの まま 次の 頁へ 分ける(TK core.js msgCut)
+        if (!FitBody(body, PageMinSize))
         {
-            m_text.fontSize = fs;
-            m_text.text = KeepAll(body);
-            FixWidows(m_text);   // 字が 見えている 状態で 測る
-            m_text.ForceMeshUpdate();
-            if (room <= 0 || fs <= MinBodySize || m_text.textBounds.size.y <= room) break;
+            int cut = CutAt(body);
+            if (cut > 0)
+            {
+                m_job.pages.Insert(m_page + 1, ContMark + (speaker ?? "") + ContMark + body.Substring(cut).TrimStart());
+                body = body.Substring(0, cut).TrimEnd();
+            }
+            FitBody(body, MinBodySize);
         }
+        m_body = body;
         Shrink(); SyncGlow();
         m_text.maxVisibleCharacters = m_glow.maxVisibleCharacters = 0;
         m_text.ForceMeshUpdate();
@@ -537,12 +610,7 @@ public class DialogueWindow : MonoBehaviour, IPointerClickHandler, IPointerDownH
         int keep = m_text.maxVisibleCharacters;
         Layout(m_narrate, m_faceOn);
         m_text.maxVisibleCharacters = 99999;
-        float room = m_text.rectTransform.rect.height;
-        for (float fs = m_baseSize; ; fs -= 1f)
-        {
-            m_text.fontSize = fs; m_text.text = KeepAll(m_body); FixWidows(m_text); m_text.ForceMeshUpdate();
-            if (room <= 0 || fs <= MinBodySize || m_text.textBounds.size.y <= room) break;
-        }
+        FitBody(m_body, MinBodySize);
         Shrink(); SyncGlow(); m_text.maxVisibleCharacters = m_glow.maxVisibleCharacters = keep;
     }
     string m_body = "";

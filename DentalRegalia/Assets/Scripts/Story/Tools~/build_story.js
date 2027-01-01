@@ -564,6 +564,13 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
   } };
   go(S.town3_s16.ops, { on: false, t3: true }); if (n < 60) throw new Error('出口の 置きかえ ' + n); console.log('出口の 位置', n);
 }
+// vx_road の 並び:前の 記録は 控えの 仲間が 初めから 並んで いた。顔ぶれの 組ごとに 仲間を 集め直して 取った 記録(rec_vxc.js)から 置く
+{ const L = [], r = require('./fol_vx')(S.vx_road.ops, JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_vxc.json'), 'utf8')), L); const bad = L.filter(l => l.startsWith('分けられない')); if (bad.length || r.ins < 50) throw new Error('vx_road の 並び ' + JSON.stringify(r) + ' ' + bad.slice(0, 2).join()); console.log('vx_road の 並び', JSON.stringify(r)); }
+// 町の 出口の 後の 並び(話す 時に 並ぶ・控えは 一人ずつ 出る)も、仲間を 集め直して 取った 記録(rec_exit2.json)から
+{ const L = [], X = JSON.parse(fs.readFileSync(path.join(__dirname, 'rec_exit2.json'), 'utf8')).map(r => ({ lux: r.add.includes('lux'), ciel: r.add.includes('ciel'), ops: r.pair.exit.slice(r.pair.exit.findIndex(o => o.op === 'EXIT') + 1) }));
+  const r = require('./fol_vx')(S.town3_s16.ops, X, L, { from: o => o.op === 'roam' && o.map === 'T3' && o.out }); const bad = L.filter(l => l.startsWith('分けられない')); console.log('出口の 後の 並び', JSON.stringify(r), bad.length, bad.slice(0, 3).join(' | ').slice(0, 900)); if (bad.length || r.ins < 30) throw new Error('出口の 後の 並び'); }
+// 塔の 主:誰も 話さないので 仲間は 付いて 来た 位置の まま(記録の 前の 枝の 並びが 残って いた。集め直して 取ると 命令は 無い)
+{ const L = S.boss9.ops, n = L.filter(o => o.op === 'fol').length; if (n !== 1 || L[0].op !== 'fol') throw new Error('boss9 の 並び ' + n); L.shift(); }
 // FORGEBOX 工房(I3_forge)の 小箱を 調べた あと:自分で 歩いた 後なので、付いて 来た 三人は いまの 位置の まま(keep)、
 // 控えの リンと マーシャは 話す 時に 主人公の となりの 空きへ 出る(lay。nakama.js:7242)。rec_main は 歩かずに 進めた 記録なので 位置が 使えない
 {
@@ -582,11 +589,13 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
 // 火ばさみは ガンツの いる 側へ 向く(nakama.js:7575)/抱きとめられた 王妃は 横に なる(7598 s2arm。その 場の BEAT は 文の 前)
 {
   let n = 0, m = 0;
-  for (const id in S) { let g = null; { const G = new Set(), f = o => { if (Array.isArray(o)) o.forEach(f); else if (o && typeof o === 'object') { if (o.op === 'fol') (o.list || []).filter(z => z.id === 'ganz').forEach(z => G.add(z.x + ',' + z.y)); Object.values(o).forEach(f); } }; f(S[id].ops); if (id === 'vx_road') { if (G.size !== 1) throw new Error('vx_road の ガンツ ' + [...G]); const [x, y] = [...G][0].split(',').map(Number); g = { x, y }; } }   // ガンツが 動かない 場面は 始まりの 位置
+  for (const id in S) { let g = null; { const G = new Set(), f = o => { if (Array.isArray(o)) o.forEach(f); else if (o && typeof o === 'object') { if (o.op === 'fol') (o.list || []).filter(z => z.id === 'ganz').forEach(z => G.add(z.x + ',' + z.y)); Object.values(o).forEach(f); } }; f(S[id].ops); if (id === 'vx_road') { if (G.size > 2 || [...G].pop() !== '8,19') throw new Error('vx_road の ガンツ ' + [...G]); const [x, y] = [...G].pop().split(',').map(Number); g = { x, y }; } }   // ガンツが 動かない 場面は 始まりの 位置
     const go = (L, k) => { for (let i = 0; i < L.length; i++) { const o = L[i];
     if (o.op === 'fol') g = (o.list || []).find(f => f.id === 'ganz') || g;
     if (o.op === 'case' || o.op === 'choice' || o.op === 'if') { const g0 = g; let g1 = g; for (const b of [...Object.values(o.of || {}), ...(o.branches || []), o.els, o.ops]) if (Array.isArray(b)) { g = g0; go(b); g1 = g || g1; } g = g1; }
-    if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { if (!g) throw new Error('火ばさみ:ガンツの 位置 ' + id + ' ' + i + '/' + L.length + ' ' + JSON.stringify(L.slice(Math.max(0, i - 12), i).map(x => [x.op, x.flag || x.a || x.t || '', x.list])).slice(0, 900)); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }
+    if (o.op === 'actor' && o.spr && o.spr.type === 's2_tongs') { { const nf = L.slice(i, i + 6).find(x => x.op === 'fol'), gz = nf && nf.list.find(z => z.id === 'ganz'); if (gz) g = { x: gz.x, y: gz.y }; if (id === 'town3_s16' && (!g || Math.abs(g.x - o.x) + Math.abs(g.y - o.y) !== 1)) g = { x: o.x - 1, y: o.y }; }   // 町の 出口:ガンツは (19,27)、火ばさみは (20,27)(rec_exit2・実機とも)
+        // 同じ 間に ガンツが 火ばさみの 所へ 出る
+      if (!g) throw new Error('火ばさみ:ガンツの 位置 ' + id + ' ' + i + '/' + L.length + ' ' + JSON.stringify(L.slice(Math.max(0, i - 12), i).map(x => [x.op, x.flag || x.a || x.t || '', x.list])).slice(0, 900)); const dx = g.x - o.x, dy = g.y - o.y, d = dx < 0 ? 'l' : dx > 0 ? 'r' : dy < 0 ? 'u' : 'd'; if (Math.abs(dx) + Math.abs(dy) !== 1) throw new Error('火ばさみ:ガンツが 隣に いない ' + id + JSON.stringify([g, o.x, o.y, L.slice(Math.max(0, i - 6), i + 6).map(x => [x.op, x.at, (x.t || '').slice(0, 10), (x.list || []).filter(z => z.id === 'ganz').map(z => z.x + ',' + z.y).join()])])); o.spr = { type: 's2_tongs_' + d }; o.sheet = 'chars/s2_tongs_' + d; n++; }
     if (id === 'boss8' && o.op === 'say' && /その 体を 抱きとめた/.test(o.t || '')) { const sel = L.slice(0, i).reverse().find(x => x.op === 'spr' && x.spr && x.spr.k === 'sel'); if (!sel) throw new Error('抱く 母'); L.splice(i++, 0, { op: 'spr', a: sel.a, spr: { type: 's2arm_sel' }, sheet: 'chars/s2arm_sel', at: o.at }); m++; }
   } }; go(S[id].ops); }
   if (n < 2 || m < 1) throw new Error('絵の 差しかえ ' + n + ' ' + m); console.log('火ばさみ', n, '抱く 絵', m);

@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// タッチ用の仮想パッド。TK の #pad と同じ、左下に四角い十字、右下に A(決定)・B(戻る)。押した結果は WorldInput に合成される。
+/// タッチ用の仮想パッド。TK の #pad と同じ、左下に円形パッド(設定で四角い十字)、右下に A(決定)・B(戻る)。押した結果は WorldInput に合成される。
 /// Mode=Auto のときは、モバイル端末か、一度でも画面に触れたら表示する。
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -35,7 +35,7 @@ public class VirtualPad : MonoBehaviour
         s_inst.m_group = root.gameObject.AddComponent<CanvasGroup>();
         s_inst.m_group.alpha = 0f; s_inst.m_group.blocksRaycasts = false;
 
-        // 十字(四角いボタン4つ。間をすべらせても効く)
+        // 方向キー。円形パッド(指に つまみが ついてくる)か、十字(四角いボタン4つ。間をすべらせても効く)
         var dp = UIStyle.MakeImage("DPad", root, UIStyle.WhiteSprite, new Color(0, 0, 0, 0));
         dp.raycastTarget = true; s_inst.m_dp = dp.rectTransform;
         string[] arrows = { "▲", "▼", "◀", "▶" };
@@ -45,7 +45,17 @@ public class VirtualPad : MonoBehaviour
             keys[i] = UIStyle.MakeImage("Key" + i, dp.transform, UIStyle.PanelSprite, KeyColor); keys[i].type = Image.Type.Sliced;
             var t = UIStyle.MakeText("Arrow", keys[i].transform, arrows[i], 26, TextAlignmentOptions.Center, new Color(1, 1, 1, 0.95f)); UIStyle.Stretch(t.rectTransform);
         }
-        s_inst.m_dpad = dp.gameObject.AddComponent<DPad>(); s_inst.m_dpad.keys = keys; s_inst.m_keys = keys;
+        var cb = UIStyle.MakeImage("Stick", dp.transform, UIStyle.CircleSprite, new Color(0.11f, 0.16f, 0.4f, 0.58f)); UIStyle.Stretch(cb.rectTransform);
+        UIStyle.Stretch(UIStyle.MakeImage("Ring", cb.transform, UIStyle.RingSprite, new Color(0.9f, 0.92f, 1f, 0.7f)).rectTransform);
+        for (int i = 0; i < 4; i++)
+        {
+            var t = UIStyle.MakeText("Arrow" + i, cb.transform, arrows[i], 22, TextAlignmentOptions.Center, new Color(1, 1, 1, 0.9f)); var at = ArrowAt[i];
+            t.rectTransform.anchorMin = t.rectTransform.anchorMax = at; t.rectTransform.pivot = new Vector2(0.5f, 0.5f); t.rectTransform.anchoredPosition = Vector2.zero; t.rectTransform.sizeDelta = new Vector2(40, 40);
+        }
+        var knob = UIStyle.MakeImage("Knob", cb.transform, UIStyle.CircleSprite, KnobColor);
+        UIStyle.Stretch(UIStyle.MakeImage("Ring", knob.transform, UIStyle.RingSprite, new Color(1, 1, 1, 0.9f)).rectTransform);
+        s_inst.m_stick = cb.gameObject; s_inst.m_knob = knob.rectTransform;
+        s_inst.m_dpad = dp.gameObject.AddComponent<DPad>(); s_inst.m_dpad.keys = keys; s_inst.m_dpad.knob = knob; s_inst.m_keys = keys;
 
         // A(決定)・B(戻る)
         s_inst.m_a = MakeButton(root, "A", "決定", true);
@@ -53,6 +63,11 @@ public class VirtualPad : MonoBehaviour
     }
 
     internal static readonly Color KeyColor = new Color(0.24f, 0.32f, 0.72f, 0.72f), KeyHi = new Color(0.55f, 0.68f, 1f, 0.95f);
+    internal static readonly Color KnobColor = new Color(0.72f, 0.8f, 1f, 0.9f), KnobHi = new Color(1f, 1f, 1f, 0.98f);
+    static readonly Vector2[] ArrowAt = { new Vector2(0.5f, 0.9f), new Vector2(0.5f, 0.1f), new Vector2(0.1f, 0.5f), new Vector2(0.9f, 0.5f) };
+    GameObject m_stick; RectTransform m_knob;
+    /// <summary>円形パッドか(設定の「方向キーの形」)。</summary>
+    public static bool IsStick => O.padType != "cross";
     RectTransform m_dp, m_a, m_b; Image[] m_keys; int m_ver = -1;
 
     float m_top, m_fit = -1f;
@@ -95,6 +110,8 @@ public class VirtualPad : MonoBehaviour
         UIStyle.Place(m_dp, new Vector2(0, 0), new Vector2(dx, dy), new Vector2(dw, dw));
         Vector2[] p = { new Vector2(0, off), new Vector2(0, -off), new Vector2(-off, 0), new Vector2(off, 0) };
         for (int i = 0; i < 4; i++) UIStyle.Place(m_keys[i].rectTransform, new Vector2(0.5f, 0.5f), p[i], new Vector2(key, key));
+        bool st = IsStick; m_stick.SetActive(st); foreach (var k in m_keys) k.gameObject.SetActive(!st);
+        UIStyle.Place(m_knob, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * (dw * 0.42f)); m_dpad.Release();
         bool col = O.padABLay == "col";
         UIStyle.Place(m_b, new Vector2(0, 0), new Vector2(ax, ay), new Vector2(r, r));
         UIStyle.Place(m_a, new Vector2(0, 0), new Vector2(col ? ax : ax + r + gap, ay + (col ? r + gap : O.padABLay == "diag" ? dg : 0f)), new Vector2(r, r));
@@ -135,7 +152,7 @@ public class VirtualPad : MonoBehaviour
         bool modal = UIModal.AnyOpen && !Preview; float side = modal && !UILayout.Portrait ? SideFit() : 0f, fit = modal && side > 0f ? side : 1f;
         if (m_ver != UILayout.Version || !Mathf.Approximately(m_fit, fit)) Arrange(fit);
         // 横長で左右に余りがあれば、会話や窓の間も脇に出したまま(TK の重ね表示)。無ければ、窓が出ている間は隠す
-        var mode = Mode; bool want = Preview || (SceneAllowsPad && (side > 0f || !modal) && (mode == PadMode.On || (mode == PadMode.Auto && UILayout.Touch)));
+        var mode = Mode; bool want = Preview || (SceneAllowsPad && !UIModal.QuizOpen && (side > 0f || !modal) && (mode == PadMode.On || (mode == PadMode.Auto && UILayout.Touch)));
         // 見本が 窓に 重なる 画面では、押した 指を 下の 一覧へ 通す
         bool hit = want && !(Preview && !UILayout.Portrait && SideFit() < 1f);
         float a = want ? Mathf.Clamp(O.padOp, 0.3f, 1f) : 0f;
@@ -155,17 +172,18 @@ public class VirtualPad : MonoBehaviour
     static void ResetStatics() { s_inst = null; SceneAllowsPad = true; Preview = false; }
 
     // ------------------------------------------------------------
-    class DPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    class DPad : MonoBehaviour, IInitializePotentialDragHandler, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
-        public Image[] keys;
+        public Image[] keys; public Image knob;
         int m_pointer = int.MinValue;
         Vector2Int m_dir;
 
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;   // 少しの 動きから ついて行く
         public void OnPointerDown(PointerEventData e) { if (m_pointer != int.MinValue) return; m_pointer = e.pointerId; UpdateDir(e); }
         public void OnDrag(PointerEventData e) { if (e.pointerId == m_pointer) UpdateDir(e); }
         public void OnPointerUp(PointerEventData e) { if (e.pointerId == m_pointer) Release(); }
 
-        public void Release() { m_pointer = int.MinValue; SetDir(Vector2Int.zero); }
+        public void Release() { m_pointer = int.MinValue; if (knob != null) { knob.rectTransform.anchoredPosition = Vector2.zero; knob.color = KnobColor; } SetDir(Vector2Int.zero); }
 
         void UpdateDir(PointerEventData e)
         {
@@ -174,8 +192,11 @@ public class VirtualPad : MonoBehaviour
             p -= rt.rect.center;   // 基準点は 左下。十字の 真ん中から 測る
             float r = rt.rect.width * 0.5f;
             Vector2Int d = Vector2Int.zero;
-            if (p.magnitude > r * 0.16f)
-                d = Mathf.Abs(p.x) > Mathf.Abs(p.y) ? new Vector2Int(p.x > 0 ? 1 : -1, 0) : new Vector2Int(0, p.y > 0 ? 1 : -1);
+            bool st = IsStick; float ax = Mathf.Abs(p.x), ay = Mathf.Abs(p.y);
+            if (st) { if (m_dir.x != 0) ax *= 1.25f; else if (m_dir.y != 0) ay *= 1.25f; }   // ななめの あたりで 向きが ちらつかない
+            if (knob != null) { knob.rectTransform.anchoredPosition = Vector2.ClampMagnitude(p, r * 0.58f); knob.color = KnobHi; }
+            if (p.magnitude > r * (st ? 0.22f : 0.16f))
+                d = ax > ay ? new Vector2Int(p.x > 0 ? 1 : -1, 0) : new Vector2Int(0, p.y > 0 ? 1 : -1);
             SetDir(d);
         }
 

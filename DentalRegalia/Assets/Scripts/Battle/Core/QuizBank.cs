@@ -1,8 +1,9 @@
 // 叡智の問い(戦闘中の クイズ)の 問題と 成績。
-//  問題: TK data/qb.js の QB(Resources/BattleQuiz/qb.json)と、序章の「こどもの問い」(kinri_story.js 564 KQ → kid.json)
+//  問題: TK data/qb.js(オリジナル 5,013問)+ kako/k110〜k119.js(国試過去問 1,906問)= Resources/BattleQuiz/quiz.txt
+//        (Tools/export/quiz_bank.js で 作る。並びも TK と 同じ)と、序章の「こどもの問い」(kinri_story.js 564 KQ → kid.json)
 //  出し方: state.js 118-136 battlePool / pickQuestion(まちがえた問題を 3割で 優先、直近40問は 避ける)
 //  成績: state.js 102-113 REC / RLOG(セーブとは 別。PlayerPrefs の DR_QREC)
-//  ※ TK の kako/*.js(国試過去問 第110〜119回)は 配信フォルダに 無く TK でも 読まれていないので、ここにも 無い。
+//  大きいので、最初に 問題が 要る 時まで 読まない(成績だけ 見る 時は 読まない)
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,17 +56,43 @@ namespace DentalRegalia.Battle
             var o = JObject.Parse(ta.text);
             return ((JArray)o["QB"]).ToObject<List<QuizQuestion>>();
         }
+        /// <summary>欄は \x1f、問題は \x1e で 区切った UTF-8(JSON より 速く、途中の ごみも 少ない)。</summary>
+        static List<QuizQuestion> LoadBank(string path)
+        {
+            var l = new List<QuizQuestion>(7000); var ta = Resources.Load<TextAsset>(path);
+            if (ta == null) { Debug.LogError("[Battle] 問題が ない: Resources/" + path); return l; }
+            var b = ta.GetData<byte>().AsReadOnlySpan(); var utf = System.Text.Encoding.UTF8; var f = new List<string>(16); var same = new Dictionary<string, string>(); int st = 0;
+            string Same(string x) { if (same.TryGetValue(x, out var y)) return y; same[x] = x; return x; }
+            for (int i = 0; i <= b.Length; i++)
+            {
+                if (i < b.Length && b[i] != 0x1f && b[i] != 0x1e) continue;
+                f.Add(utf.GetString(b.Slice(st, i - st))); st = i + 1;
+                if (i < b.Length && b[i] == 0x1f) continue;
+                var a = f[6].Split(','); var q = new QuizQuestion { id = f[0], s = Same(f[1]), t = Same(f[2]), q = f[3], e = f[4], r = Same(f[5]), a = new int[a.Length], c = new string[f.Count - 7] };
+                for (int k = 0; k < a.Length; k++) q.a[k] = int.Parse(a[k], System.Globalization.CultureInfo.InvariantCulture);
+                f.CopyTo(7, q.c, 0, q.c.Length); l.Add(q); f.Clear();
+            }
+            Resources.UnloadAsset(ta);
+            return l;
+        }
         static void Ensure()
         {
             if (all != null) return;
-            all = LoadList("BattleQuiz/qb");
+            all = LoadBank("BattleQuiz/quiz");
             kid = LoadList("BattleQuiz/kid");
             index = new Dictionary<string, QuizQuestion>();
             foreach (var q in all) index[q.id] = q;
-            LoadRec();
+            EnsureRec();
         }
+        static void EnsureRec() { if (recFile == null) LoadRec(); }
 
-        public static bool IsKako(QuizQuestion q) => System.Text.RegularExpressions.Regex.IsMatch(q.id ?? "", @"^K\d+-");
+        /// <summary>state.js 98 isKako(^K\d+-)</summary>
+        public static bool IsKako(QuizQuestion q)
+        {
+            var s = q.id; if (s == null || s.Length < 3 || s[0] != 'K') return false;
+            int i = 1; while (i < s.Length && s[i] >= '0' && s[i] <= '9') i++;
+            return i > 1 && i < s.Length && s[i] == '-';
+        }
 
         /// <summary>state.js 118 battlePool</summary>
         public static List<QuizQuestion> BattlePool()
@@ -145,7 +172,7 @@ namespace DentalRegalia.Battle
         /// <summary>state.js 104 recAnswer(こどもの問いは 記録しない)</summary>
         public static void RecAnswer(QuizQuestion q, bool ok)
         {
-            Ensure();
+            EnsureRec();
             if (q == null || (q.id != null && q.id.StartsWith("KID-"))) return;
             if (!recFile.rec.TryGetValue(q.id, out var r) || r == null || r.Length < 3) r = new int[3];
             if (ok) r[0]++; else r[1]++; r[2] = ok ? 1 : 0; recFile.rec[q.id] = r;
@@ -155,8 +182,8 @@ namespace DentalRegalia.Battle
         }
         /// <summary>state.js 113 wrongIds</summary>
         public static List<string> WrongIds() { Ensure(); return recFile.rec.Where(kv => kv.Value != null && kv.Value.Length >= 3 && kv.Value[2] == 0 && index.ContainsKey(kv.Key)).Select(kv => kv.Key).ToList(); }
-        public static int Answered { get { Ensure(); return recFile.n; } }
-        public static int Correct { get { Ensure(); return recFile.c; } }
+        public static int Answered { get { EnsureRec(); return recFile.n; } }
+        public static int Correct { get { EnsureRec(); return recFile.c; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { RECENT.Clear(); KID_LAST.Clear(); recFile = null; all = null; kid = null; index = null; }

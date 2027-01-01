@@ -48,6 +48,14 @@ namespace DentalRegalia.Story
             return !string.IsNullOrEmpty(c) ? c : (Str("nkNames", id) ?? id);
         }
 
+        /// <summary>つけた 名前 → 仲間の 魔物の id(nk_data.js:84 idByName の つけた 名前の 分)。無ければ null。</summary>
+        public static string MonIdByName(string name)
+        {
+            var n = Names(); if (n == null || string.IsNullOrEmpty(name)) return null;
+            foreach (var q in n.Properties()) if ((string)q.Value == name) return q.Name;
+            return null;
+        }
+
         /// <summary>NKD.setName:空か もとの 名前なら 消す。</summary>
         public static void SetMonName(string id, string v)
         {

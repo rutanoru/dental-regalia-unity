@@ -65,7 +65,7 @@ public class StageButtons : MonoBehaviour
         bool inGame = sc == GameFlow.WorldScene;
         if (m_ver != UILayout.Version) Arrange();
         // 窓の中か、取消で抜けられる問いの間
-        bool any = LogScreen.IsOpen || ChoiceService.CanCancel || (UIModal.MenuOpen && !ChoiceService.IsOpen && !DialogueService.IsOpen), port = UILayout.Portrait;
+        bool any = !UIModal.QuizOpen && (LogScreen.IsOpen || ChoiceService.CanCancel || (UIModal.MenuOpen && !ChoiceService.IsOpen && !DialogueService.IsOpen)), port = UILayout.Portrait;
         bool back = any && !port;
         bool menu = inGame && !StoryDirector.MenuBlocked && !StoryDirector.IsBusy && !UIModal.AnyOpen && !GameFlow.IsTransitioning && ScreenFader.Alpha < 0.05f;
         if (m_back.activeSelf != back) m_back.SetActive(back);

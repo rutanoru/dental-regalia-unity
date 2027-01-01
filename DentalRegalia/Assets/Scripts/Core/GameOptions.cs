@@ -17,6 +17,7 @@ public class GameOptionsData
     public string fx = "full";                // 画面の光とゆれ full / calm(ひかえめ)
     // 画面パッド(TK kinri.js PAD_DEF。余白・高さは 実寸の px)
     public string padMode = "auto";           // auto / always / off
+    public string padType = "stick";         // stick(円形)/ cross(十字)
     public float padScale = 1f, padD = 1f, padAB = 1f, padGap = 1f, padOp = 1f;
     public int padX = 24, padY = 0;
     public bool padSwap = false;

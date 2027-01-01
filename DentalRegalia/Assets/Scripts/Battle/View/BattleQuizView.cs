@@ -159,7 +159,7 @@ namespace DentalRegalia.Battle
             timerFill.fillAmount = 1;
             nextBtn.Active = false; goBtn.Active = q.a.Length > 1; betBtn.Active = bet != null; PaintBet();
             canvas.gameObject.SetActive(true);
-            IsOpen = true; openFrame = Time.frameCount; t0 = Time.unscaledTime;
+            UIModal.BeginQuiz(this); IsOpen = true; openFrame = Time.frameCount; t0 = Time.unscaledTime;
             ver = UILayout.Version; Layout();
         }
 
@@ -363,7 +363,7 @@ namespace DentalRegalia.Battle
         void Finish()
         {
             if (!IsOpen) return;
-            IsOpen = false; canvas.gameObject.SetActive(false);
+            IsOpen = false; UIModal.EndQuiz(this); canvas.gameObject.SetActive(false);
             WorldInput.Consume();
             var cb = done; done = null; cb?.Invoke(ok, betOn);
         }

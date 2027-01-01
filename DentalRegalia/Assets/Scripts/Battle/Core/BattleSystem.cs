@@ -246,6 +246,11 @@ namespace DentalRegalia.Battle
         void Log(string text, int ms = 520) => Ev(new BattleEvent { Kind = BattleEventKind.Log, Text = text, Ms = ms });   // blog
         void ClearLog() => Ev(new BattleEvent { Kind = BattleEventKind.ClearLog });
         void Se(string name) => Ev(new BattleEvent { Kind = BattleEventKind.Se, Text = name });
+        void Wt(int ms) => Ev(new BattleEvent { Kind = BattleEventKind.Wait, Ms = ms });
+        /// <summary>playAnim(敵)。ms = その あとの wait</summary>
+        void Anim(Enemy e, string name, int ms = 0, float scale = 1, string fx = null, string elem = null) => Ev(new BattleEvent { Kind = BattleEventKind.Anim, Enemy = e, Text = name, Ms = ms, Scale = scale, Fx = fx, Elem = elem });
+        /// <summary>actorAnim(味方)</summary>
+        void Anim(PartyMember m, string name) => Ev(new BattleEvent { Kind = BattleEventKind.Anim, Member = m, Text = name, Scale = BattleAnims.ActorScale });
         void Flash(string css, int ms) => Ev(new BattleEvent { Kind = BattleEventKind.Flash, Color = css, Ms = ms });
         void Shake(int ms) => Ev(new BattleEvent { Kind = BattleEventKind.Shake, Ms = ms });
         void PopE(Enemy e, string t, string col) => Ev(new BattleEvent { Kind = BattleEventKind.Pop, Enemy = e, Text = t, Color = col });
@@ -536,7 +541,7 @@ namespace DentalRegalia.Battle
             if (e.HolyLock) Log("聖剣グランザイムが、膜の 内へ 届いた!\n蝕が 内側から、静かに ほどけていく……", 900);
             if (DeathHook(e)) return;
             e.Charge = null;
-            e.Alive = false; e.Hp = 0; S.Kills++;
+            e.Alive = false; e.Hp = 0; S.Kills++; Se(e.Boss ? "bossCollapse" : "collapse");
             EvEnemy(BattleEventKind.EnemyKilled, e);
             Log(e.Part != null ? $"{e.Name}を 切りおとした!" : $"{e.Name}を たおした!", 420);
             AfterKill(e);
@@ -552,7 +557,7 @@ namespace DentalRegalia.Battle
                 if (PfOf(a) && d > 0)
                 {
                     bool was = IsOpen(e); e.PoreUntil = Turn + 2;
-                    EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "pore");
+                    EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "pore"); PopE(e, "穿孔", "#bfe8ff"); Se("magic");
                     if (!was) Log($"聖杖パーフォリンが {e.Name}の 膜に 穴を うがった!", 520);
                 }
                 if (!IsOpen(e) && !PfOf(a))
@@ -561,7 +566,7 @@ namespace DentalRegalia.Battle
                     if (e.AbsSeq != seq) { e.AbsSeq = seq; Log("黒い 膜が、衝撃を 呑みこんだ……!", 300); }
                 }
                 gz = GzOf(a) && IsOpen(e);
-                if (gz && d > 0 && e.Hp - d <= 0) EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "holy");
+                if (gz && d > 0 && e.Hp - d <= 0) { Se("holy"); EvEnemy(BattleEventKind.Effect, e, text: "burst", elem: "holy"); }
                 DmgEInner(e, d, crit);
             }
             finally { gz = false; }
@@ -572,7 +577,7 @@ namespace DentalRegalia.Battle
             if (e.Metal) d = Math.Min(d, R.Next() < 0.4 ? 1 : 0);
             var dh = DmgHook(e, d); if (dh == null) return;
             int di = Math.Max(0, JsMath.RoundI(GateDmg(e, dh.Value))); e.Hp -= di;
-            EvEnemy(BattleEventKind.EnemyHit, e, di, crit);
+            Se(crit ? "crit" : di > 0 ? "hit" : "miss"); EvEnemy(BattleEventKind.EnemyHit, e, di, crit);
             if (crit) Log("会心の一撃!", 300);
             Log(di > 0 ? $"{e.Name}に {di}のダメージ!" : $"{e.Name}に ダメージを あたえられない!", 380);
             if (di > 0) HeldHit(e, di);
@@ -588,7 +593,7 @@ namespace DentalRegalia.Battle
                 int b0 = m.Mp; m.Mp = (int)Math.Min(S.Mmp(m), m.Mp + amt); EvActor(BattleEventKind.ActorHealed, m, m.Mp - b0, mp: true);
                 Log($"{Nm(m)}の MPが {m.Mp - b0} 回復した!", 380); return;
             }
-            int b = m.Hp; m.Hp = Math.Min(S.Mhp(m), m.Hp + JsMath.RoundI(amt)); EvActor(BattleEventKind.ActorHealed, m, m.Hp - b);
+            int b = m.Hp; m.Hp = Math.Min(S.Mhp(m), m.Hp + JsMath.RoundI(amt)); EvActor(BattleEventKind.ActorHealed, m, m.Hp - b); Se("heal"); Anim(m, "Cure1");
             Log($"{Nm(m)}の HPが {m.Hp - b} 回復した!", 380);
         }
         /// <summary>336</summary>
@@ -629,12 +634,12 @@ namespace DentalRegalia.Battle
             if (c.Type == BattleCommandType.Attack)
             {
                 var t = LiveTarget(c.TargetEnemy); if (t == null) return;
-                Log($"{nm}の 攻撃!", 260); t = CoverFor(t); hk = new Hook { M = m, Kind = "phys" }; EvEnemy(BattleEventKind.Effect, t, text: "slash");
+                Log($"{nm}の 攻撃!", 260); t = CoverFor(t); hk = new Hook { M = m, Kind = "phys" }; Se("sword"); Anim(t, BattleAnims.Attack(m.Id), 160, 1, "slash");
                 bool crit = R.Next() < (S.HasTr(m, "keen") ? 0.24 : 0.06);
                 string el = S.EqEl(m); int n = S.HasTr(m, "dbl") ? 2 : 1; hk.El = el;
                 for (int h = 0; h < n && t.Alive && m.Hp > 0; h++)
                 {
-                    if (h > 0) EvEnemy(BattleEventKind.Effect, t, text: "slash");
+                    if (h > 0) { Se("sword"); Anim(t, BattleAnims.Attack(m.Id), 120, 1, "slash"); }
                     double atk = S.P(m, "atk") * Bmul(m.BufAtk);
                     double d = PhysCalc(atk, WDf(m, t)) * mul * (n > 1 ? 0.65 : 1) * EqElMul(t, el); if (crit) d = Math.Max(d, atk * 0.9 * mul);
                     if (el != null && h == 0) WeakHit(t, el);
@@ -651,7 +656,7 @@ namespace DentalRegalia.Battle
             bool spell = c.Type == BattleCommandType.Spell;
             if (spell && m.St.Has("silence")) { Log($"{nm}は 呪文を となえようとしたが 声が出ない!"); return; }
             if (m.Mp < s.Mp) { Log($"{nm}は {S.ActName(s)}を 使おうとしたが MPが たりない!"); return; }
-            m.Mp -= s.Mp; Refresh();
+            m.Mp -= s.Mp; Refresh(); Se(spell ? "chant" : "skill"); string anim = BattleAnims.Act(s);
             Log(spell ? $"{nm}は {S.ActName(s)}を となえた!" : $"{nm}の {S.ActName(s)}!", 320);
             // 365 tE()
             List<Enemy> TE()
@@ -669,9 +674,10 @@ namespace DentalRegalia.Battle
             switch (s.Kind)
             {
                 case "dmg":
+                    Se(BattleAnims.ElemSe(s.Elem)); int aw = BattleAnims.DmgWait(anim);
                     foreach (var e in TE())
                     {
-                        EvEnemy(BattleEventKind.Effect, e, text: s.Elem == "thunder" ? "bolt" : "burst", elem: s.Elem);
+                        Anim(e, anim, aw, s.Tgt == "enemies" ? 1.1f : 1, s.Elem == "thunder" ? "bolt" : "burst", s.Elem); aw = 0;
                         double d = R.Rint(s.Pw[0], s.Pw[1]) * intM * mul * ElemMul(e, s.Elem);
                         if (e.Metal) d = R.Next() < 0.25 ? 1 : 0;
                         if (e.Alive) { WeakHit(e, s.Elem); DmgE(e, d); }
@@ -702,20 +708,20 @@ namespace DentalRegalia.Battle
                     {
                         var a = c.TargetAlly ?? m; bool any = false;
                         foreach (var k in s.Cure ?? new string[0]) if (a.St.Has(k)) { a.St.Remove(k); any = true; }
-                        if (any) EvActor(BattleEventKind.ActorStatus, a);
+                        if (any) EvActor(BattleEventKind.ActorStatus, a); Se("heal");
                         Log(any ? $"{Nm(a)}の 状態異常が なおった!" : "しかし 何も起こらなかった。");
                         break;
                     }
                 case "revive":
                     {
                         var a = c.TargetAlly; if (a == null || a.Hp > 0) { Log("しかし 何も起こらなかった。"); break; }
-                        if (R.Next() < JsMath.Or(s.Rate, 1)) { a.Hp = Math.Max(1, JsMath.RoundI(S.Mhp(a) * JsMath.Or(s.Ratio, 0))); a.St.Clear(); EvActor(BattleEventKind.ActorRevived, a); Log($"{Nm(a)}は 生き返った!"); }
+                        if (R.Next() < JsMath.Or(s.Rate, 1)) { a.Hp = Math.Max(1, JsMath.RoundI(S.Mhp(a) * JsMath.Or(s.Ratio, 0))); a.St.Clear(); EvActor(BattleEventKind.ActorRevived, a); Se("heal"); Log($"{Nm(a)}は 生き返った!"); }
                         else Log("しかし 生き返らなかった……");
                         break;
                     }
                 case "status":
                     {
-                        foreach (var e in TE()) EvEnemy(BattleEventKind.Effect, e, text: "sparkle");
+                        foreach (var e in TE()) Anim(e, anim, 0, 1, "sparkle"); Se(s.St == "sleep" || s.St == "silence" || s.St == "paralyze" ? s.St : "poison"); Wt(450);
                         foreach (var e in TE())
                         {
                             bool stop = e.Charge != null && (s.St != "silence" || EA0(e.Charge.Id).Spell != null);
@@ -728,23 +734,24 @@ namespace DentalRegalia.Battle
                     }
                 case "buff":
                     {
-                        int n = s.Twice ? 2 : 1;
+                        int n = s.Twice ? 2 : 1; Se("up"); foreach (var a in AliveM()) Anim(a, "StateUp1");
                         foreach (var a in AliveM()) { AddBuf(a, s.Buff, n); EvActor(BattleEventKind.ActorStatus, a, text: s.Buff == "atk" ? "攻↑" : "防↑"); }
                         Log($"味方全員の {(s.Buff == "atk" ? "攻撃力" : "防御力")}が 上がった!");
                         break;
                     }
                 case "selfbuff":
-                    AddBuf(m, s.Stat, 2); EvActor(BattleEventKind.ActorStatus, m, text: s.Stat == "atk" ? "攻↑↑" : "防↑↑");
+                    AddBuf(m, s.Stat, 2); Se("up"); Anim(m, "StateUp1"); EvActor(BattleEventKind.ActorStatus, m, text: s.Stat == "atk" ? "攻↑↑" : "防↑↑");
                     Log($"{nm}の {(s.Stat == "atk" ? "攻撃力" : "防御力")}が ぐーんと上がった!");
                     break;
-                case "wall": m.Wall = Turn + 1; EvActor(BattleEventKind.ActorStatus, m, text: "盾"); Log($"{nm}は 仲間の 前に 仁王立ちした!"); break;
-                case "dodge": m.Dodge = 2; EvActor(BattleEventKind.ActorStatus, m, text: "分身"); Log($"{nm}の 姿が ふたつに ぶれた!"); break;
+                case "wall": m.Wall = Turn + 1; Se("up"); Anim(m, "StateUp1"); EvActor(BattleEventKind.ActorStatus, m, text: "盾"); Log($"{nm}は 仲間の 前に 仁王立ちした!"); break;
+                case "dodge": m.Dodge = 2; Se("up"); Anim(m, "StateUp1"); EvActor(BattleEventKind.ActorStatus, m, text: "分身"); Log($"{nm}の 姿が ふたつに ぶれた!"); break;
                 case "debuff":
+                    Se("down"); foreach (var e in TE()) Anim(e, "StateDown1"); Wt(400);
                     foreach (var e in TE()) { AddBuf(e, s.Stat, -1); EvEnemy(BattleEventKind.EnemyStatus, e); Log($"{e.Name}の {(s.Stat == "atk" ? "攻撃力" : "防御力")}が 下がった!", 380); }
                     break;
                 case "drain":
                     {
-                        var t = LiveTarget(c.TargetEnemy); if (t == null) break;
+                        var t = LiveTarget(c.TargetEnemy); if (t == null) break; Se("drain"); Anim(t, "Absorb"); Wt(500);
                         int v = Math.Min(t.Mp, JsMath.RoundI(R.Rint(s.Pw[0], s.Pw[1]) * intM)); t.Mp -= v; m.Mp = Math.Min(S.Mmp(m), m.Mp + v);
                         Log(v > 0 ? $"{t.Name}の MPを {v} 吸いとった!" : "しかし MPを 吸いとれなかった!");
                         break;
@@ -786,8 +793,8 @@ namespace DentalRegalia.Battle
                             foreach (var e in targets)
                             {
                                 if (!e.Alive) continue; if (m.Hp <= 0) break;
-                                EvEnemy(BattleEventKind.Effect, e, text: "slash", elem: s.Elem);
-                                if (JsMath.Or(s.Ko, 0) != 0 && !e.Boss && e.Part == null && e.Bones == 0 && !e.Metal && R.Next() < s.Ko.Value * Math.Min(1.3, mul)) { Log($"{e.Name}を 一刀両断!", 300); e.Hp = 0; KillE(e); continue; }
+                                Se("slash"); Anim(e, h == 0 && anim != null ? anim : "Slash", 140, 1, "slash", s.Elem);
+                                if (JsMath.Or(s.Ko, 0) != 0 && !e.Boss && e.Part == null && e.Bones == 0 && !e.Metal && R.Next() < s.Ko.Value * Math.Min(1.3, mul)) { Se("crit"); Log($"{e.Name}を 一刀両断!", 300); e.Hp = 0; KillE(e); continue; }
                                 bool prey = s.Prey && (e.St.Has("poison") || e.St.Has("sleep"));
                                 string el = s.Elem ?? S.EqEl(m); hk.El = el; if (el != null && h == 0) WeakHit(e, el);
                                 DmgE(e, PhysCalc(atk, WDf(m, e)) * JsMath.Or(s.Mul, 1) * mul * (prey ? 1.4 : 1) * EqElMul(e, el), prey);
@@ -811,7 +818,7 @@ namespace DentalRegalia.Battle
         {
             if (!D.Items.TryGetValue(c.Id ?? "", out var it)) return;
             if (S.ItemCount(c.Id) <= 0) { Log($"{nm}は {it.Name}を 探したが みつからない!"); return; }
-            S.AddItem(c.Id, -1); Log($"{nm}は {it.Name}を 使った!", 300);
+            S.AddItem(c.Id, -1); Se("item"); Log($"{nm}は {it.Name}を 使った!", 300);
             var t = c.TargetAlly ?? m;
             switch (it.Kind)
             {
@@ -823,16 +830,16 @@ namespace DentalRegalia.Battle
                     HealA(t, JsMath.Or(it.Pw, 0), true); break;
                 case "elixir":
                     if (t.Hp <= 0) return;
-                    t.Hp = S.Mhp(t); t.Mp = S.Mmp(t); EvActor(BattleEventKind.ActorHealed, t, text: "全回復"); Log($"{Nm(t)}の HPとMPが 全回復した!"); break;
+                    t.Hp = S.Mhp(t); t.Mp = S.Mmp(t); EvActor(BattleEventKind.ActorHealed, t, text: "全回復"); Se("heal"); Log($"{Nm(t)}の HPとMPが 全回復した!"); break;
                 case "cure":
                     {
                         bool any = false; foreach (var k in it.Cure ?? new string[0]) if (t.St.Has(k)) { t.St.Remove(k); any = true; }
-                        if (any) EvActor(BattleEventKind.ActorStatus, t);
+                        if (any) EvActor(BattleEventKind.ActorStatus, t); Se("heal");
                         Log(any ? $"{Nm(t)}の 状態異常が なおった!" : "しかし 何も起こらなかった。"); break;
                     }
                 case "revive":
                     if (t.Hp > 0) { Log("しかし 何も起こらなかった。"); return; }
-                    t.Hp = Math.Max(1, JsMath.RoundI(S.Mhp(t) * JsMath.Or(it.Ratio, 0))); t.St.Clear(); EvActor(BattleEventKind.ActorRevived, t); Log($"{Nm(t)}は 生き返った!"); break;
+                    t.Hp = Math.Max(1, JsMath.RoundI(S.Mhp(t) * JsMath.Or(it.Ratio, 0))); t.St.Clear(); EvActor(BattleEventKind.ActorRevived, t); Se("heal"); Log($"{Nm(t)}は 生き返った!"); break;
             }
         }
 
@@ -858,10 +865,10 @@ namespace DentalRegalia.Battle
             int di = Math.Max(0, JsMath.RoundI(d));
             MaxHit = Math.Max(MaxHit, di);
             m.Hp = Math.Max(0, m.Hp - di);
-            EvActor(BattleEventKind.ActorHit, m, di, el);
+            EvActor(BattleEventKind.ActorHit, m, di, el); if (di > 0) Anim(m, BattleAnims.Hurt(el)); Se(di > 0 ? "hurt" : "evade");
             Ev(new BattleEvent { Kind = BattleEventKind.Shake, Ms = 220 }); Ev(new BattleEvent { Kind = BattleEventKind.Flash, Color = "rgba(255,40,40,0.35)", Ms = 160 });
             Log(di > 0 ? $"{Nm(m)}は {di}のダメージを 受けた!" : $"{Nm(m)}は ひらりと 身をかわした!", 400);
-            if (m.Hp <= 0) { m.St.Clear(); EvActor(BattleEventKind.ActorDown, m); Log($"{Nm(m)}は 倒れてしまった……", 500); }
+            if (m.Hp <= 0) { m.St.Clear(); Se("actorCollapse"); EvActor(BattleEventKind.ActorDown, m); Log($"{Nm(m)}は 倒れてしまった……", 500); }
             else if (di > 0 && m.St.Has("sleep") && R.Next() < 0.4) { m.St.Remove("sleep"); EvActor(BattleEventKind.ActorStatus, m); Log($"{Nm(m)}は 目をさました!", 300); }
         }
 
@@ -902,7 +909,7 @@ namespace DentalRegalia.Battle
             if (A.Spell != null)
             {
                 var s = D.Spells[A.Spell]; e.Mp -= s.Mp; Log($"{e.Name}は {s.Name}を となえた!", 360);
-                Flash(FlashCol(s.Elem), 250);
+                Se(BattleAnims.ElemSe(s.Elem)); Flash(FlashCol(s.Elem), 250);
                 var ts = (s.Tgt == "enemies" || s.Tgt == "group") ? AliveM() : new List<PartyMember> { hit };
                 foreach (var m in ts)
                 {
@@ -916,7 +923,7 @@ namespace DentalRegalia.Battle
             {
                 int v = JsMath.RoundI(R.Rint(A.Heal[0], A.Heal[1]) * mlM); var x = e.Role == "癒" ? AliveE().OrderBy(p => p.Hp / (double)p.MHp).FirstOrDefault() ?? e : e;
                 int b = x.Hp; x.Hp = Math.Min(x.MHp, x.Hp + v);
-                Log($"{e.Name}は {A.Msg ?? "回復した!"}", 300); EvEnemy(BattleEventKind.EnemyHealed, x, x.Hp - b);
+                Log($"{e.Name}は {A.Msg ?? "回復した!"}", 300); EvEnemy(BattleEventKind.EnemyHealed, x, x.Hp - b); Se("heal");
                 Log($"{x.Name}の HPが {x.Hp - b} 回復した!", 360); return;
             }
             if (A.Selfbuff != null) { AddBuf(e, A.Selfbuff, 1); EvEnemy(BattleEventKind.EnemyStatus, e); Log($"{e.Name}は {A.Msg}", 420); return; }
@@ -924,7 +931,7 @@ namespace DentalRegalia.Battle
             if (A.Breath != null)
             {
                 Log($"{e.Name}は {A.Msg}", 360);
-                Flash(A.Elem == "ice" ? "rgba(160,220,255,0.45)" : "rgba(255,120,40,0.45)", 300);
+                Se(A.Elem == "ice" ? "ice" : "fire"); Flash(A.Elem == "ice" ? "rgba(160,220,255,0.45)" : "rgba(255,120,40,0.45)", 300);
                 foreach (var m in AliveM()) HurtA(m, R.Rint(A.Breath[0], A.Breath[1]) * mlM * pw, A.Elem);
                 return;
             }
@@ -985,7 +992,7 @@ namespace DentalRegalia.Battle
         void Victory()
         {
             long exp = En.Sum(e => (long)e.Exp), gold = En.Sum(e => (long)e.Gold);
-            WonExp = exp; WonGold = gold;
+            WonExp = exp; WonGold = gold; Ev(new BattleEvent { Kind = BattleEventKind.Won });
             S.Gold = Math.Min(BattleData.MAXP, S.Gold + gold); S.Battles++;
             ClearLog();
             Log($"{S.HeroName}たちの 勝利!", 600);
@@ -1009,7 +1016,7 @@ namespace DentalRegalia.Battle
             {
                 int tier = Math.Min(7, Region);
                 var it = Boss ? R.Pick(new[] { "xgum", "fgel", "asaliva", "aed" }) : R.Pick(tier >= 4 ? new[] { "xgum", "asaliva", "fgel" } : new[] { "gum", "gum", "gargle", "xgum" });
-                S.AddItem(it); WonItem = it; Log($"{D.ItemName(it)}を 手に入れた!", 700);
+                S.AddItem(it); WonItem = it; Se("chest"); Log($"{D.ItemName(it)}を 手に入れた!", 700);
             }
             // nakama.js 338-343 / 1367-1372:絆・交流の 数え(乱数も ログも 使わない)
             S.CountWin(S.BattleM(), En, Region);

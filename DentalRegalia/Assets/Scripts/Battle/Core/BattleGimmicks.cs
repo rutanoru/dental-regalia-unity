@@ -284,7 +284,7 @@ namespace DentalRegalia.Battle
                     {
                         var L = En.Where(y => y.Mini && y.Alive).ToList(); if (L.Count == 0) return; var x = R.Pick(L); x.Alive = false; EvEnemy(BattleEventKind.EnemyFled, x);
                         int v = JsMath.RoundI(e.MHp * 0.12), b = e.Hp; e.Hp = Math.Min(e.MHp, e.Hp + v);
-                        Log($"{e.Name}は {x.Name}を のみこんだ!", 460); EvEnemy(BattleEventKind.EnemyHealed, e, e.Hp - b); Log($"{e.Name}の HPが {e.Hp - b} 回復した!", 380); return;
+                        Log($"{e.Name}は {x.Name}を のみこんだ!", 460); EvEnemy(BattleEventKind.EnemyHealed, e, e.Hp - b); Se("heal"); Log($"{e.Name}の HPが {e.Hp - b} 回復した!", 380); return;
                     }
                 case "armor": e.Armor = Turn + 2; Se("up"); Refresh(); Log($"{e.Name}は 砂の 鎧を まとった!", 460); Log("刃が 通りそうに ない。魔法なら、あるいは……", 520); return;
                 case "shell": e.Shell = true; Se("ice"); Refresh(); Log($"{e.Name}は ぶあつい 氷の 殻に つつまれた!", 520); return;

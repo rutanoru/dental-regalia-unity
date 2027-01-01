@@ -151,6 +151,7 @@ public static class AcademyService
             else if (c.v == 3) { list = Shuffle(all.ToList()).Take(10).ToList(); title = "ランダム演習"; }
             else if (c.v == 4) { yield return StudyRecord(); continue; }
 
+            if (list.Count == 0) { yield return InnService.Say("その条件の問題は ありません。"); continue; }   // 0問の まま「全問正解」と 出さない
             if (kept) { DialogueService.Hide(); kept = false; }
             var res = new SessionResult();
             yield return QuizSession(list, title, res);
@@ -196,9 +197,10 @@ public static class AcademyService
         var st = UIKit.MenuStage("AcademyList");
         var win = UIKit.Win(st, x, y, w, h, "List");
         var body = UIKit.Body(win, 16, 12, 16, 12);
-        UIKit.Text(body, UIKit.Sys(head), 22, 0, 0, w - 32, 36, TextAlignmentOptions.MidlineLeft);
+        var ht = UIKit.Text(body, UIKit.Sys(head), 22, 0, 0, w - 32, 36, TextAlignmentOptions.MidlineLeft);
+        float hh = Mathf.Max(36, Mathf.Ceil(ht.GetPreferredValues(ht.text, w - 32, 0).y) + 4); ht.rectTransform.sizeDelta = new Vector2(w - 32, hh);   // 縦では 2行に 折れる
         var area = new GameObject("Area", typeof(RectTransform)).GetComponent<RectTransform>();
-        area.SetParent(body, false); area.anchorMin = Vector2.zero; area.anchorMax = Vector2.one; area.offsetMin = Vector2.zero; area.offsetMax = new Vector2(0, -42);
+        area.SetParent(body, false); area.anchorMin = Vector2.zero; area.anchorMax = Vector2.one; area.offsetMin = Vector2.zero; area.offsetMax = new Vector2(0, -hh - 6);
         var menu = MenuList.Create(area, w > 560 ? 2 : 1, 40f, 22f);
         yield return UIKit.Select(menu, items, r, new UIKit.SelectOpts { tapOnce = false });
         UIKit.Destroy(st);

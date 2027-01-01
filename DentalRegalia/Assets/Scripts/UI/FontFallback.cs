@@ -18,6 +18,7 @@ public static class FontFallback
         if (main != null)
         {
             if (main.fallbackFontAssetTable == null) main.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
+            main.fallbackFontAssetTable.RemoveAll(x => x == null);   // 作り直した 後の 抜けがらが あると、TMP は そこで 探すのを やめる
             if (!main.fallbackFontAssetTable.Contains(s_fallback))
             {
                 main.fallbackFontAssetTable.Add(s_fallback);

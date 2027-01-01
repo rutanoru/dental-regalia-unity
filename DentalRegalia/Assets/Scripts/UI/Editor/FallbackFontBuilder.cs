@@ -40,7 +40,8 @@ public static class FallbackFontBuilder
             var p = path.Replace('\\', '/');
             if (p.Contains("/TextMesh Pro/") || p.Contains("/Editor/") || p.StartsWith("Assets/UI/Fonts/")) continue;
             string s;
-            try { s = File.ReadAllText(p, Encoding.UTF8); } catch { continue; }
+            try { s = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(p)); } catch { continue; }   // 絵などの 中身(UTF-8 で ない .bytes)は 飛ばす
+            if (s.IndexOf('\0') >= 0) continue;
             foreach (var c in s)
                 if (c >= 0x3000 || (c >= 0x2000 && c < 0x3000) || (c >= 0xA0 && c < 0x2000)) chars.Add(c);
         }
@@ -82,7 +83,7 @@ public static class FallbackFontBuilder
     /// <summary>フォールバックを作る(あれば作り直す)。結果の説明を返す。</summary>
     public static string Build()
     {
-        var missing = CollectMissing();
+        var missing = CollectMissing().Replace("\u141F", "");   // IPA にも 無い(UIKit.Esc が / に する)
         var ipa = AssetDatabase.LoadAssetAtPath<Font>(FallbackTtf);
         if (ipa == null) return "IPAゴシックが 見つからない: " + FallbackTtf;
 

@@ -128,6 +128,8 @@ DIRECTOR の小さな出来事(nakama:4691 EDATA、:4846 check)は 12 本ある:
 - `Story2_Portrait_TextMatchesPicture`:王の間の肖像画の文が、大きい絵(膝の本)と合う。
 - `StoryTimeProbe`(Play で手で流す):台詞と台詞の間の長さを、TK の時計 `at` の差と比べる。
 - `Tools~/tkpos.js`→`cmp_pos.js`:TK 実機で場面を流して1文ごとに主人公・仲間・人物の位置と向きを取り、台本と比べる。`tkshot.js` は同じ場面の画面を撮る。
+- `StorySpeakerTests`(Editor/tk_speaker.json):名札に出す話し手と顔を、TK の `parseSpeaker`(nakama.js 17・5004・7605 の包みを通した答え)と比べる。主人公名が助詞で終わる場合(あやの・かおに・はるが)も。旅の記録と遺品に改める前の名(カリオス)が残らないことも見る。
+- 並びの記録は、枝ごとに仲間を集め直してから取る(`rec_lib.js`)。集め直さないと前の枝の並びが残り、仲間が話す前に並んでしまう。
 - `fol` の `keep`:いまの位置のまま/`lay`:話す時に主人公のそばの空きへ出る(TK の lay())。工房(town3_s16)だけで使う。
 - `Story2_LateHoly_LiliaAgain_NkGot`:上の後から見る場面と、名前の並び。
 

@@ -351,7 +351,8 @@ function installRecorder() {
   // 1回の 実行(answers の通りに選ぶ)
   R.run = async function (code, answers, menu) {
     R.answers = answers || []; R.ai = 0; R.mi = 0; R.menuQ = menu ? menu.q : null; R.menuPlan = menu ? menu.plan : []; R.ops = R.newOps(); R.t0 = R.VT.now; R.depth = 0;
-    R.reads = new Set(); BUSY = 1; if (window.CAMX) { CAMX.script = false; CAMX.auto = false; CAMX.hard(); CAMX.tintC = '#000'; } try { B2.hint = () => null; } catch (e) { }
+    R.reads = new Set(); BUSY = 1; try { if (CUR && PL && S.party) { const ps = window.passable, d0 = PL.dir; window.passable = () => false; try { playerStep(d0 || 'down'); } finally { window.passable = ps; } PL.dir = d0; PL.mv = null; BUSY = 0; FOL = []; gatherFollowers(); } } catch (e) { console.log('gather', e); } BUSY = 1;   // 前の 枝で 並んだ 仲間(控えも)を 残さない
+    if (window.CAMX) { CAMX.script = false; CAMX.auto = false; CAMX.hard(); CAMX.tintC = '#000'; } try { B2.hint = () => null; } catch (e) { }
     R.act = { n: 0, list: [], byE: new Map(), plDir: PL ? PL.dir : null, plX: PL ? PL.x : null, plY: PL ? PL.y : null, plHid: !!(PL && PL.hidden), start: new Set(EVS), evSpr: new Map(), cur: CUR ? CUR.id : null, cam: null };
     R.act.evBase = R.evBase(); R.act.evKey = JSON.stringify(evsOf(R.act)); R.act.seeKey = null; R.act.seeFirst = false;
     for (const e of EVS) if (e && e.spr && !e.temp) R.act.evSpr.set(e, JSON.stringify(Object.fromEntries(Object.keys(e.spr).sort().filter(k => !['t0', 'dy', 'openT'].includes(k)).map(k => [k, e.spr[k]]))));

@@ -607,7 +607,8 @@ namespace DentalRegalia.Story.Tests
             if (tr == null) { m_bad.Add("T1 に 灰色の旅人が いない"); Done(); return; }
             Touch("T1", tr, "ss_traveler");
             if (StorySide.PageCount() != 1) m_bad.Add("頁が 増えない");
-            if (!Said("〈カリオスの手記・第一頁 入学の日〉を 受け取った") || !Said("首席だった。")) m_bad.Add("頁の 文が ない");
+            // TK は 表示の 直前(nakama.js:3503 fmt)で 名を 改めるので、画面に 出るのは「カリオストロの手記」
+            if (!Said("〈カリオストロの手記・第一頁 入学の日〉を 受け取った") || !Said("首席だった。")) m_bad.Add("頁の 文が ない");
             if (StorySide.PageTitle(0) != "第一頁 入学の日") m_bad.Add("頁の 題");
             if (SidePerson("T1", "traveler") != null) m_bad.Add("頁を 渡した 後も 旅人が 残る");
             m_stage.Log.Clear(); StoryRunner.Drive(StorySide.ReadPage(0));

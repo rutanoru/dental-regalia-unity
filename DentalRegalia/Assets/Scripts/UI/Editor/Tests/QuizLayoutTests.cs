@@ -42,6 +42,33 @@ public class QuizLayoutTests
         Assert.LessOrEqual(scr["844x390"] + scr["390x844"] + scr["1366x768"], 0, "主な 画面では 送らずに 全部 見える");
     }
 
+    /// <summary>ゲームの 文の 字は 主フォントか 補いの 字の どちらかに 必ず ある(無ければ「欠け字フォールバックを作り直す」)。</summary>
+    [Test]
+    public void EveryCharHasGlyph()
+    {
+        var fb = Resources.Load<TMP_FontAsset>(FontFallback.ResPath); var have = new HashSet<uint>(fb.characterTable.Select(c => c.unicode));
+        Assert.AreEqual("", string.Concat(FallbackFontBuilder.CollectMissing().Where(c => !have.Contains(c) && c != '\u141F')), "絵の 無い 字");   // U+141F は UIKit.Esc が / に する
+    }
+
+    /// <summary>国試過去問の 全部(1,906問)× 主な 3 画面 × 問い・正解・不正解。</summary>
+    [TestCase(844, 390, 1)] [TestCase(390, 844, 1)] [TestCase(1366, 768, -1)]
+    public void AllKakoFit(int w, int h, int touch)
+    {
+        var bad = new List<string>(); int n = 0, scr = 0; float min = 99; string sz = w + "x" + h; UILayout.SetTest(w, h, touch, 1f);
+        foreach (var q in QuizBank.All.Where(QuizBank.IsKako))
+        {
+            n++;
+            for (int ans = 0; ans < 3; ans++)
+            {
+                Show(q); if (ans > 0) m_v.TestAnswer(ans == 1, true); else if (!m_v.Fits) scr++;
+                min = Mathf.Min(min, m_v.FontPx); Check(sz + " " + q.id + " 答" + ans, touch == 1, bad);
+            }
+            if (bad.Count > 20) break;
+        }
+        Debug.Log("[QuizLayout] 過去問 " + sz + " " + n + "問 送る 問い=" + scr + " 最小の 字px=" + min);
+        Assert.IsEmpty(bad, string.Join("\n", bad)); Assert.AreEqual(1906, n); Assert.AreEqual(0, scr, "送らずに 全部 見える");
+    }
+
     static Rect R(RectTransform rt) { var c = new Vector3[4]; rt.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
     void Check(string tag, bool touch, List<string> bad)
     {

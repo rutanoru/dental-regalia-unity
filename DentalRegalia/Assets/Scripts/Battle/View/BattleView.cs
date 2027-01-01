@@ -520,6 +520,7 @@ namespace DentalRegalia.Battle
 
         IEnumerator Play(List<BattleEvent> evs)
         {
+            Stage.PrepareAnims(evs);
             foreach (var ev in evs)
             {
                 OnEvent?.Invoke(ev);
@@ -561,9 +562,16 @@ namespace DentalRegalia.Battle
                     case BattleEventKind.EnemyJoined: Stage.AddEnemy(ev.Enemy); break;
                     case BattleEventKind.Swap:
                         { int k = IndexOf(ev.Other); if (k >= 0) { Shown[k] = ev.Member; Stage.ReplaceActor(k, ev.Member); OnPartyChanged?.Invoke(Shown); } break; }
+                    case BattleEventKind.Anim:
+                        {
+                            bool shown = ev.Enemy != null ? Stage.PlayAnim(ev.Text, ev.Enemy, ev.Scale) : Stage.PlayAnim(ev.Text, mi, ev.Scale);
+                            if (!shown && ev.Fx != null) Stage.Effect(ev.Fx, ev.Enemy, ev.Elem);
+                            if (ev.Ms > 0 && (shown || ev.Fx == "slash")) yield return Wait(ev.Ms / 1000f);   // TK の 呪文の 待ちは 絵が 出た ときだけ
+                            break;
+                        }
+                    case BattleEventKind.Wait: yield return Wait(ev.Ms / 1000f); break;
                     case BattleEventKind.Effect:
                         Stage.Effect(ev.Text, ev.Enemy, ev.Elem);
-                        if (ev.Text == "slash") yield return Wait(0.16f);   // battle.js 345 wait(160)
                         break;
                     case BattleEventKind.Shake: Stage.Shake(ev.Ms / 1000f); break;
                     case BattleEventKind.Flash: Stage.Flash(CssColor(ev.Color), ev.Ms / 1000f); break;

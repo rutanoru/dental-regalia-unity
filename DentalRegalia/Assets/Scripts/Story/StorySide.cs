@@ -452,8 +452,8 @@ namespace DentalRegalia.Story
             if (S == null) return o;
             var rows = CallSync(G("journal"), new List<object>()) as List<object> ?? new List<object>();
             foreach (var r in rows.OfType<Dictionary<string, object>>())
-                o.Add(new JournalRow { title = Str(r["title"]), tag = r.TryGetValue("tag", out var tg) ? Str(tg) : "", done = T(r.TryGetValue("done", out var dn) ? dn : null),
-                    lines = (r.TryGetValue("lines", out var ls) ? ls as List<object> : null)?.Where(T).Select(Str).ToList() ?? new List<string>() });
+                o.Add(new JournalRow { title = StoryText.Rn(Str(r["title"])), tag = StoryText.Rn(r.TryGetValue("tag", out var tg) ? Str(tg) : ""), done = T(r.TryGetValue("done", out var dn) ? dn : null),
+                    lines = (r.TryGetValue("lines", out var ls) ? ls as List<object> : null)?.Where(T).Select(x => StoryText.Rn(Str(x))).ToList() ?? new List<string>() });
             return o;
         }
         public static List<KeyValuePair<string, string>> Keepsakes()
@@ -463,14 +463,14 @@ namespace DentalRegalia.Story
             void Add(string a, string b) => k.Add(new KeyValuePair<string, string>(a, b));
             if (F("oath")) Add("門守の誓書", F("clear") ? "千年ぶんの 王の 署名。今は 学院に、罪の 記録として 残されている。" : "千年ぶんの 王の 署名。最後の 頁の 隅に、聖王の 一行「いつか 冠を砕く者あらば」。");
             if (F("broken")) Add("聖冠のかけら", "砕けた 白い 冠の、小さな かけら。指で 触れると、少しだけ 痛い。");
-            if (Kept("hairpin")) Add("白百合の髪飾り", "カリオスが 姉ミラに 贈るはずだった 銀の髪飾り。ガンツの父の 最後の 仕事。");
+            if (Kept("hairpin")) Add("白百合の髪飾り", "カリオストロが 姉ミラに 贈るはずだった 銀の髪飾り。ガンツの父の 最後の 仕事。");
             if (Kept("scarf")) Add("リーゼのマフラー", "五十年 編み続けた 人が、最後に 編んだ もう一本。");
             if (Kept("amulet") && End("peri") == "lie") Add("青い石のお守り", "ペリの父ラシードの形見。いつか、少年が 待つのを やめる日まで。");
             if (Kept("cert")) Add("署名のない卒業証書", "「泣かないように、練習しておくこと」");
             return k;
         }
         public static int PageCount() => S == null ? 0 : Pg();
-        public static string PageTitle(int i) { var p = Root["data"]?["PAGES"]?[i]; return (string)p?["title"]; }
+        public static string PageTitle(int i) { var p = Root["data"]?["PAGES"]?[i]; return StoryText.Rn((string)p?["title"]); }
         public static IEnumerator ReadPage(int i) => Run(G("readPage"), (double)i);
         /// <summary>エンディングの「それぞれの その後」(sidestory.js:830)。台本 op "sideEpilogue" から。</summary>
         public static IEnumerator Epilogue()

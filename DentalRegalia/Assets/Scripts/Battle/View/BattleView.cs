@@ -438,11 +438,17 @@ namespace DentalRegalia.Battle
             if (!boss || ura || kid || Troop.Ura || Troop.Kid || Troop.Recall || Troop.Troop.Count == 0) return null;
             try
             {
-                int t = Party.LastTown; var shop = new List<KeyValuePair<string, long>>();
-                foreach (var k in new[] { "weapon:", "armor:" })
+                // 行った 町の うち、いちばん 強く なれる 店の 町を 言う(同じなら 最後に 寄った 町)
+                int t = Party.LastTown; var shop = new List<KeyValuePair<string, long>>(); double gain = 0;
+                foreach (int r in new[] { t }.Concat(Enumerable.Range(0, 8).Reverse().Where(r => r != t && GameFlow.State.HasFlag("town:" + r))))
                 {
-                    var sd = UIData.Shop(k + t); if (sd == null) continue;
-                    foreach (var id in sd.ids) if (PartyStore.Data.Equips.TryGetValue(id, out var e)) shop.Add(new KeyValuePair<string, long>(id, sd.price.TryGetValue(id, out var pr) ? pr : (long)e.Price));
+                    var l = new List<KeyValuePair<string, long>>();
+                    foreach (var k in new[] { "weapon:", "armor:" })
+                    {
+                        var sd = UIData.Shop(k + r); if (sd == null) continue;
+                        foreach (var id in sd.ids) if (PartyStore.Data.Equips.TryGetValue(id, out var e)) l.Add(new KeyValuePair<string, long>(id, sd.price.TryGetValue(id, out var pr) ? pr : (long)e.Price));
+                    }
+                    double g = DefeatHint.Gain(PartyStore.Data, Party, l, GameMenu.EqScoreOf); if (g > gain + 1e-9) { gain = g; t = r; shop = l; }
                 }
                 int top = Troop.BossIndex;   // 闇の 仲間の 戦いなどは -1(TK GD.BOSSES.indexOf(def))
                 var L = DefeatHint.Lines(PartyStore.Data, Party, UIData.TownName(t), shop, GameMenu.EqScoreOf, top, Troop.Troop[0].Def.Ml, GameFlow.State.HasFlag);

@@ -461,6 +461,7 @@ namespace DentalRegalia.Battle.Tests
             Assert.IsEmpty(L(0, 23)); Assert.AreEqual("まだ 少し、力が 足りない。(いま Lv20　めやす Lv21)", L(0, 24).Single());
             Assert.IsNotEmpty(L(1, 23), "次の 地方の 仲間"); p.Gold = 500; Assert.AreEqual(1, L(0, 23).Count);
             p.Equips[w] = 1; Assert.IsEmpty(L(0, 23), "手持ちに 同じ 物が あれば 言わない"); p.Equips.Remove(w); g = 5; Assert.IsEmpty(L(0, 23), "得が なければ 言わない");
+            g = 9; Assert.AreEqual(4, DefeatHint.Gain(data, p, shop, id => id == w ? g : 5), 1e-6, "着けている 物との 差"); p.Gold = 499; Assert.AreEqual(0, DefeatHint.Gain(data, p, shop, id => id == w ? g : 5), "買えなければ 0");
         }
 
         // ---------------- もう一度(箱を 保つ) ----------------

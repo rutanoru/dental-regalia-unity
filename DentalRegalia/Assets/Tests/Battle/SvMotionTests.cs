@@ -31,6 +31,14 @@ namespace DentalRegalia.Battle.Tests
             }
         }
 
+        static readonly Dictionary<string, Vector2> lays = new Dictionary<string, Vector2>();
+        static Vector2 LayOf(string key)
+        {
+            if (lays.TryGetValue(key, out var v)) return v;
+            var b = Resources.Load<TextAsset>("TK/sv/" + key).bytes; var body = new byte[System.BitConverter.ToInt32(b, 8)]; System.Buffer.BlockCopy(b, 12, body, 0, body.Length);
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false); t.LoadImage(body); v = SvMotion.LayAt(key, SvMotion.LayBox(t.GetPixels32(), t.width, t.height)); Object.DestroyImmediate(t); return lays[key] = v;
+        }
+
         [Test]
         public void Frames_MatchTk()
         {
@@ -44,7 +52,8 @@ namespace DentalRegalia.Battle.Tests
                 float V(JToken o, int i) => (float)o[i];
                 int off = key != "vice" && SvMotion.IsRow(key) ? System.Array.IndexOf(new[] { "puru", "yata", "grin", "pokkle", "iwao", "kohaku", "ciel", "lux" }, key) * 384 : 0, oy = SvMotion.IsRow(key) ? g.Size : 0;   // 1行だけ 切り出した ぶん
                 string A = $"{V(img, 1) - off},{V(img, 2) - oy},{V(img, 3)} f{flip} l{lay} sh{V(el, 1) - 500},{V(el, 2) - 300}", B = $"{(float)g.Sx},{(float)g.Sy},{(float)g.Size} f{g.Flip} l{g.Lay} sh{g.Dx},{g.ShY}";
-                if (!lay)
+                if (lay) { var mid = ops.First(o => (string)o[0] == "translate"); var at = LayOf(key); A += $" lay{V(mid, 1) - 500 + V(img, 6) + 64},{300 - V(mid, 2) + V(img, 5) + 64}"; B += $" lay{at.x},{at.y}"; }   // -90度:絵の 右が 上、絵の 下が 右
+                else
                 {
                     float dx = flip ? V(ops.First(o => (string)o[0] == "translate"), 1) - 500 : V(img, 5) + 64 - 500; A += $" at{dx},{V(img, 6) - 300}"; B += $" at{g.Dx},{g.Top}"; Assert.AreEqual(128, V(img, 7));
                 }

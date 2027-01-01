@@ -10,7 +10,7 @@ namespace DentalRegalia.Battle
     {
         sealed class Sv
         {
-            public string key; public Texture2D tex, gray; public Material grayMat; public int layLeft;   // layLeft = 倒れた ときに 下に なる 側の 余白
+            public string key; public Texture2D tex, gray; public Material grayMat; public Vector2 lay;   // lay = 倒れた ときの 板の まん中(SvMotion.LayAt)
             public int mo = -1; public float t0 = -99, until = -99, cx; public bool fwd;                  // いまの 動き(_mo)
             public int hp = 1, mhp = 1; public bool sleep, ill, defend;
             public Transform shadow; public TextMeshPro z, arrow; public Renderer ring, wall; public Renderer[] held;
@@ -60,13 +60,13 @@ namespace DentalRegalia.Battle
             if (SvMotion.IsRow(key))
             {
                 // 倒れた 姿:灰色・少し 暗く・7分5厘の 濃さ(canvas の grayscale(1) brightness(0.8)、globalAlpha 0.75)
-                int fw = w / 3; s.layLeft = fw;
+                s.lay = SvMotion.LayAt(key, SvMotion.LayBox(px, w, h));
                 for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
                     {
-                        int i = y * w + x; var c = px[i]; if (c.a > 120 && x >= fw && x < fw * 2) s.layLeft = Mathf.Min(s.layLeft, x - fw);
+                        int i = y * w + x; var c = px[i];
                         byte g = (byte)Mathf.RoundToInt((c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f) * 0.8f); px[i] = new Color32(g, g, g, c.a);
                     }
-                s.layLeft = s.layLeft * 128 / fw; s.gray = SvTex(px, w, h, "sv_" + key + "_gray");
+                s.gray = SvTex(px, w, h, "sv_" + key + "_gray");
                 s.grayMat = new Material(overlayMat); SetTex(s.grayMat, s.gray); SetColor(s.grayMat, new Color(1, 1, 1, 0.75f)); svOwned.Add(s.grayMat);
             }
             return s;
@@ -127,8 +127,8 @@ namespace DentalRegalia.Battle
             var mat = c.Lay ? s.grayMat : a.mat; if (a.rend.sharedMaterial != mat) a.rend.sharedMaterial = mat;
             mat.SetTextureScale("_BaseMap", uv.size); mat.SetTextureOffset("_BaseMap", uv.position); if (!c.Lay) { mat.SetTextureScale("_EmissionMap", uv.size); mat.SetTextureOffset("_EmissionMap", uv.position); }
             a.quad.localScale = new Vector3(128 * px, 128 * px, 1);
-            // 横だおしは 足もとの 線の 上に 置く(TK は 支点の 取りちがえで 54px 下へ 落ち、下の 人や 窓に 隠れる)
-            a.quad.localRotation = Quaternion.Euler(0, 0, c.Lay ? 90 : 0); a.quad.localPosition = c.Lay ? new Vector3(0, (64 - s.layLeft) * px, 0) : new Vector3(c.Dx * px, -(c.Top + 64) * px, 0);
+            // 横だおしは 足もとの 線の 上に、影の まん中で 寝かせる
+            a.quad.localRotation = Quaternion.Euler(0, 0, c.Lay ? 90 : 0); a.quad.localPosition = c.Lay ? new Vector3(s.lay.x * px, s.lay.y * px, 0) : new Vector3(c.Dx * px, -(c.Top + 64) * px, 0);
             s.shadow.localPosition = new Vector3(c.Dx * px, -c.ShY * px, 0.04f); s.shadow.localScale = new Vector3(52 * px, 16 * px, 1);
             // 眠りの Z(仲間モンスターと ヴァイス だけ。人は 寝た 絵が ある)
             bool z = !float.IsNaN(c.Z); if (z && s.z == null) s.z = MakeText(a.tr, "Z", Color.white, Vector3.zero, 2f);

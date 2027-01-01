@@ -27,6 +27,16 @@ namespace DentalRegalia.Battle
         /// <summary>1行3コマ だけの 絵(仲間モンスター 128px・ヴァイス 64px)</summary>
         public static bool IsRow(string key) => key == "vice" || System.Array.IndexOf(Monsters, key) >= 0;
         /// <summary>場の 光を 塗るのは 6人だけ(nakama.js の 外側の 包み。子どもの 絵は 内側で 差しかえるので 塗らない)</summary>
+        /// <summary>倒れた 姿の 寝かせ方(TK nakama.js drawLay):まん中の コマの、左の 余白(寝ると 下に なる)と 上下の まん中。128 の コマの px。px は Unity の 下からの 並び</summary>
+        public static (int left, int mid) LayBox(Color32[] px, int w, int h)
+        {
+            int fw = w / 3, l = fw, t = h, b = 0;
+            for (int v = 0; v < h; v++) for (int u = 0; u < fw; u++) if (px[(h - 1 - v) * w + fw + u].a > 60) { l = Mathf.Min(l, u); t = Mathf.Min(t, v); b = Mathf.Max(b, v + 1); }
+            if (b <= t) { l = 0; t = 0; b = h; }
+            return (Mathf.FloorToInt(l * 128f / fw + 0.5f), Mathf.FloorToInt((t + b) * 64f / h + 0.5f));
+        }
+        /// <summary>横だおしの 板の まん中(足もとから 右・上、px)。ヴァイスは 剣の ぶん 26 沈める</summary>
+        public static Vector2 LayAt(string key, (int left, int mid) b) => new Vector2(64 - b.mid, 66 - b.left - (key == "vice" ? 26 : 0));
         public static bool Lit(string key) => System.Array.IndexOf(Humans, key) >= 0;
         static readonly int[] LoopFr = { 0, 1, 2, 1 };
         static bool Loops(int mo) => mo <= Guard || mo >= Victory && mo <= Sleep;

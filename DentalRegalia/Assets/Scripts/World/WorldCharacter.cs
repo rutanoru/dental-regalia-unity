@@ -108,7 +108,11 @@ namespace DentalRegalia.World
         {
             if (m_renderer == null || m_mpb == null) return;
             // 同じ炎が並んでも そろって ゆれないように、升で ずらす(TK は e.x)
-            int f = PropFrameAt(m_prop, Time.time - m_propT0 + (m_prop.loop == 0 ? (Cell.x * 3 % 7) * 0.11f : 0f), m_propOpen);
+            // 湧きあがる 物は 出始めを そろえ、その後の ゆれの 速さを 升ごとに 変えて 少しずつ ばらす
+            float t = Time.time - m_propT0;
+            if (m_prop.loop == 0) t += (Cell.x * 3 % 7) * 0.11f;
+            else { float t1 = m_prop.loop * m_prop.ms / 1000f; if (t > t1) t = t1 + (t - t1) * (0.8f + 0.06f * (((Cell.x * 3 + Cell.y * 5) % 7 + 7) % 7)); }
+            int f = PropFrameAt(m_prop, t, m_propOpen);
             if (f == m_propFrame) return;
             m_propFrame = f;
             float sx = 1f / m_cols, sy = 1f / m_rows;

@@ -31,7 +31,7 @@ namespace DentalRegalia.World
         static Dictionary<string, Prop> s_props;
         public static Prop PropOf(string sheetName)
         {
-            if (string.IsNullOrEmpty(sheetName) || !sheetName.Contains("s2")) return null;
+            if (string.IsNullOrEmpty(sheetName) || !sheetName.Contains("s2") && !sheetName.EndsWith("kin_shadow")) return null;
             if (s_props == null)
             {
                 s_props = new Dictionary<string, Prop>();

@@ -3527,13 +3527,23 @@
   },
   "kin_shadow": {
    "file": "chars/kin_shadow",
-   "fw": 48,
-   "fh": 48,
-   "cols": 3,
+   "fw": 36,
+   "fh": 47,
+   "cols": 6,
    "rows": 4,
    "src": {
-    "k": "shadow",
-    "type": "kin"
+    "type": "kin",
+    "k": "shadow"
+   },
+   "prop": {
+    "cols": 6,
+    "rows": 4,
+    "n": 20,
+    "ms": 84,
+    "loop": 8,
+    "dx": 0,
+    "dy": -2,
+    "fx": 1
    },
    "usedIn": [
     "story"

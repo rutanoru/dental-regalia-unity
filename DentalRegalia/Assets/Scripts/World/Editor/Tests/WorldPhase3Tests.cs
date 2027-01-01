@@ -159,6 +159,11 @@ k = Of("bedScreen", 10, 126, -34); Assert.AreEqual(54f / 48f, k.max.y, 0.01f); A
             Assert.AreEqual(0, WorldCharacter.PropFrameAt(door, 9f, 0f));
             Assert.AreEqual(4, WorldCharacter.PropFrameAt(door, 0f, 1f));
             Assert.IsNull(WorldAssets.PropOf("party_hero"));
+            // 影の魔物は 0.6 秒で湧きあがり、その後は湧き切った姿(8 コマ目から)だけをくり返す
+            var kage = WorldAssets.PropOf("chars/kin_shadow");
+            Assert.IsNotNull(kage); Assert.IsTrue(kage.fx);
+            Assert.AreEqual(0, WorldCharacter.PropFrameAt(kage, 0f, 0f));
+            for (float t = 0.68f; t < 8f; t += 0.05f) Assert.GreaterOrEqual(WorldCharacter.PropFrameAt(kage, t, 0f), 8);
         }
 
         [Test]

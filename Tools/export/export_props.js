@@ -15,6 +15,8 @@ const P = [ // [key, spr, コマ数, 1コマのms, くり返しの始め, 光か
   // 火ばさみは ガンツの いる側から 伸びる(最後の値 = 場面の条件: gz ガンツの升、arm 腕の中の母として 寝かせて描く)
   ...[['l', 9, 10], ['r', 11, 10], ['u', 10, 9], ['d', 10, 11]].map(([d, x, y]) => ['s2_tongs_' + d, { type: 's2_tongs' }, 4, 71, 0, 0, { gz: [x, y] }]),
   ['s2arm_sel', { type: 'uraW', k: 'sel' }, 1, 0, 0, 0, { arm: 1 }],
+  // 幼いころの別れの 影の魔物(kinri_story.js drawKin): 0.6 秒で 湧きあがり(0〜7 コマ目)、その後は ゆらぎ(1005ms で 1 周)を くり返す。濃さが あるので 光と同じ 半透明の材質で 出す
+  ['kin_shadow', { type: 'kin', k: 'shadow' }, 20, 84, 8, 1, { sprT0: 1 }],
 ];
 const ONLY = process.argv[2] ? process.argv[2].split(',') : null, LIST = ONLY ? P.filter(r => ONLY.includes(r[0])) : P;
 (async () => {
@@ -23,7 +25,7 @@ const ONLY = process.argv[2] ? process.argv[2].split(',') : null, LIST = ONLY ? 
   await p.evaluate(P => { for (const [, spr, , , , , o] of P) if (o && o.arm) { const c = document.createElement('canvas'); c.width = c.height = 360; try { drawEvent(c.getContext('2d'), { x: 10, y: 10, dir: 'down', spr: Object.assign({}, spr), t0: 0, s2arm: 1 }, 156, 200, 100000); } catch (e) { console.error(e); } } }, LIST); await p.waitForTimeout(2000);
   const res = await p.evaluate(P => { const out = {}, N = 360, px = 156, py = 200; S.step = 18; setMap('T0', 22, 20, 'down');
     for (const [key, spr, n, ms, loop, fx, o] of P) { const cs = []; let x0 = N, y0 = N, x1 = 0, y1 = 0;
-      for (let i = 0; i < n; i++) { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), s = Object.assign({}, spr); if (key === 's2door') s.open = i / 10;
+      for (let i = 0; i < n; i++) { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), s = Object.assign({}, spr); if (key === 's2door') s.open = i / 10; if (o && o.sprT0) s.t0 = 100000;
         const e = { x: 10, y: 10, dir: 'down', spr: s, t0: performance.now() - i * ms, block: false }; if (o && o.arm) e.s2arm = 1; if (o && o.gz) FOL = [{ id: 'ganz', x: o.gz[0], y: o.gz[1] }]; if (key === 's2_tongs') FOL = [{ id: 'ganz', x: 11, y: 10 }];
         drawEvent(g, e, px, py, 100000 + i * ms); const d = g.getImageData(0, 0, N, N).data; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } cs.push(c); }
       if (x1 < x0) { out[key] = { err: '何も描かれない' }; continue; }

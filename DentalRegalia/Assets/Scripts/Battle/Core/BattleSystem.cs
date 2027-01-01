@@ -242,7 +242,7 @@ namespace DentalRegalia.Battle
         public static string ElemName(string el) => el != null && ELN.TryGetValue(el.Split(',')[0], out var n) ? n : null;
         static bool HasEl(string list, string el) => list != null && (list == el || list.Split(',').Contains(el));
 
-        void Ev(BattleEvent e) { cur?.Events.Add(e); }
+        void Ev(BattleEvent e) { if (cur == null) return; e.PartyMarks = BattleM().Select(ActorMarkOf).ToArray(); cur.Events.Add(e); }
         void Log(string text, int ms = 520) => Ev(new BattleEvent { Kind = BattleEventKind.Log, Text = text, Ms = ms });   // blog
         void ClearLog() => Ev(new BattleEvent { Kind = BattleEventKind.ClearLog });
         void Se(string name) => Ev(new BattleEvent { Kind = BattleEventKind.Se, Text = name });
@@ -278,6 +278,8 @@ namespace DentalRegalia.Battle
                 HpHidden = HpHidden, Marks = En.Select(MarkOf).ToArray()
             });
         }
+        /// <summary>仲間の 印(battle.js drawAllyMarks):1 糸 / 2 影に 捕まった 輪、3 仁王立ちの 弧、0 なし</summary>
+        public int ActorMarkOf(PartyMember m) { var h = HeldOf(m); return h != null ? (h.Kind == "web" ? 1 : 2) : m.Wall >= Turn ? 3 : 0; }
         /// <summary>敵の 上の 印(drawMarks)。見た目は この 写しを 使う(BattleSystem は 先の 状態まで 進んでいる)</summary>
         public EnemyMark MarkOf(Enemy e) => new EnemyMark
         {

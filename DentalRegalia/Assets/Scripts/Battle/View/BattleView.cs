@@ -514,7 +514,7 @@ namespace DentalRegalia.Battle
         {
             Stage.ApplyMarks(System.En.Select(System.MarkOf)); foreach (var e in System.En) Stage.SetEnemyStatus(e);
             for (int i = 0; i < Shown.Count; i++) Stage.SetActorState(i, Shown[i].Hp, Party.Mhp(Shown[i]), BattleSystem.StatusText(Shown[i], System), true);
-            for (int i = 0; i < Shown.Count; i++) { var h = System.HeldOf(Shown[i]); Stage.SetActorMark(i, h != null ? (h.Kind == "web" ? 1 : 2) : Shown[i].Wall >= System.Turn ? 3 : 0); }
+            for (int i = 0; i < Shown.Count; i++) Stage.SetActorMark(i, System.ActorMarkOf(Shown[i]));
         }
         void PushAllHp()
         {
@@ -529,6 +529,7 @@ namespace DentalRegalia.Battle
                 OnEvent?.Invoke(ev);
                 int mi = ev.Member != null ? IndexOf(ev.Member) : -1;
                 if (mi >= 0 && ev.StatusAfter != null) { OnMaxChanged?.Invoke(mi, ev.MhpAfter, ev.MmpAfter); OnStatusChanged?.Invoke(mi, ev.StatusAfter); Stage.SetActorState(mi, ev.HpAfter, ev.MhpAfter, ev.StatusAfter); }
+                if (ev.PartyMarks != null && ev.Kind != BattleEventKind.Swap) for (int i = 0; i < ev.PartyMarks.Length; i++) Stage.SetActorMark(i, ev.PartyMarks[i]);   // 輪と 弧は その場で 出て、ほどけたら すぐ 消える
                 switch (ev.Kind)
                 {
                     case BattleEventKind.Log:

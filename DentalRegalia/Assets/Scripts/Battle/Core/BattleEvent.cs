@@ -59,6 +59,8 @@ namespace DentalRegalia.Battle
         /// <summary>Refresh のときの 戦う4人の HP / MP / 状態の短い字(TK ST_ICON)。</summary>
         public int[] PartyHp, PartyMp, PartyMhp, PartyMmp;
         public string[] PartyStatus;
+        /// <summary>どの 出来事にも 付く 仲間の 印(ActorMarkOf)。0 なし / 1 糸 / 2 影 / 3 仁王立ち</summary>
+        public int[] PartyMarks;
         /// <summary>Refresh のときの 戦う4人(入れ替えで 並びが 変わる)・傷が わからない 状態か・敵の 印</summary>
         public PartyMember[] Party;
         public PartyMember Other;

@@ -475,5 +475,29 @@ namespace DentalRegalia.Battle.Tests
             Assert.AreEqual(p.Mhp(hero) - 3, hero.Hp); Assert.IsFalse(hero.St.Has("poison"));
             PartySave.RestoreInto(p, snap, gold, true); Assert.AreEqual(p.Mhp(hero), hero.Hp);
         }
+
+        /// <summary>捕まった 輪は その場で 出て、ほどけた 知らせと いっしょに 消える(TK は 毎コマ いまの 状態で 描く)</summary>
+        [Test]
+        public void HeldMark_FollowsEachEvent()
+        {
+            int caught = 0, freed = 0;
+            for (uint seed = 1; seed <= 40 && (caught == 0 || freed == 0); seed++)
+            {
+                var p = new BattleParty(data); p.Members.Add(new PartyMember { Id = "hero", Lv = 30 }); p.Members.Add(new PartyMember { Id = "rin", Lv = 30 }); foreach (var m in p.Members) { m.Hp = p.Mhp(m); m.Mp = p.Mmp(m); }
+                var e = BattleSystem.MkEnemy(data, data.FindMonster("モリグモ"), 1); e.Hp = e.MHp = 100000; e.Atk = 1;
+                var bs = new BattleSystem(data, p, new List<Enemy> { e }, new BattleOptions { Region = 1, NoQuiz = true, Diff = "normal" }, new Mulberry32(seed)); bs.Start();
+                for (int t = 0; t < 12; t++)
+                {
+                    bool was = p.Members.Any(m => bs.ActorMarkOf(m) == 1);
+                    foreach (var ev in bs.RunTurn(p.Members.Select(m => BattleCommand.Attack(m, e)).ToList()).Events)
+                    {
+                        Assert.IsNotNull(ev.PartyMarks); bool now = ev.PartyMarks.Contains(1); string x = ev.Kind == BattleEventKind.Log ? ev.Text : "";
+                        if (x.Contains("からめとった")) { Assert.IsTrue(now, x); caught++; was = true; }
+                        if (x.Contains("自由に なった")) { Assert.IsFalse(now, x); Assert.IsTrue(was); freed++; was = false; }
+                    }
+                }
+            }
+            Assert.Greater(caught, 0); Assert.Greater(freed, 0);
+        }
     }
 }
